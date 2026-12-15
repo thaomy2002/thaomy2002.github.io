@@ -109,6 +109,11 @@
   .card,#iForm,#adminPanel{scroll-margin-top:84px}
   .flashgo{animation:flashgo 1.2s ease}
   @keyframes flashgo{0%,40%{box-shadow:0 0 0 4px var(--accsoft)}100%{box-shadow:var(--shadow)}}
+  .pgbar{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+  .pgbar::-webkit-scrollbar{display:none}
+  @media (min-width:768px){.pgbar{display:none}}
+  .pgb{flex-shrink:0;white-space:nowrap;padding:8px 14px;border-radius:999px;font-weight:600;font-size:13.5px;background:#fff;border:1px solid var(--line2);color:var(--muted)}
+  .pgb[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:var(--acctx)}
   #side .shop{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
   #side .brandmark{background:var(--acc);color:var(--acctx)}
   @media(min-width:768px){
@@ -195,7 +200,7 @@
     </div>
     <div class="grp" data-grp="kho">
       <button type="button" class="grph" aria-expanded="true" title="Tồn kho"><span class="sic">📦</span><span class="slabel">Tồn kho</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="#watchCard">Cần chú ý</button><button type="button" class="sub" data-tab="kho" data-go="h2:Gợi ý nhập">Gợi ý nhập hàng</button><button type="button" class="sub" data-tab="kho" data-go="h2:Danh mục hàng">Danh mục hàng hóa</button><button type="button" class="sub" data-tab="kho" data-go="#pForm">Thêm hàng hóa</button><button type="button" class="sub" data-tab="kho" data-go="#nxtTitle">Nhập – Xuất – Tồn</button></div>
+      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:canchuy">Cần chú ý</button><button type="button" class="sub" data-tab="kho" data-go="page:goiy">Gợi ý nhập hàng</button><button type="button" class="sub" data-tab="kho" data-go="page:danhmuc">Danh mục hàng hóa</button><button type="button" class="sub" data-tab="kho" data-go="page:nxt">Nhập – Xuất – Tồn</button></div>
     </div>
     <div class="grp" data-grp="tien">
       <button type="button" class="grph" aria-expanded="true" title="Tiền về & quẹt thẻ"><span class="sic">💳</span><span class="slabel">Tiền về & quẹt thẻ</span><span class="chev" aria-hidden="true">›</span></button>
@@ -270,7 +275,10 @@
 
   <!-- 2. TỒN KHO -->
   <section id="tab-kho" class="space-y-4" hidden>
-    <div class="card" id="watchCard">
+    <div class="pgbar md:hidden" role="tablist" aria-label="Các trang tồn kho">
+      <button type="button" class="pgb" data-pg="canchuy">👀 Cần chú ý</button><button type="button" class="pgb" data-pg="goiy">📈 Gợi ý nhập</button><button type="button" class="pgb" data-pg="danhmuc">🗂 Danh mục</button><button type="button" class="pgb" data-pg="nxt">📊 Nhập–Xuất–Tồn</button>
+    </div>
+    <div class="card" id="watchCard" data-page="canchuy">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div><h2 class="h2 mb-1">👀 Cần chú ý</h2><p class="text-[13px] text-slate-500">Hàng đang âm kho và hàng còn ít cần lấy thêm, nhìn một lần là thấy.</p></div>
         <label class="lbl !mb-0 flex items-center gap-2">Coi là “còn ít” khi tồn dưới<input id="lowLim" type="number" min="1" class="inp !w-20 !py-1.5" value="5"></label>
@@ -280,7 +288,7 @@
         <div class="rounded-2xl p-3" style="background:var(--butter);border:1px solid var(--butter2)"><div class="flex items-center justify-between mb-2"><h3 class="font-bold text-sm" style="color:var(--buttertx)">⚠️ Còn ít – cần lấy</h3><span id="wLowN" class="chip chip-new" style="background:#fff"></span></div><ul id="wLow" class="watch text-sm max-h-80 overflow-auto"></ul></div>
       </div>
     </div>
-    <div class="card" id="poCard">
+    <div class="card" id="poCard" data-page="goiy">
       <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
         <div><h2 class="h2 mb-1">📈 Gợi ý nhập hàng</h2><p class="text-[13px] text-slate-500">Dựa trên số lượng đã bán gần đây và tồn kho hiện tại, mỗi món nên nhập thêm bao nhiêu.</p></div>
         <div class="flex flex-wrap gap-2"><button type="button" class="btn-s !py-1.5" id="poCopy">📋 Sao chép đơn đặt hàng</button><button type="button" class="btn-s !py-1.5" id="poExport">⬇ Xuất Excel</button></div>
@@ -294,14 +302,15 @@
       <div class="tblwrap"><table class="tbl" id="poTable" data-stick="0"></table></div>
       <p id="poNote" class="text-xs text-slate-500 mt-2"></p>
     </div>
-    <div class="card flex flex-wrap items-center justify-between gap-3">
+    <div class="card flex flex-wrap items-center justify-between gap-3" id="catCard" data-page="danhmuc">
       <div><h2 class="h2 mb-1">Danh mục hàng hóa</h2><p class="text-xs text-slate-500">Quản lý danh mục chung của Hộ Kinh Doanh Phúc Linh.</p></div>
       <div class="flex flex-wrap gap-2">
         <button type="button" class="btn-s" id="btnImportProducts">📥 Nhập danh mục từ Excel</button>
         <input type="file" id="fileProductsExcel" accept=".xlsx,.xls,.csv" hidden>
+      <div id="excelImportStatus" class="text-sm w-full" aria-live="polite"></div>
       </div>
     </div>
-    <form id="pForm" class="card">
+    <form id="pForm" class="card" data-page="danhmuc">
       <h2 class="h2" id="pTitle">Thêm hàng hóa / dịch vụ</h2>
       <input type="hidden" id="pId">
       <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
@@ -315,14 +324,13 @@
       <label class="flex gap-2 text-sm mt-3"><input type="checkbox" id="pService"> Là dịch vụ (không theo dõi tồn kho)</label>
       <div class="mt-3 flex gap-2"><button class="btn-p">Lưu hàng hóa</button><button type="reset" class="btn-s">Làm mới</button></div>
     </form>
-    <div class="card">
+    <div class="card" id="nxtCard" data-page="nxt">
       <h2 class="h2" id="nxtTitle">Bảng Nhập – Xuất – Tồn</h2>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
         <input id="pSearch" class="inp" placeholder="Tìm mã hoặc tên hàng…">
         <select id="pSortBy" class="inp" aria-label="Sắp xếp theo"><option value="name">Sắp xếp: Tên hàng</option><option value="code">Sắp xếp: Mã hàng</option><option value="quantity">Sắp xếp: Số lượng tồn</option><option value="buy">Sắp xếp: Giá nhập</option><option value="sell">Sắp xếp: Giá bán</option><option value="value">Sắp xếp: Giá trị tồn</option></select>
         <select id="pSortOrder" class="inp" aria-label="Thứ tự sắp xếp"><option value="asc">Tăng dần (A–Z / nhỏ–lớn)</option><option value="desc">Giảm dần (Z–A / lớn–nhỏ)</option></select>
       </div>
-      <div id="excelImportStatus" class="text-sm mb-3" aria-live="polite"></div>
       <div class="flex justify-end mb-2"><button type="button" class="viewtog btn-s !py-1 !px-3 text-xs" data-view="nxt">▦ Xem dạng bảng</button></div>
       <div class="tblwrap hidden md:block" id="nxtWrap"><table class="tbl" id="nxtTable" data-stick="0,1"></table></div>
       <div id="nxtCards" class="md:hidden space-y-2"></div>
@@ -1903,7 +1911,7 @@ document.addEventListener('click',e=>{
     if(!can('inventory','edit'))return toast('Bạn chưa có quyền sửa hàng hóa.',true);
     const p=db.products.find(x=>x.id===id);
     for(const [el,k] of [['pId','id'],['pCode','code'],['pName','name'],['pUnit','unit'],['pBuy','buy'],['pSell','sell'],['pOpen','open']]) $(el).value=p[k];
-    $('pService').checked=p.service; $('pTitle').textContent='Sửa hàng hóa'; $('pForm').scrollIntoView({behavior:'smooth'});
+    $('pService').checked=p.service; $('pTitle').textContent='Sửa hàng hóa'; setPage('kho','danhmuc'); $('pForm').scrollIntoView({behavior:'smooth'});
   }
   if(act==='dp'){
     if(db.invoices.some(i=>i.items.some(l=>l.pid===id))) return toast('Mặt hàng đã có trên hóa đơn nên không thể xóa',true);
@@ -2528,21 +2536,38 @@ function showTab(name){
   $('periodBar').hidden=!['tong','kho'].includes(name);
   $('pageTitle').textContent=TAB_TITLE[name]||'';
   sideMark(name,'');
+  if(PAGES[name]) setPage(name,curPage[name]);
   window.scrollTo(0,0);
 }
 $('tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b) showTab(b.dataset.tab); });
+/* ===== Trang con trong một mục (Tồn kho): mỗi khoản là một trang riêng ===== */
+const PAGES={kho:{canchuy:'Cần chú ý',goiy:'Gợi ý nhập hàng',danhmuc:'Danh mục hàng hóa',nxt:'Nhập – Xuất – Tồn'}};
+const curPage={kho:'canchuy'};
+function setPage(tab,pg){
+  if(!PAGES[tab]||!PAGES[tab][pg]) return;
+  curPage[tab]=pg;
+  const sec=$('tab-'+tab);
+  sec.querySelectorAll('[data-page]').forEach(el=>el.hidden=el.dataset.page!==pg);
+  sec.querySelectorAll('.pgb').forEach(b=>b.setAttribute('aria-selected',b.dataset.pg===pg));
+  if(!sec.hidden){
+    $('pageTitle').textContent=PAGES[tab][pg]; sideMark(tab,'page:'+pg);
+    if(tab==='kho') $('periodBar').hidden=pg!=='nxt';  // chọn năm/kỳ chỉ cần cho bảng Nhập – Xuất – Tồn
+  }
+}
+document.querySelectorAll('.pgbar').forEach(bar=>bar.addEventListener('click',e=>{ const b=e.target.closest('.pgb'); if(b){ setPage(bar.closest('section').id.slice(4),b.dataset.pg); window.scrollTo(0,0); } }));
 /* ===== Menu bên trái dạng nhóm mở/đóng ===== */
 const TAB_TITLE={tong:'Tổng quan',kiem:'Kiểm kho trước khi xuất',nhap:'Nhập hóa đơn',vao:'Hóa đơn vào/ra',luu:'Tra cứu & xuất CSV',tien:'Tiền về & quẹt thẻ',kho:'Tồn kho & nhập hàng',cai:'Cài đặt'};
 function sideTarget(go,tab){
   const sec=$('tab-'+tab); if(!go||!sec) return null;
   if(go.startsWith('h2:')){ const t=go.slice(3); const h2=[...sec.querySelectorAll('h2')].find(x=>x.textContent.includes(t)); return h2?(h2.closest('.card')||h2):null; }
   if(go.startsWith('bsub:')) return sec.querySelector(`[data-bsub="${go.slice(5)}"]`);
+  if(go.startsWith('page:')) return sec.querySelector(`[data-page="${go.slice(5)}"]`);
   const el=sec.querySelector(go); return el?(el.matches('.card,form,section')?el:(el.closest('.card,form')||el)):null;
 }
 function sideRefresh(){  // ẩn mục con không có quyền / phần đang bị ẩn, ẩn nhóm trống
   document.querySelectorAll('#sideNav .sub').forEach(s=>{
     let ok=canTab(s.dataset.tab);
-    if(ok&&s.dataset.go&&!s.dataset.go.startsWith('bsub:')){  // chỉ xét phần bị ẩn bên trong trang của mục đó (không tính trang / vùng nội dung đang ẩn)
+    if(ok&&s.dataset.go&&!/^(bsub|page):/.test(s.dataset.go)){  // chỉ xét phần bị ẩn bên trong trang của mục đó (không tính trang / vùng nội dung đang ẩn)
       const sec=$('tab-'+s.dataset.tab); let t=sideTarget(s.dataset.go,s.dataset.tab); ok=!!t;
       for(;ok&&t&&t!==sec;t=t.parentElement) if(t.hidden) ok=false; }
     s.hidden=!ok;
@@ -2583,6 +2608,7 @@ $('sideNav').addEventListener('click',e=>{
   if(!canTab(tab)) return showTab(tab);
   showTab(tab); sideMark(tab,go);
   if(go.startsWith('bsub:')){ const b=sideTarget(go,tab); if(b) b.click(); return; }
+  if(go.startsWith('page:')){ setPage(tab,go.slice(5)); return; }
   const t=sideTarget(go,tab);
   if(t){ requestAnimationFrame(()=>{ t.scrollIntoView({behavior:'smooth',block:'start'}); t.classList.remove('flashgo'); void t.offsetWidth; t.classList.add('flashgo'); setTimeout(()=>t.classList.remove('flashgo'),1300); }); }
 });
