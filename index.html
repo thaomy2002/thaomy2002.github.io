@@ -326,6 +326,17 @@
     </form>
     <div class="card" id="nxtCard" data-page="nxt">
       <h2 class="h2" id="nxtTitle">Bảng Nhập – Xuất – Tồn</h2>
+      <div class="flex flex-wrap items-center gap-2 mb-3 rounded-xl p-2" style="background:var(--bg);border:1px solid var(--line)">
+        <select id="nMode" class="inp !w-auto !py-1.5" aria-label="Xem theo"><option value="ky">Theo năm / quý</option><option value="ngay">Theo ngày</option><option value="khoang">Từ ngày – đến ngày</option></select>
+        <span id="nDayWrap" class="flex flex-wrap items-center gap-1" hidden>
+          <button type="button" class="btn-s !px-2.5 !py-1.5" id="nPrev" title="Ngày trước">◀</button>
+          <input id="nFrom" type="date" class="inp !w-auto !py-1.5" aria-label="Từ ngày">
+          <span id="nToWrap" class="flex items-center gap-1" hidden><span class="text-sm text-slate-500">đến</span><input id="nTo" type="date" class="inp !w-auto !py-1.5" aria-label="Đến ngày"></span>
+          <button type="button" class="btn-s !px-2.5 !py-1.5" id="nNext" title="Ngày sau">▶</button>
+          <button type="button" class="btn-s !px-3 !py-1.5" id="nToday">Hôm nay</button>
+        </span>
+        <span id="nHint" class="text-xs text-slate-500">Chọn năm và kỳ ở ô phía trên.</span>
+      </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
         <input id="pSearch" class="inp" placeholder="Tìm mã hoặc tên hàng…">
         <select id="pSortBy" class="inp" aria-label="Sắp xếp theo"><option value="name">Sắp xếp: Tên hàng</option><option value="code">Sắp xếp: Mã hàng</option><option value="quantity">Sắp xếp: Số lượng tồn</option><option value="buy">Sắp xếp: Giá nhập</option><option value="sell">Sắp xếp: Giá bán</option><option value="value">Sắp xếp: Giá trị tồn</option></select>
@@ -1053,8 +1064,9 @@ function toast(msg,bad){ const t=$('toast'); t.textContent=msg; t.style.backgrou
 const byDate=list=>[...list].sort((a,b)=>a.date.localeCompare(b.date)||(a.type===b.type?0:a.type==='vao'?-1:1));
 const periodRange=(y,q)=>q?[`${y}-${String(q*3-2).padStart(2,'0')}-01`,`${y}-${String(q*3).padStart(2,'0')}-31`]:[`${y}-01-01`,`${y}-12-31`];
 
-function stockReport(y,q,invoices=db.invoices,products=db.products){
-  const [from,to]=periodRange(y,q);
+function stockReport(y,q,invoices=db.invoices,products=db.products){ const [from,to]=periodRange(y,q); return stockRange(from,to,invoices,products); }
+/* Nhập – Xuất – Tồn cho khoảng ngày bất kỳ (from, to dạng yyyy-mm-dd, tính cả 2 đầu) */
+function stockRange(from,to,invoices=db.invoices,products=db.products){
   const map=new Map(products.map(p=>[p.id,{p,begin:p.open,inQ:0,outQ:0,end:p.open,avg:p.buy,minQ:p.open,cogs:0}]));
   for(const inv of byDate(invoices.filter(i=>i.post&&i.date<=to))){
     const gross=inv.items.reduce((a,l)=>a+Math.max(l.amount,0),0), scale=gross>0?inv.total/gross:1;  // phân bổ thuế, chiết khấu vào giá nhập
@@ -1311,10 +1323,18 @@ function renderMonth(){
   $('hInfo').textContent=(hSel.size?`Đã chọn ${hSel.size} hóa đơn (Xuất Excel sẽ chỉ xuất các hóa đơn đã chọn). `:'')+(lo?`${lo} hóa đơn “Thiếu chi tiết”: mới có trong danh sách VIN-HOADON, tải file XML ở tab Nhập HĐ để bổ sung hàng hóa và tên người mua.`:'');
 }
 function renderStock(){
-  const y=curYear(), q=curQ(), k=norm($('pSearch').value);
-  $('nxtTitle').textContent=`Bảng Nhập – Xuất – Tồn (${q?`Quý ${q}/`:'Năm '}${y})`;
+  const y=curYear(), q=curQ(), k=norm($('pSearch').value), mode=$('nMode').value;
+  let from,to,label;
+  if(mode==='ky'){ [from,to]=periodRange(y,q); label=q?`Quý ${q}/${y}`:`Năm ${y}`; }
+  else{
+    if(!$('nFrom').value) $('nFrom').value=today();
+    from=$('nFrom').value; to=mode==='ngay'?from:($('nTo').value||from);
+    if(to<from){ [from,to]=[to,from]; $('nFrom').value=from; $('nTo').value=to; }
+    label=from===to?`ngày ${dmy(from)}`:`từ ${dmy(from)} đến ${dmy(to)}`;
+  }
+  $('nxtTitle').textContent=`Bảng Nhập – Xuất – Tồn (${label})`;
   const sortBy=$('pSortBy')?.value||'name', sortOrder=$('pSortOrder')?.value||'asc', direction=sortOrder==='desc'?-1:1;
-  const data=stockReport(y,q).filter(r=>norm(r.p.code+' '+r.p.name).includes(k));
+  const data=stockRange(from,to).filter(r=>norm(r.p.code+' '+r.p.name).includes(k));
   data.sort((a,b)=>{
     let av,bv;
     if(sortBy==='code'){av=norm(a.p.code);bv=norm(b.p.code);}
@@ -2551,7 +2571,7 @@ function setPage(tab,pg){
   sec.querySelectorAll('.pgb').forEach(b=>b.setAttribute('aria-selected',b.dataset.pg===pg));
   if(!sec.hidden){
     $('pageTitle').textContent=PAGES[tab][pg]; sideMark(tab,'page:'+pg);
-    if(tab==='kho') $('periodBar').hidden=pg!=='nxt';  // chọn năm/kỳ chỉ cần cho bảng Nhập – Xuất – Tồn
+    if(tab==='kho') $('periodBar').hidden=pg!=='nxt'||$('nMode').value!=='ky';  // chọn năm/kỳ chỉ cần cho bảng Nhập – Xuất – Tồn khi xem theo năm/quý
   }
 }
 document.querySelectorAll('.pgbar').forEach(bar=>bar.addEventListener('click',e=>{ const b=e.target.closest('.pgb'); if(b){ setPage(bar.closest('section').id.slice(4),b.dataset.pg); window.scrollTo(0,0); } }));
@@ -2662,6 +2682,19 @@ $('hVinFile').addEventListener('change',async e=>{
   }catch(err){ console.error(err); toast('Không đọc được file VIN-HOADON: '+viErr(err),true); }
 });
 $('pSearch').addEventListener('input',renderStock);
+/* Nhập – Xuất – Tồn: xem theo năm/quý, theo 1 ngày, hoặc khoảng ngày */
+function nModeUi(){
+  const m=$('nMode').value;
+  $('nDayWrap').hidden=m==='ky'; $('nToWrap').hidden=m!=='khoang'; $('nPrev').hidden=$('nNext').hidden=m!=='ngay';
+  $('nHint').hidden=m!=='ky';
+  if(m==='khoang'&&!$('nTo').value){ $('nTo').value=$('nFrom').value||today(); if(!$('nFrom').value) $('nFrom').value=today().slice(0,8)+'01'; }
+  if(!$('tab-kho').hidden&&curPage.kho==='nxt') $('periodBar').hidden=m!=='ky';
+}
+$('nMode').addEventListener('change',()=>{ nModeUi(); renderStock(); });
+['nFrom','nTo'].forEach(i=>$(i).addEventListener('change',renderStock));
+$('nPrev').addEventListener('click',()=>{ $('nFrom').value=addDays($('nFrom').value||today(),-1); renderStock(); });
+$('nNext').addEventListener('click',()=>{ $('nFrom').value=addDays($('nFrom').value||today(),1); renderStock(); });
+$('nToday').addEventListener('click',()=>{ $('nFrom').value=today(); if($('nMode').value==='khoang') $('nTo').value=today(); renderStock(); });
 ['pSortBy','pSortOrder'].forEach(id=>$(id).addEventListener('change',renderStock));
 ['qText','qType','qPeriod','qYear'].forEach(i=>$(i).addEventListener('input',renderList));
 
