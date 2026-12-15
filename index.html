@@ -2043,7 +2043,7 @@ $('fileImgAi').addEventListener('change',async e=>{
   for(const [n,f] of files.entries()){
     st.textContent=`🤖 AI đang đọc ảnh ${n+1}/${files.length}: ${f.name}… (khoảng 5–15 giây)`;
     try{
-      const [forAi,forStore]=await Promise.all([shrink(f,2000,0.85),shrink(f,1200,0.65)]);
+      const [forAi,forStore]=await Promise.all([shrink(f,1600,0.82),shrink(f,1200,0.65)]);
       const x=fromAi(await window.aiReadInvoice(forAi));
       x.aiImg=forStore; found.push(x);
     }catch(err){ console.error(err); errors.push(`❌ ${esc(f.name)}: ${esc(viErr(err))}`); }
@@ -2453,7 +2453,7 @@ $('brModal').addEventListener('click',e=>{ if(e.target.closest('[data-brclose]')
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('brModal').hidden) brClose(); });
 
 /* ----- Đọc ảnh bill quẹt thẻ / ảnh chuyển khoản bằng AI ----- */
-let picItems=[], picBusy=false;
+let picItems=[], picBusy=false, picT0=0, picTick=null;
 const PIC_CARD={MASTERCARD:'MASTER',MC:'MASTER',ATM:'NAPAS'};
 function picNorm(x){ x=x||{}; const kind=['pos','ck'].includes(x.kind)?x.kind:'other';
   let date=S(x.date).trim(); if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) date='';
@@ -2485,7 +2485,7 @@ function picRender(){
     const main=d.kind==='pos'?`💳 <b>${esc(d.card||'Thẻ')}</b> · <b class="tabular-nums">${fmtN(d.amount)} đ</b> · ${dmy(d.date)||'?'} ${esc(d.time)}<br><span class="text-xs text-slate-500">Lô ${esc(d.batch||'?')}${d.trace?' · Trace '+esc(d.trace):''}${d.approval?' · Mã CN '+esc(d.approval):''}</span>`
       :d.kind==='ck'?`🏦 Chuyển khoản · <b class="tabular-nums">${fmtN(d.amount)} đ</b> · ${dmy(d.date)||'?'} ${esc(d.time)}<br><span class="text-xs text-slate-500">${esc([d.sender,d.content,d.ref&&'Mã '+d.ref].filter(Boolean).join(' · ')||'—')}</span>`:'<span class="text-sm">Không nhận ra</span>';
     return `<div class="min-w-0 text-sm">${main}${it.why?`<div><span class="tag" style="background:#FFF4E5;color:#8A4B00">${esc(it.why)}</span></div>`:''}</div>`; };
-  box.innerHTML=`<div class="flex flex-wrap items-center justify-between gap-2"><b class="text-sm">📷 Đọc ảnh: ${done}/${picItems.length} ảnh</b>
+  box.innerHTML=`<div class="flex flex-wrap items-center justify-between gap-2"><b class="text-sm">📷 Đọc ảnh: ${done}/${picItems.length} ảnh ${picBusy?'· <span id="picSec" class="font-normal text-slate-500">'+Math.round((Date.now()-picT0)/1000)+' giây</span>':''}</b>
     <div class="flex gap-2"><button type="button" class="btn-p !py-1.5" id="bPicAdd" ${picBusy||!n?'disabled':''}>➕ Thêm ${n} mục vào sổ</button><button type="button" class="btn-s !py-1.5" id="bPicCancel">Đóng</button></div></div>
     <p class="text-xs text-slate-600 mt-1">Bill quẹt thẻ vào <b>Quẹt thẻ POS › Bảng 1</b>; ảnh chuyển khoản vào <b>Sổ tiền về</b> (tự khớp khi tải sao kê). Kiểm tra số tiền trước khi thêm, sai thì bỏ tick rồi nhập tay.</p>`
     +picItems.map((it,i)=>`<label class="picit${it.pick?'':' skip'}"><input type="checkbox" data-pici="${i}" ${it.pick?'checked':''} ${it.state==='ok'&&it.d.kind!=='other'?'':'disabled'}><img src="${it.thumb}" alt="">${line(it)}</label>`).join('');
@@ -2495,16 +2495,16 @@ async function picRead(files){
   if(!bl) return toast('Sổ tiền về đang tải, thử lại sau giây lát.',true);
   if(!window.aiReadSlip) return toast('Chưa tải xong bộ đọc ảnh AI. Kiểm tra mạng rồi tải lại trang.',true);
   files=[...files].filter(f=>/^image\//.test(f.type)).slice(0,30); if(!files.length) return;
-  picBusy=true; picItems=[];
+  picBusy=true; picItems=[]; picT0=Date.now(); clearInterval(picTick); picTick=setInterval(()=>{ const el=$('picSec'); if(el) el.textContent=Math.round((Date.now()-picT0)/1000)+' giây'; },1000);
   for(const f of files){ let thumb=''; try{ thumb=await shrink(f,160,.6); }catch(_){}
     picItems.push({f,thumb,state:'reading',d:null,why:'',pick:false}); }
   picRender(); $('bPic').scrollIntoView({behavior:'smooth',block:'nearest'});
   let k=0; const worker=async()=>{ while(k<picItems.length){ const it=picItems[k++];
-    try{ const big=await shrink(it.f,1600,.82); it.d=picNorm(await window.aiReadSlip(big)); it.state='ok'; }
+    try{ const big=await shrink(it.f,1280,.8); it.d=picNorm(await window.aiReadSlip(big)); it.state='ok'; }
     catch(e){ console.error(e); it.state='err'; it.why='Không đọc được: '+viErr(e); }
     picCheck(); picRender(); } };
-  await Promise.all([worker(),worker(),worker()]);
-  picBusy=false; picCheck(); picRender();
+  await Promise.all([worker(),worker(),worker(),worker()]);
+  picBusy=false; clearInterval(picTick); picCheck(); picRender();
   // Tất cả ảnh thuộc 1 tháng khác tháng đang mở: gợi ý chuyển tháng
   const ms=[...new Set(picItems.filter(i=>i.state==='ok'&&i.d.date&&i.d.kind!=='other').map(i=>i.d.date.slice(0,7)))];
   if(ms.length===1&&ms[0]!==blMonth&&!blDirty&&confirm(`Các ảnh thuộc tháng ${ms[0].split('-').reverse().join('/')}. Mở sổ tháng đó để thêm?`)){
@@ -3232,32 +3232,29 @@ Quy tắc:
 - Với chuyển khoản: sender = tên người chuyển, receiver = tên người nhận, content = nội dung chuyển khoản, ref = mã giao dịch/mã tham chiếu, bank = ngân hàng của app.
 - Ngày dạng 15/12/26 hoặc 15-12-2026 -> 2026-12-15. Trường không đọc rõ thì để "" hoặc 0, TUYỆT ĐỐI không đoán.
 - Nếu ảnh không phải (A) hay (B) thì {"kind":"other"}.`;
+// Giảm thời gian "suy nghĩ" của AI cho nhanh (đọc chứng từ không cần suy luận sâu); mỗi model tối đa 40 giây rồi chuyển model dự phòng
+let thinkOk=true;
+const withTimeout=(pr,ms)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('AI phản hồi quá lâu'),{code:'deadline-exceeded'})),ms))]);
 async function aiJson(prompt,dataUrl){
   const comma=dataUrl.indexOf(','), mimeType=dataUrl.slice(5,dataUrl.indexOf(';')), data=dataUrl.slice(comma+1);
   let lastErr;
   for(const m of MODELS){
-    try{
-      const model=getGenerativeModel(ai,{model:m,generationConfig:{responseMimeType:'application/json',temperature:0}});
-      const r=await model.generateContent([prompt,{inlineData:{data,mimeType}}]);
-      return JSON.parse(r.response.text().trim().replace(/^```(json)?|```$/g,''));
-    }catch(e){ lastErr=e; console.warn('AI model '+m+' lỗi:',e); }
+    for(const think of thinkOk?[true,false]:[false]){
+      try{
+        const generationConfig={responseMimeType:'application/json',temperature:0};
+        if(think) generationConfig.thinkingConfig={thinkingLevel:'LOW'};
+        const model=getGenerativeModel(ai,{model:m,generationConfig});
+        const r=await withTimeout(model.generateContent([prompt,{inlineData:{data,mimeType}}]),40000);
+        return JSON.parse(r.response.text().trim().replace(/^```(json)?|```$/g,''));
+      }catch(e){ lastErr=e; console.warn('AI model '+m+(think?' (think LOW)':'')+' lỗi:',e);
+        if(think&&/think/i.test(String(e?.message||e))){ thinkOk=false; continue; } // model không nhận thinkingLevel: thử lại không đặt
+        break; }
+    }
   }
   throw lastErr;
 }
 window.aiReadSlip=dataUrl=>aiJson(SLIP_PROMPT,dataUrl);
-window.aiReadInvoice=async dataUrl=>{
-  const comma=dataUrl.indexOf(','), mimeType=dataUrl.slice(5,dataUrl.indexOf(';')), data=dataUrl.slice(comma+1);
-  let lastErr;
-  for(const m of MODELS){
-    try{
-      const model=getGenerativeModel(ai,{model:m,generationConfig:{responseMimeType:'application/json',temperature:0}});
-      const r=await model.generateContent([PROMPT,{inlineData:{data,mimeType}}]);
-      const text=r.response.text().trim().replace(/^```(json)?|```$/g,'');
-      return JSON.parse(text);
-    }catch(e){ lastErr=e; console.warn('AI model '+m+' lỗi:',e); }
-  }
-  throw lastErr;
-};
+window.aiReadInvoice=dataUrl=>aiJson(PROMPT,dataUrl);
 
 </script>
 <script>
