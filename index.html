@@ -215,6 +215,7 @@
     <div><label class="lbl" for="loginEmail">Tên đăng nhập</label><input id="loginEmail" type="text" class="inp" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Tên đăng nhập hoặc email" required></div>
     <div><label class="lbl" for="loginPassword">Mật khẩu</label><input id="loginPassword" type="password" class="inp" autocomplete="current-password" required></div>
     <button class="btn-p w-full" type="submit">Đăng nhập</button>
+    <p class="text-right -mt-1"><button type="button" id="btnForgot" class="text-sm underline" style="color:var(--link)">Quên mật khẩu?</button></p>
     <p id="loginError" class="text-sm text-red-700" role="alert"></p>
     <p class="text-xs text-slate-500">Đăng nhập để sử dụng dữ liệu kế toán chung của Hộ Kinh Doanh Phúc Linh.</p>
   </form>
@@ -644,7 +645,7 @@ const toLoginEmail=v=>{ v=String(v||'').trim().toLowerCase(); return v.includes(
 const loginName=email=>{ email=String(email||''); return email.endsWith('@'+LOGIN_DOMAIN)?email.slice(0,-LOGIN_DOMAIN.length-1):email; };
 const validUsername=v=>/^[a-z0-9][a-z0-9._-]{2,29}$/.test(v);
 function checkLoginInput(v){ v=String(v||'').trim().toLowerCase(); if(!v.includes('@')&&!validUsername(v)) throw new Error('Tên đăng nhập chỉ gồm chữ không dấu, số, dấu chấm hoặc gạch, dài 3–30 ký tự.'); return toLoginEmail(v); }
-function showLoginError(msg){$('loginError').textContent=msg||'';}
+function showLoginError(msg){$('loginError').className='text-sm text-red-700';$('loginError').textContent=msg||'';}
 function setEmployeeMessage(msg,bad=false){$('empMessage').textContent=msg||'';$('empMessage').className='text-sm '+(bad?'text-red-700':'text-green-700');}
 const MODULES=[['dashboard','Tổng quan'],['inventory','Tồn kho / hàng hóa'],['invoices','Hóa đơn'],['reports','Báo cáo'],['bank','Tiền về / Quẹt thẻ'],['settings','Cài đặt']];
 const ACTIONS=['view','create','edit','delete'];
@@ -683,6 +684,18 @@ function applyUiPermissions(){
 
 async function loginWithEmail(e){e.preventDefault();const btn=$('loginForm').querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Đang đăng nhập…';showLoginError('');try{if(!fbAuth)throw new Error('Firebase chưa khởi tạo.');const em=checkLoginInput($('loginEmail').value);await fbAuth.signInWithEmailAndPassword(em,$('loginPassword').value);try{localStorage.setItem('hkd_last_login',$('loginEmail').value.trim().toLowerCase());}catch(_){}}catch(err){console.error(err);showLoginError('Đăng nhập thất bại: '+viErr(err));}finally{btn.disabled=false;btn.textContent='Đăng nhập';}}
 $('loginForm').addEventListener('submit',loginWithEmail);
+/* Quên mật khẩu: gửi thư đặt lại cho tài khoản đăng nhập bằng email thật */
+$('btnForgot').addEventListener('click',async()=>{
+  const v=$('loginEmail').value.trim().toLowerCase(), err=$('loginError');
+  if(!v){ err.className='text-sm text-red-700'; err.textContent='Gõ email của tài khoản vào ô "Tên đăng nhập" rồi bấm lại "Quên mật khẩu?".'; $('loginEmail').focus(); return; }
+  if(!v.includes('@')){ err.className='text-sm text-red-700'; err.textContent='Tài khoản đăng nhập bằng tên không có email để gửi thư. Hãy nhờ Admin đặt lại mật khẩu, hoặc gõ email nếu tài khoản có email.'; return; }
+  if(!fbAuth) return;
+  const b=$('btnForgot'); b.disabled=true;
+  try{ fbAuth.languageCode='vi'; await fbAuth.sendPasswordResetEmail(v);
+    err.className='text-sm text-green-700'; err.textContent='Đã gửi thư đặt lại mật khẩu tới '+v+' (nếu email này có tài khoản). Mở hộp thư, kiểm tra cả mục Spam/Quảng cáo, bấm vào link để đặt mật khẩu mới.'; }
+  catch(e){ console.error(e); err.className='text-sm text-red-700'; err.textContent='Không gửi được thư: '+viErr(e); }
+  finally{ b.disabled=false; }
+});
 try{const last=localStorage.getItem('hkd_last_login');if(last)$('loginEmail').value=last;}catch(_){}
 $('btnLogout').addEventListener('click',()=>fbAuth&&fbAuth.signOut());
 /* ===== Trạng thái đồng bộ: xanh = đã lưu đám mây, vàng = đang lưu, đỏ nhấp nháy = mất mạng ===== */
