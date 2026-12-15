@@ -131,15 +131,19 @@
     <div class="card">
       <div class="flex flex-wrap gap-2">
         <button type="button" class="btn-p" id="btnXml">📄 Tải lên file XML Hóa đơn điện tử</button>
+        <button type="button" class="btn-p" id="btnImgAi">📷 Chụp / chọn ảnh hóa đơn (AI đọc)</button>
+        <input type="file" id="fileImgAi" accept="image/*" multiple hidden>
         <a class="btn-s" href="https://hoadondientu.gdt.gov.vn" target="_blank" rel="noopener noreferrer">Mở trang hóa đơn điện tử Tổng cục Thuế ↗</a>
         <input type="file" id="fileXml" accept=".xml,text/xml,application/xml" multiple hidden>
       </div>
-      <p class="text-xs text-slate-500 mt-2">Chọn được nhiều file cùng lúc. Mỗi hóa đơn hiện ra để bạn kiểm tra rồi mới lưu. Không có XML thì nhập tay ở form dưới.</p>
+      <p id="aiStatus" class="text-sm text-blue-900 mt-2" aria-live="polite"></p>
+      <p class="text-xs text-slate-500 mt-2">Ảnh hóa đơn: AI tự đọc số hóa đơn, đối tác, từng dòng hàng rồi điền sẵn để bạn kiểm tra. Có file XML thì nên dùng XML vì chính xác tuyệt đối. Chọn được nhiều file cùng lúc. Mỗi hóa đơn hiện ra để bạn kiểm tra rồi mới lưu. Không có XML thì nhập tay ở form dưới.</p>
       <div id="xmlErrors" class="text-sm text-red-700 mt-2"></div>
     </div>
     <form id="iForm" class="card">
       <h2 class="h2" id="iTitle">Lập hóa đơn</h2>
       <div id="iNotice" class="card warn text-sm mb-3" hidden></div>
+      <div id="iReview" class="rounded-xl border border-blue-200 bg-blue-50/60 p-3 mb-4" hidden></div>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="col-span-2"><label class="lbl" for="iType">Phân loại *</label><select id="iType" class="inp"><option value="vao">Hóa đơn đầu vào (Nhập kho / Chi phí)</option><option value="ra">Hóa đơn đầu ra (Xuất bán)</option></select></div>
         <div class="col-span-2" id="iIndWrap"><label class="lbl" for="iInd">Ngành nghề tính thuế</label><select id="iInd" class="inp"></select></div>
@@ -262,7 +266,45 @@ const $=id=>document.getElementById(id);
 const firebaseConfig={apiKey:"AIzaSyC9l1s1l8G7HRMH-nWp72019HHMpxJojXE",authDomain:"thao-my-1208.firebaseapp.com",projectId:"thao-my-1208",storageBucket:"thao-my-1208.firebasestorage.app",messagingSenderId:"655876824136",appId:"1:655876824136:web:01a7c27fd8399834334c7d",measurementId:"G-B52ZLPCC87"};
 let fbAuth=null, fbStore=null, signedProfile=null, creatorApp=null, creatorAuth=null;
 let cloudReady=false, cloudApplying=false, cloudCache=null, cloudRevision=0, cloudMetaUnsub=null, cloudSyncQueue=Promise.resolve();
+// Ảnh chứng từ lưu riêng ở collection accountingImages (mỗi ảnh 1 tài liệu), sổ chỉ giữ mã ảnh (imgId)
+const pendingImages=new Map(), imageCache=new Map();
+async function getImage(id){
+  if(imageCache.has(id)) return imageCache.get(id);
+  if(pendingImages.has(id)) return pendingImages.get(id);
+  const snap=await fbStore.collection('accountingImages').doc(id).get();
+  if(!snap.exists) throw new Error('Không tìm thấy ảnh trên máy chủ');
+  const data=safeImg(snap.data().data);
+  if(!data) throw new Error('Ảnh bị lỗi định dạng');
+  imageCache.set(id,data); return data;
+}
+// Bản lưu trên máy chỉ để mở nhanh: bỏ ảnh để không vượt giới hạn ~5 MB của trình duyệt
+function cacheLocal(d){
+  try{ localStorage.setItem(KEY,JSON.stringify({...d,invoices:d.invoices.map(i=>i.img?{...i,img:''}:i)})); }
+  catch(e){ console.warn('Không lưu được bản tạm trên máy:',e); }
+}
 try{firebase.initializeApp(firebaseConfig);fbAuth=firebase.auth();fbStore=firebase.firestore();}catch(e){console.error('Firebase init:',e);}
+/* Đổi mọi lỗi kỹ thuật (tiếng Anh) sang câu tiếng Việt dễ hiểu */
+const VI_CHARS=/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+function viErr(err){
+  const code=String(err?.code||''), msg=String(err?.message||err||''), m=code+' '+msg;
+  if(/app ?check/i.test(m)) return 'Firebase chặn yêu cầu vì ứng dụng chưa được xác minh (App Check). Cần chỉnh phần App Check trong Firebase Console.';
+  if(/invalid-credential|wrong-password|user-not-found|invalid-email/i.test(m)) return 'Email hoặc mật khẩu không đúng.';
+  if(/email-already-in-use/i.test(m)) return 'Email này đã có tài khoản.';
+  if(/weak-password/i.test(m)) return 'Mật khẩu quá yếu, cần ít nhất 6 ký tự.';
+  if(/too-many-requests/i.test(m)) return 'Thao tác quá nhiều lần, hãy chờ vài phút rồi thử lại.';
+  if(/quota|resource[-_ ]exhausted|429|rate limit/i.test(m)) return 'Đã hết lượt dùng miễn phí trong lúc này, hãy thử lại sau ít phút hoặc ngày mai.';
+  if(/permission[-_ ]denied|insufficient permissions|\b403\b/i.test(m)) return 'Tài khoản không có quyền làm thao tác này. Kiểm tra phân quyền nhân viên hoặc Firestore Rules.';
+  if(/unauthenticated|\b401\b|requires-recent-login/i.test(m)) return 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn, hãy đăng xuất rồi đăng nhập lại.';
+  if(/deadline|timeout|timed out/i.test(m)) return 'Máy chủ phản hồi quá lâu, hãy thử lại.';
+  if(/network|failed to fetch|fetch-error|offline|unavailable|ERR_/i.test(m)) return 'Không kết nối được máy chủ. Kiểm tra Internet rồi thử lại.';
+  if(/not[-_ ]found|\b404\b/i.test(m)) return /model/i.test(m)?'Mô hình AI hiện không dùng được, hãy báo người quản trị app.':'Không tìm thấy dữ liệu trên máy chủ.';
+  if(/already[-_ ]exists/i.test(m)) return 'Dữ liệu này đã tồn tại trên máy chủ.';
+  if(/safety|blocked|recitation/i.test(m)) return 'AI từ chối xử lý ảnh này, hãy thử ảnh khác.';
+  if(/JSON|Unexpected token|Unexpected end/i.test(m)) return 'AI trả về kết quả không đọc được, hãy chụp ảnh rõ, thẳng hơn rồi thử lại.';
+  if(/QuotaExceededError|exceeded the quota/i.test(m)) return 'Bộ nhớ trình duyệt đã đầy.';
+  if(VI_CHARS.test(msg)) return msg;   // lỗi do app tự đặt, vốn đã là tiếng Việt
+  return 'Lỗi không xác định. Hãy thử lại; nếu vẫn lỗi, chụp màn hình gửi người quản trị.';
+}
 function showLoginError(msg){$('loginError').textContent=msg||'';}
 function setEmployeeMessage(msg,bad=false){$('empMessage').textContent=msg||'';$('empMessage').className='text-sm '+(bad?'text-red-700':'text-green-700');}
 const MODULES=[['dashboard','Tổng quan'],['inventory','Tồn kho / hàng hóa'],['invoices','Hóa đơn'],['reports','Báo cáo'],['settings','Cài đặt']];
@@ -298,7 +340,7 @@ function applyUiPermissions(){
   $('btnClearSample').hidden=!isAdmin();
 }
 
-async function loginWithEmail(e){e.preventDefault();const btn=$('loginForm').querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Đang đăng nhập…';showLoginError('');try{if(!fbAuth)throw new Error('Firebase chưa khởi tạo.');await fbAuth.signInWithEmailAndPassword($('loginEmail').value.trim(),$('loginPassword').value);}catch(err){console.error(err);showLoginError(err.code==='auth/invalid-credential'?'Email hoặc mật khẩu không đúng.':err.code==='auth/network-request-failed'?'Không kết nối được Firebase. Kiểm tra Internet.':'Đăng nhập thất bại: '+(err.message||err.code||'Lỗi không xác định'));}finally{btn.disabled=false;btn.textContent='Đăng nhập';}}
+async function loginWithEmail(e){e.preventDefault();const btn=$('loginForm').querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Đang đăng nhập…';showLoginError('');try{if(!fbAuth)throw new Error('Firebase chưa khởi tạo.');await fbAuth.signInWithEmailAndPassword($('loginEmail').value.trim(),$('loginPassword').value);}catch(err){console.error(err);showLoginError('Đăng nhập thất bại: '+viErr(err));}finally{btn.disabled=false;btn.textContent='Đăng nhập';}}
 $('loginForm').addEventListener('submit',loginWithEmail);
 $('btnLogout').addEventListener('click',()=>fbAuth&&fbAuth.signOut());
 function cloudStatus(text,ok=true){const el=$('cloudStatus');if(el){el.textContent=text;el.style.color=ok?'#15803d':'#b91c1c';}}
@@ -321,7 +363,7 @@ async function seedCloudFromCurrent(){
   for(let i=0;i<docs.length;i+=400){const batch=fbStore.batch();docs.slice(i,i+400).forEach(([c,id,data])=>batch.set(fbStore.collection(c).doc(id),data));await batch.commit();}
   await fbStore.collection('accountingMeta').doc('current').set({revision:1,lockUid:'',updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid,organization:'Hộ Kinh Doanh Phúc Linh'});
   cloudRevision=1;cloudCache=initial;
-  localStorage.setItem(KEY,JSON.stringify(initial));db=initial;render();resetAll();
+  cacheLocal(initial);db=cloneData(initial);render();resetAll();
   await writeAudit('Khởi tạo dữ liệu kế toán dùng chung','Tạo dữ liệu ban đầu cho Hộ Kinh Doanh Phúc Linh');
 }
 async function syncCloudData(next){
@@ -354,7 +396,18 @@ async function syncCloudData(next){
       if(!can(t.mod,action)) throw new Error('Bạn chưa được cấp quyền '+({create:'thêm',edit:'sửa',delete:'xóa'}[action])+' dữ liệu '+t.mod+'.');
       if(t.data && JSON.stringify(t.data).length>850000) throw new Error('Một chứng từ vượt giới hạn lưu trữ an toàn của Firestore. Hãy giảm dung lượng ảnh chứng từ rồi thử lại.');
     }
+    // Ảnh mới: tải lên trước để hóa đơn không bao giờ trỏ tới ảnh chưa có
+    const prevImg=new Set(prev.invoices.map(i=>i.imgId).filter(Boolean)), nextImg=new Set(snapshot.invoices.map(i=>i.imgId).filter(Boolean));
+    const newImgs=[...nextImg].filter(id=>!prevImg.has(id)), oldImgs=[...prevImg].filter(id=>!nextImg.has(id));
+    for(const id of newImgs){
+      const data=pendingImages.get(id);
+      if(!data) throw new Error('Thiếu dữ liệu ảnh chứng từ. Hãy chọn lại ảnh rồi lưu.');
+      if(data.length>900000) throw new Error('Ảnh chứng từ quá lớn. Hãy chụp lại ảnh nhỏ hơn.');
+      await fbStore.collection('accountingImages').doc(id).set({data,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:signedProfile.uid});
+    }
     for(let i=0;i<tasks.length;i+=400){const batch=fbStore.batch();tasks.slice(i,i+400).forEach(t=>{const ref=fbStore.collection(t.col).doc(t.id);if(t.remove)batch.delete(ref);else batch.set(ref,t.data);});await batch.commit();}
+    for(const id of newImgs){ imageCache.set(id,pendingImages.get(id)); pendingImages.delete(id); }
+    for(const id of oldImgs){ imageCache.delete(id); try{ await fbStore.collection('accountingImages').doc(id).delete(); }catch(e){ console.warn('Không xóa được ảnh cũ',id,e); } }
     const newRev=cloudRevision+1;
     await metaRef.update({revision:newRev,lockUid:'',lockAt:firebase.firestore.FieldValue.delete(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});
     cloudRevision=newRev;cloudCache=snapshot;cloudStatus('☁ Đã đồng bộ',true);
@@ -369,8 +422,9 @@ async function startCloudSync(){
   const metaRef=fbStore.collection('accountingMeta').doc('current');
   let meta=await metaRef.get();
   if(!meta.exists){if(!isAdmin())throw new Error('Admin cần khởi tạo dữ liệu kế toán chung trước.');await seedCloudFromCurrent();meta=await metaRef.get();}
-  cloudCache=await readCloudData();cloudRevision=meta.data().revision||1;db=cloudCache;
-  localStorage.setItem(KEY,JSON.stringify(db));render();resetAll();
+  cloudCache=await readCloudData();cloudRevision=meta.data().revision||1;db=cloneData(cloudCache);  // bản riêng, tránh sửa db làm đổi luôn bản đối chiếu
+
+  cacheLocal(db);render();resetAll();
   cloudReady=true;cloudStatus('☁ Đã đồng bộ',true);
   if(cloudMetaUnsub)cloudMetaUnsub();
   cloudMetaUnsub=metaRef.onSnapshot(async snap=>{
@@ -378,7 +432,7 @@ async function startCloudSync(){
     const rev=snap.data().revision||0;
     if(rev===cloudRevision)return;
     try{
-      cloudApplying=true;const fresh=await readCloudData();db=fresh;cloudCache=cloneData(fresh);cloudRevision=rev;localStorage.setItem(KEY,JSON.stringify(db));render();resetAll();cloudStatus('☁ Đã nhận dữ liệu mới',true);
+      cloudApplying=true;const fresh=await readCloudData();db=fresh;cloudCache=cloneData(fresh);cloudRevision=rev;cacheLocal(db);render();resetAll();cloudStatus('☁ Đã nhận dữ liệu mới',true);
     }catch(e){console.error('Cloud refresh:',e);cloudStatus('☁ Lỗi tải dữ liệu',false);}
     finally{cloudApplying=false;}
   },e=>{console.error(e);cloudStatus('☁ Mất kết nối',false);});
@@ -393,8 +447,18 @@ if(fbAuth){fbAuth.onAuthStateChanged(async user=>{
     await startCloudSync();
     $('authGate').hidden=true;document.querySelector('header').hidden=false;document.querySelector('main').hidden=false;
     if(isAdmin())loadEmployees();
-  }catch(err){console.error(err);showLoginError('Không đọc được hồ sơ tài khoản: '+(err.code||err.message));await fbAuth.signOut();}
+    migrateLegacyImages();
+  }catch(err){console.error(err);showLoginError('Không đọc được hồ sơ tài khoản: '+viErr(err));await fbAuth.signOut();}
 });}else{showLoginError('Không khởi tạo được Firebase. Hãy tải trang qua Live Server và kiểm tra mạng.');}
+/* Chuyển ảnh kiểu cũ (lưu chung trong hóa đơn) sang kho ảnh riêng, chạy 1 lần mỗi phiên */
+let migrateTried=false;
+function migrateLegacyImages(){
+  if(migrateTried||!can('invoices','edit')) return;
+  const old=db.invoices.filter(i=>i.img);
+  if(!old.length) return;
+  migrateTried=true;
+  commit(()=>{ db.invoices=db.invoices.map(i=>{ if(!i.img) return i; const id='img-'+uid(); pendingImages.set(id,i.img); return {...i,img:'',imgId:id}; }); },`Đã chuyển ${old.length} ảnh chứng từ sang kho ảnh riêng`);
+}
 async function writeAudit(action,detail,beforeState=null,afterState=null){
   if(!fbStore||!signedProfile)return;
   try{
@@ -419,12 +483,12 @@ async function loadEmployees(){const body=$('employeeRows');body.innerHTML='<tr>
 function editEmployee(uid,u){$('empUid').value=uid;$('empName').value=u.displayName||u.username||'';$('empEmail').value=u.email||'';$('empEmail').disabled=true;$('empPasswordWrap').hidden=true;$('empPassword').required=false;$('empBranches').value=(u.branchNames||[]).join(', ');$('empWarehouses').value=(u.warehouseNames||[]).join(', ');$('empActive').checked=u.active===true;renderPermissionRows(u.permissions||{});$('empFormTitle').textContent='Chỉnh sửa nhân viên';$('empSaveBtn').textContent='Lưu thay đổi';setEmployeeMessage('Đang chỉnh sửa tài khoản '+($('empEmail').value));$('employeeForm').scrollIntoView({behavior:'smooth'});}
 function resetEmployeeForm(){$('employeeForm').reset();$('empUid').value='';$('empEmail').disabled=false;$('empPasswordWrap').hidden=false;$('empPassword').required=true;$('empActive').checked=true;$('empFormTitle').textContent='Tạo tài khoản nhân viên';$('empSaveBtn').textContent='Tạo tài khoản';renderPermissionRows(defaultPermissions());setEmployeeMessage('');}
 $('empCancelBtn').addEventListener('click',resetEmployeeForm);$('btnReloadUsers').addEventListener('click',loadEmployees);
-async function toggleEmployee(uid,u){if(!isAdmin())return;const active=!u.active;if(!confirm((active?'Mở khóa':'Khóa')+' tài khoản '+(u.email||uid)+'?'))return;try{await fbStore.collection('users').doc(uid).update({active,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});await writeAudit(active?'Mở khóa tài khoản':'Khóa tài khoản',u.email||uid);await loadEmployees();}catch(e){console.error(e);toast('Không cập nhật được tài khoản: '+(e.code||e.message),true);}}
+async function toggleEmployee(uid,u){if(!isAdmin())return;const active=!u.active;if(!confirm((active?'Mở khóa':'Khóa')+' tài khoản '+(u.email||uid)+'?'))return;try{await fbStore.collection('users').doc(uid).update({active,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});await writeAudit(active?'Mở khóa tài khoản':'Khóa tài khoản',u.email||uid);await loadEmployees();}catch(e){console.error(e);toast('Không cập nhật được tài khoản: '+viErr(e),true);}}
 $('employeeForm').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin())return setEmployeeMessage('Bạn không có quyền quản trị.',true);const uid=$('empUid').value,name=$('empName').value.trim(),email=$('empEmail').value.trim().toLowerCase(),password=$('empPassword').value;const branchNames=$('empBranches').value.split(',').map(x=>x.trim()).filter(Boolean),warehouseNames=$('empWarehouses').value.split(',').map(x=>x.trim()).filter(Boolean);const permissions=readPermissions();const btn=$('empSaveBtn');btn.disabled=true;setEmployeeMessage('Đang lưu…');try{
   if(uid){await fbStore.collection('users').doc(uid).update({displayName:name,active:$('empActive').checked,branchNames,warehouseNames,permissions,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});await writeAudit('Cập nhật phân quyền nhân viên',email);setEmployeeMessage('Đã cập nhật hồ sơ và quyền.');}
   else{if(password.length<6)throw new Error('Mật khẩu khởi tạo cần ít nhất 6 ký tự.');if(!creatorApp){creatorApp=firebase.initializeApp(firebaseConfig,'employeeCreator');creatorAuth=creatorApp.auth();}const cred=await creatorAuth.createUserWithEmailAndPassword(email,password);const newUid=cred.user.uid;await fbStore.collection('users').doc(newUid).set({username:email.split('@')[0],email,displayName:name,role:'employee',active:$('empActive').checked,permissions,branchNames,warehouseNames,createdBy:signedProfile.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});await creatorAuth.signOut();await writeAudit('Tạo tài khoản nhân viên',email);setEmployeeMessage('Đã tạo tài khoản nhân viên thành công.');}
   await loadEmployees();if(uid)resetEmployeeForm();else resetEmployeeForm();
- }catch(err){console.error(err);setEmployeeMessage('Không lưu được: '+(err.code||err.message||'Lỗi không xác định'),true);if(creatorAuth){try{await creatorAuth.signOut();}catch(_){}}}finally{btn.disabled=false;}});
+ }catch(err){console.error(err);setEmployeeMessage('Không lưu được: '+viErr(err),true);if(creatorAuth){try{await creatorAuth.signOut();}catch(_){}}}finally{btn.disabled=false;}});
 renderPermissionRows(defaultPermissions());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>(Math.round(n)||0).toLocaleString('vi-VN')+' ₫';
@@ -446,7 +510,7 @@ const defaultIndustries=()=>[
   {id:'kh',name:'Hoạt động kinh doanh khác',vat:2,pit:1}
 ];
 const PRESET88={law:'Thông tư 88/2021/TT-BTC',threshold:100000000,pitMode:'all',cross:'cum',cut:0,cutFrom:2026,cutTo:2027};
-const PRESET26={law:'NĐ 68/2026/NĐ-CP, NĐ 141/2026/NĐ-CP, TT 152/2025/TT-BTC',threshold:1000000000,pitMode:'excess',cross:'cum',cut:30,cutFrom:2026,cutTo:2027};
+const PRESET26={law:'NĐ 68/2026/NĐ-CP, NĐ 141/2026/NĐ-CP, NQ 43/2026/QH16, NĐ 398/2026/NĐ-CP, TT 152/2025/TT-BTC',threshold:1000000000,pitMode:'excess',cross:'cum',cut:30,cutFrom:2026,cutTo:2027};
 const defaultSettings=()=>({name:'',mst:'',addr:'',defInd:'pp',prevOver:false,industries:defaultIndustries(),...PRESET88});
 
 function sampleData(){
@@ -494,7 +558,7 @@ function normalize(d){
     settings:{name:S(s.name),mst:S(s.mst),addr:S(s.addr),law:S(s.law)||def.law,threshold:s.threshold!=null?N(s.threshold):def.threshold,
       pitMode:s.pitMode==='excess'?'excess':'all',cross:s.cross==='q'?'q':'cum',cut:N(s.cut),cutFrom:N(s.cutFrom),cutTo:N(s.cutTo),prevOver:!!s.prevOver,industries,defInd:indId(s.defInd)},
     products:d.products.map(p=>({id:validId(p.id),code:S(p.code),name:S(p.name),unit:S(p.unit),buy:N(p.buy),sell:N(p.sell),open:N(p.open),service:!!p.service,sample:!!p.sample})),
-    invoices:d.invoices.map(i=>({id:validId(i.id),type:i.type==='ra'?'ra':'vao',no:S(i.no),serial:S(i.serial),date:S(i.date),partner:S(i.partner),mst:S(i.mst),total:N(i.total),ind:indId(i.ind),link:safeUrl(i.link),img:safeImg(i.img),post:i.post!==false,sample:!!i.sample,
+    invoices:d.invoices.map(i=>({id:validId(i.id),type:i.type==='ra'?'ra':'vao',no:S(i.no),serial:S(i.serial),date:S(i.date),partner:S(i.partner),mst:S(i.mst),total:N(i.total),ind:indId(i.ind),link:safeUrl(i.link),img:safeImg(i.img),imgId:/^[\w-]+$/.test(S(i.imgId))?S(i.imgId):'',post:i.post!==false,sample:!!i.sample,
       items:(Array.isArray(i.items)?i.items:[]).map(l=>({pid:S(l.pid),code:S(l.code),name:S(l.name),unit:S(l.unit),qty:N(l.qty),price:N(l.price),amount:N(l.amount),factor:N(l.factor)||1,kind:['km','ck'].includes(l.kind)?l.kind:'hh'}))}))
   };
   const ids=new Set(out.products.map(p=>p.id));
@@ -519,8 +583,8 @@ function load(){
 }
 function commit(mutate,okMsg){
   const before=JSON.stringify(db);let beforeObj;
-  try{beforeObj=JSON.parse(before);mutate();localStorage.setItem(KEY,JSON.stringify(db));}
-  catch(e){try{db=JSON.parse(before);}catch(_){}render();toast('Không lưu được thay đổi: '+(e.message||'Lỗi dữ liệu'),true);return false;}
+  try{beforeObj=JSON.parse(before);mutate();cacheLocal(db);}
+  catch(e){try{db=JSON.parse(before);}catch(_){}render();toast('Không lưu được thay đổi: '+viErr(e),true);return false;}
   const after=JSON.stringify(db);
   if(before!==after){
     let detail=okMsg||'Cập nhật dữ liệu';
@@ -533,8 +597,8 @@ function commit(mutate,okMsg){
       await writeAudit('Lưu thay đổi',detail,snap(beforeObj),snap(afterObj));
       if(okMsg)toast(okMsg+' · Đã lưu lên hệ thống chung');
     }).catch(async err=>{
-      console.error('Cloud save failed:',err);toast('Chưa đồng bộ lên Firebase: '+(err.message||err.code||'Lỗi kết nối')+'. Dữ liệu chưa được xác nhận trên máy chủ.',true);
-      try{const latest=await readCloudData();db=latest;cloudCache=cloneData(latest);const m=await fbStore.collection('accountingMeta').doc('current').get();cloudRevision=m.data()?.revision||cloudRevision;localStorage.setItem(KEY,JSON.stringify(db));render();resetAll();}catch(_){ }
+      console.error('Cloud save failed:',err);toast('Chưa lưu được lên máy chủ: '+viErr(err)+' Dữ liệu chưa được xác nhận trên máy chủ.',true);
+      try{const latest=await readCloudData();db=latest;cloudCache=cloneData(latest);const m=await fbStore.collection('accountingMeta').doc('current').get();cloudRevision=m.data()?.revision||cloudRevision;cacheLocal(db);render();resetAll();}catch(_){ }
     });
   }else if(okMsg)toast(okMsg);
   render();return true;
@@ -577,7 +641,9 @@ function okNegative(nextInvoices,nextProducts){
 function taxYear(y){
   const s=db.settings, T=s.threshold, inds=s.industries;
   const rateOf=id=>inds.find(x=>x.id===id)||inds[0];
-  const cutRate=(y>=s.cutFrom&&y<=s.cutTo)?Math.min(Math.max(s.cut,0),100)/100:0;
+  const CUT_CAP=10000000000;  // NQ 43/2026/QH16: chỉ giảm khi doanh thu năm không quá 10 tỷ
+  const yearRev=db.invoices.filter(i=>i.post&&i.type==='ra'&&yearOf(i.date)===y).reduce((a,i)=>a+i.total,0);
+  const cutRate=(y>=s.cutFrom&&y<=s.cutTo&&yearRev<=CUT_CAP)?Math.min(Math.max(s.cut,0),100)/100:0;
   const sales=byDate(db.invoices.filter(i=>i.post&&i.type==='ra'&&yearOf(i.date)===y));
   const rows=[1,2,3,4].map(q=>({q,rev:0,buy:0,vatBase:0,vat:0,pitBase:0,pit:0,total:0}));
   for(const i of db.invoices) if(i.post&&i.type==='vao'&&yearOf(i.date)===y) rows[quarterOf(i.date)-1].buy+=i.total;
@@ -646,7 +712,7 @@ function renderOverview(){
   const tot={}; for(const k of ['rev','buy','vatBase','vat','pitBase','pit','total']) tot[k]=tax.rows.reduce((a,r)=>a+r[k],0);
   const tr=(n,r,hl)=>`<tr style="${hl?'background:#eff6ff':''}"><td class="font-semibold">${n}</td>${['rev','buy','vatBase','vat','pitBase','pit'].map(k=>`<td class="num">${money(r[k])}</td>`).join('')}<td class="num font-bold">${money(r.total)}</td></tr>`;
   $('taxTable').innerHTML=table([['Kỳ'],['Doanh thu',1],['HĐ đầu vào',1],['DT tính GTGT',1],['Thuế GTGT',1],['DT tính TNCN',1],['Thuế TNCN',1],['Cộng',1]],tax.rows.map(r=>tr('Quý '+r.q,r,q===r.q)).join('')+tr('Cả năm',tot),'');
-  $('taxNote').textContent=`Tỷ lệ lấy theo ngành nghề của từng hóa đơn đầu ra. TNCN tính trên ${s.pitMode==='excess'?'phần doanh thu vượt ngưỡng (trừ theo thứ tự ngày)':'toàn bộ doanh thu khi đã vượt ngưỡng'}${tax.cutRate?`, đã giảm ${qnum(tax.cutRate*100)}%`:''}. Chưa gồm phương pháp tính theo thu nhập (bắt buộc khi doanh thu trên 3 tỷ từ năm 2026). Chỉ là số ước tính.`;
+  $('taxNote').textContent=`Tỷ lệ lấy theo ngành nghề của từng hóa đơn đầu ra. TNCN tính trên ${s.pitMode==='excess'?'phần doanh thu vượt ngưỡng (trừ theo thứ tự ngày)':'toàn bộ doanh thu khi đã vượt ngưỡng'}${tax.cutRate?`, đã giảm ${qnum(tax.cutRate*100)}%`:''}. Giảm 30% TNCN năm 2026–2027 chỉ áp dụng khi doanh thu năm không quá 10 tỷ (NQ 43/2026/QH16). Chưa gồm phương pháp tính theo thu nhập (doanh thu − chi phí); Quốc hội đã nâng mốc được chọn cách tính theo tỷ lệ từ 3 tỷ lên 10 tỷ, hãy hỏi cơ quan thuế thời điểm áp dụng. Chỉ là số ước tính.`;
 }
 function renderStock(){
   const y=curYear(), q=curQ(), k=norm($('pSearch').value);
@@ -678,16 +744,16 @@ function filtered(){
 }
 function renderList(){
   const list=filtered();
-  const rows=list.map(i=>`<tr><td class="font-semibold">${esc(i.no)}</td><td>${esc(i.serial)}</td><td>${dmy(i.date)}</td><td><span class="px-2 py-0.5 rounded-full text-xs font-bold" style="${i.type==='ra'?'background:#dcfce7;color:#166534':'background:#dbeafe;color:#1e40af'}">${i.type==='ra'?'Đầu ra':'Đầu vào'}</span>${i.post?'':' <span class="text-xs text-slate-500">(chỉ lưu)</span>'}</td><td>${esc(i.partner)}</td><td>${esc(i.mst)}</td><td class="num font-bold">${money(i.total)}</td><td>${i.link?`<a class="lnk" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">🔗 Mở web</a>`:''}${i.img?`<button class="lnk" data-act="vi" data-id="${i.id}">🔍 Xem ảnh</button>`:''}${!i.link&&!i.img?'<span class="text-slate-400">Chưa có</span>':''}</td><td>${can('invoices','edit')?`<button class="lnk" data-act="ei" data-id="${i.id}">Sửa</button>`:''}${can('invoices','delete')?`<button class="del" data-act="di" data-id="${i.id}">Xóa</button>`:''}</td></tr>`).join('');
+  const rows=list.map(i=>`<tr><td class="font-semibold">${esc(i.no)}</td><td>${esc(i.serial)}</td><td>${dmy(i.date)}</td><td><span class="px-2 py-0.5 rounded-full text-xs font-bold" style="${i.type==='ra'?'background:#dcfce7;color:#166534':'background:#dbeafe;color:#1e40af'}">${i.type==='ra'?'Đầu ra':'Đầu vào'}</span>${i.post?'':' <span class="text-xs text-slate-500">(chỉ lưu)</span>'}</td><td>${esc(i.partner)}</td><td>${esc(i.mst)}</td><td class="num font-bold">${money(i.total)}</td><td>${i.link?`<a class="lnk" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">🔗 Mở web</a>`:''}${i.img||i.imgId?`<button class="lnk" data-act="vi" data-id="${i.id}">🔍 Xem ảnh</button>`:''}${!i.link&&!i.img&&!i.imgId?'<span class="text-slate-400">Chưa có</span>':''}</td><td>${can('invoices','edit')?`<button class="lnk" data-act="ei" data-id="${i.id}">Sửa</button>`:''}${can('invoices','delete')?`<button class="del" data-act="di" data-id="${i.id}">Xóa</button>`:''}</td></tr>`).join('');
   $('iTable').innerHTML=table([['Số HĐ'],['Ký hiệu'],['Ngày'],['Loại'],['Đối tác'],['MST'],['Tổng tiền',1],['Chứng từ'],['Thao tác']],rows,'Không tìm thấy hóa đơn');
   const sum=t=>list.filter(i=>i.type===t&&i.post).reduce((a,i)=>a+i.total,0);
-  $('listInfo').textContent=`${list.length} hóa đơn · Đầu vào ${money(sum('vao'))} · Đầu ra ${money(sum('ra'))} · Dữ liệu dùng khoảng ${Math.round(JSON.stringify(db).length/1024)} KB (giới hạn trình duyệt thường khoảng 5 MB).`;
+  $('listInfo').textContent=`${list.length} hóa đơn · Đầu vào ${money(sum('vao'))} · Đầu ra ${money(sum('ra'))} · Dữ liệu sổ khoảng ${Math.round(JSON.stringify(db).length/1024)} KB (ảnh chứng từ lưu riêng, không tính vào đây).`;
 }
 
 /* ================= FORM HÓA ĐƠN ================= */
 let draft, queue=[], queueSize=0, imgBusy=false;
 const newLine=()=>({pid:'+',code:'',name:'',unit:'',qty:1,price:0,amount:0,factor:1,kind:'hh'});
-const blankDraft=()=>({id:'',type:'vao',no:'',serial:'',date:today(),partner:'',mst:'',items:[newLine()],total:0,totalManual:false,ind:db.settings.defInd,link:'',img:'',post:true,notice:''});
+const blankDraft=()=>({id:'',type:'vao',no:'',serial:'',date:today(),partner:'',mst:'',items:[newLine()],total:0,totalManual:false,ind:db.settings.defInd,link:'',img:'',imgId:'',imgChanged:false,post:true,notice:''});
 function matchProduct(l){
   return db.products.find(p=>l.code&&norm(p.code)===norm(l.code)) || db.products.find(p=>norm(p.name)===norm(l.name));
 }
@@ -695,8 +761,8 @@ function openDraft(d){
   draft=d;
   for(const [el,k] of [['iType','type'],['iNo','no'],['iSerial','serial'],['iDate','date'],['iPartner','partner'],['iMst','mst'],['iTotal','total'],['iLink','link']]) $(el).value=draft[k];
   $('iInd').value=draft.ind; $('iPost').checked=draft.post; $('iFile').value='';
-  const pos=queueSize?` (XML ${queueSize-queue.length}/${queueSize})`:'';
-  $('iTitle').textContent=(draft.id?'Sửa hóa đơn '+draft.no:draft.fromXml?'Kiểm tra hóa đơn từ XML':'Lập hóa đơn')+pos;
+  const pos=queueSize?` (${queueSize-queue.length}/${queueSize})`:'';
+  $('iTitle').textContent=(draft.id?'Sửa hóa đơn '+draft.no:draft.fromAi?'Kiểm tra hóa đơn AI đọc từ ảnh':draft.fromXml?'Kiểm tra hóa đơn từ XML':'Lập hóa đơn')+pos;
   $('iNotice').innerHTML=draft.notice; $('iNotice').hidden=!draft.notice;
   $('btnSkip').hidden=!draft.fromXml;
   $('iIndWrap').hidden=draft.type!=='ra';
@@ -722,12 +788,56 @@ function renderLines(){
     </div>`;
   }).join('');
   draft.items.forEach((l,n)=>{ const el=$('lines').querySelector(`select[data-line="${n}"]`); el.value=l.kind==='ck'?'':l.pid; });
+  renderReview();
+}
+/* Khung xem trước: ảnh chứng từ + tóm tắt từng dòng và tồn kho trước → sau */
+function renderReview(){
+  const box=$('iReview'); if(!draft) return;
+  const lines=draft.items.filter(l=>l.name.trim()||l.amount);
+  if(!draft.img && !lines.length){ box.hidden=true; return; }
+  box.hidden=false;
+  const type=$('iType').value, post=$('iPost').checked, sign=type==='vao'?1:-1;
+  const stock=new Map(stockReport(9999,0).map(r=>[r.p.id,r.end]));
+  const sum=lines.reduce((a,l)=>a+l.amount,0), total=N($('iTotal').value), diff=Math.round(total-sum);
+  const badge=(t,bg,fg)=>`<span class="px-2 py-0.5 rounded-full text-xs font-bold whitespace-nowrap" style="background:${bg};color:${fg}">${t}</span>`;
+  const rows=lines.map(l=>{
+    const p=db.products.find(x=>x.id===l.pid), qty=l.qty*l.factor;
+    let st, before='–', after='–';
+    if(l.kind==='ck') st=badge('Chiết khấu','#f1f5f9','#475569');
+    else if(l.pid==='+') { st=badge('Hàng mới','#fef3c7','#92400e'); if(post){ before='0'; after=qnum(sign*qty); } }
+    else if(!l.pid||!p) st=badge('Không theo dõi kho','#f1f5f9','#475569');
+    else if(p.service) st=badge('Dịch vụ '+esc(p.code),'#f1f5f9','#475569');
+    else { st=badge('Đã có · '+esc(p.code),'#dcfce7','#166534'); if(post&&!draft.id){ const b=stock.get(p.id)||0, a=b+sign*qty; before=qnum(b); after=`<b style="${a<0?'color:#b91c1c':''}">${qnum(a)}</b>`; } }
+    return `<tr><td class="!whitespace-normal">${esc(l.name)}<div class="mt-1">${st}</div></td><td class="num">${qnum(l.qty)} ${esc(l.unit)}${l.factor!==1?`<div class="text-xs text-slate-500">= ${qnum(qty)} ĐVT kho</div>`:''}</td><td class="num">${money(l.price)}</td><td class="num">${money(l.amount)}</td><td class="num whitespace-nowrap">${before} → ${after}</td></tr>`;
+  }).join('');
+  const newCount=lines.filter(l=>l.pid==='+'&&l.kind!=='ck').length;
+  box.innerHTML=`<h3 class="font-bold text-blue-950 mb-2">👀 Xem trước trước khi lưu</h3>
+  <div class="grid md:grid-cols-5 gap-3">
+    ${draft.img?`<div class="md:col-span-2"><img id="iReviewImg" src="${esc(draft.img)}" alt="Ảnh hóa đơn" class="w-full rounded-lg border bg-white cursor-zoom-in" title="Bấm để phóng to"><p class="text-xs text-slate-500 mt-1">Bấm vào ảnh để phóng to, so từng dòng với bảng bên cạnh.</p></div>`:''}
+    <div class="${draft.img?'md:col-span-3':'md:col-span-5'} space-y-2 min-w-0">
+      <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-sm bg-white rounded-lg border p-2">
+        <span class="text-slate-500">Loại</span><b>${type==='vao'?'Đầu vào (nhập kho)':'Đầu ra (xuất bán)'}</b>
+        <span class="text-slate-500">Số / Ký hiệu</span><b>${esc($('iNo').value)||'<span class="text-red-700">Chưa có</span>'} · ${esc($('iSerial').value)||'–'}</b>
+        <span class="text-slate-500">Ngày</span><b>${dmy($('iDate').value)||'<span class="text-red-700">Chưa có</span>'}</b>
+        <span class="text-slate-500">Đối tác</span><b class="break-words">${esc($('iPartner').value)||'<span class="text-red-700">Chưa có</span>'}${$('iMst').value?` (${esc($('iMst').value)})`:''}</b>
+      </div>
+      <div class="overflow-x-auto bg-white rounded-lg border"><table class="tbl"><thead><tr><th>Hàng hóa</th><th class="!text-right">SL</th><th class="!text-right">Đơn giá</th><th class="!text-right">Thành tiền</th><th class="!text-right">Tồn: trước → sau</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="!text-center text-slate-400">Chưa có dòng hàng</td></tr>'}</tbody></table></div>
+      <div class="text-sm bg-white rounded-lg border p-2 space-y-0.5">
+        <div class="flex justify-between"><span>Cộng các dòng</span><b>${money(sum)}</b></div>
+        ${diff?`<div class="flex justify-between"><span>Thuế, chiết khấu, chênh lệch</span><b>${money(diff)}</b></div>`:''}
+        <div class="flex justify-between text-base"><span>Tổng thanh toán</span><b class="text-blue-950">${money(total)}</b></div>
+      </div>
+      <p class="text-xs text-slate-600">${post?`Khi lưu: ${type==='vao'?'kho tăng':'kho giảm'} theo cột “Tồn: trước → sau”${newCount?`, thêm ${newCount} mặt hàng mới vào danh mục`:''}${draft.id?' (đang sửa hóa đơn cũ nên không tính trước tồn)':''}.`:'Đang chọn chỉ lưu trữ: không tính vào kho, doanh thu và thuế.'}</p>
+    </div>
+  </div>`;
+  const im=$('iReviewImg'); if(im) im.addEventListener('click',()=>{ $('mImg').src=draft.img; $('mImg').style.maxWidth='100%'; $('mImg').style.width=''; $('modal').hidden=false; });
 }
 function updateTotal(){
   const sum=draft.items.reduce((a,l)=>a+l.amount,0);
   if(!draft.totalManual){ draft.total=Math.round(sum); $('iTotal').value=draft.total; }
   const diff=Math.round(draft.total-sum);
   $('iTotalHint').textContent=`Cộng các dòng: ${money(sum)}`+(diff?` · Chênh lệch (thuế, chiết khấu…): ${money(diff)}`:'');
+  renderReview();
 }
 $('lines').addEventListener('input',e=>{
   const el=e.target, key=el.dataset.key; if(!key||key==='pid') return;
@@ -747,6 +857,8 @@ $('lines').addEventListener('change',e=>{
   }
 });
 $('btnAddLine').addEventListener('click',()=>{ draft.items.push(newLine()); renderLines(); });
+['iType','iNo','iSerial','iDate','iPartner','iMst','iPost'].forEach(id=>$(id).addEventListener('input',()=>renderReview()));
+$('iPost').addEventListener('change',()=>renderReview());
 $('iTotal').addEventListener('input',e=>{ draft.total=N(e.target.value); draft.totalManual=e.target.value!==''; updateTotal(); });
 $('iType').addEventListener('change',e=>{ draft.type=e.target.value; $('iIndWrap').hidden=draft.type!=='ra'; });
 $('btnNew').addEventListener('click',()=>{
@@ -754,7 +866,14 @@ $('btnNew').addEventListener('click',()=>{
   queue=[]; queueSize=0; openDraft(blankDraft());
 });
 function nextInQueue(){
-  if(queue.length){ openDraft(prepareXml(queue.shift())); $('iForm').scrollIntoView(); }
+  if(queue.length){
+    const x=queue.shift(), d=prepareXml(x);
+    if(x.aiImg){
+      d.fromAi=true; d.img=x.aiImg; d.imgChanged=true;
+      d.notice=['🤖 <b>AI đọc từ ảnh – hãy kiểm tra kỹ</b> số hóa đơn, ngày, số lượng, đơn giá và tổng tiền trước khi lưu. Ảnh đã được gắn sẵn làm chứng từ.',...x.aiNotes,d.notice].filter(Boolean).join('<br>');
+    }
+    openDraft(d); $('iForm').scrollIntoView();
+  }
   else{ queueSize=0; openDraft(blankDraft()); }
 }
 $('btnSkip').addEventListener('click',nextInQueue);
@@ -764,7 +883,9 @@ const sameInvoice=(a,b)=>a.type===b.type && norm(a.no).replace(/^0+/,'')===norm(
 $('iForm').addEventListener('submit',e=>{
   e.preventDefault();if(draft.id&&!can('invoices','edit'))return toast('Bạn chưa có quyền sửa hóa đơn.',true);if(!draft.id&&!can('invoices','create'))return toast('Bạn chưa có quyền thêm hóa đơn.',true);
   if(imgBusy) return toast('Đang nén ảnh, vui lòng bấm lại',true);
-  const inv={id:draft.id||uid(),type:$('iType').value,no:$('iNo').value.trim(),serial:$('iSerial').value.trim(),date:$('iDate').value,partner:$('iPartner').value.trim(),mst:$('iMst').value.trim(),total:N($('iTotal').value),ind:$('iInd').value,link:$('iLink').value.trim(),img:draft.img,post:$('iPost').checked,sample:false};
+  const inv={id:draft.id||uid(),type:$('iType').value,no:$('iNo').value.trim(),serial:$('iSerial').value.trim(),date:$('iDate').value,partner:$('iPartner').value.trim(),mst:$('iMst').value.trim(),total:N($('iTotal').value),ind:$('iInd').value,link:$('iLink').value.trim(),img:'',imgId:draft.imgId||'',post:$('iPost').checked,sample:false};
+  let newImg=null;
+  if(draft.imgChanged){ if(draft.img){ newImg={id:'img-'+uid(),data:draft.img}; inv.imgId=newImg.id; } else inv.imgId=''; }
   if(!inv.no||!inv.date||!inv.partner) return toast('Vui lòng nhập đủ số, ngày và tên đối tác',true);
   if(inv.link&&!safeUrl(inv.link)) return toast('Link phải bắt đầu bằng http:// hoặc https://',true);
   if(db.invoices.some(x=>x.id!==inv.id&&sameInvoice(x,inv))) return toast('Hóa đơn này đã có trong sổ',true);
@@ -792,13 +913,21 @@ $('iForm').addEventListener('submit',e=>{
   const nextProducts=[...db.products,...added], nextInvoices=db.invoices.some(x=>x.id===inv.id)?db.invoices.map(x=>x.id===inv.id?inv:x):[...db.invoices,inv];
   if(!okNegative(nextInvoices,nextProducts)) return;
   const fromXml=draft.fromXml;
+  if(newImg) pendingImages.set(newImg.id,newImg.data);
   if(!commit(()=>{db.products=nextProducts; db.invoices=nextInvoices;},`Đã lưu. Kho, doanh thu và thuế đã cập nhật${added.length?` (thêm ${added.length} mặt hàng mới)`:''}.`)) return;
   $('fYear').value=String(yearOf(inv.date)); renderOverview(); renderStock();
   if(fromXml) nextInQueue(); else openDraft(blankDraft());
 });
 
 /* ----- Ảnh ----- */
-function showPreview(){ $('iPreviewWrap').hidden=!draft.img; if(draft.img) $('iPreview').src=draft.img; }
+function showPreview(){
+  $('iPreviewWrap').hidden=!draft.img; if(draft.img) $('iPreview').src=draft.img;
+  renderReview();
+  if(!draft.img && draft.imgId && !draft.imgChanged){
+    const target=draft, id=draft.imgId;
+    getImage(id).then(d=>{ if(draft===target && draft.imgId===id && !draft.imgChanged){ draft.img=d; showPreview(); } }).catch(e=>console.warn('Không tải được ảnh xem trước:',e));
+  }
+}
 function compress(file){
   return new Promise((ok,fail)=>{
     const url=URL.createObjectURL(file), img=new Image();
@@ -811,11 +940,11 @@ function compress(file){
 $('iFile').addEventListener('change',async e=>{
   const f=e.target.files[0]; if(!f) return;
   const target=draft; imgBusy=true;
-  try{ target.img=await compress(f); if(target===draft) showPreview(); }
+  try{ target.img=await compress(f); target.imgChanged=true; if(target===draft) showPreview(); }
   catch(_){ toast('Không đọc được ảnh. Hãy dùng JPG hoặc PNG.',true); e.target.value=''; }
   imgBusy=false;
 });
-$('iRemoveImg').addEventListener('click',()=>{ draft.img=''; $('iFile').value=''; showPreview(); });
+$('iRemoveImg').addEventListener('click',()=>{ draft.img=''; draft.imgChanged=true; $('iFile').value=''; showPreview(); });
 
 /* ================= ĐỌC XML HÓA ĐƠN ĐIỆN TỬ ================= */
 const kid=(el,...names)=>{ if(!el) return null; for(const n of names){ const c=[...el.children].find(c=>c.localName===n); if(c) return c; } return null; };
@@ -887,12 +1016,76 @@ $('fileXml').addEventListener('change',async e=>{
   const found=[], errors=[];
   for(const f of files){
     try{ if(f.size>5e6) throw new Error('File quá lớn'); found.push(...parseXml(await readText(f))); }
-    catch(err){ errors.push(`❌ ${esc(f.name)}: ${esc(err.message)}`); }
+    catch(err){ errors.push(`❌ ${esc(f.name)}: ${esc(viErr(err))}`); }
   }
   $('xmlErrors').innerHTML=errors.join('<br>');
   if(!found.length) return toast('Không đọc được hóa đơn nào',true);
   queue=found.sort((a,b)=>a.date.localeCompare(b.date)); queueSize=found.length;
   nextInQueue();
+});
+
+/* ================= ĐỌC ẢNH HÓA ĐƠN BẰNG AI ================= */
+function shrink(file,max,q){
+  return new Promise((ok,fail)=>{
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{ const k=Math.min(1,max/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+      const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg',q)); };
+    img.onerror=()=>{URL.revokeObjectURL(url); fail(new Error('Không đọc được ảnh, hãy dùng JPG hoặc PNG'));};
+    img.src=url;
+  });
+}
+function aiNum(v){
+  if(typeof v==='number') return Number.isFinite(v)?v:null;
+  const t=String(v??'').replace(/[\s₫đ]/gi,''); if(!t) return null;
+  const n=Number(/,\d{1,2}$/.test(t)?t.replace(/\./g,'').replace(',','.'):t.replace(/[.,](?=\d{3}(\D|$))/g,''));
+  return Number.isFinite(n)?n:null;
+}
+/* Chuyển kết quả AI sang cùng dạng với hóa đơn đọc từ XML */
+function fromAi(o){
+  if(!o||typeof o!=='object') throw new Error('AI trả về dữ liệu không hợp lệ');
+  if(o.isInvoice===false) throw new Error('Ảnh không giống hóa đơn');
+  const notes=[];
+  let date=S(o.date).trim().slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ date=today(); notes.push('⚠️ Không đọc được ngày lập, đang tạm để ngày hôm nay.'); }
+  const items=(Array.isArray(o.items)?o.items:[]).map(l=>{
+    let qty=aiNum(l.qty), price=aiNum(l.price), amount=aiNum(l.amount);
+    const kind=['km','ck'].includes(l.kind)?l.kind:'hh';
+    if(amount===null) amount=(qty||0)*(price||0);
+    if(qty===null) qty=1;
+    if(price===null) price=qty?amount/qty:amount;
+    if(kind==='ck') amount=-Math.abs(amount); if(kind==='km') amount=0;
+    return {code:S(l.code).trim(),name:S(l.name).trim(),unit:S(l.unit).trim(),qty,price:Math.round(price*100)/100,amount:Math.round(amount),factor:1,kind,pid:''};
+  }).filter(l=>l.name||l.amount);
+  const sum=items.reduce((a,l)=>a+l.amount,0);
+  let total=aiNum(o.total); if(total===null){ total=sum; notes.push('⚠️ Không đọc được tổng tiền thanh toán, đang lấy tổng các dòng.'); }
+  const form=S(o.form).trim(), serial=S(o.serial).trim();
+  if(!S(o.no).trim()) notes.push('⚠️ Không đọc được số hóa đơn, hãy nhập tay.');
+  return {no:S(o.no).trim(),date,serial:(form&&!serial.startsWith(form)?form:'')+serial,seller:{name:S(o.seller?.name).trim(),mst:S(o.seller?.mst).replace(/\s/g,'')},buyer:{name:S(o.buyer?.name).trim(),mst:S(o.buyer?.mst).replace(/\s/g,'')},items,total:Math.round(total),currency:'',related:'',aiNotes:notes};
+}
+$('btnImgAi').addEventListener('click',()=>{
+  if(!can('invoices','create')) return toast('Bạn chưa có quyền thêm hóa đơn.',true);
+  if(typeof window.aiReadInvoice!=='function') return toast('Chưa tải được bộ đọc AI. Kiểm tra mạng rồi tải lại trang.',true);
+  $('fileImgAi').click();
+});
+$('fileImgAi').addEventListener('change',async e=>{
+  const files=[...e.target.files]; e.target.value=''; if(!files.length) return;
+  const found=[], errors=[], st=$('aiStatus'), btn=$('btnImgAi');
+  btn.disabled=true;
+  for(const [n,f] of files.entries()){
+    st.textContent=`🤖 AI đang đọc ảnh ${n+1}/${files.length}: ${f.name}… (khoảng 5–15 giây)`;
+    try{
+      const [forAi,forStore]=await Promise.all([shrink(f,2000,0.85),shrink(f,1200,0.65)]);
+      const x=fromAi(await window.aiReadInvoice(forAi));
+      x.aiImg=forStore; found.push(x);
+    }catch(err){ console.error(err); errors.push(`❌ ${esc(f.name)}: ${esc(viErr(err))}`); }
+  }
+  btn.disabled=false; st.textContent=found.length?`✅ Đã đọc ${found.length} ảnh. Kiểm tra từng hóa đơn bên dưới rồi bấm Lưu.`:'';
+  $('xmlErrors').innerHTML=errors.join('<br>');
+  if(!found.length) return toast('Không đọc được hóa đơn nào từ ảnh',true);
+  if(queue.length && !confirm(`Đang có ${queue.length} hóa đơn chờ kiểm tra. Thêm ${found.length} hóa đơn từ ảnh vào cuối hàng chờ?`)) return;
+  const wasEmpty=!queue.length && !draft.fromXml;
+  queue.push(...found); queueSize=(wasEmpty?0:queueSize)+found.length;
+  if(wasEmpty) nextInQueue(); else openDraft(draft);
 });
 
 /* ================= NHẬP DANH MỤC HÀNG HÓA EXCEL ================= */
@@ -949,7 +1142,7 @@ $('fileProductsExcel').addEventListener('change',async e=>{
     if(commit(()=>db.products=next,`Đã nhập/cập nhật ${parsed.length} mặt hàng từ Excel`)){
       status.className='text-sm mb-3 text-green-700';status.textContent=`Đã gửi ${parsed.length} mặt hàng lên hệ thống. Chờ trạng thái đồng bộ xác nhận.`;
     }
-  }catch(err){status.className='text-sm mb-3 text-red-700';status.textContent='Không nhập được: '+(err.message||err);}
+  }catch(err){status.className='text-sm mb-3 text-red-700';status.textContent='Không nhập được: '+viErr(err);}
 });
 
 /* ================= HÀNG HÓA ================= */
@@ -1026,7 +1219,8 @@ document.addEventListener('click',e=>{
     if(queue.length||draft.fromXml){ if(!confirm('Đang kiểm tra hóa đơn XML. Hủy hàng chờ để sửa hóa đơn này?')) return; queue=[]; queueSize=0; }
     const i=db.invoices.find(x=>x.id===id);
     showTab('nhap');
-    openDraft({...i,items:i.items.length?i.items.map(l=>({...l})):[newLine()],totalManual:true,notice:''});
+    // Ảnh kiểu cũ (nằm trong hóa đơn) sẽ được chuyển sang kho ảnh riêng khi lưu
+    openDraft({...i,items:i.items.length?i.items.map(l=>({...l})):[newLine()],totalManual:true,notice:'',imgChanged:!!i.img});
   }
   if(act==='di'){
     if(!can('invoices','delete'))return toast('Bạn chưa có quyền xóa hóa đơn.',true);
@@ -1035,7 +1229,12 @@ document.addEventListener('click',e=>{
       if(commit(()=>db.invoices=next,'Đã xóa hóa đơn') && draft.id===id) openDraft(blankDraft());
     }
   }
-  if(act==='vi'){ $('mImg').src=db.invoices.find(x=>x.id===id).img; $('mImg').style.maxWidth='100%'; $('mImg').style.width=''; $('modal').hidden=false; }
+  if(act==='vi'){
+    const inv=db.invoices.find(x=>x.id===id); if(!inv) return;
+    const show=src=>{ $('mImg').src=src; $('mImg').style.maxWidth='100%'; $('mImg').style.width=''; $('modal').hidden=false; };
+    if(inv.img) show(inv.img);
+    else if(inv.imgId){ toast('Đang tải ảnh…'); getImage(inv.imgId).then(show).catch(e=>toast('Không tải được ảnh: '+viErr(e),true)); }
+  }
 });
 function zoom(){ const m=$('mImg'), z=m.style.maxWidth==='none'; m.style.maxWidth=z?'100%':'none'; m.style.width=z?'':'200%'; }
 $('mZoom').addEventListener('click',zoom); $('mImg').addEventListener('click',zoom);
@@ -1069,7 +1268,7 @@ $('fileRestore').addEventListener('change',async e=>{
     const data=normalize(JSON.parse((await f.text()).replace(/^﻿/,'')));
     if(!confirm(`Thay toàn bộ sổ hiện tại bằng file này?\n${data.products.length} mặt hàng, ${data.invoices.length} hóa đơn.`)) return;
     if(commit(()=>db=data,'Đã khôi phục dữ liệu')) resetAll();
-  }catch(err){ toast('File không hợp lệ: '+err.message,true); }
+  }catch(err){ toast('File không hợp lệ: '+viErr(err),true); }
 });
 $('btnClearSample').addEventListener('click',()=>{
   if(!confirm('Xóa dữ liệu mẫu? Dữ liệu bạn tự nhập và cài đặt thuế được giữ lại.')) return;
@@ -1083,7 +1282,7 @@ $('btnClearSample').addEventListener('click',()=>{
 /* ================= KHỞI ĐỘNG ================= */
 function showTab(name){
   const keyMap={tong:'dashboard',kho:'inventory',nhap:'invoices',luu:'invoices',cai:'settings'};
-  if(!can(keyMap[name]||'settings','view')){toast('Tài khoản chưa được cấp quyền xem mục này.',true);return;}
+  if(!can(keyMap[name]||'settings','view')){if(signedProfile)toast('Tài khoản chưa được cấp quyền xem mục này.',true);return;}
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name));
   for(const n of ['tong','kho','nhap','luu','cai']) $('tab-'+n).hidden=n!==name;
   $('periodBar').hidden=!['tong','kho'].includes(name);
@@ -1094,11 +1293,48 @@ $('tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b) 
 $('pSearch').addEventListener('input',renderStock);
 ['pSortBy','pSortOrder'].forEach(id=>$(id).addEventListener('change',renderStock));
 ['qText','qType','qPeriod','qYear'].forEach(i=>$(i).addEventListener('input',renderList));
-window.addEventListener('storage',e=>{ if(e.key===KEY&&e.newValue){ try{ db=normalize(JSON.parse(e.newValue)); render(); loadSettingsForm(); }catch(_){} } });
 
 $('qPeriod').innerHTML='<option value="">Mọi tháng/quý</option>'+[1,2,3,4].map(n=>`<option value="q${n}">Quý ${n}</option>`).join('')+Array.from({length:12},(_,i)=>`<option value="m${i+1}">Tháng ${i+1}</option>`).join('');
 db=load();
 render(); resetAll(); showTab('tong');
+</script>
+<script type="module">
+// Đọc ảnh hóa đơn bằng Gemini qua Firebase AI Logic (Gemini Developer API)
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import { getAI, getGenerativeModel, GoogleAIBackend } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-ai.js';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js';
+const aiApp=initializeApp(firebaseConfig,'ai-reader');
+// App Check (Fraud Defense / reCAPTCHA Enterprise): Firebase bắt buộc để dùng AI Logic. Site key là khóa công khai.
+initializeAppCheck(aiApp,{provider:new ReCaptchaEnterpriseProvider('6Lfj9EcuAAAAACehh4_nQzbMzs_DKJDo6KaNyAfC'),isTokenAutoRefreshEnabled:true});
+const ai=getAI(aiApp,{backend:new GoogleAIBackend()});
+const MODELS=['gemini-3.6-flash','gemini-3.5-flash-lite'];
+const PROMPT=`Bạn là kế toán Việt Nam. Đọc ảnh hóa đơn (hóa đơn GTGT, hóa đơn bán hàng, phiếu xuất/bán lẻ) và trả về DUY NHẤT một đối tượng JSON theo đúng mẫu:
+{"isInvoice":true,"form":"mẫu số, ví dụ 1","serial":"ký hiệu, ví dụ C26TTH","no":"số hóa đơn","date":"YYYY-MM-DD",
+"seller":{"name":"","mst":""},"buyer":{"name":"","mst":""},
+"items":[{"code":"","name":"tên hàng","unit":"đơn vị tính","qty":0,"price":0,"amount":0,"vatRate":0,"kind":"hh"}],
+"total":0}
+Quy tắc:
+- Số tiền, số lượng, đơn giá là SỐ JSON thuần, không dấu chấm/phẩy phân cách nghìn (25.900 -> 25900; 1.927.412 -> 1927412). Số lẻ dùng dấu chấm.
+- amount = thành tiền chưa thuế của dòng. total = TỔNG TIỀN THANH TOÁN cuối cùng (đã gồm thuế).
+- vatRate là phần trăm thuế suất của dòng (8% -> 8), không rõ thì 0.
+- kind: "hh" hàng hóa/dịch vụ bình thường, "km" hàng khuyến mại, "ck" dòng chiết khấu thương mại.
+- Bỏ qua dòng ghi chú, dòng cộng tổng. Giữ nguyên tên hàng tiếng Việt có dấu như trên ảnh.
+- mst chỉ gồm chữ số (và dấu - nếu có). Ngày "30 tháng 11 năm 2026" -> "2026-11-30".
+- Trường nào không đọc được thì để chuỗi rỗng hoặc null, TUYỆT ĐỐI không đoán.
+- Nếu ảnh không phải hóa đơn/chứng từ mua bán thì trả {"isInvoice":false}.`;
+window.aiReadInvoice=async dataUrl=>{
+  const comma=dataUrl.indexOf(','), mimeType=dataUrl.slice(5,dataUrl.indexOf(';')), data=dataUrl.slice(comma+1);
+  let lastErr;
+  for(const m of MODELS){
+    try{
+      const model=getGenerativeModel(ai,{model:m,generationConfig:{responseMimeType:'application/json',temperature:0}});
+      const r=await model.generateContent([PROMPT,{inlineData:{data,mimeType}}]);
+      const text=r.response.text().trim().replace(/^```(json)?|```$/g,'');
+      return JSON.parse(text);
+    }catch(e){ lastErr=e; console.warn('AI model '+m+' lỗi:',e); }
+  }
+  throw lastErr;
+};
 </script>
 </body>
 </html>
