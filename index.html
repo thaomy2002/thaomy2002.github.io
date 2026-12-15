@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1d42">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>Kế toán Hộ Kinh Doanh</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -11,25 +13,26 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style type="text/tailwindcss">
-  .card{@apply bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5; box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.05);}
-  .lbl{@apply block text-xs font-semibold text-slate-600 mb-1;}
-  .inp{@apply w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-800;}
-  .btn{@apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition;}
-  .btn-p{@apply btn bg-blue-900 text-white hover:bg-blue-950 shadow-sm disabled:opacity-60;}
-  .btn-s{@apply btn bg-white text-blue-950 border border-slate-300 hover:bg-blue-50;}
-  .h2{@apply text-base font-bold text-blue-950 mb-3;}
+  .card{@apply bg-white rounded-2xl p-4 sm:p-6; border:1px solid #edf1f6; box-shadow:0 1px 2px rgba(15,23,42,.03);}
+  .lbl{@apply block text-[13px] font-medium text-slate-500 mb-1;}
+  .inp{@apply w-full min-w-0 rounded-xl border border-slate-200 px-3 py-2 text-base sm:text-sm bg-white focus:outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100;}
+  .btn{@apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200;}
+  .btn-p{@apply btn bg-blue-900 text-white hover:bg-blue-800 disabled:opacity-60;}
+  .btn-s{@apply btn bg-white text-slate-700 border border-slate-200 hover:border-blue-300 hover:text-blue-900;}
+  .h2{@apply text-[17px] font-bold text-slate-900 mb-3;}
   .tbl{@apply w-full text-sm;}
-  .tbl th{@apply bg-slate-50 text-slate-500 text-left text-xs font-semibold uppercase tracking-wide px-3 py-2.5 whitespace-nowrap border-b border-slate-200;}
-  .tbl tbody tr:hover td{@apply bg-blue-50/50;}
-  .tbl td{@apply px-3 py-2.5 border-b border-slate-100 whitespace-nowrap;}
-  .badge{@apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap;}
-  .tblwrap{@apply overflow-x-auto rounded-xl border border-slate-200;}
-  .kpi{@apply bg-white rounded-2xl border border-slate-200/80 p-4 flex flex-col gap-1 min-w-0; box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.05);}
-  .mcard{@apply rounded-xl border border-slate-200 bg-white p-3;}
+  .tbl th{@apply bg-white text-slate-500 text-left text-[13px] font-medium px-3 py-3 whitespace-nowrap border-b border-slate-200;}
+  .tbl tbody tr:hover td{@apply bg-slate-50;}
+  .tbl td{@apply px-3 py-3 border-b border-slate-100 whitespace-nowrap;}
+  .tbl tbody tr:last-child td{@apply border-b-0;}
+  .badge{@apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap;}
+  .tblwrap{@apply overflow-x-auto rounded-xl; border:1px solid #edf1f6;}
+  .kpi{@apply bg-white rounded-2xl p-4 sm:p-5 flex flex-col gap-1 min-w-0; border:1px solid #edf1f6;}
+  .mcard{@apply rounded-2xl bg-white p-3.5; border:1px solid #edf1f6;}
   .ci{@apply w-full min-w-0 rounded-md border border-transparent bg-transparent px-1.5 py-1 text-sm hover:border-slate-300 focus:border-blue-700 focus:bg-white focus:outline-none disabled:text-slate-700;}
   .bsub{@apply text-slate-500 hover:text-blue-900;}
   .hseg{@apply bg-white text-slate-600 hover:bg-slate-50;}
-  .hseg[aria-pressed="true"]{@apply bg-blue-800 text-white hover:bg-blue-800;}
+  .hseg[aria-pressed="true"]{@apply bg-blue-900 text-white hover:bg-blue-900;}
   #hTable thead th{position:sticky;top:0;z-index:1}
   .bsub[aria-selected="true"]{@apply bg-blue-950 text-white;}
   #bTable td,#bBills td,#bLots td{@apply px-1.5 py-1;}
@@ -39,18 +42,22 @@
 </style>
 <style>
   [hidden]{display:none!important}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-  .navy{background:#0b1d42}
-  .tab{color:#cbd5e1;transition:background .15s,color .15s}
-  .tab:hover{color:#fff}
-  .tab[aria-selected="true"]{background:#fff;color:#0b1d42}
+  body{font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased}
+  .tabular-nums,.num{font-variant-numeric:tabular-nums}
+  .appbar{background:#fff;border-bottom:1px solid #e9eef5}
+  .appnav{background:#fff}
+  .tab{color:#475569;transition:background .15s,color .15s}
+  .tab:hover{background:#f1f5f9;color:#1e3a8a}
+  .tab[aria-selected="true"]{background:#1e3a8a;color:#fff}
+  .tab:focus-visible{outline:3px solid #bfdbfe;outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
   .b-in{background:#dbeafe;color:#1e40af}.b-out{background:#dcfce7;color:#166534}.b-cancel{background:#fee2e2;color:#b91c1c}.b-new{background:#fef3c7;color:#92400e}.b-muted{background:#f1f5f9;color:#475569}
   .tbl td.num,.tbl th.num{text-align:right}
   .warn{background:#fffbeb;border-color:#fcd34d;color:#78350f}
-  @media(max-width:767px){#tabs{border-radius:18px 18px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(11,29,66,.25)}#tabs .tab{min-height:54px;line-height:1.25;padding:7px 2px;border-radius:12px}#tabs .tab br{display:block}main{padding-bottom:5.5rem}.tbl th,.tbl td{padding:8px 9px}}
+  @media(max-width:767px){#tabs{border-radius:20px 20px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(15,23,42,.08);border-top:1px solid #e9eef5}#tabs .tab{min-height:54px;line-height:1.25;padding:7px 2px;border-radius:14px}#tabs .tab br{display:block}main{padding-bottom:5.5rem}.tbl th,.tbl td{padding:8px 9px}}
 </style>
 </head>
-<body class="text-slate-800 pb-24 md:pb-8" style="background:#F8FAFC">
+<body class="text-slate-800 pb-24 md:pb-10" style="background:#F8FAFC">
 <div id="authGate" class="fixed inset-0 z-[100] bg-slate-100 flex items-center justify-center p-4">
   <form id="loginForm" class="card w-full max-w-sm space-y-3">
     <h1 class="text-xl font-bold text-blue-950">Đăng nhập – Kế toán Phúc Linh</h1>
@@ -63,25 +70,25 @@
   </form>
 </div>
 
-<header class="navy text-white">
+<header class="appbar">
   <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap gap-2 sm:gap-3 items-center justify-between">
-    <div><h1 class="text-lg font-bold">📘 Kế toán Hộ Kinh Doanh</h1><p id="shopName" class="text-xs text-blue-200"></p></div>
+    <div><h1 class="text-lg font-bold text-blue-950">Kế toán Hộ Kinh Doanh</h1><p id="shopName" class="text-[13px] text-slate-500"></p></div>
     <div class="flex flex-wrap gap-2 items-center">
-      <span id="currentUser" class="text-xs text-blue-100"></span><span id="cloudStatus" class="ml-2 text-xs font-semibold" aria-live="polite">☁ Đang kết nối…</span>
+      <span id="currentUser" class="text-[13px] text-slate-500"></span><span id="cloudStatus" class="ml-2 text-xs font-semibold" aria-live="polite">☁ Đang kết nối…</span>
       <button class="btn-s !px-3 !py-1.5 sm:!px-4 sm:!py-2" id="btnBackup" title="Sao lưu dữ liệu (JSON)">⬇<span class="hidden sm:inline">&nbsp;Sao lưu</span></button>
       <button class="btn-s !px-3 !py-1.5 sm:!px-4 sm:!py-2" id="btnRestore" title="Khôi phục dữ liệu từ file JSON">⬆<span class="hidden sm:inline">&nbsp;Khôi phục</span></button>
       <button class="btn-s !px-3 !py-1.5 sm:!px-4 sm:!py-2" id="btnLogout" type="button">Đăng xuất</button>
       <input type="file" id="fileRestore" accept=".json,application/json" hidden>
     </div>
   </div>
-  <nav id="tabs" aria-label="Điều hướng chính" class="navy fixed bottom-0 inset-x-0 z-30 grid grid-cols-7 gap-1 p-1 md:static md:max-w-6xl md:mx-auto md:px-4 md:pt-1 md:pb-0">
-    <button class="tab rounded-lg md:rounded-b-none md:rounded-t-xl py-2 text-[11px] md:text-sm font-semibold" data-tab="tong">📊<br class="md:hidden"> Tổng quan</button>
-    <button class="tab rounded-lg md:rounded-b-none md:rounded-t-xl py-2 text-[11px] md:text-sm font-semibold" data-tab="kho">📦<br class="md:hidden"> Tồn kho</button>
-    <button class="tab rounded-lg md:rounded-b-none md:rounded-t-xl py-2 text-[11px] md:text-sm font-semibold" data-tab="nhap">🧾<br class="md:hidden"> Nhập HĐ</button>
-    <button class="tab rounded-lg md:rounded-b-none md:rounded-t-xl py-2 text-[11px] md:text-sm font-semibold" data-tab="vao">📑<br class="md:hidden"> HĐ vào/ra</button>
-    <button class="tab rounded-lg md:rounded-b-none md:rounded-t-xl py-2 text-[11px] md:text-sm font-semibold" data-tab="tien">💳<br class="md:hidden"> Tiền về</button>
-    <button class="tab rounded-lg md:rounded-b-none md:rounded-t-xl py-2 text-[11px] md:text-sm font-semibold" data-tab="luu">🗂<br class="md:hidden"> Tra cứu</button>
-    <button class="tab rounded-lg md:rounded-b-none md:rounded-t-xl py-2 text-[11px] md:text-sm font-semibold" data-tab="cai">⚙️<br class="md:hidden"> Cài đặt</button>
+  <nav id="tabs" aria-label="Điều hướng chính" class="appnav fixed bottom-0 inset-x-0 z-30 grid grid-cols-7 gap-1 p-1 md:static md:max-w-6xl md:mx-auto md:px-4 md:pb-3 md:pt-0">
+    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="tong">📊<br class="md:hidden"> Tổng quan</button>
+    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="kho">📦<br class="md:hidden"> Tồn kho</button>
+    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="nhap">🧾<br class="md:hidden"> Nhập HĐ</button>
+    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="vao">📑<br class="md:hidden"> HĐ vào/ra</button>
+    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="tien">💳<br class="md:hidden"> Tiền về</button>
+    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="luu">🗂<br class="md:hidden"> Tra cứu</button>
+    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="cai">⚙️<br class="md:hidden"> Cài đặt</button>
   </nav>
 </header>
 
@@ -147,6 +154,18 @@
 
   <!-- 3. NHẬP HÓA ĐƠN -->
   <section id="tab-nhap" class="space-y-4" hidden>
+    <div class="card" id="qcCard">
+      <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+        <div><h2 class="h2 mb-1">🛒 Kiểm kho trước khi xuất hóa đơn</h2><p class="text-[13px] text-slate-500">Gõ tên hoặc mã hàng, chọn hàng rồi nhập số lượng khách mua để xem kho còn đủ không.</p></div>
+        <button type="button" class="btn-s !py-1.5" id="qcClear" hidden>Xóa giỏ</button>
+      </div>
+      <div class="relative">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+        <input id="qcSearch" type="search" class="inp !pl-9 !py-2.5" placeholder="Ví dụ: nhua so, thac xong, HNS…" autocomplete="off" aria-label="Tìm hàng trong kho">
+        <div id="qcSug" class="absolute z-20 left-0 right-0 mt-1 bg-white rounded-xl shadow-lg overflow-hidden" style="border:1px solid #e2e8f0" hidden></div>
+      </div>
+      <div id="qcCart" class="mt-3"></div>
+    </div>
     <div class="card">
       <div class="flex flex-wrap gap-2">
         <button type="button" class="btn-p" id="btnXml">📄 Tải lên file XML Hóa đơn điện tử</button>
@@ -787,7 +806,7 @@ function render(){
   const s=db.settings;
   $('shopName').textContent=s.name||'Chưa đặt tên hộ kinh doanh';
   $('sampleBar').hidden=![...db.products,...db.invoices].some(x=>x.sample);
-  renderOverview(); renderStock(); renderList();
+  renderOverview(); renderStock(); renderList(); if(typeof renderQc==='function') renderQc();
   const opts=s.industries.map(x=>`<option value="${x.id}">${esc(x.name)} (GTGT ${qnum(x.vat)}% + TNCN ${qnum(x.pit)}%)</option>`).join('');
   const keep=$('iInd').value; $('iInd').innerHTML=opts; $('iInd').value=s.industries.some(x=>x.id===keep)?keep:s.defInd;
   renderLines();
@@ -1938,6 +1957,83 @@ $('bVinFile').addEventListener('change',async e=>{
     if(!vin) throw new Error('Không nhận ra file. Hãy dùng nút “Xuất Excel” trong danh sách hóa đơn VIN-HOADON (có cột Số hóa đơn, Ngày lập, Tổng cộng tiền thanh toán).');
     const okv=vin.filter(v=>!v.bad); vinProposals=proposeInvoices(bl,okv); showVinReview(okv.length);
   }catch(err){ console.error(err); toast('Không đọc được file VIN-HOADON: '+viErr(err),true); }
+});
+
+/* ================= KIỂM KHO TRƯỚC KHI XUẤT HĐ ================= */
+let qcCart=[], qcHi=0;
+try{ qcCart=JSON.parse(localStorage.getItem('hkd_qc_cart')||'[]').filter(x=>x&&x.pid); }catch(_){ qcCart=[]; }
+const qcSave=()=>{ try{ localStorage.setItem('hkd_qc_cart',JSON.stringify(qcCart)); }catch(_){} };
+const qcFold=v=>norm(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+function qcStock(){ return new Map(stockReport(9999,0).map(r=>[r.p.id,r.end])); }
+function qcSuggest(){
+  const q=qcFold($('qcSearch').value), box=$('qcSug');
+  if(!q){ box.hidden=true; return; }
+  const st=qcStock(), words=q.split(' ').filter(Boolean);
+  const list=db.products.filter(p=>!p.service&&words.every(w=>qcFold(p.code+' '+p.name).includes(w))).slice(0,8);
+  qcHi=Math.min(qcHi,Math.max(list.length-1,0));
+  box.innerHTML=list.length?list.map((p,n)=>{ const e=st.get(p.id)||0, inCart=qcCart.find(x=>x.pid===p.id);
+    return `<button type="button" class="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-slate-50 ${n===qcHi?'bg-blue-50':''}" data-qcadd="${p.id}"><span class="min-w-0"><span class="font-medium block truncate">${esc(p.name)}</span><span class="text-xs text-slate-500">${esc(p.code)} · ${money(p.sell)} / ${esc(p.unit)}${inCart?' · đã có trong giỏ':''}</span></span><span class="shrink-0 text-right"><span class="block text-base font-bold tabular-nums ${e<=0?'text-red-700':e<LOW?'text-amber-700':'text-green-700'}">${qnum(e)}</span><span class="text-[11px] text-slate-500">còn trong kho</span></span></button>`; }).join(''):'<p class="px-3 py-3 text-sm text-slate-500">Không tìm thấy hàng nào khớp. Kiểm tra lại tên hoặc thêm hàng ở tab Tồn kho.</p>';
+  box.hidden=false;
+}
+function qcAdd(pid){
+  const p=db.products.find(x=>x.id===pid); if(!p) return;
+  let it=qcCart.find(x=>x.pid===pid); if(!it){ it={pid,qty:1,price:p.sell}; qcCart.push(it); } else it.qty+=1;
+  $('qcSearch').value=''; $('qcSug').hidden=true; qcSave(); renderQc();
+  setTimeout(()=>{ const el=$('qcCart').querySelector(`[data-qcq="${pid}"]`); if(el){ el.focus(); el.select(); } },0);
+}
+function renderQc(){
+  if(!$('qcCart')) return;
+  const st=qcStock(); qcCart=qcCart.filter(x=>db.products.some(p=>p.id===x.pid));
+  $('qcClear').hidden=!qcCart.length;
+  if(!qcCart.length){ $('qcCart').innerHTML=''; return; }
+  let total=0, short=0;
+  const rows=qcCart.map(x=>{ const p=db.products.find(y=>y.id===x.pid), have=st.get(p.id)||0, left=have-x.qty, amt=x.qty*x.price; total+=amt; if(left<0) short++;
+    return `<div class="grid grid-cols-12 gap-2 items-center py-2.5" style="border-bottom:1px solid #f1f5f9">
+      <div class="col-span-12 sm:col-span-4 min-w-0"><p class="font-medium truncate">${esc(p.name)}</p><p class="text-xs text-slate-500">${esc(p.code)} · kho đang có <b class="text-slate-700">${qnum(have)}</b> ${esc(p.unit)}</p></div>
+      <label class="col-span-4 sm:col-span-2 text-xs text-slate-500">Số lượng<input class="inp !py-1.5 text-right font-semibold" inputmode="decimal" data-qcq="${p.id}" value="${qnum(x.qty)}"></label>
+      <label class="col-span-4 sm:col-span-2 text-xs text-slate-500">Đơn giá<input class="inp !py-1.5 text-right" inputmode="decimal" data-qcp="${p.id}" value="${fmtN(x.price)}"></label>
+      <div class="col-span-4 sm:col-span-3 text-right"><p class="text-xs text-slate-500">Sau khi xuất</p><p class="font-bold tabular-nums ${left<0?'text-red-700':left<LOW?'text-amber-700':'text-green-700'}">${left<0?`Thiếu ${qnum(-left)}`:`Còn ${qnum(left)}`}</p></div>
+      <div class="col-span-12 sm:col-span-1 flex sm:justify-end items-center justify-between"><span class="sm:hidden text-sm text-slate-500">${money(amt)}</span><button type="button" class="del text-sm" data-qcdel="${p.id}" aria-label="Bỏ ${esc(p.name)} khỏi giỏ">Bỏ</button></div>
+    </div>`; }).join('');
+  $('qcCart').innerHTML=`<div class="rounded-2xl p-3 sm:px-4" style="background:#f8fafc">${rows}
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-3">
+      <div>${short?`<p class="font-semibold text-red-700">⚠️ ${short} món không đủ hàng trong kho</p>`:'<p class="font-semibold text-green-700">✓ Kho đủ hàng để xuất</p>'}<p class="text-sm text-slate-600">${qcCart.length} món · tổng <b class="text-slate-900">${money(total)}</b></p></div>
+      <div class="flex flex-wrap gap-2"><button type="button" class="btn-s" id="qcCopy">📋 Sao chép danh sách</button><button type="button" class="btn-p" id="qcInv">🧾 Tạo hóa đơn bán ra</button></div>
+    </div></div>`;
+}
+$('qcSearch').addEventListener('input',()=>{ qcHi=0; qcSuggest(); });
+$('qcSearch').addEventListener('keydown',e=>{
+  const btns=[...$('qcSug').querySelectorAll('[data-qcadd]')]; if($('qcSug').hidden||!btns.length) return;
+  if(e.key==='ArrowDown'){ e.preventDefault(); qcHi=Math.min(qcHi+1,btns.length-1); qcSuggest(); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); qcHi=Math.max(qcHi-1,0); qcSuggest(); }
+  else if(e.key==='Enter'){ e.preventDefault(); qcAdd(btns[qcHi].dataset.qcadd); }
+  else if(e.key==='Escape') $('qcSug').hidden=true;
+});
+document.addEventListener('click',e=>{ if(!e.target.closest('#qcCard')) $('qcSug').hidden=true; });
+$('qcCard').addEventListener('click',e=>{
+  const a=e.target.closest('[data-qcadd]'); if(a) return qcAdd(a.dataset.qcadd);
+  const d=e.target.closest('[data-qcdel]'); if(d){ qcCart=qcCart.filter(x=>x.pid!==d.dataset.qcdel); qcSave(); return renderQc(); }
+  if(e.target.id==='qcClear'){ qcCart=[]; qcSave(); return renderQc(); }
+  if(e.target.id==='qcCopy'){
+    const txt=qcCart.map(x=>{ const p=db.products.find(y=>y.id===x.pid); return `${p.name}\t${p.unit}\t${qnum(x.qty)}\t${Math.round(x.price)}`; }).join('\n');
+    (navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>toast('Đã sao chép danh sách (Tên · ĐVT · SL · Đơn giá), dán vào VIN-HOADON hoặc Excel')).catch(()=>toast('Trình duyệt chặn sao chép. Hãy bôi đen danh sách để copy.',true));
+    return;
+  }
+  if(e.target.id==='qcInv'){
+    if(!can('invoices','create')) return toast('Bạn chưa có quyền thêm hóa đơn.',true);
+    if(queue.length&&!confirm(`Đang có ${queue.length} hóa đơn chờ kiểm tra. Bỏ hàng chờ để lập hóa đơn từ giỏ?`)) return;
+    queue=[]; queueSize=0;
+    const d=blankDraft(); d.type='ra'; d.ind=db.settings.defInd;
+    d.items=qcCart.map(x=>{ const p=db.products.find(y=>y.id===x.pid); return {pid:p.id,code:p.code,name:p.name,unit:p.unit,qty:x.qty,price:x.price,amount:Math.round(x.qty*x.price),factor:1,kind:'hh'}; });
+    d.notice='🛒 Hóa đơn tạo từ giỏ kiểm kho. Điền số hóa đơn, ngày và tên người mua (theo hóa đơn đã xuất trên VIN-HOADON) rồi bấm Lưu.';
+    openDraft(d); $('iIndWrap').hidden=false; $('iForm').scrollIntoView({behavior:'smooth'}); $('iNo').focus();
+  }
+});
+$('qcCard').addEventListener('change',e=>{
+  const q=e.target.dataset.qcq, pr=e.target.dataset.qcp, it=qcCart.find(x=>x.pid===(q||pr)); if(!it) return;
+  if(q){ const v=bnum(e.target.value); it.qty=v&&v>0?v:1; }
+  if(pr){ const v=bnum(e.target.value); it.price=v&&v>=0?v:0; }
+  qcSave(); setTimeout(renderQc,0);  // vẽ lại sau khi ô nhập mất focus, tránh vẽ chồng
 });
 
 /* ================= KHỞI ĐỘNG ================= */
