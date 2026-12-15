@@ -89,6 +89,26 @@
   #side .tab[aria-selected="true"]{background:var(--sideon);color:var(--sideontx);font-weight:600}
   #side .tab[aria-selected="true"] small{color:var(--sideontx);opacity:.75}
   #side .tab[aria-selected="true"] .sic{background:#fff}
+  #side .grph{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 12px;border-radius:14px;color:var(--ink);font-weight:600;font-size:15px;margin-top:2px;transition:background .15s}
+  #side .grph:hover{background:var(--rowhover)}
+  #side .grph .sic{width:32px;height:32px;display:grid;place-items:center;border-radius:11px;background:var(--sideic);flex-shrink:0;font-size:15px}
+  #side .grph .slabel{flex:1}
+  #side .grph .chev{font-size:18px;line-height:1;color:var(--muted);transition:transform .2s}
+  #side .grph[aria-expanded="true"] .chev{transform:rotate(90deg)}
+  #side .grph.on{color:var(--sideontx)}
+  #side .grph.on .sic{background:var(--sideon)}
+  #side .grph[data-tab][aria-selected="true"]{background:var(--sideon)}
+  #side .grph[data-tab][aria-selected="true"] .sic{background:#fff}
+  #side .subs{display:flex;flex-direction:column;gap:1px;padding:2px 0 6px 46px}
+  #side .grph[aria-expanded="false"]+.subs{display:none}
+  #side .sub{text-align:left;padding:7px 12px;border-radius:10px;font-size:14px;color:var(--ink);opacity:.82;transition:background .15s}
+  #side .sub:hover{background:var(--rowhover);opacity:1}
+  #side .sub[aria-current="true"]{background:var(--sideon);color:var(--sideontx);font-weight:600;opacity:1}
+  body.side-mini #side .subs,body.side-mini #side .chev{display:none!important}
+  body.side-mini #side .grph{justify-content:center;padding:8px 0}
+  .card,#iForm,#adminPanel{scroll-margin-top:84px}
+  .flashgo{animation:flashgo 1.2s ease}
+  @keyframes flashgo{0%,40%{box-shadow:0 0 0 4px var(--accsoft)}100%{box-shadow:var(--shadow)}}
   #side .shop{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
   #side .brandmark{background:var(--acc);color:var(--acctx)}
   @media(min-width:768px){
@@ -164,18 +184,27 @@
 <aside id="side" class="hidden md:flex flex-col fixed inset-y-0 left-0 z-40 overflow-y-auto" aria-label="Menu chính">
   <div class="flex items-center gap-2 px-4 pt-4 pb-3"><span class="brandmark w-9 h-9 rounded-xl grid place-items-center font-bold shrink-0">KT</span><span class="slabel font-bold text-[17px] leading-tight">Kế toán<br><span style="color:var(--sidemuted);font-weight:600">Hộ Kinh Doanh</span></span></div>
   <div class="shop mx-3 mb-1"><p id="sideShop" class="font-semibold text-sm truncate"></p><p id="sideMst" class="text-xs truncate" style="color:var(--muted)"></p></div>
-  <nav id="sideNav" class="px-3 pb-3 flex-1">
-    <p class="sgroup">Trang chính</p>
-    <button class="tab" data-tab="tong" title="Tổng quan"><span class="sic">🏠</span><span class="slabel">Tổng quan<small>Doanh thu, chi phí, thuế</small></span></button>
-    <p class="sgroup">Hóa đơn</p>
-    <button class="tab" data-tab="nhap" title="Nhập hóa đơn"><span class="sic">⬇️</span><span class="slabel">Nhập hóa đơn<small>XML · ảnh AI · kiểm kho</small></span></button>
-    <button class="tab" data-tab="vao" title="Hóa đơn vào/ra"><span class="sic">📄</span><span class="slabel">Hóa đơn vào/ra<small>Lọc kỳ, trạng thái, thiếu số</small></span></button>
-    <button class="tab" data-tab="luu" title="Tra cứu"><span class="sic">🔎</span><span class="slabel">Tra cứu & xuất CSV</span></button>
-    <p class="sgroup">Tiền & kho</p>
-    <button class="tab" data-tab="tien" title="Tiền về & quẹt thẻ"><span class="sic">💳</span><span class="slabel">Tiền về & quẹt thẻ<small>Đối soát VCB, ghép số HĐ</small></span></button>
-    <button class="tab" data-tab="kho" title="Tồn kho & nhập hàng"><span class="sic">📦</span><span class="slabel">Tồn kho & nhập hàng<small>Nhập–xuất–tồn, gợi ý nhập</small></span></button>
-    <p class="sgroup">Thiết lập</p>
-    <button class="tab" data-tab="cai" title="Cài đặt"><span class="sic">⚙️</span><span class="slabel">Cài đặt<small>Thông tin hộ, thuế, nhân viên</small></span></button>
+  <nav id="sideNav" class="px-3 pb-3 flex-1" aria-label="Các mục">
+    <div class="grp" data-grp="tong">
+      <button type="button" class="grph" aria-expanded="true" title="Tổng quan"><span class="sic">🏠</span><span class="slabel">Tổng quan</span><span class="chev" aria-hidden="true">›</span></button>
+      <div class="subs"><button type="button" class="sub" data-tab="tong">Doanh thu & chi phí</button><button type="button" class="sub" data-tab="tong" data-go="#taxTitle">Thuế theo quý</button></div>
+    </div>
+    <div class="grp" data-grp="hoadon">
+      <button type="button" class="grph" aria-expanded="true" title="Hóa đơn"><span class="sic">🧾</span><span class="slabel">Hóa đơn</span><span class="chev" aria-hidden="true">›</span></button>
+      <div class="subs"><button type="button" class="sub" data-tab="nhap" data-go="#qcCard">Kiểm kho trước khi xuất</button><button type="button" class="sub" data-tab="nhap" data-go="#btnXml">Tải XML / ảnh hóa đơn</button><button type="button" class="sub" data-tab="nhap" data-go="#iForm">Phiếu nhập / lập hóa đơn</button><button type="button" class="sub" data-tab="vao">Hóa đơn vào / ra</button><button type="button" class="sub" data-tab="luu">Tra cứu & xuất CSV</button></div>
+    </div>
+    <div class="grp" data-grp="kho">
+      <button type="button" class="grph" aria-expanded="true" title="Tồn kho"><span class="sic">📦</span><span class="slabel">Tồn kho</span><span class="chev" aria-hidden="true">›</span></button>
+      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="#watchCard">Cần chú ý</button><button type="button" class="sub" data-tab="kho" data-go="h2:Kiểm soát xuất">Kiểm soát xuất trong ngày</button><button type="button" class="sub" data-tab="kho" data-go="h2:Gợi ý nhập">Gợi ý nhập hàng</button><button type="button" class="sub" data-tab="kho" data-go="h2:Danh mục hàng">Danh mục hàng hóa</button><button type="button" class="sub" data-tab="kho" data-go="#pForm">Thêm hàng hóa</button><button type="button" class="sub" data-tab="kho" data-go="#nxtTitle">Nhập – Xuất – Tồn</button></div>
+    </div>
+    <div class="grp" data-grp="tien">
+      <button type="button" class="grph" aria-expanded="true" title="Tiền về & quẹt thẻ"><span class="sic">💳</span><span class="slabel">Tiền về & quẹt thẻ</span><span class="chev" aria-hidden="true">›</span></button>
+      <div class="subs"><button type="button" class="sub" data-tab="tien" data-go="bsub:bank">Sổ tiền về</button><button type="button" class="sub" data-tab="tien" data-go="bsub:pos">Quẹt thẻ POS</button></div>
+    </div>
+    <div class="grp" data-grp="cai">
+      <button type="button" class="grph" aria-expanded="true" title="Cài đặt"><span class="sic">⚙️</span><span class="slabel">Cài đặt</span><span class="chev" aria-hidden="true">›</span></button>
+      <div class="subs"><button type="button" class="sub" data-tab="cai">Thông tin hộ kinh doanh</button><button type="button" class="sub" data-tab="cai" data-go="h2:Cài đặt Thông tư">Thông tư & thuế suất</button><button type="button" class="sub" data-tab="cai" data-go="#adminPanel">Nhân viên & phân quyền</button><button type="button" class="sub" data-tab="cai" data-go="#btnLoadAudit">Lịch sử thao tác</button></div>
+    </div>
   </nav>
   <div class="px-3 pb-4"><button type="button" id="sideMini" class="tab" title="Thu gọn / mở rộng menu"><span class="sic">«</span><span class="slabel">Thu gọn</span></button></div>
 </aside>
@@ -629,12 +658,8 @@ function can(module,action='view'){
 }
 function applyUiPermissions(){
   document.querySelectorAll('.tab[data-tab]').forEach(b=>{ b.hidden=!canTab(b.dataset.tab); });
-  // Ẩn tiêu đề nhóm menu khi cả nhóm không còn mục nào được xem
-  document.querySelectorAll('#sideNav .sgroup').forEach(g=>{
-    let el=g.nextElementSibling, any=false;
-    while(el&&!el.classList.contains('sgroup')){ if(el.matches('.tab[data-tab]')&&!el.hidden) any=true; el=el.nextElementSibling; }
-    g.hidden=!any;
-  });
+  $('adminPanel').hidden=!isAdmin();
+  sideRefresh();
   const controls=[
     ['pForm','inventory','create','edit'],['iForm','invoices','create','edit'],['sForm','settings','edit','edit']
   ];
@@ -2476,11 +2501,64 @@ function showTab(name){
   for(const n of ['tong','kho','nhap','vao','tien','luu','cai']) $('tab-'+n).hidden=n!==name;
   if(name==='tien'){ if(!$('bMonth').value) $('bMonth').value=today().slice(0,7); blOpen($('bMonth').value); }
   $('periodBar').hidden=!['tong','kho'].includes(name);
-  const it=document.querySelector(`#side .tab[data-tab="${name}"] .slabel`); $('pageTitle').textContent=it?it.childNodes[0].textContent.trim():'';
+  $('pageTitle').textContent=TAB_TITLE[name]||'';
+  sideMark(name,'');
   window.scrollTo(0,0);
 }
 $('tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b) showTab(b.dataset.tab); });
-$('sideNav').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b) showTab(b.dataset.tab); });
+/* ===== Menu bên trái dạng nhóm mở/đóng ===== */
+const TAB_TITLE={tong:'Tổng quan',nhap:'Nhập hóa đơn',vao:'Hóa đơn vào/ra',luu:'Tra cứu & xuất CSV',tien:'Tiền về & quẹt thẻ',kho:'Tồn kho & nhập hàng',cai:'Cài đặt'};
+function sideTarget(go,tab){
+  const sec=$('tab-'+tab); if(!go||!sec) return null;
+  if(go.startsWith('h2:')){ const t=go.slice(3); const h2=[...sec.querySelectorAll('h2')].find(x=>x.textContent.includes(t)); return h2?(h2.closest('.card')||h2):null; }
+  if(go.startsWith('bsub:')) return sec.querySelector(`[data-bsub="${go.slice(5)}"]`);
+  const el=sec.querySelector(go); return el?(el.matches('.card,form,section')?el:(el.closest('.card,form')||el)):null;
+}
+function sideRefresh(){  // ẩn mục con không có quyền / phần đang bị ẩn, ẩn nhóm trống
+  document.querySelectorAll('#sideNav .sub').forEach(s=>{
+    let ok=canTab(s.dataset.tab);
+    if(ok&&s.dataset.go&&!s.dataset.go.startsWith('bsub:')){ const t=sideTarget(s.dataset.go,s.dataset.tab); ok=!!t&&!t.closest('[hidden]:not(section[id^="tab-"])'); }
+    s.hidden=!ok;
+  });
+  document.querySelectorAll('#sideNav .grp').forEach(g=>{
+    const h=g.querySelector('.grph'); g.hidden=h.dataset.tab?!canTab(h.dataset.tab):![...g.querySelectorAll('.sub')].some(s=>!s.hidden);
+  });
+}
+
+function sideMark(tab,go){
+
+  let first=null;
+  document.querySelectorAll('#sideNav .sub').forEach(s=>s.setAttribute('aria-current','false'));
+  const subs=[...document.querySelectorAll(`#sideNav .sub[data-tab="${tab}"]`)].filter(s=>!s.hidden);
+  const cur=subs.find(s=>(s.dataset.go||'')===go)||(go?null:subs.find(s=>!s.dataset.go))||subs[0];
+  if(cur) cur.setAttribute('aria-current','true');
+  document.querySelectorAll('#sideNav .grp').forEach(g=>{
+    const on=!!g.querySelector(`.sub[data-tab="${tab}"]`)||g.querySelector('.grph').dataset.tab===tab;
+    g.querySelector('.grph').classList.toggle('on',on);
+    if(on&&g.querySelector('.grph[aria-expanded="false"]')) setGroupOpen(g,true);
+  });
+}
+function setGroupOpen(g,open){
+  g.querySelector('.grph').setAttribute('aria-expanded',open);
+  try{ const k='hkd_side_closed', s=new Set(JSON.parse(localStorage.getItem(k)||'[]')); open?s.delete(g.dataset.grp):s.add(g.dataset.grp); localStorage.setItem(k,JSON.stringify([...s])); }catch(_){}
+}
+try{ JSON.parse(localStorage.getItem('hkd_side_closed')||'[]').forEach(k=>{ const h=document.querySelector(`#sideNav .grp[data-grp="${k}"] .grph[aria-expanded]`); if(h) h.setAttribute('aria-expanded','false'); }); }catch(_){}
+$('sideNav').addEventListener('click',e=>{
+  const h=e.target.closest('.grph'), s=e.target.closest('.sub');
+  if(h){
+    if(h.dataset.tab) return showTab(h.dataset.tab);
+    const g=h.closest('.grp');
+    if(document.body.classList.contains('side-mini')){ const f=[...g.querySelectorAll('.sub')].find(x=>!x.hidden); if(f) f.click(); return; }
+    return setGroupOpen(g,h.getAttribute('aria-expanded')!=='true');
+  }
+  if(!s) return;
+  const tab=s.dataset.tab, go=s.dataset.go||'';
+  if(!canTab(tab)) return showTab(tab);
+  showTab(tab); sideMark(tab,go);
+  if(go.startsWith('bsub:')){ const b=sideTarget(go,tab); if(b) b.click(); return; }
+  const t=sideTarget(go,tab);
+  if(t){ requestAnimationFrame(()=>{ t.scrollIntoView({behavior:'smooth',block:'start'}); t.classList.remove('flashgo'); void t.offsetWidth; t.classList.add('flashgo'); setTimeout(()=>t.classList.remove('flashgo'),1300); }); }
+});
 $('sideMini').addEventListener('click',()=>{ const on=document.body.classList.toggle('side-mini'); $('sideMini').querySelector('.sic').textContent=on?'»':'«'; try{ localStorage.setItem('hkd_side_mini',on?'1':'0'); }catch(_){} });
 if(document.body.classList.contains('side-mini')) $('sideMini').querySelector('.sic').textContent='»';
 ['fYear','fQuarter'].forEach(i=>$(i).addEventListener('change',()=>{ renderOverview(); renderStock(); }));
