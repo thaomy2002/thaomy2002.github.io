@@ -164,6 +164,13 @@
   .picit img{width:46px;height:58px;object-fit:cover;border-radius:8px;flex-shrink:0;background:#eee}
   .picit.skip{opacity:.65}
   .picit .tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .brtype{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .brtype label{cursor:pointer}
+  .brtype span{display:block;text-align:center;font-size:13px;font-weight:600;padding:9px 6px;border-radius:14px;border:1.5px solid var(--line2);background:#fff}
+  .brtype input{position:absolute;opacity:0;pointer-events:none}
+  .brtype input:checked+span{border-color:var(--acc);background:var(--accsoft);color:var(--acctx)}
+  .brtype input:focus-visible+span{outline:2px solid var(--acctx);outline-offset:2px}
+  @media(max-width:520px){.brtype{grid-template-columns:1fr}}
   #side .shop{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
   #side .brandmark{background:var(--acc);color:var(--acctx)}
   @media(min-width:768px){
@@ -706,6 +713,36 @@
 <div id="modal" class="fixed inset-0 z-50 p-3 overflow-auto" style="background:rgba(0,0,0,.88)" hidden>
   <div class="flex justify-end gap-2 sticky top-0"><button class="btn-s" id="mZoom">Phóng to / Thu nhỏ</button><button class="btn-s" id="mClose">Đóng ✕</button></div>
   <img id="mImg" alt="Ảnh hóa đơn" class="mx-auto mt-3" style="max-width:100%">
+</div>
+<div id="brModal" class="fixed inset-0 z-[55] p-3 sm:p-4 grid place-items-center overflow-y-auto" style="background:rgba(67,56,74,.45)" hidden>
+  <form id="brForm" class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl p-4 sm:p-6 my-auto" role="dialog" aria-modal="true" aria-labelledby="brTitle" novalidate>
+    <div class="flex items-center justify-between gap-2 mb-3"><h3 id="brTitle" class="font-bold text-lg">Thêm khoản tiền về</h3><button type="button" class="btn-s !py-1 !px-3" data-brclose aria-label="Đóng">✕</button></div>
+    <div class="brtype mb-3" role="radiogroup" aria-label="Loại">
+      <label><input type="radio" name="brKind" value="thu" checked><span>💰 Tiền thu (khách chuyển)</span></label>
+      <label><input type="radio" name="brKind" value="pos"><span>💳 Tiền quẹt thẻ về</span></label>
+      <label><input type="radio" name="brKind" value="chi"><span>📤 Khoản chi</span></label>
+    </div>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <div><label class="lbl" for="brDate">Ngày *</label><input id="brDate" type="date" class="inp" required></div>
+      <div><label class="lbl" for="brGross" id="brGrossLbl">Số tiền thu *</label><input id="brGross" class="inp text-right font-semibold" inputmode="decimal" placeholder="VD: 2.350.000 hoặc 2tr35"><p class="text-xs text-slate-500 mt-1" id="brGrossHint"></p></div>
+      <div class="sm:col-span-2"><label class="lbl" for="brDesc">Người chuyển / Nội dung</label><input id="brDesc" class="inp" placeholder="VD: TRAN THI BICH chuyển tiền mua trầm"></div>
+      <div id="brCostWrap"><label class="lbl" for="brCost">Chi chính (hàng / dịch vụ)</label><input id="brCost" class="inp text-right" inputmode="decimal" placeholder="0"></div>
+      <div><label class="lbl" for="brFee">Phí (UNC / POS / ship)</label><input id="brFee" class="inp text-right" inputmode="decimal" placeholder="0"></div>
+      <div><label class="lbl" for="brBank">Tiền về Bank (đối soát)</label><input id="brBank" class="inp text-right" inputmode="decimal"><p class="text-xs text-slate-500 mt-1">Tự điền = Thực nhận. Để trống nếu chưa thấy tiền về.</p></div>
+      <div class="rounded-2xl px-3 py-2 self-start" style="background:var(--accsoft)"><p class="text-xs font-semibold opacity-70">Thực nhận</p><p class="text-lg font-bold tabular-nums" id="brNet">0 đ</p></div>
+      <div><label class="lbl" for="brInv">Số hóa đơn</label><input id="brInv" class="inp font-semibold" placeholder="Chưa xuất thì để trống"></div>
+      <div><label class="lbl" for="brCode">Mã GD / Nguồn</label><input id="brCode" class="inp" placeholder="Không bắt buộc"></div>
+    </div>
+    <details class="adv mt-3"><summary>Thêm: kênh bán, phiếu thu/chi, ghi chú</summary>
+      <div class="grid sm:grid-cols-2 gap-3 mt-3">
+        <div><label class="lbl" for="brChannel">Kênh / Cửa hàng</label><input id="brChannel" class="inp" list="brChannelList"><datalist id="brChannelList"></datalist></div>
+        <div class="grid grid-cols-2 gap-2"><div><label class="lbl" for="brPt">Phiếu thu</label><input id="brPt" class="inp"></div><div><label class="lbl" for="brPc">Phiếu chi</label><input id="brPc" class="inp"></div></div>
+        <div class="sm:col-span-2"><label class="lbl" for="brNote">Ghi chú</label><input id="brNote" class="inp"></div>
+      </div>
+    </details>
+    <p id="brErr" class="text-sm mt-2" style="color:#B42343" role="alert"></p>
+    <div class="flex flex-wrap justify-end gap-2 mt-4"><button type="button" class="btn-s" data-brclose>Hủy</button><button type="button" class="btn-s" id="brMore">Lưu &amp; nhập tiếp</button><button type="submit" class="btn-p" id="brSave">Lưu</button></div>
+  </form>
 </div>
 <div id="xnModal" class="fixed inset-0 z-[60] p-4 grid place-items-center" style="background:rgba(15,23,42,.6)" hidden>
   <form id="xnForm" class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-5" role="alertdialog" aria-modal="true" aria-labelledby="xnTitle" aria-describedby="xnMsg">
@@ -2254,10 +2291,12 @@ const netOf=r=>(isBlank(r.gross)&&isBlank(r.cost)&&isBlank(r.fee))?null:(r.gross
 /* Cột I: dòng có "Tiền về Bank" so với tổng Thực nhận của mọi dòng cùng Mã GD (SUMIF) */
 function bankCalc(L){
   const byCode=new Map();
-  for(const r of L.rows){ const n=netOf(r); if(n!==null) byCode.set(r.code,(byCode.get(r.code)||0)+n); }
+  // Dòng không có Mã GD (nhập tay) đối soát riêng từng dòng, không cộng chung với nhau
+  const gk=r=>r.code||'#'+r.id;
+  for(const r of L.rows){ const n=netOf(r); if(n!==null) byCode.set(gk(r),(byCode.get(gk(r))||0)+n); }
   return L.rows.map(r=>{
     const net=netOf(r); let st='';
-    if(!isBlank(r.bank)){ const s=byCode.get(r.code)||0, d=Math.round(s-r.bank); st=d===0?'Khớp ✓':'Lệch '+d.toLocaleString('vi-VN'); }
+    if(!isBlank(r.bank)){ const s=byCode.get(gk(r))||0, d=Math.round(s-r.bank); st=d===0?'Khớp ✓':'Lệch '+d.toLocaleString('vi-VN'); }
     return {net,st};
   });
 }
@@ -2353,6 +2392,66 @@ function blSave(){
 const ci=(tbl,i,k,v,type,extra)=>`<input class="ci" data-tbl="${tbl}" data-r="${i}" data-k="${k}" ${type==='num'?'inputmode="decimal"':`type="${type||'text'}"`} value="${esc(type==='num'?fmtN(v):v)}" ${extra||''} ${canBankEdit()?'':'disabled'}>`;
 const cardSel=(tbl,i,v)=>`<select class="ci" style="min-width:6.5rem" data-tbl="${tbl}" data-r="${i}" data-k="card" ${canBankEdit()?'':'disabled'}><option value=""></option>${[...new Set([...CARD_TYPES,v].filter(Boolean))].map(c=>`<option ${c===v?'selected':''}>${esc(c)}</option>`).join('')}</select>`;
 const stBadge=s=>!s?'':s.startsWith('Khớp')?`<span class="badge b-out">${esc(s)}</span>`:s.startsWith('⏳')?`<span class="badge b-new">${esc(s)}</span>`:s.startsWith('Lệch')?`<span class="badge b-cancel">${esc(s)}</span>`:`<span class="badge b-muted">${esc(s)}</span>`;
+/* ----- Bảng nhập 1 khoản tiền về (thay cho gõ thẳng vào bảng ngang) ----- */
+let brIdx=-1, brBankTouched=false;
+const brKind=()=>document.querySelector('input[name="brKind"]:checked')?.value||'thu';
+function brNum(id){ const v=$(id).value.trim(); if(!v) return null; const m=/^(\d+(?:[.,]\d+)?)\s*(k|tr|trieu|triệu)\s*(\d*)$/i.exec(v.replace(/\s+/g,''));
+  if(m){ const unit=/k/i.test(m[2])?1e3:1e6, base=parseFloat(m[1].replace(',','.'))*unit, tail=m[3]?parseFloat('0.'+m[3])*unit:0; return Math.round(base+tail); }
+  return bnum(v); }
+function brCalc(){
+  const k=brKind(), g=brNum('brGross'), c=k==='chi'?0:(brNum('brCost')||0), f=brNum('brFee')||0;
+  $('brCostWrap').hidden=k==='chi';
+  $('brGrossLbl').textContent=k==='chi'?'Số tiền chi *':k==='pos'?'Tổng tiền quẹt (Gross) *':'Số tiền thu *';
+  $('brGrossHint').textContent=g!==null?'= '+fmtN(g)+' đ':'';
+  const net=g===null?null:(k==='chi'?-(g+f):g-c-f);
+  $('brNet').textContent=net===null?'—':fmtN(net)+' đ';
+  if(brIdx<0&&!brBankTouched) $('brBank').value=net===null?'':fmtN(Math.abs(net));
+  return {g,c,f,net};
+}
+function brFill(r,keep){
+  const k=(r.gross||0)<0||(!r.gross&&r.cost)?'chi':/the\s+(VISA|MASTER|JCB|AMEX|NAPAS|UNIONPAY)|POS/i.test(r.desc||'')?'pos':'thu';
+  document.querySelectorAll('input[name="brKind"]').forEach(x=>x.checked=x.value===k);
+  const set=(id,v)=>{ $(id).value=v??''; };
+  set('brDate',r.date||(keep?.date)||(today().slice(0,7)===blMonth?today():blMonth+'-01'));
+  if(k==='chi'){ set('brGross',r.cost?fmtN(r.cost):(r.gross?fmtN(Math.abs(r.gross)):'')); set('brCost',''); }
+  else { set('brGross',isBlank(r.gross)?'':fmtN(r.gross)); set('brCost',isBlank(r.cost)||!r.cost?'':fmtN(r.cost)); }
+  set('brFee',isBlank(r.fee)||!r.fee?'':fmtN(r.fee)); set('brBank',isBlank(r.bank)?'':fmtN(Math.abs(r.bank)));
+  set('brDesc',r.desc); set('brInv',r.inv); set('brCode',r.code); set('brChannel',r.channel??keep?.channel); set('brPt',r.pt); set('brPc',r.pc); set('brNote',r.note);
+  $('brErr').textContent=''; brCalc();
+}
+function brOpen(i){
+  if(!bl) return; if(!canBankEdit()) return toast('Bạn chưa có quyền sửa sổ tiền về.',true);
+  brIdx=i; brBankTouched=i>=0;
+  $('brTitle').textContent=i<0?'Thêm khoản tiền về':'Sửa khoản tiền về'; $('brMore').hidden=i>=0;
+  const last=bl.rows[bl.rows.length-1];
+  $('brChannelList').innerHTML=[...new Set(bl.rows.map(r=>r.channel).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
+  brFill(i<0?{}:bl.rows[i],{date:last?.date,channel:last?.channel});
+  $('brModal').hidden=false; setTimeout(()=>$(i<0?'brGross':'brDesc').focus(),30);
+}
+function brClose(){ $('brModal').hidden=true; }
+function brSave(more){
+  const k=brKind(), {g,c,f}=brCalc(), date=$('brDate').value;
+  if(!date) return $('brErr').textContent='Chọn ngày.';
+  if(g===null||g<=0) return $('brErr').textContent='Nhập số tiền (lớn hơn 0).', $('brGross').focus();
+  if(date.slice(0,7)!==blMonth) return $('brErr').textContent=`Ngày phải thuộc tháng đang mở (${blMonth.split('-').reverse().join('/')}). Đổi tháng ở trên nếu cần.`;
+  const bank=$('brBank').value.trim()?brNum('brBank'):null;
+  const row={date,code:$('brCode').value.trim(),desc:$('brDesc').value.trim(),
+    gross:k==='chi'?null:g,cost:k==='chi'?g:(c||0),fee:f||0,bank:k==='chi'?(bank===null?null:-Math.abs(bank)):bank,
+    pt:$('brPt').value.trim(),pc:$('brPc').value.trim(),inv:$('brInv').value.trim(),channel:$('brChannel').value.trim(),note:$('brNote').value.trim()};
+  if(brIdx>=0){ const old=bl.rows[brIdx]; if(old.inv!==row.inv){ old.src=''; old.why=''; old.ok=!!row.inv; } Object.assign(old,row); }
+  else bl.rows.push({id:uid(),...row,src:'',why:'',ok:!!row.inv});
+  bl.rows.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
+  blChanged(); toast(brIdx>=0?'Đã sửa khoản tiền':'Đã thêm '+fmtN(k==='chi'?g:g)+' đ');
+  if(more){ const keep={date,channel:row.channel}; brIdx=-1; brBankTouched=false; brFill({},keep); $('brGross').focus(); }
+  else brClose();
+}
+$('brForm').addEventListener('input',e=>{ if(e.target.id==='brBank') brBankTouched=true; brCalc(); });
+$('brForm').addEventListener('change',e=>{ if(['brGross','brCost','brFee','brBank'].includes(e.target.id)){ const v=brNum(e.target.id); if(v!==null) e.target.value=fmtN(v); brCalc(); } });
+$('brForm').addEventListener('submit',e=>{ e.preventDefault(); brSave(false); });
+$('brMore').addEventListener('click',()=>brSave(true));
+$('brModal').addEventListener('click',e=>{ if(e.target.closest('[data-brclose]')||e.target===$('brModal')) brClose(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('brModal').hidden) brClose(); });
+
 /* ----- Đọc ảnh bill quẹt thẻ / ảnh chuyển khoản bằng AI ----- */
 let picItems=[], picBusy=false;
 const PIC_CARD={MASTERCARD:'MASTER',MC:'MASTER',ATM:'NAPAS'};
@@ -2505,7 +2604,7 @@ function renderBank(){
     <td>${ci('rows',i,'gross',r.gross,'num','style="min-width:7rem;text-align:right"')}</td><td>${ci('rows',i,'cost',r.cost,'num','style="min-width:6rem;text-align:right"')}</td><td>${ci('rows',i,'fee',r.fee,'num','style="min-width:6rem;text-align:right"')}</td>
     <td class="num font-semibold">${c.net===null?'':fmtN(c.net)}</td><td>${ci('rows',i,'bank',r.bank,'num','style="min-width:7rem;text-align:right"')}</td><td>${stBadge(c.st)}</td>
     <td>${ci('rows',i,'pt',r.pt,'text','style="width:4.5rem"')}</td><td>${ci('rows',i,'pc',r.pc,'text','style="width:4.5rem"')}</td><td style="${!r.inv&&isIncome(r)?'background:#fffbeb':r.inv&&!r.ok?'background:var(--lilac)':''}">${ci('rows',i,'inv',r.inv,'text','style="width:6rem;font-weight:600" placeholder="'+(isIncome(r)?'Chưa có':'')+'"')}${r.src==='auto'?`<label class="flex items-center gap-1 px-1.5 text-[11px] text-blue-800 cursor-pointer" title="${esc(r.why)}"><input type="checkbox" class="accent-green-700" data-tbl="rows" data-r="${i}" data-k="ok" ${r.ok?'checked':''} ${ro?'disabled':''}>${r.ok?'Đã xác nhận':'🤖 Chờ xác nhận'}</label>`:''}</td><td>${ci('rows',i,'channel',r.channel,'text','style="min-width:7rem"')}</td><td>${ci('rows',i,'note',r.note,'text','style="min-width:7rem"')}</td>
-    <td class="whitespace-nowrap">${ro?'':`<button type="button" class="lnk" data-bact="split" data-i="${i}" title="Thêm dòng cùng Mã GD ngay bên dưới (tách 1 khoản tiền về cho nhiều hóa đơn)">↳ Tách</button><button type="button" class="del" data-bact="delRow" data-i="${i}">Xóa</button>`}</td></tr>`; }).join('');
+    <td class="whitespace-nowrap">${ro?'':`<button type="button" class="lnk" data-bact="editRow" data-i="${i}" title="Sửa dòng này trong bảng nhập">✎ Sửa</button><button type="button" class="lnk" data-bact="split" data-i="${i}" title="Thêm dòng cùng Mã GD ngay bên dưới (tách 1 khoản tiền về cho nhiều hóa đơn)">↳ Tách</button><button type="button" class="del" data-bact="delRow" data-i="${i}">Xóa</button>`}</td></tr>`; }).join('');
   bMissUi(); bQInfoUi(F,shown);
   $('bTable').innerHTML=table([['Ngày'],['Mã GD / Nguồn'],['Nội dung diễn giải'],['Tổng thu',1],['Chi chính',1],['Phí',1],['Thực nhận',1],['Tiền về Bank',1],['Trạng thái'],['Phiếu thu'],['Phiếu chi'],['Số HĐ'],['Kênh / Cửa hàng'],['Ghi chú'],['']],rows,'Chưa có dòng nào. Bấm “+ Thêm dòng” hoặc “Tải sao kê VCB”.');
   // Quẹt thẻ
@@ -2541,15 +2640,16 @@ $('tab-tien').addEventListener('click',e=>{
   const sub=e.target.closest('[data-bsub]'); if(sub){ blSub=sub.dataset.bsub; return renderBank(); }
   const b=e.target.closest('[data-bact]'); if(!b||!bl) return;
   const i=+b.dataset.i, act=b.dataset.bact;
-  if(act==='addRow'){ const last=bl.rows[bl.rows.length-1]; bl.rows.push({id:uid(),date:last?.date||(blMonth+'-01'),code:'',desc:'',gross:null,cost:null,fee:null,bank:null,pt:'',pc:'',inv:'',channel:last?.channel||'',note:''}); }
-  else if(act==='split'){ const r=bl.rows[i]; bl.rows.splice(i+1,0,{id:uid(),date:r.date,code:r.code,desc:'',gross:null,cost:0,fee:0,bank:null,pt:r.pt,pc:r.pc,inv:'',channel:r.channel,note:''}); }
+  if(act==='addRow') return brOpen(-1);
+  if(act==='editRow') return brOpen(i);
+  else if(act==='split'){ const r=bl.rows[i]; if(!r.code) r.code='Tách-'+String(r.id).slice(-4); bl.rows.splice(i+1,0,{id:uid(),date:r.date,code:r.code,desc:'',gross:null,cost:0,fee:0,bank:null,pt:r.pt,pc:r.pc,inv:'',channel:r.channel,note:''}); }
   else if(act==='delRow'){ if(!confirm('Xóa dòng này?')) return; bl.rows.splice(i,1); }
   else if(act==='addBill'){ const last=bl.bills[bl.bills.length-1]; bl.bills.push({id:uid(),date:last?.date||today(),batch:last?.batch||'',card:last?.card||'VISA',amount:null,inv:'',note:''}); }
   else if(act==='delBill'){ if(!confirm('Xóa bill này?')) return; bl.bills.splice(i,1); }
   else if(act==='delLot'){ bl.lots.splice(i,1); autoLots(bl); }
   else return;
   blChanged();
-  if(act==='addRow'||act==='addBill'){ const tb=act==='addRow'?$('bTable'):$('bBills'); const ins=tb.querySelectorAll('tbody tr'); ins[ins.length-1]?.querySelector('input:not([type=date])')?.focus(); }
+  if(act==='addBill'){ const tb=$('bBills'); const ins=tb.querySelectorAll('tbody tr'); ins[ins.length-1]?.querySelector('input:not([type=date])')?.focus(); }
 });
 $('bImport').addEventListener('click',()=>$('bFile').click());
 function cellDate(v){
