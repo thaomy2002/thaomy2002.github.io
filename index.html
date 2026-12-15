@@ -3071,6 +3071,7 @@ function sideRefresh(){  // ẩn mục con không có quyền / phần đang b�
   document.querySelectorAll('#sideNav .sub').forEach(s=>{
     let ok=canTab(s.dataset.tab);
     if(ok&&s.dataset.go&&s.dataset.go.startsWith('page:')) ok=pageUsable(s.dataset.tab,s.dataset.go.slice(5));
+    else if(ok&&s.dataset.go&&s.dataset.go.startsWith('treasury:')) ok=true;
     else if(ok&&s.dataset.go&&!s.dataset.go.startsWith('bsub:')){  // chỉ xét phần bị ẩn bên trong trang của mục đó (không tính trang / vùng nội dung đang ẩn)
       const sec=$('tab-'+s.dataset.tab); let t=sideTarget(s.dataset.go,s.dataset.tab); ok=!!t;
       for(;ok&&t&&t!==sec;t=t.parentElement) if(t.hidden) ok=false; }
