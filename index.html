@@ -282,6 +282,28 @@ function cacheLocal(d){
   catch(e){ console.warn('Không lưu được bản tạm trên máy:',e); }
 }
 try{firebase.initializeApp(firebaseConfig);fbAuth=firebase.auth();fbStore=firebase.firestore();}catch(e){console.error('Firebase init:',e);}
+/* Đổi mọi lỗi kỹ thuật (tiếng Anh) sang câu tiếng Việt dễ hiểu */
+const VI_CHARS=/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+function viErr(err){
+  const code=String(err?.code||''), msg=String(err?.message||err||''), m=code+' '+msg;
+  if(/app ?check/i.test(m)) return 'Firebase chặn yêu cầu vì ứng dụng chưa được xác minh (App Check). Cần chỉnh phần App Check trong Firebase Console.';
+  if(/invalid-credential|wrong-password|user-not-found|invalid-email/i.test(m)) return 'Email hoặc mật khẩu không đúng.';
+  if(/email-already-in-use/i.test(m)) return 'Email này đã có tài khoản.';
+  if(/weak-password/i.test(m)) return 'Mật khẩu quá yếu, cần ít nhất 6 ký tự.';
+  if(/too-many-requests/i.test(m)) return 'Thao tác quá nhiều lần, hãy chờ vài phút rồi thử lại.';
+  if(/quota|resource[-_ ]exhausted|429|rate limit/i.test(m)) return 'Đã hết lượt dùng miễn phí trong lúc này, hãy thử lại sau ít phút hoặc ngày mai.';
+  if(/permission[-_ ]denied|insufficient permissions|\b403\b/i.test(m)) return 'Tài khoản không có quyền làm thao tác này. Kiểm tra phân quyền nhân viên hoặc Firestore Rules.';
+  if(/unauthenticated|\b401\b|requires-recent-login/i.test(m)) return 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn, hãy đăng xuất rồi đăng nhập lại.';
+  if(/deadline|timeout|timed out/i.test(m)) return 'Máy chủ phản hồi quá lâu, hãy thử lại.';
+  if(/network|failed to fetch|fetch-error|offline|unavailable|ERR_/i.test(m)) return 'Không kết nối được máy chủ. Kiểm tra Internet rồi thử lại.';
+  if(/not[-_ ]found|\b404\b/i.test(m)) return /model/i.test(m)?'Mô hình AI hiện không dùng được, hãy báo người quản trị app.':'Không tìm thấy dữ liệu trên máy chủ.';
+  if(/already[-_ ]exists/i.test(m)) return 'Dữ liệu này đã tồn tại trên máy chủ.';
+  if(/safety|blocked|recitation/i.test(m)) return 'AI từ chối xử lý ảnh này, hãy thử ảnh khác.';
+  if(/JSON|Unexpected token|Unexpected end/i.test(m)) return 'AI trả về kết quả không đọc được, hãy chụp ảnh rõ, thẳng hơn rồi thử lại.';
+  if(/QuotaExceededError|exceeded the quota/i.test(m)) return 'Bộ nhớ trình duyệt đã đầy.';
+  if(VI_CHARS.test(msg)) return msg;   // lỗi do app tự đặt, vốn đã là tiếng Việt
+  return 'Lỗi không xác định. Hãy thử lại; nếu vẫn lỗi, chụp màn hình gửi người quản trị.';
+}
 function showLoginError(msg){$('loginError').textContent=msg||'';}
 function setEmployeeMessage(msg,bad=false){$('empMessage').textContent=msg||'';$('empMessage').className='text-sm '+(bad?'text-red-700':'text-green-700');}
 const MODULES=[['dashboard','Tổng quan'],['inventory','Tồn kho / hàng hóa'],['invoices','Hóa đơn'],['reports','Báo cáo'],['settings','Cài đặt']];
@@ -317,7 +339,7 @@ function applyUiPermissions(){
   $('btnClearSample').hidden=!isAdmin();
 }
 
-async function loginWithEmail(e){e.preventDefault();const btn=$('loginForm').querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Đang đăng nhập…';showLoginError('');try{if(!fbAuth)throw new Error('Firebase chưa khởi tạo.');await fbAuth.signInWithEmailAndPassword($('loginEmail').value.trim(),$('loginPassword').value);}catch(err){console.error(err);showLoginError(err.code==='auth/invalid-credential'?'Email hoặc mật khẩu không đúng.':err.code==='auth/network-request-failed'?'Không kết nối được Firebase. Kiểm tra Internet.':'Đăng nhập thất bại: '+(err.message||err.code||'Lỗi không xác định'));}finally{btn.disabled=false;btn.textContent='Đăng nhập';}}
+async function loginWithEmail(e){e.preventDefault();const btn=$('loginForm').querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Đang đăng nhập…';showLoginError('');try{if(!fbAuth)throw new Error('Firebase chưa khởi tạo.');await fbAuth.signInWithEmailAndPassword($('loginEmail').value.trim(),$('loginPassword').value);}catch(err){console.error(err);showLoginError('Đăng nhập thất bại: '+viErr(err));}finally{btn.disabled=false;btn.textContent='Đăng nhập';}}
 $('loginForm').addEventListener('submit',loginWithEmail);
 $('btnLogout').addEventListener('click',()=>fbAuth&&fbAuth.signOut());
 function cloudStatus(text,ok=true){const el=$('cloudStatus');if(el){el.textContent=text;el.style.color=ok?'#15803d':'#b91c1c';}}
@@ -425,7 +447,7 @@ if(fbAuth){fbAuth.onAuthStateChanged(async user=>{
     $('authGate').hidden=true;document.querySelector('header').hidden=false;document.querySelector('main').hidden=false;
     if(isAdmin())loadEmployees();
     migrateLegacyImages();
-  }catch(err){console.error(err);showLoginError('Không đọc được hồ sơ tài khoản: '+(err.code||err.message));await fbAuth.signOut();}
+  }catch(err){console.error(err);showLoginError('Không đọc được hồ sơ tài khoản: '+viErr(err));await fbAuth.signOut();}
 });}else{showLoginError('Không khởi tạo được Firebase. Hãy tải trang qua Live Server và kiểm tra mạng.');}
 /* Chuyển ảnh kiểu cũ (lưu chung trong hóa đơn) sang kho ảnh riêng, chạy 1 lần mỗi phiên */
 let migrateTried=false;
@@ -460,12 +482,12 @@ async function loadEmployees(){const body=$('employeeRows');body.innerHTML='<tr>
 function editEmployee(uid,u){$('empUid').value=uid;$('empName').value=u.displayName||u.username||'';$('empEmail').value=u.email||'';$('empEmail').disabled=true;$('empPasswordWrap').hidden=true;$('empPassword').required=false;$('empBranches').value=(u.branchNames||[]).join(', ');$('empWarehouses').value=(u.warehouseNames||[]).join(', ');$('empActive').checked=u.active===true;renderPermissionRows(u.permissions||{});$('empFormTitle').textContent='Chỉnh sửa nhân viên';$('empSaveBtn').textContent='Lưu thay đổi';setEmployeeMessage('Đang chỉnh sửa tài khoản '+($('empEmail').value));$('employeeForm').scrollIntoView({behavior:'smooth'});}
 function resetEmployeeForm(){$('employeeForm').reset();$('empUid').value='';$('empEmail').disabled=false;$('empPasswordWrap').hidden=false;$('empPassword').required=true;$('empActive').checked=true;$('empFormTitle').textContent='Tạo tài khoản nhân viên';$('empSaveBtn').textContent='Tạo tài khoản';renderPermissionRows(defaultPermissions());setEmployeeMessage('');}
 $('empCancelBtn').addEventListener('click',resetEmployeeForm);$('btnReloadUsers').addEventListener('click',loadEmployees);
-async function toggleEmployee(uid,u){if(!isAdmin())return;const active=!u.active;if(!confirm((active?'Mở khóa':'Khóa')+' tài khoản '+(u.email||uid)+'?'))return;try{await fbStore.collection('users').doc(uid).update({active,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});await writeAudit(active?'Mở khóa tài khoản':'Khóa tài khoản',u.email||uid);await loadEmployees();}catch(e){console.error(e);toast('Không cập nhật được tài khoản: '+(e.code||e.message),true);}}
+async function toggleEmployee(uid,u){if(!isAdmin())return;const active=!u.active;if(!confirm((active?'Mở khóa':'Khóa')+' tài khoản '+(u.email||uid)+'?'))return;try{await fbStore.collection('users').doc(uid).update({active,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});await writeAudit(active?'Mở khóa tài khoản':'Khóa tài khoản',u.email||uid);await loadEmployees();}catch(e){console.error(e);toast('Không cập nhật được tài khoản: '+viErr(e),true);}}
 $('employeeForm').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin())return setEmployeeMessage('Bạn không có quyền quản trị.',true);const uid=$('empUid').value,name=$('empName').value.trim(),email=$('empEmail').value.trim().toLowerCase(),password=$('empPassword').value;const branchNames=$('empBranches').value.split(',').map(x=>x.trim()).filter(Boolean),warehouseNames=$('empWarehouses').value.split(',').map(x=>x.trim()).filter(Boolean);const permissions=readPermissions();const btn=$('empSaveBtn');btn.disabled=true;setEmployeeMessage('Đang lưu…');try{
   if(uid){await fbStore.collection('users').doc(uid).update({displayName:name,active:$('empActive').checked,branchNames,warehouseNames,permissions,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});await writeAudit('Cập nhật phân quyền nhân viên',email);setEmployeeMessage('Đã cập nhật hồ sơ và quyền.');}
   else{if(password.length<6)throw new Error('Mật khẩu khởi tạo cần ít nhất 6 ký tự.');if(!creatorApp){creatorApp=firebase.initializeApp(firebaseConfig,'employeeCreator');creatorAuth=creatorApp.auth();}const cred=await creatorAuth.createUserWithEmailAndPassword(email,password);const newUid=cred.user.uid;await fbStore.collection('users').doc(newUid).set({username:email.split('@')[0],email,displayName:name,role:'employee',active:$('empActive').checked,permissions,branchNames,warehouseNames,createdBy:signedProfile.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});await creatorAuth.signOut();await writeAudit('Tạo tài khoản nhân viên',email);setEmployeeMessage('Đã tạo tài khoản nhân viên thành công.');}
   await loadEmployees();if(uid)resetEmployeeForm();else resetEmployeeForm();
- }catch(err){console.error(err);setEmployeeMessage('Không lưu được: '+(err.code||err.message||'Lỗi không xác định'),true);if(creatorAuth){try{await creatorAuth.signOut();}catch(_){}}}finally{btn.disabled=false;}});
+ }catch(err){console.error(err);setEmployeeMessage('Không lưu được: '+viErr(err),true);if(creatorAuth){try{await creatorAuth.signOut();}catch(_){}}}finally{btn.disabled=false;}});
 renderPermissionRows(defaultPermissions());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>(Math.round(n)||0).toLocaleString('vi-VN')+' ₫';
@@ -561,7 +583,7 @@ function load(){
 function commit(mutate,okMsg){
   const before=JSON.stringify(db);let beforeObj;
   try{beforeObj=JSON.parse(before);mutate();cacheLocal(db);}
-  catch(e){try{db=JSON.parse(before);}catch(_){}render();toast('Không lưu được thay đổi: '+(e.message||'Lỗi dữ liệu'),true);return false;}
+  catch(e){try{db=JSON.parse(before);}catch(_){}render();toast('Không lưu được thay đổi: '+viErr(e),true);return false;}
   const after=JSON.stringify(db);
   if(before!==after){
     let detail=okMsg||'Cập nhật dữ liệu';
@@ -574,7 +596,7 @@ function commit(mutate,okMsg){
       await writeAudit('Lưu thay đổi',detail,snap(beforeObj),snap(afterObj));
       if(okMsg)toast(okMsg+' · Đã lưu lên hệ thống chung');
     }).catch(async err=>{
-      console.error('Cloud save failed:',err);toast('Chưa đồng bộ lên Firebase: '+(err.message||err.code||'Lỗi kết nối')+'. Dữ liệu chưa được xác nhận trên máy chủ.',true);
+      console.error('Cloud save failed:',err);toast('Chưa lưu được lên máy chủ: '+viErr(err)+' Dữ liệu chưa được xác nhận trên máy chủ.',true);
       try{const latest=await readCloudData();db=latest;cloudCache=cloneData(latest);const m=await fbStore.collection('accountingMeta').doc('current').get();cloudRevision=m.data()?.revision||cloudRevision;cacheLocal(db);render();resetAll();}catch(_){ }
     });
   }else if(okMsg)toast(okMsg);
@@ -946,7 +968,7 @@ $('fileXml').addEventListener('change',async e=>{
   const found=[], errors=[];
   for(const f of files){
     try{ if(f.size>5e6) throw new Error('File quá lớn'); found.push(...parseXml(await readText(f))); }
-    catch(err){ errors.push(`❌ ${esc(f.name)}: ${esc(err.message)}`); }
+    catch(err){ errors.push(`❌ ${esc(f.name)}: ${esc(viErr(err))}`); }
   }
   $('xmlErrors').innerHTML=errors.join('<br>');
   if(!found.length) return toast('Không đọc được hóa đơn nào',true);
@@ -1007,7 +1029,7 @@ $('fileImgAi').addEventListener('change',async e=>{
       const [forAi,forStore]=await Promise.all([shrink(f,2000,0.85),shrink(f,1200,0.65)]);
       const x=fromAi(await window.aiReadInvoice(forAi));
       x.aiImg=forStore; found.push(x);
-    }catch(err){ console.error(err); errors.push(`❌ ${esc(f.name)}: ${esc(/quota|429|RESOURCE_EXHAUSTED/i.test(String(err.message))?'Đã hết lượt AI miễn phí, thử lại sau ít phút hoặc ngày mai':(err.message||'Lỗi không xác định'))}`); }
+    }catch(err){ console.error(err); errors.push(`❌ ${esc(f.name)}: ${esc(viErr(err))}`); }
   }
   btn.disabled=false; st.textContent=found.length?`✅ Đã đọc ${found.length} ảnh. Kiểm tra từng hóa đơn bên dưới rồi bấm Lưu.`:'';
   $('xmlErrors').innerHTML=errors.join('<br>');
@@ -1072,7 +1094,7 @@ $('fileProductsExcel').addEventListener('change',async e=>{
     if(commit(()=>db.products=next,`Đã nhập/cập nhật ${parsed.length} mặt hàng từ Excel`)){
       status.className='text-sm mb-3 text-green-700';status.textContent=`Đã gửi ${parsed.length} mặt hàng lên hệ thống. Chờ trạng thái đồng bộ xác nhận.`;
     }
-  }catch(err){status.className='text-sm mb-3 text-red-700';status.textContent='Không nhập được: '+(err.message||err);}
+  }catch(err){status.className='text-sm mb-3 text-red-700';status.textContent='Không nhập được: '+viErr(err);}
 });
 
 /* ================= HÀNG HÓA ================= */
@@ -1163,7 +1185,7 @@ document.addEventListener('click',e=>{
     const inv=db.invoices.find(x=>x.id===id); if(!inv) return;
     const show=src=>{ $('mImg').src=src; $('mImg').style.maxWidth='100%'; $('mImg').style.width=''; $('modal').hidden=false; };
     if(inv.img) show(inv.img);
-    else if(inv.imgId){ toast('Đang tải ảnh…'); getImage(inv.imgId).then(show).catch(e=>toast('Không tải được ảnh: '+(e.code||e.message),true)); }
+    else if(inv.imgId){ toast('Đang tải ảnh…'); getImage(inv.imgId).then(show).catch(e=>toast('Không tải được ảnh: '+viErr(e),true)); }
   }
 });
 function zoom(){ const m=$('mImg'), z=m.style.maxWidth==='none'; m.style.maxWidth=z?'100%':'none'; m.style.width=z?'':'200%'; }
@@ -1198,7 +1220,7 @@ $('fileRestore').addEventListener('change',async e=>{
     const data=normalize(JSON.parse((await f.text()).replace(/^﻿/,'')));
     if(!confirm(`Thay toàn bộ sổ hiện tại bằng file này?\n${data.products.length} mặt hàng, ${data.invoices.length} hóa đơn.`)) return;
     if(commit(()=>db=data,'Đã khôi phục dữ liệu')) resetAll();
-  }catch(err){ toast('File không hợp lệ: '+err.message,true); }
+  }catch(err){ toast('File không hợp lệ: '+viErr(err),true); }
 });
 $('btnClearSample').addEventListener('click',()=>{
   if(!confirm('Xóa dữ liệu mẫu? Dữ liệu bạn tự nhập và cài đặt thuế được giữ lại.')) return;
