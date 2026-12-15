@@ -128,6 +128,23 @@
   @keyframes netpulse{50%{opacity:.25}}
   @media (prefers-reduced-motion:reduce){#cloudStatus[data-st="bad"],#cloudStatus .dot{animation:none!important}}
   #dupLive{border:2px solid #DC2626;background:#FEF2F2;color:#991B1B}
+  .wide{max-width:1680px}
+  .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line2);border-radius:999px;padding:3px;gap:2px}
+  .segb{padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);transition:background .15s,color .15s}
+  .segb[aria-pressed="true"]{background:var(--acc);color:var(--acctx);box-shadow:0 3px 10px -6px var(--accshadow)}
+  .li-head,.li-row{grid-template-columns:minmax(0,4fr) 0.9fr 1.1fr 1.5fr 1.6fr 1.1fr 40px;gap:8px;align-items:center}
+  .li-head{font-size:12px;font-weight:600;color:var(--muted);padding:0 4px 6px}
+  .li-row{display:grid;padding:6px 4px;border-top:1px dashed var(--line2)}
+  .li-row:first-child{border-top:0}
+  .li-row .inp{padding:7px 10px}
+  .li-x{width:34px;height:34px;border-radius:999px;color:#C2415B;font-size:18px;line-height:1}
+  .li-x:hover{background:#FDECEF}
+  .li-sub{grid-column:1/-1;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
+  .chip-ok{background:var(--mint);color:var(--minttx)} .chip-new{background:var(--butter);color:var(--buttertx)} .chip-off{background:#F1F5F9;color:#475569} .chip-bad{background:#FDE2E7;color:#B42343}
+  @media(max-width:767px){.li-row{grid-template-columns:repeat(6,minmax(0,1fr))}.li-row>.c-name{grid-column:1/6}.li-row>.c-x{grid-column:6/7;justify-self:end}.li-row>.c-unit{grid-column:1/3}.li-row>.c-qty{grid-column:3/5}.li-row>.c-price{grid-column:5/7}.li-row>.c-amt{grid-column:1/5}.li-row>.c-ton{grid-column:5/7;text-align:right}.li-row>.c-x{grid-row:1}.li-row>.c-ton::before{content:'Tồn sau: ';font-weight:400;color:var(--muted);font-size:12px}}
+  .watch li{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px}
+  .watch li:nth-child(odd){background:#FFFAF7}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
   .b-in{background:#dbeafe;color:#1e40af}.b-out{background:#dcfce7;color:#166534}.b-cancel{background:#fee2e2;color:#b91c1c}.b-new{background:#fef3c7;color:#92400e}.b-muted{background:#f1f5f9;color:#475569}
   .tbl td.num,.tbl th.num{text-align:right}
@@ -168,7 +185,7 @@
 </div>
 
 <header class="appbar">
-  <div class="max-w-6xl mx-auto px-4 md:px-6 py-3 md:pt-5 flex flex-wrap gap-2 sm:gap-3 items-center justify-between">
+  <div class="wide mx-auto px-4 md:px-6 py-3 md:pt-5 flex flex-wrap gap-2 sm:gap-3 items-center justify-between">
     <div class="appbrand"><h1 class="text-lg font-bold text-blue-950">Kế toán Hộ Kinh Doanh</h1><p id="shopName" class="text-[13px] text-slate-500"></p></div>
     <h2 id="pageTitle" class="hidden md:block text-[22px] font-bold text-slate-900"></h2>
     <div class="flex flex-wrap gap-2 items-center">
@@ -191,7 +208,7 @@
   </nav>
 </header>
 
-<main class="max-w-6xl mx-auto px-3 sm:px-4 py-4 space-y-4">
+<main class="wide mx-auto px-3 sm:px-4 md:px-6 py-4 space-y-4">
   <div id="sampleBar" class="card warn flex flex-wrap items-center justify-between gap-2">
     <p class="text-sm">Đang có <b>dữ liệu mẫu</b>. Hãy xóa trước khi nhập sổ thật.</p>
     <button class="btn-p" id="btnClearSample">Xóa dữ liệu mẫu</button>
@@ -216,15 +233,33 @@
 
   <!-- 2. TỒN KHO -->
   <section id="tab-kho" class="space-y-4" hidden>
+    <div class="card" id="watchCard">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div><h2 class="h2 mb-1">👀 Cần chú ý</h2><p class="text-[13px] text-slate-500">Hàng đang âm kho và hàng còn ít cần lấy thêm, nhìn một lần là thấy.</p></div>
+        <label class="lbl !mb-0 flex items-center gap-2">Coi là “còn ít” khi tồn dưới<input id="lowLim" type="number" min="1" class="inp !w-20 !py-1.5" value="5"></label>
+      </div>
+      <div class="grid gap-3 lg:grid-cols-2">
+        <div class="rounded-2xl p-3" style="background:#FFF5F7;border:1px solid #F8D5DD"><div class="flex items-center justify-between mb-2"><h3 class="font-bold text-sm" style="color:#B42343">⛔ Đang âm kho</h3><span id="wNegN" class="chip chip-bad"></span></div><ul id="wNeg" class="watch text-sm max-h-80 overflow-auto"></ul></div>
+        <div class="rounded-2xl p-3" style="background:var(--butter);border:1px solid var(--butter2)"><div class="flex items-center justify-between mb-2"><h3 class="font-bold text-sm" style="color:var(--buttertx)">⚠️ Còn ít – cần lấy</h3><span id="wLowN" class="chip chip-new" style="background:#fff"></span></div><ul id="wLow" class="watch text-sm max-h-80 overflow-auto"></ul></div>
+      </div>
+    </div>
+    <div class="card" id="dayCard">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div><h2 class="h2 mb-1">📤 Kiểm soát xuất trong ngày</h2><p class="text-[13px] text-slate-500">Tổng số lượng và mặt hàng đã xuất theo hóa đơn bán ra của ngày đã chọn.</p></div>
+        <div class="flex items-center gap-1"><button type="button" class="btn-s !px-2.5 !py-1.5" id="dPrev" title="Ngày trước">◀</button><input id="dDate" type="date" class="inp !w-auto !py-1.5"><button type="button" class="btn-s !px-2.5 !py-1.5" id="dNext" title="Ngày sau">▶</button><button type="button" class="btn-s !py-1.5" id="dToday">Hôm nay</button></div>
+      </div>
+      <div id="dSum" class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3"></div>
+      <div id="dWarn" class="text-sm mb-2"></div>
+      <div class="tblwrap"><table class="tbl" id="dTable" data-stick="0"></table></div>
+    </div>
     <div class="card" id="poCard">
       <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
         <div><h2 class="h2 mb-1">📈 Gợi ý nhập hàng</h2><p class="text-[13px] text-slate-500">Dựa trên số lượng đã bán gần đây và tồn kho hiện tại, mỗi món nên nhập thêm bao nhiêu.</p></div>
         <div class="flex flex-wrap gap-2"><button type="button" class="btn-s !py-1.5" id="poCopy">📋 Sao chép đơn đặt hàng</button><button type="button" class="btn-s !py-1.5" id="poExport">⬇ Xuất Excel</button></div>
       </div>
       <div class="flex flex-wrap items-end gap-3 mb-3">
-        <label class="lbl !mb-0">Tính tốc độ bán trong<select id="poWin" class="inp !w-auto !py-1.5 mt-1"><option value="30">30 ngày gần nhất</option><option value="60">60 ngày gần nhất</option><option value="90">90 ngày gần nhất</option></select></label>
-        <label class="lbl !mb-0">Chờ hàng về mất (ngày)<input id="poLead" type="number" min="0" class="inp !w-24 !py-1.5 mt-1" value="7"></label>
-        <label class="lbl !mb-0">Muốn đủ hàng bán thêm (ngày)<input id="poCover" type="number" min="1" class="inp !w-24 !py-1.5 mt-1" value="30"></label>
+        <label class="lbl !mb-0">Tính tốc độ bán trong<select id="poWin" class="inp !w-auto !py-1.5 mt-1"><option value="7">7 ngày gần nhất</option><option value="14">14 ngày gần nhất</option><option value="30">30 ngày gần nhất</option></select></label>
+        <label class="lbl !mb-0">Muốn đủ hàng bán (ngày)<input id="poCover" type="number" min="1" class="inp !w-24 !py-1.5 mt-1" value="14"></label>
         <label class="flex items-center gap-2 text-sm text-slate-600 pb-2"><input type="checkbox" id="poOnly" checked class="w-4 h-4"> Chỉ hiện món cần nhập</label>
       </div>
       <div id="poSum" class="text-sm mb-2"></div>
@@ -295,31 +330,47 @@
       <div id="dupBox" class="text-sm rounded-xl border mt-2 p-3" style="background:#fffbeb;border-color:#fcd34d;color:#78350f" hidden></div>
     </div>
     <form id="iForm" class="card">
-      <h2 class="h2" id="iTitle">Lập hóa đơn</h2>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h2 class="h2 !mb-0" id="iTitle">Phiếu nhập hàng</h2>
+        <div class="seg" role="group" aria-label="Loại phiếu">
+          <button type="button" class="segb" data-itype="vao">📥 Nhập hàng (mua vào)</button><button type="button" class="segb" data-itype="ra">📤 Bán ra</button>
+        </div>
+        <select id="iType" class="sr-only" tabindex="-1" aria-hidden="true"><option value="vao">Hóa đơn đầu vào (Nhập kho / Chi phí)</option><option value="ra">Hóa đơn đầu ra (Xuất bán)</option></select>
+      </div>
       <div id="iNotice" class="card warn text-sm mb-3" hidden></div>
       <div id="iReview" class="rounded-xl border border-blue-200 bg-blue-50/60 p-3 mb-4" hidden></div>
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="col-span-2"><label class="lbl" for="iType">Phân loại *</label><select id="iType" class="inp"><option value="vao">Hóa đơn đầu vào (Nhập kho / Chi phí)</option><option value="ra">Hóa đơn đầu ra (Xuất bán)</option></select></div>
-        <div class="col-span-2" id="iIndWrap"><label class="lbl" for="iInd">Ngành nghề tính thuế</label><select id="iInd" class="inp"></select></div>
+      <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+        <div class="col-span-2 lg:col-span-2"><label class="lbl" for="iDate">Ngày *</label><input id="iDate" type="date" class="inp" required></div>
         <div><label class="lbl" for="iNo">Số hóa đơn *</label><input id="iNo" class="inp" required></div>
         <div><label class="lbl" for="iSerial">Ký hiệu</label><input id="iSerial" class="inp" placeholder="VD: 1C26TAA"></div>
-        <div class="col-span-2 sm:col-span-1"><label class="lbl" for="iDate">Ngày lập *</label><input id="iDate" type="date" class="inp" required></div>
-        <div class="col-span-2 sm:col-span-1"><label class="lbl" for="iMst">Mã số thuế đối tác</label><input id="iMst" class="inp"></div>
-        <div class="col-span-2 lg:col-span-4"><label class="lbl" for="iPartner">Tên người bán / người mua *</label><input id="iPartner" class="inp" required></div>
-        <div id="dupLive" class="col-span-2 lg:col-span-4 rounded-xl p-3 text-sm" role="alert" hidden></div>
+        <div class="col-span-2 lg:col-span-2" id="iIndWrap"><label class="lbl" for="iInd">Ngành nghề tính thuế</label><select id="iInd" class="inp"></select></div>
+        <div class="col-span-2 lg:col-span-4"><label class="lbl" for="iPartner" id="iPartnerLbl">Nhà cung cấp *</label><input id="iPartner" class="inp" required></div>
+        <div class="col-span-2"><label class="lbl" for="iMst">Mã số thuế</label><input id="iMst" class="inp"></div>
+        <div id="dupLive" class="col-span-2 lg:col-span-6 rounded-xl p-3 text-sm" role="alert" hidden></div>
       </div>
-      <h3 class="font-bold text-sm mt-4 mb-2">Danh sách hàng hóa, dịch vụ</h3>
-      <div id="lines" class="space-y-2"></div>
-      <button type="button" class="btn-s mt-2" id="btnAddLine">+ Thêm dòng</button>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
-        <div><label class="lbl" for="iTotal">Tổng tiền thanh toán (đồng) *</label><input id="iTotal" type="number" step="any" class="inp font-bold" required><p id="iTotalHint" class="text-xs text-slate-500 mt-1"></p></div>
-        <div><label class="lbl" for="iLink">Link web hóa đơn (tra cứu)</label><input id="iLink" type="url" class="inp" placeholder="https://…"></div>
-        <div><label class="lbl" for="iFile">Ảnh chụp hóa đơn (tự nén)</label><input id="iFile" type="file" accept="image/*" class="inp"></div>
-        <div id="iPreviewWrap" hidden><img id="iPreview" alt="Xem trước" class="max-h-32 rounded border"><button type="button" class="del text-sm" id="iRemoveImg">Bỏ ảnh</button></div>
+      <div class="mt-5 rounded-2xl border p-3 sm:p-4" style="border-color:var(--line);background:#FFFCFA">
+        <div class="flex items-center justify-between mb-2"><h3 class="font-bold text-sm">Hàng hóa</h3><span id="iStockNote" class="text-xs text-slate-500"></span></div>
+        <div class="li-head hidden md:grid"><span>Hàng hóa</span><span>ĐVT</span><span class="text-right">Số lượng</span><span class="text-right">Đơn giá</span><span class="text-right">Thành tiền</span><span class="text-right">Tồn sau</span><span></span></div>
+        <div id="lines"></div>
+        <datalist id="prodList"></datalist>
+        <button type="button" class="btn-s mt-2 !py-1.5" id="btnAddLine">+ Thêm dòng</button>
       </div>
-      <label class="flex gap-2 text-sm mt-3"><input type="checkbox" id="iPost" checked> Ghi sổ (tính vào kho, doanh thu và thuế). Bỏ chọn nếu hóa đơn <b>đã hủy</b> hoặc bị thay thế — hóa đơn sẽ mang nhãn “Đã hủy” và chỉ lưu trữ.</label>
-      <div class="mt-3 flex flex-wrap gap-2">
-        <button class="btn-p" id="iSave">Lưu hóa đơn</button>
+      <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+        <details id="iAttach" class="rounded-xl border p-3" style="border-color:var(--line)">
+          <summary class="cursor-pointer text-sm font-semibold">📎 Chứng từ đính kèm (ảnh, link tra cứu)</summary>
+          <div class="grid gap-3 mt-3">
+            <div><label class="lbl" for="iFile">Ảnh chụp hóa đơn (tự nén)</label><input id="iFile" type="file" accept="image/*" class="inp"></div>
+            <div id="iPreviewWrap" hidden><img id="iPreview" alt="Xem trước" class="max-h-32 rounded border"><button type="button" class="del text-sm" id="iRemoveImg">Bỏ ảnh</button></div>
+            <div><label class="lbl" for="iLink">Link web hóa đơn (tra cứu)</label><input id="iLink" type="url" class="inp" placeholder="https://…"></div>
+          </div>
+        </details>
+        <div class="rounded-xl p-3" style="background:var(--accsoft)">
+          <label class="lbl" for="iTotal">Tổng tiền thanh toán (đồng) *</label><input id="iTotal" type="number" step="any" class="inp !text-lg font-bold" required><p id="iTotalHint" class="text-xs text-slate-500 mt-1"></p>
+        </div>
+      </div>
+      <label class="flex gap-2 text-sm mt-3 text-slate-600"><input type="checkbox" id="iPost" checked> <span>Ghi sổ: cộng / trừ tồn kho, tính doanh thu và thuế. Bỏ chọn nếu hóa đơn <b>đã hủy</b> hoặc bị thay thế.</span></label>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button class="btn-p" id="iSave">💾 Lưu phiếu</button>
         <button type="button" class="btn-s" id="btnSkip" hidden>Bỏ qua hóa đơn này</button>
         <button type="button" class="btn-s" id="btnNew">Làm mới / Hủy</button>
       </div>
@@ -368,6 +419,7 @@
           <div><label class="lbl" for="bOpen">Số dư đầu kỳ</label><input id="bOpen" inputmode="decimal" class="inp text-right" style="width:11rem" placeholder="0"></div>
           <button type="button" class="btn-s" id="bVin" title="Tải file “Xuất Excel” từ danh sách hóa đơn VIN-HOADON để tự điền số HĐ">🧾 Ghép số HĐ (VIN-HOADON)</button><input type="file" id="bVinFile" accept=".xlsx,.xls" hidden>
           <button type="button" class="btn-s" id="bExport">⬇ Xuất Excel</button>
+          <button type="button" class="btn-s" id="bWipe" style="color:#B42343" title="Xóa toàn bộ sổ tiền về và bill quẹt thẻ của tháng đang chọn">🗑 Xóa sổ tháng này</button>
         </div>
       </div>
       <div id="bKpi" class="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-3"></div>
@@ -1008,7 +1060,7 @@ function render(){
   const s=db.settings;
   $('shopName').textContent=s.name||'Chưa đặt tên hộ kinh doanh'; $('sideShop').textContent=s.name||'Chưa đặt tên hộ kinh doanh'; $('sideMst').textContent=s.mst?'MST '+s.mst:'Chưa có mã số thuế';
   $('sampleBar').hidden=![...db.products,...db.invoices].some(x=>x.sample);
-  renderOverview(); renderStock(); renderList(); if(typeof renderQc==='function') renderQc(); if(typeof renderPo==='function') renderPo();
+  renderOverview(); renderStock(); renderList(); if(typeof renderQc==='function') renderQc(); if(typeof renderPo==='function') renderPo(); if(typeof renderWatch==='function'){ renderWatch(); renderDay(); }
   const opts=s.industries.map(x=>`<option value="${x.id}">${esc(x.name)} (GTGT ${qnum(x.vat)}% + TNCN ${qnum(x.pit)}%)</option>`).join('');
   const keep=$('iInd').value; $('iInd').innerHTML=opts; $('iInd').value=s.industries.some(x=>x.id===keep)?keep:s.defInd;
   renderLines();
@@ -1238,34 +1290,67 @@ function openDraft(d){
   for(const [el,k] of [['iType','type'],['iNo','no'],['iSerial','serial'],['iDate','date'],['iPartner','partner'],['iMst','mst'],['iTotal','total'],['iLink','link']]) $(el).value=draft[k];
   $('iInd').value=draft.ind; $('iPost').checked=draft.post; $('iFile').value='';
   const pos=queueSize?` (${queueSize-queue.length}/${queueSize})`:'';
-  $('iTitle').textContent=(draft.id?'Sửa hóa đơn '+draft.no:draft.fromAi?'Kiểm tra hóa đơn AI đọc từ ảnh':draft.fromXml?'Kiểm tra hóa đơn từ XML':'Lập hóa đơn')+pos;
+  $('iTitle').textContent=(draft.id?'Sửa hóa đơn '+draft.no:draft.fromAi?'Kiểm tra hóa đơn AI đọc từ ảnh':draft.fromXml?'Kiểm tra hóa đơn từ XML':(draft.type==='ra'?'Hóa đơn bán ra':'Phiếu nhập hàng'))+pos;
   $('iNotice').innerHTML=draft.notice; $('iNotice').hidden=!draft.notice;
   $('btnSkip').hidden=!draft.fromXml;
   $('iIndWrap').hidden=draft.type!=='ra';
   showPreview(); renderLines(); updateTotal();
 }
+function lineStock(l){
+  // Tồn sau khi lưu phiếu (chỉ tính khi phiếu được ghi sổ)
+  const type=$('iType').value, sign=type==='vao'?1:-1, post=$('iPost').checked, qty=N(l.qty)*(N(l.factor)||1);
+  if(l.kind==='ck') return {chip:'<span class="chip chip-off">Chiết khấu</span>',after:'–'};
+  if(l.pid==='+'){ if(!l.name.trim()) return {chip:'',after:'–'}; return {chip:'<span class="chip chip-new">✨ Hàng mới · lưu sẽ thêm vào danh mục</span>',after:post?qnum(sign*qty):'–',neg:post&&sign<0}; }
+  const p=db.products.find(x=>x.id===l.pid);
+  if(!l.pid||!p) return {chip:'<span class="chip chip-off">Không theo dõi kho</span>',after:'–'};
+  if(p.service) return {chip:`<span class="chip chip-off">Dịch vụ · ${esc(p.code)}</span>`,after:'–'};
+  const now=(stockCache.get(p.id)||0), old=draft.id?(db.invoices.find(x=>x.id===draft.id)?.items||[]).filter(x=>x.pid===p.id).reduce((a,x)=>a+x.qty*x.factor,0)*(sign):0;
+  const a=post?now-old+sign*qty:now;
+  return {chip:`<span class="chip chip-ok">✓ ${esc(p.code)} · tồn hiện tại ${qnum(now)} ${esc(p.unit)}</span>`,after:qnum(a),neg:a<0};
+}
+let stockCache=new Map();
 function renderLines(){
   if(!draft) return;
-  const opts=l=>`<option value="+">➕ Thêm mới vào danh mục</option><option value="">Không theo dõi kho (chi phí / dịch vụ)</option>`+db.products.map(p=>`<option value="${p.id}">${esc(p.code)} – ${esc(p.name)} (${esc(p.unit)})</option>`).join('');
-  const f=(n,label,key,type,val,cls)=>`<div class="${cls}"><label class="lbl">${label}<input class="inp mt-1" data-line="${n}" data-key="${key}" type="${type}" ${type==='number'?'step="any"':''} value="${esc(val)}"></label></div>`;
+  stockCache=new Map(stockReport(9999,0).map(r=>[r.p.id,r.end]));
+  $('prodList').innerHTML=db.products.map(p=>`<option value="${esc(p.name)}">${esc(p.code)} · tồn ${qnum(stockCache.get(p.id)||0)} ${esc(p.unit)}</option>`).join('');
+  const opts=`<option value="+">➕ Thêm mới vào danh mục</option><option value="">Không theo dõi kho (chi phí / dịch vụ)</option>`+db.products.map(p=>`<option value="${p.id}">${esc(p.code)} – ${esc(p.name)} (${esc(p.unit)})</option>`).join('');
+  const inp=(n,key,type,val,ph,extra='')=>`<input class="inp ${type==='number'?'text-right tabular-nums':''}" data-line="${n}" data-key="${key}" type="${type}" ${type==='number'?'step="any" inputmode="decimal"':''} value="${esc(val)}" placeholder="${ph}" aria-label="${ph}" ${extra}>`;
   $('lines').innerHTML=draft.items.map((l,n)=>{
-    const p=db.products.find(p=>p.id===l.pid);
-    const unitWarn=p&&l.unit&&p.unit&&norm(p.unit)!==norm(l.unit);
-    return `<div class="rounded-lg border border-slate-200 bg-slate-50 p-2 grid grid-cols-6 md:grid-cols-12 gap-2">
-      ${f(n,'Tên hàng','name','text',l.name,'col-span-6 md:col-span-4')}
-      ${f(n,'ĐVT','unit','text',l.unit,'col-span-2 md:col-span-1')}
-      ${f(n,'Số lượng','qty','number',l.qty,'col-span-2 md:col-span-2')}
-      ${f(n,'Đơn giá','price','number',l.price,'col-span-2 md:col-span-2')}
-      ${f(n,'Thành tiền','amount','number',l.amount,'col-span-6 md:col-span-3')}
-      <div class="col-span-6 md:col-span-7"><label class="lbl">${l.kind==='ck'?'Dòng chiết khấu (không tính kho)':l.kind==='km'?'Hàng khuyến mại – khớp với':'Khớp với hàng trong kho'}<select class="inp mt-1" data-line="${n}" data-key="pid" ${l.kind==='ck'?'disabled':''}>${opts(l)}</select></label></div>
-      <div class="col-span-4 md:col-span-3"><label class="lbl" title="1 đơn vị trên hóa đơn bằng bao nhiêu đơn vị trong kho">Quy đổi ra ĐVT kho (×)<input class="inp mt-1" data-line="${n}" data-key="factor" type="number" step="any" min="0" value="${l.factor}"></label></div>
-      <div class="col-span-2 md:col-span-2 flex items-end justify-end"><button type="button" class="del text-sm py-2" data-act="rmLine" data-id="${n}">Xóa dòng</button></div>
-      ${unitWarn?`<p class="col-span-6 md:col-span-12 text-xs text-amber-700">⚠️ ĐVT hóa đơn “${esc(l.unit)}” khác ĐVT kho “${esc(p.unit)}”. Hãy nhập hệ số quy đổi.</p>`:''}
+    const p=db.products.find(p=>p.id===l.pid), unitWarn=p&&l.unit&&p.unit&&norm(p.unit)!==norm(l.unit), st=lineStock(l);
+    const open=unitWarn||(l.factor&&l.factor!==1)||l.kind==='km';
+    return `<div class="li-row">
+      <div class="c-name">${inp(n,'name','text',l.name,'Gõ tên hoặc mã hàng…','list="prodList" autocomplete="off"')}</div>
+      <div class="c-unit">${inp(n,'unit','text',l.unit,'ĐVT')}</div>
+      <div class="c-qty">${inp(n,'qty','number',l.qty,'Số lượng')}</div>
+      <div class="c-price">${inp(n,'price','number',l.price,'Đơn giá')}</div>
+      <div class="c-amt">${inp(n,'amount','number',l.amount,'Thành tiền')}</div>
+      <div class="c-ton text-right text-sm font-bold tabular-nums ${st.neg?'text-red-700':''}" data-tonsau="${n}" title="Tồn sau khi lưu">${st.after}</div>
+      <div class="c-x text-right"><button type="button" class="li-x" data-act="rmLine" data-id="${n}" title="Xóa dòng" aria-label="Xóa dòng">×</button></div>
+      <div class="li-sub"><span data-chip="${n}">${st.chip}</span>
+        <details ${open?'open':''} class="inline"><summary class="cursor-pointer text-xs">⚙ Khớp kho / quy đổi</summary>
+          <div class="flex flex-wrap gap-2 mt-1 items-center"><select class="inp !w-auto !py-1 text-xs" data-line="${n}" data-key="pid" ${l.kind==='ck'?'disabled':''}>${opts}</select>
+          <label class="text-xs flex items-center gap-1" title="1 đơn vị trên hóa đơn bằng bao nhiêu đơn vị trong kho">× quy đổi<input class="inp !w-20 !py-1 text-xs" data-line="${n}" data-key="factor" type="number" step="any" min="0" value="${l.factor}"></label></div>
+        </details>
+        ${unitWarn?`<span class="chip chip-bad">ĐVT “${esc(l.unit)}” khác kho “${esc(p.unit)}” – nhập hệ số quy đổi</span>`:''}
+      </div>
     </div>`;
   }).join('');
   draft.items.forEach((l,n)=>{ const el=$('lines').querySelector(`select[data-line="${n}"]`); el.value=l.kind==='ck'?'':l.pid; });
+  syncFormType();
   renderReview();
 }
+function refreshLineStock(n){ const l=draft.items[n]; if(!l) return; const st=lineStock(l), el=$('lines').querySelector(`[data-tonsau="${n}"]`); if(el){ el.textContent=st.after; el.classList.toggle('text-red-700',!!st.neg); } const c=$('lines').querySelector(`[data-chip="${n}"]`); if(c) c.innerHTML=st.chip; }
+/* Loại phiếu: Nhập hàng / Bán ra */
+function syncFormType(){
+  const t=$('iType').value;
+  document.querySelectorAll('[data-itype]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.itype===t));
+  $('iPartnerLbl').textContent=t==='vao'?'Nhà cung cấp (người bán) *':'Người mua *';
+  $('iStockNote').textContent=t==='vao'?'Lưu phiếu → hàng tự CỘNG vào tồn kho':'Lưu hóa đơn → hàng tự TRỪ khỏi tồn kho';
+  $('iIndWrap').hidden=t!=='ra';
+  if(draft&&!draft.id&&!draft.fromXml&&!draft.fromAi) $('iTitle').textContent=t==='vao'?'Phiếu nhập hàng':'Hóa đơn bán ra';
+  if(draft&&(draft.img||draft.link)) $('iAttach').open=true;
+}
+document.querySelectorAll('[data-itype]').forEach(b=>b.addEventListener('click',()=>{ const el=$('iType'); if(el.value===b.dataset.itype) return; el.value=b.dataset.itype; el.dispatchEvent(new Event('change',{bubbles:true})); el.dispatchEvent(new Event('input',{bubbles:true})); renderLines(); }));
 /* Khung xem trước: ảnh chứng từ + tóm tắt từng dòng và tồn kho trước → sau */
 function checkDupLive(){
   const box=$('dupLive'); if(!box) return false;
@@ -1291,7 +1376,7 @@ function renderReview(){
   checkDupLive();
   const box=$('iReview'); if(!draft) return;
   const lines=draft.items.filter(l=>l.name.trim()||l.amount);
-  if(!draft.img && !lines.length){ box.hidden=true; return; }
+  if(!draft.img && !draft.fromXml && !draft.fromAi){ box.hidden=true; return; }
   box.hidden=false;
   const type=$('iType').value, post=$('iPost').checked, sign=type==='vao'?1:-1;
   const stock=new Map(stockReport(9999,0).map(r=>[r.p.id,r.end]));
@@ -1341,12 +1426,13 @@ $('lines').addEventListener('input',e=>{
   const l=draft.items[+el.dataset.line];
   l[key]=el.type==='number'?N(el.value):el.value;
   if(key==='qty'||key==='price'){ l.amount=Math.round(l.qty*l.price)*(l.kind==='ck'?-1:1); $('lines').querySelector(`[data-line="${el.dataset.line}"][data-key="amount"]`).value=l.amount; }
+  if(key==='qty'||key==='factor') refreshLineStock(+el.dataset.line);
   updateTotal();
 });
 $('lines').addEventListener('change',e=>{
   const el=e.target, key=el.dataset.key; if(!key) return;
   const l=draft.items[+el.dataset.line];
-  if(key==='name' && (l.pid==='+'||!l.pid)){ const p=matchProduct(l); if(p){ l.pid=p.id; l.unit=l.unit||p.unit; if(!l.price){ l.price=draft.type==='ra'?p.sell:p.buy; l.amount=l.qty*l.price; } renderLines(); updateTotal(); } }
+  if(key==='name' && (l.pid==='+'||!l.pid)){ const byCode=db.products.find(x=>norm(x.code)===norm(l.name)); if(byCode){ l.name=byCode.name; } const p=byCode||matchProduct(l); if(p){ l.pid=p.id; l.unit=l.unit||p.unit; if(!l.price){ l.price=draft.type==='ra'?p.sell:p.buy; l.amount=l.qty*l.price; } renderLines(); updateTotal(); } }
   if(key==='pid'){
     l.pid=el.value; const p=db.products.find(p=>p.id===l.pid);
     if(p){ l.name=l.name||p.name; l.unit=l.unit||p.unit; if(!l.price){ l.price=draft.type==='ra'?p.sell:p.buy; l.amount=l.qty*l.price; } }
@@ -1356,7 +1442,7 @@ $('lines').addEventListener('change',e=>{
 $('btnAddLine').addEventListener('click',()=>{ draft.items.push(newLine()); renderLines(); });
 ['iType','iNo','iSerial','iDate','iPartner','iMst','iPost'].forEach(id=>$(id).addEventListener('input',()=>renderReview()));
 $('iType').addEventListener('change',()=>renderReview());
-$('iPost').addEventListener('change',()=>renderReview());
+$('iPost').addEventListener('change',()=>{ renderReview(); draft&&draft.items.forEach((_,n)=>refreshLineStock(n)); });
 $('iTotal').addEventListener('input',e=>{ draft.total=N(e.target.value); draft.totalManual=e.target.value!==''; updateTotal(); });
 $('iType').addEventListener('change',e=>{ draft.type=e.target.value; $('iIndWrap').hidden=draft.type!=='ra'; });
 $('btnNew').addEventListener('click',()=>{
@@ -1923,6 +2009,17 @@ function blOpen(m){
     bStatus(snap.exists?'☁ Đã đồng bộ'+(bl.rows.some(r=>isIncome(r)&&!r.inv)?` · 🧾 ${bl.rows.filter(r=>isIncome(r)&&!r.inv).length} dòng tiền thu chưa có số HĐ`:''):'Sổ tháng này chưa có dữ liệu. Thêm dòng hoặc tải sao kê VCB để bắt đầu.');
   },err=>{ console.error(err); bStatus('Không tải được sổ tiền về: '+viErr(err),true); });
 }
+$('bWipe').addEventListener('click',async()=>{
+  if(!canBank('delete')) return toast('Bạn chưa có quyền xóa sổ tiền về.',true);
+  if(!bl) return;
+  const m=blMonth, ml=m.split('-').reverse().join('/');
+  if(!await confirmTyped(`Xóa sổ tiền về tháng ${ml}?`,`Sẽ xóa toàn bộ ${bl.rows.length} dòng tiền về, ${bl.bills.length} bill quẹt thẻ và các lô của tháng ${ml} trên hệ thống chung.\nNên bấm “Xuất Excel” trước để giữ bản cũ. Sau khi xóa, bạn tải lại sao kê / file Sheet để nhập lại.`,'Xóa sổ tháng này')) return;
+  try{
+    await blChain; await fbStore.collection('bankLedgers').doc(m).delete();
+    blDirty=false; await writeAudit('Xóa sổ tiền về','Tháng '+ml);
+    bl=normLedger(null,m); blRev=0; renderBank(); bStatus('Đã xóa sổ tháng '+ml+'. Tải sao kê / file Sheet để nhập lại.'); toast('Đã xóa sổ tiền về tháng '+ml);
+  }catch(e){ console.error(e); toast('Không xóa được: '+viErr(e),true); }
+});
 function blChanged(){
   if(!canBankEdit()) return toast('Bạn chưa có quyền sửa sổ tiền về.',true);
   blDirty=true; renderBank(); bStatus('Đang lưu…'); clearTimeout(blTimer); blTimer=setTimeout(blSave,700);
@@ -2189,16 +2286,16 @@ $('bVinFile').addEventListener('change',async e=>{
 });
 
 /* ================= GỢI Ý NHẬP HÀNG ================= */
-try{ const s0=JSON.parse(localStorage.getItem('hkd_po')||'{}'); if(s0.win) $('poWin').value=s0.win; if(s0.lead!=null) $('poLead').value=s0.lead; if(s0.cover) $('poCover').value=s0.cover; }catch(_){}
+try{ const s0=JSON.parse(localStorage.getItem('hkd_po2')||'{}'); if(s0.win) $('poWin').value=s0.win; if(s0.cover) $('poCover').value=s0.cover; }catch(_){}
 function poCalc(){
-  const win=+$('poWin').value||30, lead=Math.max(0,+$('poLead').value||0), cover=Math.max(1,+$('poCover').value||30), from=addDays(today(),-win+1);
+  const win=+$('poWin').value||7, lead=0, cover=Math.max(1,+$('poCover').value||14), from=addDays(today(),-win+1);
   const sold=new Map();
   for(const i of db.invoices) if(i.type==='ra'&&i.post&&i.date>=from&&i.date<=today()) for(const l of i.items) if(l.pid&&l.kind!=='ck') sold.set(l.pid,(sold.get(l.pid)||0)+l.qty*l.factor);
   const st=new Map(stockReport(9999,0).map(r=>[r.p.id,r]));
   const rows=db.products.filter(p=>!p.service).map(p=>{
     const r=st.get(p.id), have=r?r.end:0, q=sold.get(p.id)||0, daily=q/win, days=daily>0?have/daily:Infinity;
     const need=daily>0?Math.max(0,Math.ceil(daily*(lead+cover)-have)):(have<=0?0:0), cost=(r?r.avg:p.buy)||p.buy||0;
-    const status=daily===0?(have<=0?'out0':'idle'):have<=0?'out':days<lead?'urgent':need>0?'soon':'ok';
+    const status=daily===0?(have<=0?'out0':'idle'):have<=0?'out':days<3?'urgent':need>0?'soon':'ok';
     return {p,have,q,daily,days,need,cost,status};
   });
   const rank={out:0,urgent:1,soon:2,out0:3,ok:4,idle:5};
@@ -2206,6 +2303,44 @@ function poCalc(){
   const listOnly=db.invoices.filter(i=>i.type==='ra'&&i.post&&i.date>=from&&isListOnly(i)).length;
   return {rows,win,lead,cover,listOnly};
 }
+/* ===== Cần chú ý: âm kho & còn ít ===== */
+try{ const v=localStorage.getItem('hkd_low'); if(v) $('lowLim').value=v; }catch(_){}
+$('lowLim').addEventListener('input',()=>{ try{localStorage.setItem('hkd_low',$('lowLim').value);}catch(_){} renderWatch(); });
+function renderWatch(){
+  if(!$('wNeg')) return;
+  const lim=Math.max(1,+$('lowLim').value||5), from=addDays(today(),-29), sold=new Map();
+  for(const i of db.invoices) if(i.type==='ra'&&i.post&&i.date>=from) for(const l of i.items) if(l.pid&&l.kind!=='ck') sold.set(l.pid,(sold.get(l.pid)||0)+l.qty*l.factor);
+  const rows=stockReport(9999,0).filter(r=>!r.p.service);
+  const neg=rows.filter(r=>r.end<0).sort((a,b)=>a.end-b.end);
+  const low=rows.filter(r=>r.end>=0&&r.end<lim&&(r.end>0||sold.get(r.p.id))).sort((a,b)=>a.end-b.end||(sold.get(b.p.id)||0)-(sold.get(a.p.id)||0));
+  const li=(r,c)=>{ const q=sold.get(r.p.id)||0; return `<li><span class="min-w-0 truncate" title="${esc(r.p.code)} – ${esc(r.p.name)}">${esc(r.p.name)} <span class="text-xs text-slate-500">${esc(r.p.code)}</span></span><span class="shrink-0 tabular-nums"><b style="color:${c}">${qnum(r.end)}</b> <span class="text-xs text-slate-500">${esc(r.p.unit)}${q?` · bán ${qnum(q)}/30 ngày`:''}</span></span></li>`; };
+  $('wNeg').innerHTML=neg.length?neg.map(r=>li(r,'#B42343')).join(''):'<li class="text-slate-500">Không có hàng âm kho 👍</li>';
+  $('wLow').innerHTML=low.length?low.map(r=>li(r,'#7A5B00')).join(''):'<li class="text-slate-500">Không có hàng sắp hết 👍</li>';
+  $('wNegN').textContent=neg.length+' món'; $('wLowN').textContent=low.length+' món';
+}
+/* ===== Kiểm soát xuất trong ngày ===== */
+function renderDay(){
+  if(!$('dTable')) return;
+  if(!$('dDate').value) $('dDate').value=today();
+  const d=$('dDate').value, inv=db.invoices.filter(i=>i.type==='ra'&&i.post&&i.date===d);
+  const st=new Map(stockReport(9999,0).map(r=>[r.p.id,r.end])), agg=new Map();
+  for(const i of inv) for(const l of i.items){ if(l.kind==='ck') continue;
+    const p=db.products.find(x=>x.id===l.pid), k=p?p.id:'#'+norm(l.name);
+    const a=agg.get(k)||{name:p?p.name:l.name,code:p?p.code:'',unit:p?p.unit:l.unit,qty:0,amt:0,nos:new Set(),pid:p?p.id:'',svc:p?.service};
+    a.qty+=l.qty*(p?l.factor:1); a.amt+=l.amount; a.nos.add(i.no); agg.set(k,a); }
+  const list=[...agg.values()].sort((a,b)=>b.qty-a.qty), goods=list.filter(a=>a.pid&&!a.svc);
+  const lo=inv.filter(isListOnly).length, tot=goods.reduce((x,a)=>x+a.qty,0), rev=inv.reduce((x,i)=>x+(i.total||0),0);
+  const tile=(t,v,sub,bg)=>`<div class="rounded-2xl p-3" style="background:${bg}"><p class="text-xs font-semibold text-slate-500">${t}</p><p class="text-xl font-bold tabular-nums">${v}</p>${sub?`<p class="text-xs text-slate-500">${sub}</p>`:''}</div>`;
+  $('dSum').innerHTML=tile('Hóa đơn bán ra',inv.length,dmy(d),'var(--peach)')+tile('Tổng số lượng xuất',qnum(tot),'hàng theo dõi kho','var(--mint)')+tile('Số mặt hàng',goods.length,list.length>goods.length?`+ ${list.length-goods.length} dòng không theo dõi kho`:'','var(--butter)')+tile('Doanh thu ngày',money(rev),'','var(--lilac)');
+  $('dWarn').innerHTML=lo?`<span class="chip chip-new">⚠️ ${lo} hóa đơn chưa có chi tiết hàng (nhập từ danh sách VIN-HOADON) – chưa tính vào số lượng xuất</span>`:'';
+  const rows=list.map(a=>{ const t=a.pid?st.get(a.pid):null;
+    return `<tr><td class="!whitespace-normal min-w-[200px]"><p class="font-medium">${esc(a.name)}</p><p class="text-xs text-slate-500">${a.code?esc(a.code):'Không theo dõi kho'}</p></td><td>${esc(a.unit||'')}</td><td class="num font-bold">${qnum(a.qty)}</td><td class="num">${money(a.amt)}</td><td class="!whitespace-normal text-xs">${[...a.nos].sort((x,y)=>(+x||0)-(+y||0)).join(', ')}</td><td class="num font-semibold ${t!=null&&t<0?'text-red-700':''}">${t==null||a.svc?'–':qnum(t)}</td></tr>`; }).join('');
+  $('dTable').innerHTML=table([['Mặt hàng'],['ĐVT'],['SL xuất',1],['Thành tiền',1],['Số hóa đơn'],['Tồn hiện tại',1]],rows,'Ngày này chưa có hóa đơn bán ra');
+}
+$('dDate').addEventListener('change',renderDay);
+$('dPrev').addEventListener('click',()=>{ $('dDate').value=addDays($('dDate').value||today(),-1); renderDay(); });
+$('dNext').addEventListener('click',()=>{ $('dDate').value=addDays($('dDate').value||today(),1); renderDay(); });
+$('dToday').addEventListener('click',()=>{ $('dDate').value=today(); renderDay(); });
 function renderPo(){
   if(!$('poTable')) return;
   const {rows,win,lead,cover,listOnly}=poCalc(), only=$('poOnly').checked;
@@ -2217,10 +2352,11 @@ function renderPo(){
       <td class="num">${r.days===Infinity?'–':Math.floor(r.days)+' ngày'}</td><td class="num font-bold text-blue-900">${r.need?qnum(r.need):'–'}</td><td class="num">${r.need?money(r.need*r.cost):'–'}</td></tr>`; }).join('');
   $('poTable').innerHTML=table([['Hàng hóa'],['Tình trạng'],['Tồn',1],[`Đã bán ${win} ngày`,1],['TB / ngày',1],['Còn đủ bán',1],['Gợi ý nhập',1],['Tiền ước tính',1]],tr,only?'Chưa có món nào cần nhập thêm 👍':'Chưa có hàng hóa');
   const needs=rows.filter(r=>r.need>0), total=needs.reduce((a,r)=>a+r.need*r.cost,0), urgent=rows.filter(r=>r.status==='out'||r.status==='urgent').length;
-  $('poSum').innerHTML=needs.length?`<b class="${urgent?'text-red-700':'text-amber-700'}">${needs.length} món nên nhập thêm</b>${urgent?` (${urgent} món đã hết hoặc sẽ hết trước khi kịp về)`:''} · ước tính <b>${money(total)}</b> theo giá nhập bình quân.`:'<b class="text-green-700">✓ Kho đủ hàng cho '+(lead+cover)+' ngày tới theo tốc độ bán hiện tại.</b>';
-  $('poNote').textContent=`Gợi ý nhập = bán TB/ngày × (${lead} ngày chờ hàng + ${cover} ngày muốn đủ bán) − tồn hiện tại.`+(listOnly?` Có ${listOnly} hóa đơn bán ra trong ${win} ngày chưa có chi tiết hàng (nhập từ danh sách VIN-HOADON) nên chưa được tính vào số đã bán; tải XML để gợi ý chính xác hơn.`:'');
+  $('poSum').innerHTML=needs.length?`<b class="${urgent?'text-red-700':'text-amber-700'}">${needs.length} món nên nhập thêm</b>${urgent?` (${urgent} món đã hết hoặc còn đủ bán dưới 3 ngày)`:''} · ước tính <b>${money(total)}</b> theo giá nhập bình quân.`:'<b class="text-green-700">✓ Kho đủ hàng cho '+(lead+cover)+' ngày tới theo tốc độ bán hiện tại.</b>';
+  $('poNote').textContent=`Gợi ý nhập = bán trung bình/ngày (tính trong ${win} ngày gần nhất) × ${cover} ngày muốn đủ bán − tồn hiện tại.`+(listOnly?` Có ${listOnly} hóa đơn bán ra trong ${win} ngày chưa có chi tiết hàng (nhập từ danh sách VIN-HOADON) nên chưa được tính.`:'');
 }
-['poWin','poLead','poCover','poOnly'].forEach(id=>$(id).addEventListener('change',()=>{ try{ localStorage.setItem('hkd_po',JSON.stringify({win:$('poWin').value,lead:$('poLead').value,cover:$('poCover').value})); }catch(_){} renderPo(); }));
+['poWin','poCover','poOnly'].forEach(id=>$(id).addEventListener('change',()=>{ try{ localStorage.setItem('hkd_po2',JSON.stringify({win:$('poWin').value,cover:$('poCover').value})); }catch(_){} renderPo(); }));
+$('poCover').addEventListener('input',()=>renderPo());
 const poLines=()=>poCalc().rows.filter(r=>r.need>0);
 $('poCopy').addEventListener('click',()=>{
   const l=poLines(); if(!l.length) return toast('Chưa có món nào cần nhập thêm');
