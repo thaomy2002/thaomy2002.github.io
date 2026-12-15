@@ -143,6 +143,7 @@
     <form id="iForm" class="card">
       <h2 class="h2" id="iTitle">Lập hóa đơn</h2>
       <div id="iNotice" class="card warn text-sm mb-3" hidden></div>
+      <div id="iReview" class="rounded-xl border border-blue-200 bg-blue-50/60 p-3 mb-4" hidden></div>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="col-span-2"><label class="lbl" for="iType">Phân loại *</label><select id="iType" class="inp"><option value="vao">Hóa đơn đầu vào (Nhập kho / Chi phí)</option><option value="ra">Hóa đơn đầu ra (Xuất bán)</option></select></div>
         <div class="col-span-2" id="iIndWrap"><label class="lbl" for="iInd">Ngành nghề tính thuế</label><select id="iInd" class="inp"></select></div>
@@ -787,12 +788,56 @@ function renderLines(){
     </div>`;
   }).join('');
   draft.items.forEach((l,n)=>{ const el=$('lines').querySelector(`select[data-line="${n}"]`); el.value=l.kind==='ck'?'':l.pid; });
+  renderReview();
+}
+/* Khung xem trước: ảnh chứng từ + tóm tắt từng dòng và tồn kho trước → sau */
+function renderReview(){
+  const box=$('iReview'); if(!draft) return;
+  const lines=draft.items.filter(l=>l.name.trim()||l.amount);
+  if(!draft.img && !lines.length){ box.hidden=true; return; }
+  box.hidden=false;
+  const type=$('iType').value, post=$('iPost').checked, sign=type==='vao'?1:-1;
+  const stock=new Map(stockReport(9999,0).map(r=>[r.p.id,r.end]));
+  const sum=lines.reduce((a,l)=>a+l.amount,0), total=N($('iTotal').value), diff=Math.round(total-sum);
+  const badge=(t,bg,fg)=>`<span class="px-2 py-0.5 rounded-full text-xs font-bold whitespace-nowrap" style="background:${bg};color:${fg}">${t}</span>`;
+  const rows=lines.map(l=>{
+    const p=db.products.find(x=>x.id===l.pid), qty=l.qty*l.factor;
+    let st, before='–', after='–';
+    if(l.kind==='ck') st=badge('Chiết khấu','#f1f5f9','#475569');
+    else if(l.pid==='+') { st=badge('Hàng mới','#fef3c7','#92400e'); if(post){ before='0'; after=qnum(sign*qty); } }
+    else if(!l.pid||!p) st=badge('Không theo dõi kho','#f1f5f9','#475569');
+    else if(p.service) st=badge('Dịch vụ '+esc(p.code),'#f1f5f9','#475569');
+    else { st=badge('Đã có · '+esc(p.code),'#dcfce7','#166534'); if(post&&!draft.id){ const b=stock.get(p.id)||0, a=b+sign*qty; before=qnum(b); after=`<b style="${a<0?'color:#b91c1c':''}">${qnum(a)}</b>`; } }
+    return `<tr><td class="!whitespace-normal">${esc(l.name)}<div class="mt-1">${st}</div></td><td class="num">${qnum(l.qty)} ${esc(l.unit)}${l.factor!==1?`<div class="text-xs text-slate-500">= ${qnum(qty)} ĐVT kho</div>`:''}</td><td class="num">${money(l.price)}</td><td class="num">${money(l.amount)}</td><td class="num whitespace-nowrap">${before} → ${after}</td></tr>`;
+  }).join('');
+  const newCount=lines.filter(l=>l.pid==='+'&&l.kind!=='ck').length;
+  box.innerHTML=`<h3 class="font-bold text-blue-950 mb-2">👀 Xem trước trước khi lưu</h3>
+  <div class="grid md:grid-cols-5 gap-3">
+    ${draft.img?`<div class="md:col-span-2"><img id="iReviewImg" src="${esc(draft.img)}" alt="Ảnh hóa đơn" class="w-full rounded-lg border bg-white cursor-zoom-in" title="Bấm để phóng to"><p class="text-xs text-slate-500 mt-1">Bấm vào ảnh để phóng to, so từng dòng với bảng bên cạnh.</p></div>`:''}
+    <div class="${draft.img?'md:col-span-3':'md:col-span-5'} space-y-2 min-w-0">
+      <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-sm bg-white rounded-lg border p-2">
+        <span class="text-slate-500">Loại</span><b>${type==='vao'?'Đầu vào (nhập kho)':'Đầu ra (xuất bán)'}</b>
+        <span class="text-slate-500">Số / Ký hiệu</span><b>${esc($('iNo').value)||'<span class="text-red-700">Chưa có</span>'} · ${esc($('iSerial').value)||'–'}</b>
+        <span class="text-slate-500">Ngày</span><b>${dmy($('iDate').value)||'<span class="text-red-700">Chưa có</span>'}</b>
+        <span class="text-slate-500">Đối tác</span><b class="break-words">${esc($('iPartner').value)||'<span class="text-red-700">Chưa có</span>'}${$('iMst').value?` (${esc($('iMst').value)})`:''}</b>
+      </div>
+      <div class="overflow-x-auto bg-white rounded-lg border"><table class="tbl"><thead><tr><th>Hàng hóa</th><th class="!text-right">SL</th><th class="!text-right">Đơn giá</th><th class="!text-right">Thành tiền</th><th class="!text-right">Tồn: trước → sau</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="!text-center text-slate-400">Chưa có dòng hàng</td></tr>'}</tbody></table></div>
+      <div class="text-sm bg-white rounded-lg border p-2 space-y-0.5">
+        <div class="flex justify-between"><span>Cộng các dòng</span><b>${money(sum)}</b></div>
+        ${diff?`<div class="flex justify-between"><span>Thuế, chiết khấu, chênh lệch</span><b>${money(diff)}</b></div>`:''}
+        <div class="flex justify-between text-base"><span>Tổng thanh toán</span><b class="text-blue-950">${money(total)}</b></div>
+      </div>
+      <p class="text-xs text-slate-600">${post?`Khi lưu: ${type==='vao'?'kho tăng':'kho giảm'} theo cột “Tồn: trước → sau”${newCount?`, thêm ${newCount} mặt hàng mới vào danh mục`:''}${draft.id?' (đang sửa hóa đơn cũ nên không tính trước tồn)':''}.`:'Đang chọn chỉ lưu trữ: không tính vào kho, doanh thu và thuế.'}</p>
+    </div>
+  </div>`;
+  const im=$('iReviewImg'); if(im) im.addEventListener('click',()=>{ $('mImg').src=draft.img; $('mImg').style.maxWidth='100%'; $('mImg').style.width=''; $('modal').hidden=false; });
 }
 function updateTotal(){
   const sum=draft.items.reduce((a,l)=>a+l.amount,0);
   if(!draft.totalManual){ draft.total=Math.round(sum); $('iTotal').value=draft.total; }
   const diff=Math.round(draft.total-sum);
   $('iTotalHint').textContent=`Cộng các dòng: ${money(sum)}`+(diff?` · Chênh lệch (thuế, chiết khấu…): ${money(diff)}`:'');
+  renderReview();
 }
 $('lines').addEventListener('input',e=>{
   const el=e.target, key=el.dataset.key; if(!key||key==='pid') return;
@@ -812,6 +857,8 @@ $('lines').addEventListener('change',e=>{
   }
 });
 $('btnAddLine').addEventListener('click',()=>{ draft.items.push(newLine()); renderLines(); });
+['iType','iNo','iSerial','iDate','iPartner','iMst','iPost'].forEach(id=>$(id).addEventListener('input',()=>renderReview()));
+$('iPost').addEventListener('change',()=>renderReview());
 $('iTotal').addEventListener('input',e=>{ draft.total=N(e.target.value); draft.totalManual=e.target.value!==''; updateTotal(); });
 $('iType').addEventListener('change',e=>{ draft.type=e.target.value; $('iIndWrap').hidden=draft.type!=='ra'; });
 $('btnNew').addEventListener('click',()=>{
@@ -875,6 +922,7 @@ $('iForm').addEventListener('submit',e=>{
 /* ----- Ảnh ----- */
 function showPreview(){
   $('iPreviewWrap').hidden=!draft.img; if(draft.img) $('iPreview').src=draft.img;
+  renderReview();
   if(!draft.img && draft.imgId && !draft.imgChanged){
     const target=draft, id=draft.imgId;
     getImage(id).then(d=>{ if(draft===target && draft.imgId===id && !draft.imgChanged){ draft.img=d; showPreview(); } }).catch(e=>console.warn('Không tải được ảnh xem trước:',e));
@@ -1234,7 +1282,7 @@ $('btnClearSample').addEventListener('click',()=>{
 /* ================= KHỞI ĐỘNG ================= */
 function showTab(name){
   const keyMap={tong:'dashboard',kho:'inventory',nhap:'invoices',luu:'invoices',cai:'settings'};
-  if(!can(keyMap[name]||'settings','view')){toast('Tài khoản chưa được cấp quyền xem mục này.',true);return;}
+  if(!can(keyMap[name]||'settings','view')){if(signedProfile)toast('Tài khoản chưa được cấp quyền xem mục này.',true);return;}
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name));
   for(const n of ['tong','kho','nhap','luu','cai']) $('tab-'+n).hidden=n!==name;
   $('periodBar').hidden=!['tong','kho'].includes(name);
