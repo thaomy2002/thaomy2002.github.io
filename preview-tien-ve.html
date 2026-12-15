@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preview · Tiền về & Tồn quỹ</title>
+<style>
+:root{--bg:#fffdf9;--ink:#43384a;--muted:#8b7f90;--line:#f1e5eb;--peach:#ffe3d8;--mint:#e2f6ee;--gold:#fff4cc;--purple:#eee7fb;--accent:#b4502f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px "Plus Jakarta Sans",Arial,sans-serif}
+header{padding:22px clamp(16px,4vw,48px);background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 14px}.sub{color:var(--muted);font-size:13px;margin-top:5px}
+main{max-width:1440px;margin:auto;padding:24px clamp(14px,3vw,36px) 60px}
+.notice{padding:12px 15px;border:1px solid #f2d79b;background:#fff9e8;border-radius:13px;color:#755400;margin-bottom:18px;font-size:13px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.nav button,.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 15px;font-weight:650;cursor:pointer}.nav button.active,.btn.primary{background:var(--peach);border-color:#ffc6b3;color:#793b28}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 5px 20px #9a6e8010}
+.kpi{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.kpi strong{font-size:20px;display:block;margin-top:8px;font-variant-numeric:tabular-nums}.muted{color:var(--muted);font-size:12px}.pill{font-size:11px;padding:5px 9px;border-radius:99px;background:var(--mint);color:#24634f}
+.section{margin-top:22px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.toolbar input,.manual input{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;min-width:0}.toolbar input{background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:12px;color:var(--muted);font-weight:700;background:#fff}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.total td{font-weight:800;background:#fff7d9}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:13px;background:#fff}
+.manual{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.manual label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}.manual input{width:100%;text-align:right;font-weight:700}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.empty{color:var(--muted);padding:18px;text-align:center}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.foot{color:var(--muted);font-size:12px;margin-top:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.manual{grid-template-columns:1fr}.hide-sm{display:none}th,td{padding:10px 8px}}
+@media(max-width:430px){.grid{grid-template-columns:1fr 1fr}.kpi strong{font-size:17px}}
+</style></head>
+<body>
+<header><div><h1>💳 TIỀN VỀ & TỒN QUỸ</h1><div class="sub">Bản xem trước giao diện · Chưa kết nối dữ liệu thật</div></div><span class="pill">PREVIEW</span></header>
+<main>
+<div class="notice"><b>Bản thử nghiệm:</b> Số dư ngân hàng đang để trống vì chưa phân loại sổ cũ vào từng tài khoản. Các ô Hộ Cậu Vũ, Hộ Hoàng My và Tiền mặt có thể nhập thử; dữ liệu chỉ lưu trên trình duyệt của bản preview, không ghi vào Firebase.</div>
+<div class="nav"><button class="active" data-view="overview">Tổng quan tài khoản</button><button data-view="daily">Tồn quỹ hằng ngày</button><button data-view="pos">Quẹt thẻ POS</button></div>
+<section id="overview">
+<h2>Tổng quan 3 tài khoản ngân hàng</h2><div class="grid">
+<div class="card"><div class="kpi"><span>Vietcombank · Châu Thông A</span><span>🏦</span></div><strong id="aBal">Chưa có dữ liệu</strong><div class="muted">Tiền vào · Tiền ra · Số dư cuối kỳ</div></div>
+<div class="card"><div class="kpi"><span>Vietcombank · Châu Thông B</span><span>🏦</span></div><strong id="bBal">Chưa có dữ liệu</strong><div class="muted">Tiền vào · Tiền ra · Số dư cuối kỳ</div></div>
+<div class="card"><div class="kpi"><span>Vietcombank · Hộ kinh doanh</span><span>🏦</span></div><strong id="hBal">Chưa có dữ liệu</strong><div class="muted">Tiền vào · Tiền ra · Số dư cuối kỳ</div></div>
+</div>
+<div class="section split">
+<div class="card"><h2>Tiền về Châu Thông</h2><div class="tablewrap"><table><thead><tr><th>Tài khoản</th><th class="num">Tiền vào</th><th class="num">Tiền ra</th></tr></thead><tbody><tr><td>Châu Thông A</td><td class="num">—</td><td class="num">—</td></tr><tr><td>Châu Thông B</td><td class="num">—</td><td class="num">—</td></tr></tbody></table></div></div>
+<div class="card"><h2>Tiền về Hộ kinh doanh</h2><div class="tablewrap"><table><thead><tr><th>Tài khoản</th><th class="num">Tiền vào</th><th class="num">Tiền ra</th></tr></thead><tbody><tr><td>Vietcombank Hộ</td><td class="num">—</td><td class="num">—</td></tr></tbody></table></div></div>
+</div>
+<div class="section card"><h2>Tổng hợp quẹt thẻ POS</h2><div class="grid"><div><div class="muted">POS Châu Thông</div><strong>—</strong><div class="muted">Tổng quẹt · Thực nhận · Phí</div></div><div><div class="muted">POS Hộ kinh doanh</div><strong>—</strong><div class="muted">Tổng quẹt · Thực nhận · Phí</div></div><div><div class="muted">Tổng POS</div><strong>—</strong><div class="muted">Không cộng trùng với tiền ngân hàng ghi có</div></div></div></div>
+</section>
+<section id="daily" hidden>
+<div class="toolbar"><div><h2 style="margin:0">Tồn quỹ theo ngày</h2><div class="sub">Chọn ngày để xem tổng tiền đang có tại từng nơi</div></div><input id="day" type="date"><button class="btn primary" id="saveDay">Lưu tồn quỹ ngày</button></div>
+<div class="card">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px"><b id="dailyTitle">TỒN QUỸ ĐẾN HÔM NAY</b><span class="pill">Tự động cộng tổng</span></div>
+<div class="tablewrap"><table><thead><tr><th>Khoản tiền</th><th class="num">Số tiền (đ)</th><th class="hide-sm">Cách cập nhật</th></tr></thead><tbody>
+<tr><td>VIETCOM A</td><td class="num" id="dA">Chưa có dữ liệu</td><td class="hide-sm muted">Tự động từ sổ ngân hàng</td></tr>
+<tr><td>VIETCOM B</td><td class="num" id="dB">Chưa có dữ liệu</td><td class="hide-sm muted">Tự động từ sổ ngân hàng</td></tr>
+<tr><td>VIETCOM HỘ PL</td><td class="num" id="dH">Chưa có dữ liệu</td><td class="hide-sm muted">Tự động từ sổ ngân hàng</td></tr>
+<tr><td>HỘ CẬU VŨ</td><td><div class="manual"><input id="mVu" inputmode="numeric" placeholder="Nhập số tiền" aria-label="Hộ Cậu Vũ"></div></td><td class="hide-sm muted">Bà tự nhập</td></tr>
+<tr><td>HỘ HOÀNG MY</td><td><div class="manual"><input id="mMy" inputmode="numeric" placeholder="Nhập số tiền" aria-label="Hộ Hoàng My"></div></td><td class="hide-sm muted">Bà tự nhập</td></tr>
+<tr><td>TIỀN MẶT</td><td><div class="manual"><input id="mCash" inputmode="numeric" placeholder="Nhập số tiền" aria-label="Tiền mặt"></div></td><td class="hide-sm muted">Bà tự nhập</td></tr>
+<tr class="total"><td>TỔNG TỒN QUỸ</td><td class="num" id="dTotal">0</td><td class="hide-sm">Tự động tính</td></tr>
+</tbody></table></div><div class="foot">Các số dư ngân hàng sẽ được lấy từ sổ riêng của từng tài khoản sau khi hoàn thiện tích hợp. Không tự gán dữ liệu lịch sử chưa phân loại.</div>
+</div>
+<div class="section card"><h2>Lịch sử tồn quỹ đã lưu</h2><div class="tablewrap"><table><thead><tr><th>Ngày</th><th class="num">Cậu Vũ</th><th class="num">Hoàng My</th><th class="num">Tiền mặt</th><th class="num">Tổng khoản tự nhập</th></tr></thead><tbody id="history"><tr><td colspan="5" class="empty">Chưa có ngày nào được lưu trong bản preview.</td></tr></tbody></table></div></div>
+</section>
+<section id="pos" hidden>
+<h2>Quẹt thẻ POS · Tách riêng theo đơn vị</h2><div class="split">
+<div class="card"><h2>POS Châu Thông</h2><p class="muted">Bill POS, lô, mã giao dịch ngân hàng và thực nhận chỉ đối chiếu trong sổ Châu Thông.</p><div class="tablewrap"><table><tbody><tr><td>Tổng bill quẹt</td><td class="num">—</td></tr><tr><td>Thực nhận ngân hàng</td><td class="num">—</td></tr><tr><td>Phí POS</td><td class="num">—</td></tr><tr><td>Trạng thái đối soát</td><td class="num">Chưa có dữ liệu</td></tr></tbody></table></div></div>
+<div class="card"><h2>POS Hộ kinh doanh</h2><p class="muted">Bill POS, lô, mã giao dịch ngân hàng và thực nhận chỉ đối chiếu trong sổ Hộ kinh doanh.</p><div class="tablewrap"><table><tbody><tr><td>Tổng bill quẹt</td><td class="num">—</td></tr><tr><td>Thực nhận ngân hàng</td><td class="num">—</td></tr><tr><td>Phí POS</td><td class="num">—</td></tr><tr><td>Trạng thái đối soát</td><td class="num">Chưa có dữ liệu</td></tr></tbody></table></div></div>
+</div><div class="foot">Không cộng bill POS lần thứ hai vào tổng tồn quỹ; tổng tồn quỹ chỉ lấy số dư tài khoản sau khi ngân hàng ghi có.</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), fmt=n=>Math.round(n||0).toLocaleString('vi-VN'), parse=v=>Number(String(v||'').replace(/[^0-9-]/g,''))||0;
+const today=new Date().toISOString().slice(0,10);$('day').value=today;
+let saved={};try{saved=JSON.parse(localStorage.getItem('preview-fund-daily')||'{}')}catch{}
+function calc(){const v=parse($('mVu').value),m=parse($('mMy').value),c=parse($('mCash').value);$('dTotal').textContent=fmt(v+m+c);$('dailyTitle').textContent='TỒN QUỸ ĐẾN '+$('day').value.split('-').reverse().join('/');}
+function showHistory(){const rows=Object.entries(saved).sort((a,b)=>b[0].localeCompare(a[0]));$('history').innerHTML=rows.length?rows.map(([d,x])=>'<tr><td>'+d.split('-').reverse().join('/')+'</td><td class="num">'+fmt(x.v)+'</td><td class="num">'+fmt(x.m)+'</td><td class="num">'+fmt(x.c)+'</td><td class="num"><b>'+fmt(x.v+x.m+x.c)+'</b></td></tr>').join(''):'<tr><td colspan="5" class="empty">Chưa có ngày nào được lưu trong bản preview.</td></tr>';}
+function loadDay(){const x=saved[$('day').value]||{};$('mVu').value=x.v??'';$('mMy').value=x.m??'';$('mCash').value=x.c??'';calc();}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));['overview','daily','pos'].forEach(id=>$(id).hidden=id!==b.dataset.view);}));
+['mVu','mMy','mCash'].forEach(id=>$(id).addEventListener('input',calc));$('day').addEventListener('change',loadDay);
+$('saveDay').addEventListener('click',()=>{saved[$('day').value]={v:parse($('mVu').value),m:parse($('mMy').value),c:parse($('mCash').value)};localStorage.setItem('preview-fund-daily',JSON.stringify(saved));showHistory();alert('Đã lưu dữ liệu thử nghiệm trên trình duyệt này.');});
+loadDay();showHistory();
+</script></body></html>
