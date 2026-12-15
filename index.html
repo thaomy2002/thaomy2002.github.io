@@ -326,6 +326,15 @@
   </section>
 </main>
 
+<div id="invView" class="fixed inset-0 z-40 p-2 sm:p-6 overflow-auto" style="background:rgba(15,23,42,.6)" hidden>
+  <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
+    <div class="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 border-b border-slate-200 sticky top-0 bg-white rounded-t-2xl z-10">
+      <h2 id="ivTitle" class="font-bold text-blue-950 min-w-0">Hóa đơn</h2>
+      <div class="flex gap-1.5 sm:gap-2 shrink-0"><button type="button" class="btn-s !px-3 !py-1.5" id="ivEdit" title="Sửa hóa đơn">✏️<span class="hidden sm:inline">&nbsp;Sửa</span></button><button type="button" class="btn-s !px-3 !py-1.5" id="ivPrint" title="In hóa đơn">🖨<span class="hidden sm:inline">&nbsp;In</span></button><button type="button" class="btn-s !px-3 !py-1.5" id="ivClose" title="Đóng (Esc)">✕<span class="hidden sm:inline">&nbsp;Đóng</span></button></div>
+    </div>
+    <div id="ivBody" class="p-4 sm:p-6"></div>
+  </div>
+</div>
 <div id="modal" class="fixed inset-0 z-50 p-3 overflow-auto" style="background:rgba(0,0,0,.88)" hidden>
   <div class="flex justify-end gap-2 sticky top-0"><button class="btn-s" id="mZoom">Phóng to / Thu nhỏ</button><button class="btn-s" id="mClose">Đóng ✕</button></div>
   <img id="mImg" alt="Ảnh hóa đơn" class="mx-auto mt-3" style="max-width:100%">
@@ -802,8 +811,57 @@ function invBadges(i){
   return (i.type==='ra'?'<span class="badge b-out">↑ Đầu ra</span>':'<span class="badge b-in">↓ Đầu vào</span>')+(i.post?'':' <span class="badge b-cancel" title="Không ghi sổ: không tính vào kho, doanh thu, thuế">✕ Đã hủy</span>');
 }
 function invActions(i){
-  return `${i.link?`<a class="lnk" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">🔗 Web</a>`:''}${i.img||i.imgId?`<button class="lnk" data-act="vi" data-id="${i.id}">🔍 Ảnh</button>`:''}${can('invoices','edit')?`<button class="lnk" data-act="ei" data-id="${i.id}">Sửa</button>`:''}${can('invoices','delete')?`<button class="del" data-act="di" data-id="${i.id}">Xóa</button>`:''}`;
+  return `<button class="lnk" data-act="vw" data-id="${i.id}" title="Xem toàn bộ hóa đơn">👁 Xem</button>${i.link?`<a class="lnk" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">🔗 Web</a>`:''}${i.img||i.imgId?`<button class="lnk" data-act="vi" data-id="${i.id}">🔍 Ảnh</button>`:''}${can('invoices','edit')?`<button class="lnk" data-act="ei" data-id="${i.id}">Sửa</button>`:''}${can('invoices','delete')?`<button class="del" data-act="di" data-id="${i.id}">Xóa</button>`:''}`;
 }
+/* Xem toàn bộ tờ hóa đơn */
+let viewing=null;
+function viewInvoice(id){
+  const i=db.invoices.find(x=>x.id===id); if(!i) return;
+  viewing=i.id;
+  const ind=db.settings.industries.find(x=>x.id===i.ind);
+  const me={name:db.settings.name,mst:db.settings.mst,addr:db.settings.addr}, other={name:i.partner,mst:i.mst};
+  const seller=i.type==='ra'?me:other, buyer=i.type==='ra'?other:me;
+  const sum=i.items.reduce((a,l)=>a+l.amount,0), diff=Math.round(i.total-sum);
+  const kind=l=>l.kind==='km'?' <span class="badge b-new">Khuyến mại</span>':l.kind==='ck'?' <span class="badge b-muted">Chiết khấu</span>':'';
+  const prod=l=>{ const p=db.products.find(x=>x.id===l.pid); return p?`<div class="text-xs text-slate-500">Kho: ${esc(p.code)}${l.factor!==1?` · ×${qnum(l.factor)} ${esc(p.unit)}`:''}</div>`:''; };
+  const rows=i.items.map((l,n)=>`<tr><td class="text-slate-500">${n+1}</td><td class="!whitespace-normal min-w-[180px]">${esc(l.name)}${kind(l)}${prod(l)}</td><td>${esc(l.unit)}</td><td class="num">${qnum(l.qty)}</td><td class="num">${money(l.price)}</td><td class="num font-semibold">${money(l.amount)}</td></tr>`).join('');
+  const party=(t,p)=>`<div class="rounded-xl border border-slate-200 p-3"><p class="text-xs font-semibold text-slate-500 mb-1">${t}</p><p class="font-semibold">${esc(p.name)||'<span class="text-slate-400">—</span>'}</p>${p.mst?`<p class="text-sm text-slate-600">MST: ${esc(p.mst)}</p>`:''}${p.addr?`<p class="text-sm text-slate-600">${esc(p.addr)}</p>`:''}</div>`;
+  $('ivTitle').innerHTML=`Hóa đơn số ${esc(i.no)} ${invBadges(i)}`;
+  $('ivBody').innerHTML=`<div class="grid lg:grid-cols-5 gap-5">
+    <div class="${i.img||i.imgId?'lg:col-span-3':'lg:col-span-5'} space-y-4 min-w-0">
+      <div class="text-center"><p class="text-lg font-bold text-blue-950 uppercase">${i.type==='ra'?'Hóa đơn bán ra':'Hóa đơn mua vào'}</p><p class="text-sm text-slate-600">Ngày ${dmy(i.date)} · Ký hiệu ${esc(i.serial)||'–'} · Số <b>${esc(i.no)}</b></p></div>
+      <div class="grid sm:grid-cols-2 gap-3">${party('Người bán',seller)}${party('Người mua',buyer)}</div>
+      <div class="tblwrap"><table class="tbl">${table([['STT'],['Tên hàng hóa, dịch vụ'],['ĐVT'],['Số lượng',1],['Đơn giá',1],['Thành tiền',1]],rows,'Hóa đơn chỉ lưu trữ, không có dòng hàng')}</table></div>
+      <div class="rounded-xl border border-slate-200 p-3 text-sm space-y-1 sm:ml-auto sm:w-80">
+        <div class="flex justify-between"><span>Cộng tiền hàng</span><b class="tabular-nums">${money(sum)}</b></div>
+        ${diff?`<div class="flex justify-between"><span>Thuế, chiết khấu, chênh lệch</span><b class="tabular-nums">${money(diff)}</b></div>`:''}
+        <div class="flex justify-between text-base border-t pt-1"><span class="font-semibold">Tổng thanh toán</span><b class="tabular-nums text-blue-950 ${i.post?'':'line-through text-slate-400'}">${money(i.total)}</b></div>
+      </div>
+      <div class="text-xs text-slate-500 space-y-0.5">
+        ${i.type==='ra'&&ind?`<p>Ngành nghề tính thuế: ${esc(ind.name)} (GTGT ${qnum(ind.vat)}% · TNCN ${qnum(ind.pit)}%)</p>`:''}
+        <p>${i.post?'Đã ghi sổ: tính vào kho, doanh thu và thuế.':'<b class="text-red-700">Đã hủy / chỉ lưu trữ</b>: không tính vào kho, doanh thu và thuế.'}</p>
+        ${i.createdAt?`<p>Nhập vào app ngày ${dmy(i.createdAt)}.</p>`:''}
+        ${i.link?`<p><a class="lnk" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">🔗 Mở trang tra cứu hóa đơn</a></p>`:''}
+      </div>
+    </div>
+    ${i.img||i.imgId?`<div class="lg:col-span-2 min-w-0"><p class="text-xs font-semibold text-slate-500 mb-1">Ảnh chứng từ (bấm để phóng to)</p><img id="ivImg" alt="Ảnh hóa đơn" class="w-full rounded-lg border bg-slate-50 cursor-zoom-in min-h-[120px]" ${i.img?`src="${esc(i.img)}"`:''}><p id="ivImgMsg" class="text-xs text-slate-500 mt-1">${i.img?'':'Đang tải ảnh…'}</p></div>`:''}
+  </div>`;
+  $('ivEdit').hidden=!can('invoices','edit');
+  $('invView').hidden=false; document.body.style.overflow='hidden';
+  const im=$('ivImg');
+  if(im){ im.addEventListener('click',()=>{ if(!im.src) return; $('mImg').src=im.src; $('mImg').style.maxWidth='100%'; $('mImg').style.width=''; $('modal').hidden=false; });
+    if(!i.img&&i.imgId) getImage(i.imgId).then(d=>{ if(viewing===i.id){ im.src=d; $('ivImgMsg').textContent=''; } }).catch(e=>{ if(viewing===i.id) $('ivImgMsg').textContent='Không tải được ảnh: '+viErr(e); }); }
+}
+function closeInvoice(){ $('invView').hidden=true; viewing=null; document.body.style.overflow=''; }
+$('ivClose').addEventListener('click',closeInvoice);
+$('invView').addEventListener('click',e=>{ if(e.target.id==='invView') closeInvoice(); });
+$('ivEdit').addEventListener('click',()=>{ const id=viewing; closeInvoice(); const b=document.createElement('button'); b.dataset.act='ei'; b.dataset.id=id; document.body.appendChild(b); b.click(); b.remove(); });
+$('ivPrint').addEventListener('click',()=>{
+  const w=window.open('','_blank'); if(!w) return toast('Trình duyệt chặn cửa sổ in, hãy cho phép cửa sổ bật lên.',true);
+  const css=[...document.querySelectorAll('style')].map(x=>x.outerHTML).join('');
+  w.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>${esc($('ivTitle').textContent)}</title>${css}<style>body{font-family:system-ui,Arial,sans-serif;padding:24px;color:#0f172a}</style></head><body>${$('ivBody').innerHTML}</body></html>`);
+  w.document.close(); setTimeout(()=>{ w.focus(); w.print(); },400);
+});
 /* Thẻ hóa đơn dùng cho điện thoại và mục tổng quan tháng */
 function invCard(i){
   return `<div class="mcard"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="flex flex-wrap gap-1 mb-1">${invBadges(i)}</div><p class="font-semibold truncate">${esc(i.partner)}</p><p class="text-xs text-slate-500">Số ${esc(i.no)}${i.serial?' · '+esc(i.serial):''} · ${dmy(i.date)}${i.mst?' · MST '+esc(i.mst):''}</p></div><p class="font-bold tabular-nums whitespace-nowrap ${i.post?'':'line-through text-slate-400'}">${money(i.total)}</p></div><div class="mt-2 text-sm">${invActions(i)}</div></div>`;
@@ -1386,6 +1444,7 @@ document.addEventListener('click',e=>{
       if(commit(()=>db.invoices=next,'Đã xóa hóa đơn') && draft.id===id) openDraft(blankDraft());
     }
   }
+  if(act==='vw'){ viewInvoice(id); return; }
   if(act==='vi'){
     const inv=db.invoices.find(x=>x.id===id); if(!inv) return;
     const show=src=>{ $('mImg').src=src; $('mImg').style.maxWidth='100%'; $('mImg').style.width=''; $('modal').hidden=false; };
@@ -1396,7 +1455,7 @@ document.addEventListener('click',e=>{
 function zoom(){ const m=$('mImg'), z=m.style.maxWidth==='none'; m.style.maxWidth=z?'100%':'none'; m.style.width=z?'':'200%'; }
 $('mZoom').addEventListener('click',zoom); $('mImg').addEventListener('click',zoom);
 $('mClose').addEventListener('click',()=>$('modal').hidden=true);
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') $('modal').hidden=true; });
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(!$('modal').hidden) $('modal').hidden=true; else if(!$('invView').hidden) closeInvoice(); });
 
 /* ================= XUẤT / SAO LƯU ================= */
 function download(name,content,type){
