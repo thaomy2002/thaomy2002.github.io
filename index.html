@@ -238,8 +238,8 @@
         <div id="bPosSum" class="flex flex-wrap gap-2 text-xs mb-3"></div>
         <p class="text-xs text-slate-500 mb-2">💡 Bảng 1 nhập từng bill quẹt thẻ (ngày, số lô, loại thẻ, số tiền, số HĐ). Bảng 2 tự gom bill theo Số lô + Loại thẻ rồi tìm khoản tiền về ở Sổ tiền về: đúng loại thẻ, đúng tổng Gross, về trong vòng 7 ngày. Nhiều lô về chung 1 khoản: sửa ô “Số lô POS” thành <i>003301, 000331</i> rồi xóa lô thừa.</p>
         <div class="grid gap-5">
-          <div><div class="flex items-center justify-between mb-2"><h3 class="font-bold text-sm">Bảng 1 · Bill quẹt thẻ</h3><button type="button" class="btn-p !py-1.5" id="bAddBill" data-bact="addBill">+ Thêm bill</button></div><div class="tblwrap"><table class="tbl" id="bBills"></table></div></div>
-          <div><h3 class="font-bold text-sm mb-2 py-1.5">Bảng 2 · Lô tiền về Bank</h3><div class="tblwrap"><table class="tbl" id="bLots"></table></div></div>
+          <div class="min-w-0"><div class="flex items-center justify-between mb-2"><h3 class="font-bold text-sm">Bảng 1 · Bill quẹt thẻ</h3><button type="button" class="btn-p !py-1.5" id="bAddBill" data-bact="addBill">+ Thêm bill</button></div><div class="tblwrap"><table class="tbl" id="bBills"></table></div></div>
+          <div class="min-w-0"><h3 class="font-bold text-sm mb-2 py-1.5">Bảng 2 · Lô tiền về Bank</h3><div class="tblwrap"><table class="tbl" id="bLots"></table></div></div>
         </div>
       </div>
     </div>
@@ -1448,11 +1448,14 @@ const addDays=(d,n)=>{ const t=new Date(d+'T00:00:00Z'); t.setUTCDate(t.getUTCDa
 const batchList=s=>S(s).split(',').map(x=>x.trim()).filter(Boolean);
 const canBank=a=>can('bank',a);
 const canBankEdit=()=>canBank('edit')||canBank('create');
+/* Số HĐ riêng cho từng bill; ghi chú dạng "HĐ 3981" (sheet cũ) được tách sang cột Số HĐ */
+function billInv(b){ if(!b.inv){ const m=/^\s*H[ĐD]\s*:?\s*([\w\/.-]+)\s*[-–,;]?\s*(.*)$/i.exec(b.note||''); if(m){ b.inv=m[1]; b.note=m[2].trim(); } } return b; }
+const isIncome=r=>(r.gross||0)>0;
 function normLedger(d,m){
   d=d||{};
   return {month:m,open:bnum(d.open),
     rows:(Array.isArray(d.rows)?d.rows:[]).map(x=>({id:validId(S(x.id)),date:S(x.date),code:S(x.code),desc:S(x.desc),gross:bnum(x.gross),cost:bnum(x.cost),fee:bnum(x.fee),bank:bnum(x.bank),pt:S(x.pt),pc:S(x.pc),inv:S(x.inv),channel:S(x.channel),note:S(x.note)})),
-    bills:(Array.isArray(d.bills)?d.bills:[]).map(x=>({id:validId(S(x.id)),date:S(x.date),batch:S(x.batch).trim(),card:S(x.card).toUpperCase().trim(),amount:bnum(x.amount),note:S(x.note)})),
+    bills:(Array.isArray(d.bills)?d.bills:[]).map(x=>billInv({id:validId(S(x.id)),date:S(x.date),batch:S(x.batch).trim(),card:S(x.card).toUpperCase().trim(),amount:bnum(x.amount),inv:S(x.inv).trim(),note:S(x.note)})),
     lots:(Array.isArray(d.lots)?d.lots:[]).map(x=>({id:validId(S(x.id)),batch:S(x.batch).trim(),card:S(x.card).toUpperCase().trim()}))};
 }
 /* "T/t T/ung the VISA:... Gross Amt: Not On-Us=2,085,000.00 VND; VAT Amt:65,595.00/11 ..." → loại thẻ, tổng Gross */
@@ -1526,7 +1529,7 @@ function blOpen(m){
     if(bl&&(rev===blRev||rev===blExpect)) return;
     if(bl&&blDirty){ bStatus('⚠️ Sổ vừa được sửa ở máy khác. Tải lại trang để xem bản mới.',true); return; }
     bl=normLedger(d,m); blRev=rev; renderBank();
-    bStatus(snap.exists?'☁ Đã đồng bộ':'Sổ tháng này chưa có dữ liệu. Thêm dòng hoặc tải sao kê VCB để bắt đầu.');
+    bStatus(snap.exists?'☁ Đã đồng bộ'+(bl.rows.some(r=>isIncome(r)&&!r.inv)?` · 🧾 ${bl.rows.filter(r=>isIncome(r)&&!r.inv).length} dòng tiền thu chưa có số HĐ`:''):'Sổ tháng này chưa có dữ liệu. Thêm dòng hoặc tải sao kê VCB để bắt đầu.');
   },err=>{ console.error(err); bStatus('Không tải được sổ tiền về: '+viErr(err),true); });
 }
 function blChanged(){
@@ -1568,21 +1571,21 @@ function renderBank(){
     return `<tr style="${same?'background:#f8fafc':''}"><td>${ci('rows',i,'date',r.date,'date')}</td><td style="${same?'border-left:3px solid #93c5fd':''}">${ci('rows',i,'code',r.code,'text','style="min-width:7.5rem"')}</td><td>${ci('rows',i,'desc',r.desc,'text',`style="min-width:16rem" title="${esc(r.desc)}"`)}</td>
     <td>${ci('rows',i,'gross',r.gross,'num','style="min-width:7rem;text-align:right"')}</td><td>${ci('rows',i,'cost',r.cost,'num','style="min-width:6rem;text-align:right"')}</td><td>${ci('rows',i,'fee',r.fee,'num','style="min-width:6rem;text-align:right"')}</td>
     <td class="num font-semibold">${c.net===null?'':fmtN(c.net)}</td><td>${ci('rows',i,'bank',r.bank,'num','style="min-width:7rem;text-align:right"')}</td><td>${stBadge(c.st)}</td>
-    <td>${ci('rows',i,'pt',r.pt,'text','style="width:4.5rem"')}</td><td>${ci('rows',i,'pc',r.pc,'text','style="width:4.5rem"')}</td><td>${ci('rows',i,'inv',r.inv,'text','style="width:5.5rem"')}</td><td>${ci('rows',i,'channel',r.channel,'text','style="min-width:7rem"')}</td><td>${ci('rows',i,'note',r.note,'text','style="min-width:7rem"')}</td>
+    <td>${ci('rows',i,'pt',r.pt,'text','style="width:4.5rem"')}</td><td>${ci('rows',i,'pc',r.pc,'text','style="width:4.5rem"')}</td><td style="${!r.inv&&isIncome(r)?'background:#fffbeb':''}">${ci('rows',i,'inv',r.inv,'text','style="width:6rem;font-weight:600" placeholder="'+(isIncome(r)?'Chưa có':'')+'"')}</td><td>${ci('rows',i,'channel',r.channel,'text','style="min-width:7rem"')}</td><td>${ci('rows',i,'note',r.note,'text','style="min-width:7rem"')}</td>
     <td class="whitespace-nowrap">${ro?'':`<button type="button" class="lnk" data-bact="split" data-i="${i}" title="Thêm dòng cùng Mã GD ngay bên dưới (tách 1 khoản tiền về cho nhiều hóa đơn)">↳ Tách</button><button type="button" class="del" data-bact="delRow" data-i="${i}">Xóa</button>`}</td></tr>`; }).join('');
   $('bTable').innerHTML=table([['Ngày'],['Mã GD / Nguồn'],['Nội dung diễn giải'],['Tổng thu',1],['Chi chính',1],['Phí',1],['Thực nhận',1],['Tiền về Bank',1],['Trạng thái'],['Phiếu thu'],['Phiếu chi'],['Số HĐ'],['Kênh / Cửa hàng'],['Ghi chú'],['']],rows,'Chưa có dòng nào. Bấm “+ Thêm dòng” hoặc “Tải sao kê VCB”.');
   // Quẹt thẻ
   const P=posCalc(bl,bc);
   const brs=P.bills.map((x,i)=>`<tr><td class="text-slate-500">${i+1}</td><td>${ci('bills',i,'date',x.b.date,'date')}</td><td>${ci('bills',i,'batch',x.b.batch,'text','style="width:6rem"')}</td><td>${cardSel('bills',i,x.b.card)}</td><td>${ci('bills',i,'amount',x.b.amount,'num','style="min-width:7rem;text-align:right"')}</td>
-    <td class="font-semibold">${esc(x.code)}</td><td>${stBadge(x.st)}</td><td>${dmy(x.date)}</td><td>${ci('bills',i,'note',x.b.note,'text','style="min-width:7rem" placeholder="HĐ …"')}</td><td>${ro?'':`<button type="button" class="del" data-bact="delBill" data-i="${i}">Xóa</button>`}</td></tr>`).join('');
-  $('bBills').innerHTML=table([['STT'],['Ngày quẹt'],['Số lô (Batch)'],['Loại thẻ'],['Số tiền bill',1],['Mã lô Bank'],['Trạng thái'],['Ngày về Bank'],['Ghi chú / Số HĐ'],['']],brs,'Chưa có bill nào. Bấm “+ Thêm bill”.');
+    <td class="font-semibold">${esc(x.code)}</td><td>${stBadge(x.st)}</td><td>${dmy(x.date)}</td><td style="${x.b.inv?'':'background:#fffbeb'}">${ci('bills',i,'inv',x.b.inv,'text','style="width:6.5rem;font-weight:600" placeholder="Chưa có"')}</td><td>${ci('bills',i,'note',x.b.note,'text','style="min-width:7rem"')}</td><td>${ro?'':`<button type="button" class="del" data-bact="delBill" data-i="${i}">Xóa</button>`}</td></tr>`).join('');
+  $('bBills').innerHTML=table([['STT'],['Ngày quẹt'],['Số lô (Batch)'],['Loại thẻ'],['Số tiền bill',1],['Mã lô Bank'],['Trạng thái'],['Ngày về Bank'],['Số HĐ'],['Ghi chú'],['']],brs,'Chưa có bill nào. Bấm “+ Thêm bill”.');
   const lrs=P.lots.map((x,i)=>`<tr><td class="font-semibold">${x.code?esc(x.code):'<span class="text-amber-700">⏳ Chờ về bank</span>'}</td><td>${dmy(x.date)}</td><td>${ci('lots',i,'batch',x.lot.batch,'text','style="min-width:7rem" title="Nhiều lô về chung 1 khoản: ghi 003301, 000331"')}</td><td>${cardSel('lots',i,x.lot.card)}</td>
     <td class="num">${x.count}</td><td class="num">${fmtN(x.gross)}</td><td class="num">${x.net===null?'':fmtN(x.net)}</td><td>${stBadge(x.st)}</td><td>${ro?'':`<button type="button" class="del" data-bact="delLot" data-i="${i}">Xóa</button>`}</td></tr>`).join('');
   $('bLots').innerHTML=table([['Mã lô Bank'],['Ngày GD / về'],['Số lô POS'],['Loại thẻ'],['Số bill',1],['Tổng Gross',1],['Tiền về (Net)',1],['Trạng thái'],['']],lrs,'Lô được tạo tự động khi thêm bill.');
   const nb=P.bills.length, ok=P.bills.filter(x=>x.st==='Khớp ✓').length, wait=P.bills.filter(x=>x.st.includes('Chờ về')).length;
   const pill=(t)=>`<span class="rounded-lg border border-slate-200 bg-white px-2 py-1">${t}</span>`;
   $('bPosSum').innerHTML=[pill(`📊 Tổng bill: <b>${nb}</b>`),pill(`💰 Tổng tiền quẹt: <b>${fmtN(P.bills.reduce((a,x)=>a+(x.b.amount||0),0))} đ</b>`),pill(`✅ Đã về Bank: <b>${ok}</b> bill`),pill(`⏳ Chờ về Bank: <b>${wait}</b> bill`),
-    pill(`📦 Số lô: <b>${P.lots.length}</b>`),pill(`💵 Tiền các lô: <b>${fmtN(P.lots.reduce((a,x)=>a+x.gross,0))} đ</b>`),pill(`⏳ Lô chờ: <b>${P.lots.filter(x=>!x.code).length}</b>`),pill(`✅ Lô đã về: <b>${P.lots.filter(x=>x.st==='Khớp ✓').length}</b>`)].join('');
+    pill(`📦 Số lô: <b>${P.lots.length}</b>`),pill(`💵 Tiền các lô: <b>${fmtN(P.lots.reduce((a,x)=>a+x.gross,0))} đ</b>`),pill(`⏳ Lô chờ: <b>${P.lots.filter(x=>!x.code).length}</b>`),pill(`🧾 Bill chưa có số HĐ: <b style="color:${P.bills.some(x=>!x.b.inv)?'#b45309':'#166534'}">${P.bills.filter(x=>!x.b.inv).length}</b>`),pill(`✅ Lô đã về: <b>${P.lots.filter(x=>x.st==='Khớp ✓').length}</b>`)].join('');
 }
 
 /* ----- Thao tác ----- */
@@ -1605,7 +1608,7 @@ $('tab-tien').addEventListener('click',e=>{
   if(act==='addRow'){ const last=bl.rows[bl.rows.length-1]; bl.rows.push({id:uid(),date:last?.date||(blMonth+'-01'),code:'',desc:'',gross:null,cost:null,fee:null,bank:null,pt:'',pc:'',inv:'',channel:last?.channel||'',note:''}); }
   else if(act==='split'){ const r=bl.rows[i]; bl.rows.splice(i+1,0,{id:uid(),date:r.date,code:r.code,desc:'',gross:null,cost:0,fee:0,bank:null,pt:r.pt,pc:r.pc,inv:'',channel:r.channel,note:''}); }
   else if(act==='delRow'){ if(!confirm('Xóa dòng này?')) return; bl.rows.splice(i,1); }
-  else if(act==='addBill'){ const last=bl.bills[bl.bills.length-1]; bl.bills.push({id:uid(),date:last?.date||today(),batch:last?.batch||'',card:last?.card||'VISA',amount:null,note:''}); }
+  else if(act==='addBill'){ const last=bl.bills[bl.bills.length-1]; bl.bills.push({id:uid(),date:last?.date||today(),batch:last?.batch||'',card:last?.card||'VISA',amount:null,inv:'',note:''}); }
   else if(act==='delBill'){ if(!confirm('Xóa bill này?')) return; bl.bills.splice(i,1); }
   else if(act==='delLot'){ bl.lots.splice(i,1); autoLots(bl); }
   else return;
@@ -1638,7 +1641,7 @@ function parseOwnWorkbook(wb,month){
     const g=XLSX.utils.sheet_to_json(wb.Sheets[q],{header:1,defval:'',raw:true}), qh=g.findIndex(r=>r.some(c=>excelKey(c)==='ngayquet'));
     if(qh>=0) for(const r of g.slice(qh+1)){
       const d=cellDate(r[1]);
-      if(d&&d.slice(0,7)===month&&!isBlank(r[4])) out.bills.push({id:uid(),date:d,batch:S(r[2]).trim(),card:S(r[3]).toUpperCase().trim(),amount:bnum(r[4]),note:S(r[8]).trim()});
+      if(d&&d.slice(0,7)===month&&!isBlank(r[4])) out.bills.push(billInv({id:uid(),date:d,batch:S(r[2]).trim(),card:S(r[3]).toUpperCase().trim(),amount:bnum(r[4]),inv:'',note:S(r[8]).trim()}));
       if(!isBlank(r[12])&&!isBlank(r[13])) out.lots.push({id:uid(),batch:S(r[12]).trim(),card:S(r[13]).toUpperCase().trim()});
     }
     if(!out.bills.length) out.lots=[];
@@ -1697,12 +1700,12 @@ $('bExport').addEventListener('click',()=>{
   const s1=[[`HỘ KINH DOANH ${(db.settings.name||'').toUpperCase()} - THÁNG ${m}`],['Số dư đầu kỳ',bl.open||0,'Số dư cuối kỳ',T.end,'Tổng thu (Gross)',T.gross,'Tổng chi chính',T.cost,'Tổng phí',T.fee,'Thực nhận',T.net,'Tiền về Bank',T.bank,'Chênh lệch',T.diff],[],
     ['Ngày','Mã GD / Nguồn','Nội dung diễn giải','Tổng thu','Chi chính (Hàng/DV)','Phí UNC / POS / Ship','Thực nhận','Tiền về Bank (Đối soát)','Trạng thái đối soát','Phiếu Thu','Phiếu Chi','Số HĐ','Kênh / Cửa hàng','Nhân viên / Ghi chú'],
     ...bl.rows.map((r,i)=>[dmy(r.date),r.code,r.desc,r.gross??'',r.cost??'',r.fee??'',bc[i].net??'',r.bank??'',bc[i].st,r.pt,r.pc,r.inv,r.channel,r.note])];
-  const s2=[[`QUẸT THẺ POS THÁNG ${m}`],[],['STT','Ngày quẹt','Số lô (Batch)','Loại thẻ','Số tiền bill','Mã lô Bank','Trạng thái đối soát','Ngày về Bank','Ghi chú'],
-    ...P.bills.map((x,i)=>[i+1,dmy(x.b.date),x.b.batch,x.b.card,x.b.amount??'',x.code,x.st,dmy(x.date),x.b.note]),[],
+  const s2=[[`QUẸT THẺ POS THÁNG ${m}`],[],['STT','Ngày quẹt','Số lô (Batch)','Loại thẻ','Số tiền bill','Mã lô Bank','Trạng thái đối soát','Ngày về Bank','Số HĐ','Ghi chú'],
+    ...P.bills.map((x,i)=>[i+1,dmy(x.b.date),x.b.batch,x.b.card,x.b.amount??'',x.code,x.st,dmy(x.date),x.b.inv,x.b.note]),[],
     ['Mã lô Bank','Ngày GD / Ngày về','Số lô POS (Batch)','Loại thẻ','Số bill (SLGD)','Tổng tiền Gross','Tiền về Bank (Net)','Trạng thái đối soát'],
     ...P.lots.map(x=>[x.code||'⏳ Chờ về bank',dmy(x.date),x.lot.batch,x.lot.card,x.count,x.gross,x.net??'',x.st])];
   const wb=XLSX.utils.book_new(), w1=XLSX.utils.aoa_to_sheet(s1), w2=XLSX.utils.aoa_to_sheet(s2);
-  w1['!cols']=[10,14,60,12,12,12,12,14,16,9,9,9,16,18].map(w=>({wch:w})); w2['!cols']=[6,12,14,10,12,14,18,12,16].map(w=>({wch:w}));
+  w1['!cols']=[10,14,60,12,12,12,12,14,16,9,9,9,16,18].map(w=>({wch:w})); w2['!cols']=[6,12,14,10,12,14,18,12,10,16].map(w=>({wch:w}));
   XLSX.utils.book_append_sheet(wb,w1,blMonth.split('-').reverse().join('.')); XLSX.utils.book_append_sheet(wb,w2,'Quẹt thẻ');
   XLSX.writeFile(wb,`Tien-ve-VCB-${blMonth}.xlsx`);
 });
