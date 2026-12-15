@@ -2480,13 +2480,15 @@ function moneyWords(n){
   const s=parts.join(' ').replace(/\s+/g,' ').trim()+' đồng'; return s.charAt(0).toUpperCase()+s.slice(1);
 }
 /* ---------- Tồn quỹ cuối ngày ---------- */
-let qFund=null, qFundMonth='', qFundUnsub=null, qLedgers={}, qBusy=0;
+let qFund=null, qFundMonth='', qFundUnsub=null, qLedgers={}, qLedUnsub={}, qBusy=0, qDraft=null, qRaf=0;
+const quySoon=()=>{ cancelAnimationFrame(qRaf); qRaf=requestAnimationFrame(quyRender); };
 function quyLoad(day){
   const m=day.slice(0,7);
-  if(qFundMonth!==m){ if(qFundUnsub) qFundUnsub(); qFundMonth=m; qFund=null; qLedgers={};
+  if(qFundMonth!==m){ if(qFundUnsub) qFundUnsub(); Object.values(qLedUnsub).forEach(f=>f()); qLedUnsub={}; qFundMonth=m; qFund=null; qLedgers={};
     qFundUnsub=fbStore.collection('bankLedgers').doc('fund_'+m).onSnapshot(s=>{ qFund=s.exists?s.data():{days:{}}; quyRender(); },e=>{ console.error(e); $('qNote').textContent='Không tải được tồn quỹ: '+viErr(e); }); }
-  for(const a of (bCfg||BCFG_DEF()).accounts){ const id=ledId(a.id,m); if(qLedgers[id]!==undefined) continue; qLedgers[id]=null; qBusy++;
-    fbStore.collection('bankLedgers').doc(id).get().then(s=>{ qLedgers[id]=s.exists?normLedger(s.data(),m):'none'; }).catch(e=>{ console.error(e); qLedgers[id]='err'; }).finally(()=>{ qBusy--; quyRender(); }); }
+  for(const a of (bCfg||BCFG_DEF()).accounts){ const id=ledId(a.id,m); if(qLedgers[id]!==undefined) continue; qLedgers[id]=null;
+    // Theo dõi trực tiếp: sổ của tài khoản nào thay đổi (máy này hay máy khác) thì số dư tự nhảy theo
+    qLedUnsub[id]=fbStore.collection('bankLedgers').doc(id).onSnapshot(s=>{ qLedgers[id]=s.exists?normLedger(s.data(),m):'none'; quySoon(); },e=>{ console.error(e); qLedgers[id]='err'; quySoon(); }); }
 }
 function quyBank(acc,day){
   const m=day.slice(0,7), id=ledId(acc,m);
@@ -2501,34 +2503,38 @@ function quyRender(){
   if(blSub!=='quy'||$('bQuy').hidden) return;
   if(!$('qDay').value) $('qDay').value=today();
   const day=$('qDay').value; quyLoad(day);
-  const c=bCfg||BCFG_DEF(), vals=qFund?.days?.[day]||{}, ro=!canBankEdit();
+  const c=bCfg||BCFG_DEF(), ro=!canBankEdit();
+  if(qDraft&&qDraft.day!==day) qDraft=null;
+  const vals=qDraft?qDraft.vals:(qFund?.days?.[day]||{});  // số đang gõ dở không bị mất khi số dư ngân hàng tự cập nhật
+  const focusSrc=document.activeElement?.classList?.contains('qin')?document.activeElement.dataset.src:null;
   let total=0, miss=[];
   const bankRows=c.accounts.map(a=>{ const r=quyBank(a.id,day); if(r.v!=null) total+=r.v; if(r.noOpen) miss.push(a.name);
     return `<tr><td class="font-semibold">🏦 ${esc(a.name)}</td><td class="num">${esc(r.txt)}</td><td class="text-xs text-slate-500">Tự động từ Sổ tiền về</td></tr>`; }).join('');
   const srcRows=c.sources.map((s,i)=>{ const v=vals[s]; if(typeof v==='number') total+=v;
-    return `<tr><td class="font-semibold">${/mặt/i.test(s)?'💵':'👛'} ${esc(s)}</td><td><input class="inp text-right qin" data-src="${esc(s)}" inputmode="decimal" value="${typeof v==='number'?fmtN(v):''}" placeholder="Nhập số tiền" ${ro?'disabled':''} style="max-width:12rem;margin-left:auto"></td><td class="text-xs text-slate-500">Nhập tay</td></tr>`; }).join('');
+    return `<tr><td class="font-semibold">${/mặt/i.test(s)?'💵':'👛'} ${esc(s)}</td><td><input class="inp text-right qin" data-src="${esc(s)}" inputmode="decimal" value="${typeof v==='number'?fmtN(v):esc(v??'')}" placeholder="Nhập số tiền" ${ro?'disabled':''} style="max-width:12rem;margin-left:auto"></td><td class="text-xs text-slate-500">Nhập tay</td></tr>`; }).join('');
   $('qTable').innerHTML=`<thead><tr><th>Khoản tiền</th><th class="text-right">Số tiền cuối ngày</th><th>Nguồn số liệu</th></tr></thead><tbody>${bankRows}${srcRows}
     <tr style="background:var(--accsoft)"><td class="font-bold">TỔNG TỒN QUỸ ${dmy(day)}</td><td class="num font-bold text-lg" id="qTotal">${fmtN(total)} đ</td><td></td></tr></tbody>`;
   const saved=qFund?.days?.[day];
   $('qNote').textContent=(saved?`Đã lưu lúc ${saved._at?new Date(saved._at).toLocaleString('vi-VN'):''}${saved._by?' · '+saved._by:''}. `:'Ngày này chưa lưu số nhập tay. ')
     +(miss.length?`⚠️ ${miss.join(', ')} chưa có "Số dư đầu kỳ" trong Sổ tiền về tháng này nên số dư có thể chưa đúng.`:'');
+  quyTotal(); if(focusSrc){ const f=[...document.querySelectorAll('#qTable .qin')].find(i=>i.dataset.src===focusSrc); if(f){ f.focus(); const n=f.value.length; f.setSelectionRange?.(n,n); } }
   $('qSave').disabled=ro; $('qPrev').disabled=ro; $('qCfgWrap').hidden=!isAdmin(); if(isAdmin()&&!$('qCfgWrap').open) cfgFill();
 }
 function quyTotal(){ let t=0; const c=bCfg||BCFG_DEF(), day=$('qDay').value;
   c.accounts.forEach(a=>{ const r=quyBank(a.id,day); if(r.v!=null) t+=r.v; }); document.querySelectorAll('#qTable .qin').forEach(i=>{ const v=moneyIn(i.value); if(v!=null) t+=v; });
   $('qTotal').textContent=fmtN(t)+' đ'; }
 $('qDay').addEventListener('change',quyRender);
-$('qTable').addEventListener('input',quyTotal);
+$('qTable').addEventListener('input',e=>{ if(e.target.classList.contains('qin')){ const vals={}; document.querySelectorAll('#qTable .qin').forEach(i=>{ const n=moneyIn(i.value); vals[i.dataset.src]=n!=null&&i!==e.target?n:i.value; }); qDraft={day:$('qDay').value,vals}; } quyTotal(); });
 $('qTable').addEventListener('change',e=>{ if(e.target.classList.contains('qin')){ const v=moneyIn(e.target.value); if(v!=null) e.target.value=fmtN(v); } });
 $('qPrev').addEventListener('click',()=>{ const day=$('qDay').value, prev=Object.keys(qFund?.days||{}).filter(d=>d<day).sort().pop();
   if(!prev) return toast('Tháng này chưa có ngày nào trước đó đã lưu.',true);
-  document.querySelectorAll('#qTable .qin').forEach(i=>{ const v=qFund.days[prev][i.dataset.src]; i.value=typeof v==='number'?fmtN(v):''; }); quyTotal(); toast('Đã chép số của ngày '+dmy(prev)+'. Bấm Lưu ngày để lưu.'); });
+  document.querySelectorAll('#qTable .qin').forEach(i=>{ const v=qFund.days[prev][i.dataset.src]; i.value=typeof v==='number'?fmtN(v):''; }); qDraft={day,vals:{...qFund.days[prev]}}; quyTotal(); toast('Đã chép số của ngày '+dmy(prev)+'. Bấm Lưu ngày để lưu.'); });
 $('qSave').addEventListener('click',async()=>{
   if(!canBankEdit()) return toast('Bạn chưa có quyền nhập quỹ.',true);
   const day=$('qDay').value, m=day.slice(0,7), entry={_at:Date.now(),_by:signedProfile?.displayName||signedProfile?.email||''};
   document.querySelectorAll('#qTable .qin').forEach(i=>{ const v=moneyIn(i.value); if(v!=null) entry[i.dataset.src]=v; });
   try{ await fbStore.collection('bankLedgers').doc('fund_'+m).set({days:{[day]:entry},updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-    toast('Đã lưu tồn quỹ ngày '+dmy(day)); writeAudit('Lưu tồn quỹ','Ngày '+dmy(day)).catch(()=>{}); }
+    qDraft=null; toast('Đã lưu tồn quỹ ngày '+dmy(day)); writeAudit('Lưu tồn quỹ','Ngày '+dmy(day)).catch(()=>{}); }
   catch(e){ console.error(e); toast('Không lưu được: '+viErr(e),true); }
 });
 /* Admin sửa danh sách tài khoản / nguồn */
