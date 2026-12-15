@@ -2471,6 +2471,7 @@ function picCheck(){
   picItems.forEach(it=>{ if(it.state!=='ok') return; const d=it.d;
     if(d.kind==='other'){ it.why='Không phải bill quẹt thẻ / chuyển khoản'; it.pick=false; return; }
     if(!d.amount||!d.date){ it.why='Không đọc rõ số tiền hoặc ngày — nhập tay'; it.pick=false; return; }
+    if(d.amount<10000){ it.why='Số tiền nghi đọc sai ('+fmtN(d.amount)+' đ) — kiểm tra rồi tick nếu đúng'; it.pick=false; return; }
     if(d.date.slice(0,7)!==blMonth){ it.why='Thuộc tháng '+d.date.slice(0,7).split('-').reverse().join('/')+' (đang mở tháng '+blMonth.split('-').reverse().join('/')+')'; it.pick=false; return; }
     const k=d.kind+'|'+(d.trace||d.ref||'')+'|'+d.batch+'|'+d.amount+'|'+d.date+(d.trace||d.ref?'':'|'+d.time);
     if(seen.has(k)){ it.why='Trùng với ảnh khác vừa chọn'; it.pick=false; return; } seen.add(k);
@@ -3227,7 +3228,11 @@ const SLIP_PROMPT=`Bạn là kế toán Việt Nam. Ảnh là MỘT trong hai lo
 Trả về DUY NHẤT một JSON:
 {"kind":"pos|ck|other","date":"YYYY-MM-DD","time":"HH:MM","amount":0,"card":"VISA|MASTER|JCB|AMEX|NAPAS|UNIONPAY|","batch":"","trace":"","approval":"","tid":"","sender":"","receiver":"","content":"","ref":"","bank":""}
 Quy tắc:
-- amount là SỐ JSON thuần (1.250.000 -> 1250000). Với bill POS lấy dòng TỔNG/TOTAL/SALE (số tiền khách trả), không lấy số dư.
+- amount là SỐ JSON thuần, đơn vị đồng. Tiền VND KHÔNG có phần lẻ: dấu phẩy hay dấu chấm trong số tiền đều là dấu phân cách nghìn ("VND450,000" -> 450000; "1.250.000" -> 1250000; "VND 2,350,000" -> 2350000).
+- Với bill POS lấy số ở dòng TONG/TỔNG/TOTAL/AMOUNT (số tiền khách trả, thường in đậm có chữ VND), không lấy số dư hay số tham chiếu.
+- Mẫu bill Vietcombank: TRAN TYPE (T.TOAN = thanh toán), TRACE NO / SỐ HÓA ĐƠN -> trace; BATCH NO / SỐ LÔ -> batch; DATE/TIME (dạng DD/MM/YYYY HH:MM:SS) -> date, time; APP CODE / MÃ CHUẨN CHI -> approval; REF NO / SỐ THAM CHIẾU là mã khác, KHÔNG phải trace; TERMINAL ID -> tid. Dòng "VISA ****-****-****-0565" hoặc "Visa Debit" -> card VISA.
+- Ngày Việt Nam viết NGÀY/THÁNG/NĂM: 05/12/2026 là ngày 5 tháng 12.
+- Ảnh có thể chụp nghiêng, có nhiều liên bill chồng lên nhau: chỉ đọc tờ trên cùng, rõ nhất.
 - batch = số lô (BATCH NO), giữ nguyên số 0 ở đầu dạng chuỗi. trace = số HĐ/INVOICE/TRACE NO in trên bill. approval = mã chuẩn chi (APPR CODE). tid = TID/Terminal.
 - card: loại thẻ in trên bill (VISA, MASTER/MASTERCARD -> MASTER, NAPAS/ATM nội địa -> NAPAS).
 - Với chuyển khoản: sender = tên người chuyển, receiver = tên người nhận, content = nội dung chuyển khoản, ref = mã giao dịch/mã tham chiếu, bank = ngân hàng của app.
