@@ -114,6 +114,23 @@
   @media (min-width:768px){.pgbar{display:none}}
   .pgb{flex-shrink:0;white-space:nowrap;padding:8px 14px;border-radius:999px;font-weight:600;font-size:13.5px;background:#fff;border:1px solid var(--line2);color:var(--muted)}
   .pgb[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:var(--acctx)}
+  details.adv{border:1px dashed var(--line2);border-radius:14px;padding:10px 14px;background:#fff}
+  details.adv>summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink);list-style:none}
+  details.adv>summary::-webkit-details-marker{display:none}
+  details.adv>summary::after{content:' ›';display:inline-block;margin-left:4px;transition:transform .2s;color:var(--muted)}
+  details.adv[open]>summary::after{transform:rotate(90deg)}
+  .rolecard{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;background:#fff;border:1.5px solid var(--line2);cursor:pointer;transition:border-color .15s,background .15s}
+  .rolecard:has(input:checked){border-color:var(--acc);background:var(--accsoft)}
+  .rolecard input{margin-top:3px;accent-color:var(--acctx)}
+  .rolecard small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+  .danger{border:1.5px solid #F7C3CC;background:#FFF4F6;border-radius:16px;padding:14px 16px;color:#7A2333}
+  .danger h3{font-weight:700;font-size:15px;margin-bottom:4px}
+  .danger p{font-size:13px}
+  .dz-item{background:#fff;border:1px solid #F7D3DA;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+  .dz-item small{font-size:12.5px;color:#9B5A66}
+  .btn-dz{align-self:flex-start;padding:7px 14px;border-radius:999px;font-weight:600;font-size:13.5px;background:#FDE2E7;color:#B42343;border:1px solid #F7C3CC;transition:background .15s}
+  .btn-dz:hover:not(:disabled){background:#FBCFD8}
+  .btn-dz:disabled{opacity:.5;cursor:not-allowed}
   #side .shop{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
   #side .brandmark{background:var(--acc);color:var(--acctx)}
   @media(min-width:768px){
@@ -208,7 +225,7 @@
     </div>
     <div class="grp" data-grp="cai">
       <button type="button" class="grph" aria-expanded="true" title="Cài đặt"><span class="sic">⚙️</span><span class="slabel">Cài đặt</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="cai" data-go="page:thongtin">Thông tin hộ kinh doanh</button><button type="button" class="sub" data-tab="cai" data-go="page:thue">Thông tư & thuế suất</button><button type="button" class="sub" data-tab="cai" data-go="page:nhanvien">Nhân viên & phân quyền</button><button type="button" class="sub" data-tab="cai" data-go="page:lichsu">Lịch sử thao tác</button></div>
+      <div class="subs"><button type="button" class="sub" data-tab="cai" data-go="page:thongtin">Thông tin &amp; Thuế</button><button type="button" class="sub" data-tab="cai" data-go="page:taikhoan">Tài khoản nội bộ</button><button type="button" class="sub" data-tab="cai" data-go="page:dulieu">Dữ liệu &amp; Nhật ký</button></div>
     </div>
   </nav>
   <div class="px-3 pb-4"><button type="button" id="sideMini" class="tab" title="Thu gọn / mở rộng menu"><span class="sic">«</span><span class="slabel">Thu gọn</span></button></div>
@@ -234,7 +251,6 @@
       <span id="currentUser" class="text-[13px] text-slate-500"></span><span id="cloudStatus" class="ml-2" role="status" aria-live="polite" data-st="busy"><span class="dot" aria-hidden="true"></span><span class="ntx">Đang kết nối…</span></span>
       <select id="themeSel" aria-label="Giao diện màu" title="Đổi giao diện màu"><option value="peach">🍑 Hồng đào</option><option value="mint">🌿 Bạc hà</option><option value="butter">🧈 Vàng bơ</option></select>
       <button class="btn-s !px-3 !py-1.5 sm:!px-4 sm:!py-2" id="btnBackup" title="Sao lưu dữ liệu (JSON)">⬇<span class="hidden sm:inline">&nbsp;Sao lưu</span></button>
-      <button class="btn-s !px-3 !py-1.5 sm:!px-4 sm:!py-2" id="btnRestore" title="Khôi phục dữ liệu từ file JSON">⬆<span class="hidden sm:inline">&nbsp;Khôi phục</span></button>
       <button class="btn-s !px-3 !py-1.5 sm:!px-4 sm:!py-2" id="btnInstall" type="button" title="Cài web thành ứng dụng trên máy" hidden>📲 Cài app</button><button class="btn-s !px-3 !py-1.5 sm:!px-4 sm:!py-2" id="btnLogout" type="button">Đăng xuất</button>
       <input type="file" id="fileRestore" accept=".json,application/json" hidden>
     </div>
@@ -252,8 +268,8 @@
 
 <main class="wide mx-auto px-3 sm:px-4 md:px-6 py-4 space-y-4">
   <div id="sampleBar" class="card warn flex flex-wrap items-center justify-between gap-2">
-    <p class="text-sm">Đang có <b>dữ liệu mẫu</b>. Hãy xóa trước khi nhập sổ thật.</p>
-    <button class="btn-p" id="btnClearSample">Xóa dữ liệu mẫu</button>
+    <p class="text-sm">Đang có <b>dữ liệu mẫu</b>. Hãy xóa trước khi nhập sổ thật (Cài đặt › Dữ liệu &amp; Nhật ký).</p>
+    <button type="button" class="btn-s" id="btnGoClear">Đến chỗ xóa ›</button>
   </div>
   <div id="periodBar" class="card flex flex-wrap gap-3 items-end">
     <div><label class="lbl" for="fYear">Năm</label><select id="fYear" class="inp"></select></div>
@@ -530,69 +546,100 @@
 
   <!-- 5. CÀI ĐẶT -->
   <section id="tab-cai" class="space-y-4" hidden>
-    <div class="pgbar md:hidden" role="tablist" aria-label="Các trang cài đặt">
-      <button type="button" class="pgb" data-pg="thongtin">🏪 Thông tin hộ</button><button type="button" class="pgb" data-pg="thue">🧮 Thông tư & thuế</button><button type="button" class="pgb" data-pg="nhanvien">👥 Nhân viên</button><button type="button" class="pgb" data-pg="lichsu">🕘 Lịch sử</button>
+    <div class="pgbar md:hidden" role="tablist" aria-label="Các tab cài đặt">
+      <button type="button" class="pgb" data-pg="thongtin">1. Thông tin &amp; Thuế</button><button type="button" class="pgb" data-pg="taikhoan">2. Tài khoản nội bộ</button><button type="button" class="pgb" data-pg="dulieu">3. Dữ liệu &amp; Nhật ký</button>
     </div>
-    <div class="card" data-page="thongtin">
+
+    <!-- TAB 1: THÔNG TIN & THUẾ -->
+    <div class="grid lg:grid-cols-5 gap-4 items-start" data-page="thongtin">
+      <div class="card lg:col-span-2 space-y-3">
       <h2 class="h2">Thông tin hộ kinh doanh</h2>
-      <div class="grid sm:grid-cols-3 gap-3">
+      <div class="grid gap-3">
         <div><label class="lbl" for="sName">Tên hộ</label><input id="sName" class="inp"></div>
         <div><label class="lbl" for="sMst">Mã số thuế</label><input id="sMst" class="inp"></div>
         <div><label class="lbl" for="sAddr">Địa chỉ</label><input id="sAddr" class="inp"></div>
       </div>
       <p class="text-xs text-slate-500 mt-2">Điền đúng mã số thuế để khi đọc XML, ứng dụng tự nhận ra hóa đơn đầu vào hay đầu ra.</p>
-    </div>
-    <form id="sForm" class="card" data-page="thue">
-      <h2 class="h2">Cài đặt Thông tư & Thuế suất</h2>
-      <div class="flex flex-wrap gap-2 mb-3">
-        <button type="button" class="btn-p" data-act="preset26">Áp dụng quy định 2026</button>
-        <button type="button" class="btn-s" data-act="preset88">Về mặc định TT 88 / 100 triệu</button>
+        <a class="btn-s w-full" href="https://hoadondientu.gdt.gov.vn" target="_blank" rel="noopener noreferrer">🔎 Tra cứu HĐĐT Tổng cục Thuế ↗</a>
       </div>
-      <div class="grid sm:grid-cols-2 gap-3">
-        <div class="sm:col-span-2"><label class="lbl" for="sLaw">Tên Thông tư / Nghị định đang áp dụng</label><input id="sLaw" class="inp" required></div>
-        <div><label class="lbl" for="sThreshold">Ngưỡng doanh thu chịu thuế/năm (VNĐ)</label><input id="sThreshold" type="number" min="0" step="any" class="inp" required><p id="sThresholdHint" class="text-xs text-slate-500 mt-1"></p></div>
-        <div><label class="lbl" for="sDefInd">Ngành nghề mặc định</label><select id="sDefInd" class="inp"></select></div>
-        <div><label class="lbl" for="sPitMode">Khi vượt ngưỡng, TNCN tính trên</label><select id="sPitMode" class="inp"><option value="all">Toàn bộ doanh thu</option><option value="excess">Phần doanh thu vượt ngưỡng</option></select></div>
-        <div><label class="lbl" for="sCross">Quý đầu tiên vượt ngưỡng, tính trên</label><select id="sCross" class="inp"><option value="cum">Lũy kế từ đầu năm</option><option value="q">Chỉ doanh thu quý đó</option></select></div>
-        <div><label class="lbl" for="sCut">Giảm thuế TNCN (%)</label><input id="sCut" type="number" min="0" max="100" step="any" class="inp"></div>
-        <div class="grid grid-cols-2 gap-2"><div><label class="lbl" for="sCutFrom">Giảm từ năm</label><input id="sCutFrom" type="number" class="inp"></div><div><label class="lbl" for="sCutTo">đến năm</label><input id="sCutTo" type="number" class="inp"></div></div>
-      </div>
-      <label class="flex gap-2 text-sm mt-3"><input type="checkbox" id="sPrevOver"> Năm trước đã vượt ngưỡng (tính thuế ngay từ đầu năm)</label>
-      <h3 class="font-bold text-sm mt-4 mb-2">Tỷ lệ thuế theo ngành nghề</h3>
-      <div id="indRows" class="space-y-2"></div>
-      <button type="button" class="btn-s mt-2" data-act="addInd">+ Thêm ngành nghề</button>
-      <div class="mt-4"><button class="btn-p">Lưu cài đặt</button></div>
-      <p class="text-xs text-slate-500 mt-2">Cài đặt áp dụng cho mọi năm trong sổ.</p>
-    </form>
-    <div class="pgwrap" data-page="nhanvien">
-    <section id="adminPanel" class="card space-y-4" hidden>
-      <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="h2 mb-1">Quản trị nhân viên & phân quyền</h2><p class="text-xs text-slate-500">Chỉ Admin mới được tạo tài khoản, cấp quyền và khóa tài khoản.</p></div><button type="button" id="btnReloadUsers" class="btn-s">Tải lại danh sách</button></div>
-      <form id="employeeForm" class="rounded-xl border border-slate-200 p-3 space-y-3">
-        <input type="hidden" id="empUid">
-        <h3 id="empFormTitle" class="font-bold text-sm">Tạo tài khoản nhân viên</h3>
-        <div class="grid sm:grid-cols-2 gap-3">
-          <div><label class="lbl" for="empName">Tên nhân viên *</label><input id="empName" class="inp" required maxlength="80"></div>
-          <div><label class="lbl" for="empEmail">Tên đăng nhập *</label><input id="empEmail" type="text" class="inp" required autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="VD: lan, thungan1"><p class="text-xs text-slate-500 mt-1">Chữ không dấu, số, dấu chấm hoặc gạch; 3–30 ký tự. Không cần email (vẫn có thể nhập email nếu muốn).</p></div>
-          <div id="empPasswordWrap"><label class="lbl" for="empPassword">Mật khẩu khởi tạo *</label><input id="empPassword" type="password" class="inp" minlength="6" autocomplete="new-password"><p class="text-xs text-slate-500 mt-1">Tối thiểu 6 ký tự. Nhân viên có thể đổi mật khẩu sau khi đăng nhập.</p></div>
-          <div><label class="lbl" for="empBranches">Điểm bán được phép (phân cách bằng dấu phẩy)</label><input id="empBranches" class="inp" placeholder="Chợ Hàn, Vincom, Chợ Cồn, Mega"></div>
-          <div><label class="lbl" for="empWarehouses">Kho được phép (phân cách bằng dấu phẩy)</label><input id="empWarehouses" class="inp" placeholder="Kho tổng, Kho bán hàng"></div>
-          <div class="flex items-center gap-2 pt-5"><input id="empActive" type="checkbox" checked><label for="empActive" class="text-sm">Tài khoản đang hoạt động</label></div>
+      <form id="sForm" class="card lg:col-span-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="h2 !mb-0">Cài đặt Thông tư &amp; Thuế suất</h2>
+          <div class="flex flex-wrap gap-2"><button type="button" class="btn-p !py-1.5" data-act="preset26">Áp dụng quy định 2026</button><button type="button" class="btn-s !py-1.5" data-act="preset88">Về TT 88 / 100 triệu</button></div>
         </div>
-        <div><h4 class="font-semibold text-sm mb-2">Quyền theo chức năng</h4><div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Chức năng</th><th>Xem</th><th>Thêm</th><th>Sửa</th><th>Xóa</th></tr></thead><tbody id="permissionRows"></tbody></table></div></div>
+        <div class="grid gap-3">
+          <div><label class="lbl" for="sLaw">Tên Thông tư / Nghị định đang áp dụng</label><input id="sLaw" class="inp" required></div>
+          <div><label class="lbl" for="sThreshold">Ngưỡng doanh thu chịu thuế/năm (VNĐ)</label><input id="sThreshold" type="number" min="0" step="any" class="inp" required><p id="sThresholdHint" class="text-xs text-slate-500 mt-1"></p></div>
+        </div>
+        <h3 class="font-bold text-sm mt-4 mb-2">Tỷ lệ thuế theo ngành nghề</h3>
+        <div id="indRows" class="space-y-2"></div>
+        <button type="button" class="btn-s mt-2" data-act="addInd">+ Thêm ngành nghề</button>
+        <details class="adv mt-4">
+          <summary>⚙️ Tùy chỉnh thuế nâng cao</summary>
+          <div class="grid sm:grid-cols-2 gap-3 mt-3">
+            <div><label class="lbl" for="sDefInd">Ngành nghề mặc định</label><select id="sDefInd" class="inp"></select></div>
+            <div><label class="lbl" for="sPitMode">Khi vượt ngưỡng, TNCN tính trên</label><select id="sPitMode" class="inp"><option value="all">Toàn bộ doanh thu</option><option value="excess">Phần doanh thu vượt ngưỡng</option></select></div>
+            <div><label class="lbl" for="sCross">Quý đầu tiên vượt ngưỡng, tính trên</label><select id="sCross" class="inp"><option value="cum">Lũy kế từ đầu năm</option><option value="q">Chỉ doanh thu quý đó</option></select></div>
+            <div><label class="lbl" for="sCut">Giảm thuế TNCN (%)</label><input id="sCut" type="number" min="0" max="100" step="any" class="inp"></div>
+            <div class="grid grid-cols-2 gap-2 sm:col-span-2"><div><label class="lbl" for="sCutFrom">Giảm từ năm</label><input id="sCutFrom" type="number" class="inp"></div><div><label class="lbl" for="sCutTo">đến năm</label><input id="sCutTo" type="number" class="inp"></div></div>
+          </div>
+          <label class="flex gap-2 text-sm mt-3"><input type="checkbox" id="sPrevOver"> Năm trước đã vượt ngưỡng (tính thuế ngay từ đầu năm)</label>
+        </details>
+        <div class="mt-4 flex flex-wrap items-center gap-3"><button class="btn-p">Lưu cài đặt</button><p class="text-xs text-slate-500">Áp dụng cho mọi năm trong sổ.</p></div>
+      </form>
+    </div>
+
+    <!-- TAB 2: TÀI KHOẢN NỘI BỘ (chỉ Admin) -->
+    <div class="pgwrap" data-page="taikhoan">
+    <section id="adminPanel" class="card space-y-4" hidden>
+      <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="h2 mb-1">Tài khoản nội bộ</h2><p class="text-xs text-slate-500">Tạo tài khoản cho người trong nhà, chọn vai trò, khóa khi không dùng nữa.</p></div><button type="button" id="btnReloadUsers" class="btn-s">Tải lại danh sách</button></div>
+      <form id="employeeForm" class="rounded-2xl p-3 sm:p-4 space-y-3" style="background:var(--bg);border:1px solid var(--line)">
+        <input type="hidden" id="empUid">
+        <h3 id="empFormTitle" class="font-bold text-sm">Tạo tài khoản mới</h3>
+        <div class="grid sm:grid-cols-3 gap-3">
+          <div><label class="lbl" for="empName">Tên người dùng *</label><input id="empName" class="inp" required maxlength="80" placeholder="VD: Chị Lan"></div>
+          <div><label class="lbl" for="empEmail">Tên đăng nhập *</label><input id="empEmail" type="text" class="inp" required autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="VD: lan"><p class="text-xs text-slate-500 mt-1">Chữ không dấu, số, dấu chấm hoặc gạch; 3–30 ký tự.</p></div>
+          <div id="empPasswordWrap"><label class="lbl" for="empPassword">Mật khẩu *</label><input id="empPassword" type="password" class="inp" minlength="6" autocomplete="new-password"><p class="text-xs text-slate-500 mt-1">Tối thiểu 6 ký tự.</p></div>
+        </div>
+        <div>
+          <p class="lbl">Vai trò</p>
+          <div class="grid sm:grid-cols-2 gap-2" role="radiogroup" aria-label="Vai trò">
+            <label class="rolecard"><input type="radio" name="empRole" value="member" checked><span><b>👤 Thành viên</b><small>Nhập liệu &amp; xem báo cáo. Không thấy mục Cài đặt, không xóa được dữ liệu.</small></span></label>
+            <label class="rolecard"><input type="radio" name="empRole" value="admin"><span><b>👑 Admin</b><small>Toàn quyền: sửa, xóa, cài đặt, quản lý tài khoản.</small></span></label>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-sm"><input id="empActive" type="checkbox" checked> Tài khoản đang hoạt động</label>
         <div class="flex flex-wrap gap-2"><button type="submit" class="btn-p" id="empSaveBtn">Tạo tài khoản</button><button type="button" class="btn-s" id="empCancelBtn">Làm mới</button></div>
         <p id="empMessage" class="text-sm" role="status"></p>
       </form>
-      <div><h3 class="font-bold text-sm mb-2">Danh sách tài khoản</h3><div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Nhân viên</th><th>Tên đăng nhập</th><th>Điểm bán / kho</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="employeeRows"><tr><td colspan="5">Bấm “Tải lại danh sách”.</td></tr></tbody></table></div></div>
+      <div><h3 class="font-bold text-sm mb-2">Tài khoản trong nhà</h3><div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Nhân viên</th><th>Tên đăng nhập</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="employeeRows"><tr><td colspan="5">Bấm “Tải lại danh sách”.</td></tr></tbody></table></div></div>
     </section>
     </div>
-    <div class="pgwrap" data-page="lichsu">
+
+    <!-- TAB 3: DỮ LIỆU & NHẬT KÝ (chỉ Admin) -->
+    <div class="pgwrap space-y-4" data-page="dulieu">
+    <div class="card space-y-4" id="dataCard">
+      <div><h2 class="h2 mb-1">Sao lưu dữ liệu</h2><p class="text-[13px] text-slate-500">Tải toàn bộ sổ sách về máy (file .json) để cất giữ phòng khi cần.</p></div>
+      <button type="button" class="btn-p" id="btnBackup2">⬇ Tải file sao lưu</button>
+      <div class="danger">
+        <h3>⚠️ Khu vực cần cẩn thận</h3>
+        <p>Các thao tác dưới đây thay đổi hoặc xóa sổ sách và <b>không hoàn tác được</b>. Nên tải file sao lưu trước.</p>
+        <div class="grid sm:grid-cols-2 gap-3 mt-3">
+          <div class="dz-item"><b>Khôi phục dữ liệu</b><small>Thay toàn bộ sổ hiện tại bằng nội dung file sao lưu .json.</small>
+            <button type="button" class="btn-dz" id="btnRestore" title="Khôi phục dữ liệu từ file JSON">⬆ Khôi phục từ file</button>
+          </div>
+          <div class="dz-item"><b>Xóa dữ liệu mẫu</b><small id="sampleState">Xóa hóa đơn và hàng hóa mẫu đi kèm khi mới cài.</small>
+            <button type="button" class="btn-dz" id="btnClearSample">🗑 Xóa dữ liệu mẫu</button>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="card" id="auditCard">
-      <div class="flex flex-wrap justify-between items-center gap-2"><h2 class="h2 mb-0">Lịch sử thao tác</h2><button id="btnLoadAudit" type="button" class="btn-s">Tải lịch sử</button></div>
-      <p class="text-xs text-slate-500 my-2">Ghi nhận thao tác lưu dữ liệu trên thiết bị này. Nhật ký được gửi lên Firestore; chỉ tài khoản Admin xem được.</p>
+      <div class="flex flex-wrap justify-between items-center gap-2"><h2 class="h2 mb-0">Nhật ký thao tác</h2><button id="btnLoadAudit" type="button" class="btn-s">Tải lịch sử</button></div>
+      <p class="text-xs text-slate-500 my-2">100 thao tác lưu gần nhất của mọi tài khoản.</p>
       <div class="overflow-x-auto"><table class="tbl" id="auditTable"><thead><tr><th>Thời gian</th><th>Người thao tác</th><th>Nội dung</th><th>Đối chiếu trước/sau</th></tr></thead><tbody><tr><td colspan="4">Chưa tải lịch sử.</td></tr></tbody></table></div>
     </div>
     </div>
-    <a class="btn-p" data-page="thongtin" href="https://hoadondientu.gdt.gov.vn" target="_blank" rel="noopener noreferrer">🔎 Tra cứu Hóa đơn điện tử Tổng cục Thuế ↗</a>
   </section>
 </main>
 
@@ -685,8 +732,6 @@ const TAB_ORDER=['tong','kiem','nhap','vao','tien','kho','cai'];
 const canTab=t=>can(TAB_PERM[t]||'settings','view');
 const ACTION_LABELS=['Xem','Thêm','Sửa','Xóa'];
 function defaultPermissions(){const p={};MODULES.forEach(([k])=>p[k]={view:false,create:false,edit:false,delete:false});return p;}
-function renderPermissionRows(perms={}){$('permissionRows').innerHTML=MODULES.map(([key,label])=>{const p=perms[key]||{};return `<tr><td>${label}</td>${ACTIONS.map((a)=>`<td><input type="checkbox" data-module="${key}" data-action="${a}" ${p[a]?'checked':''}></td>`).join('')}</tr>`}).join('');}
-function readPermissions(){const p=defaultPermissions();$('permissionRows').querySelectorAll('input[data-module]').forEach(x=>{p[x.dataset.module][x.dataset.action]=x.checked;});return p;}
 function isAdmin(){return !!signedProfile&&signedProfile.role==='admin'&&signedProfile.active===true;}
 function can(module,action='view'){
   if(isAdmin()) return true;
@@ -695,7 +740,7 @@ function can(module,action='view'){
 }
 function applyUiPermissions(){
   document.querySelectorAll('.tab[data-tab]').forEach(b=>{ b.hidden=!canTab(b.dataset.tab); });
-  $('adminPanel').hidden=!isAdmin(); $('auditCard').hidden=!isAdmin();
+  $('adminPanel').hidden=!isAdmin(); $('auditCard').hidden=!isAdmin(); $('dataCard').hidden=!isAdmin();
   sideRefresh();
   const controls=[
     ['pForm','inventory','create','edit'],['iForm','invoices','create','edit'],['sForm','settings','edit','edit']
@@ -708,8 +753,7 @@ function applyUiPermissions(){
   });
   $('adminPanel').hidden=!isAdmin();
   $('btnBackup').hidden=!can('reports','view')&&!isAdmin();
-  $('btnRestore').hidden=!isAdmin();
-  $('btnClearSample').hidden=!isAdmin();
+  $('btnGoClear').hidden=!isAdmin();
 }
 
 async function loginWithEmail(e){e.preventDefault();const btn=$('loginForm').querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Đang đăng nhập…';showLoginError('');try{if(!fbAuth)throw new Error('Firebase chưa khởi tạo.');const em=checkLoginInput($('loginEmail').value);await fbAuth.signInWithEmailAndPassword(em,$('loginPassword').value);try{localStorage.setItem('hkd_last_login',$('loginEmail').value.trim().toLowerCase());}catch(_){}}catch(err){console.error(err);showLoginError('Đăng nhập thất bại: '+viErr(err));}finally{btn.disabled=false;btn.textContent='Đăng nhập';}}
@@ -923,17 +967,79 @@ async function loadAudit(){const body=$('auditTable').querySelector('tbody');bod
       detailTd.textContent=(before||after)?'Có lưu tóm tắt trước/sau':'Không có dữ liệu trước/sau';
       tr.appendChild(detailTd);body.appendChild(tr);});}catch(e){console.error(e);body.innerHTML='<tr><td colspan="4">Không tải được lịch sử. Hãy kiểm tra Firestore Rules.</td></tr>';}}
 $('btnLoadAudit').addEventListener('click',loadAudit);
-async function loadEmployees(){const body=$('employeeRows');body.innerHTML='<tr><td colspan="5">Đang tải…</td></tr>';try{if(!isAdmin())throw new Error('Chỉ Admin');const snap=await fbStore.collection('users').get();body.innerHTML='';if(snap.empty){body.innerHTML='<tr><td colspan="5">Chưa có tài khoản.</td></tr>';return;}snap.forEach(doc=>{const u=doc.data(),tr=document.createElement('tr');const scope=[(u.branchNames||[]).join(', '),(u.warehouseNames||[]).join(', ')].filter(Boolean).join(' / ')||'Chưa giới hạn';const name=(u.displayName||u.username||'Nhân viên')+(u.role==='admin'?' (Admin)':'');const vals=[name,loginName(u.email)||u.username||'',scope,u.active?'Đang hoạt động':'Đã khóa'];vals.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});const td=document.createElement('td');if(u.role!=='admin'){const b=document.createElement('button');b.type='button';b.className='lnk';b.textContent='Chỉnh sửa';b.addEventListener('click',()=>editEmployee(doc.id,u));td.appendChild(b);const lock=document.createElement('button');lock.type='button';lock.className='del';lock.textContent=u.active?'Khóa':'Mở khóa';lock.addEventListener('click',()=>toggleEmployee(doc.id,u));td.appendChild(lock);}else td.textContent='Tài khoản quản trị';tr.appendChild(td);body.appendChild(tr);});}catch(e){console.error(e);body.innerHTML='<tr><td colspan="5">Không tải được danh sách. Kiểm tra quyền đọc collection users trong Firestore Rules.</td></tr>';}}
-function editEmployee(uid,u){$('empUid').value=uid;$('empName').value=u.displayName||u.username||'';$('empEmail').value=loginName(u.email)||u.username||'';$('empEmail').disabled=true;$('empPasswordWrap').hidden=true;$('empPassword').required=false;$('empBranches').value=(u.branchNames||[]).join(', ');$('empWarehouses').value=(u.warehouseNames||[]).join(', ');$('empActive').checked=u.active===true;renderPermissionRows(u.permissions||{});$('empFormTitle').textContent='Chỉnh sửa nhân viên';$('empSaveBtn').textContent='Lưu thay đổi';setEmployeeMessage('Đang chỉnh sửa tài khoản '+($('empEmail').value));$('employeeForm').scrollIntoView({behavior:'smooth'});}
-function resetEmployeeForm(){$('employeeForm').reset();$('empUid').value='';$('empEmail').disabled=false;$('empPasswordWrap').hidden=false;$('empPassword').required=true;$('empActive').checked=true;$('empFormTitle').textContent='Tạo tài khoản nhân viên';$('empSaveBtn').textContent='Tạo tài khoản';renderPermissionRows(defaultPermissions());setEmployeeMessage('');}
-$('empCancelBtn').addEventListener('click',resetEmployeeForm);$('btnReloadUsers').addEventListener('click',loadEmployees);
-async function toggleEmployee(uid,u){if(!isAdmin())return;const active=!u.active;if(!confirm((active?'Mở khóa':'Khóa')+' tài khoản '+(loginName(u.email)||uid)+'?'))return;try{await fbStore.collection('users').doc(uid).update({active,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});await writeAudit(active?'Mở khóa tài khoản':'Khóa tài khoản',u.email||uid);await loadEmployees();}catch(e){console.error(e);toast('Không cập nhật được tài khoản: '+viErr(e),true);}}
-$('employeeForm').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin())return setEmployeeMessage('Bạn không có quyền quản trị.',true);const uid=$('empUid').value,name=$('empName').value.trim(),emailRaw=$('empEmail').value.trim().toLowerCase(),password=$('empPassword').value;const branchNames=$('empBranches').value.split(',').map(x=>x.trim()).filter(Boolean),warehouseNames=$('empWarehouses').value.split(',').map(x=>x.trim()).filter(Boolean);const permissions=readPermissions();const btn=$('empSaveBtn');btn.disabled=true;setEmployeeMessage('Đang lưu…');let email=emailRaw;try{if(!uid)email=checkLoginInput(emailRaw);
-  if(uid){await fbStore.collection('users').doc(uid).update({displayName:name,active:$('empActive').checked,branchNames,warehouseNames,permissions,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});await writeAudit('Cập nhật phân quyền nhân viên',loginName(email));setEmployeeMessage('Đã cập nhật hồ sơ và quyền.');}
-  else{if(password.length<6)throw new Error('Mật khẩu khởi tạo cần ít nhất 6 ký tự.');if(!creatorApp){creatorApp=firebase.initializeApp(firebaseConfig,'employeeCreator');creatorAuth=creatorApp.auth();}const cred=await creatorAuth.createUserWithEmailAndPassword(email,password);const newUid=cred.user.uid;await fbStore.collection('users').doc(newUid).set({username:loginName(email).split('@')[0],email,displayName:name,role:'employee',active:$('empActive').checked,permissions,branchNames,warehouseNames,createdBy:signedProfile.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});await creatorAuth.signOut();await writeAudit('Tạo tài khoản nhân viên',loginName(email));setEmployeeMessage('Đã tạo tài khoản. Nhân viên đăng nhập bằng tên: '+loginName(email));}
-  const doneMsg=$('empMessage').textContent;await loadEmployees();resetEmployeeForm();setEmployeeMessage(doneMsg);
- }catch(err){console.error(err);setEmployeeMessage('Không lưu được: '+viErr(err),true);if(creatorAuth){try{await creatorAuth.signOut();}catch(_){}}}finally{btn.disabled=false;}});
-renderPermissionRows(defaultPermissions());
+/* Vai trò đơn giản: Admin = toàn quyền; Thành viên = nhập liệu & xem báo cáo, không Cài đặt, không xóa */
+function rolePermissions(role){
+  const p=defaultPermissions();
+  if(role==='admin'){ MODULES.forEach(([k])=>ACTIONS.forEach(a=>p[k][a]=true)); return p; }
+  for(const k of ['dashboard','reports']) p[k].view=true;
+  for(const k of ['inventory','invoices','bank']) Object.assign(p[k],{view:true,create:true,edit:true});
+  return p;
+}
+const roleOf=u=>u.role==='admin'?'admin':'member';
+const roleLabel=u=>u.role==='admin'?'👑 Admin':'👤 Thành viên';
+const pickedRole=()=>document.querySelector('input[name="empRole"]:checked')?.value||'member';
+function setRole(r){ document.querySelectorAll('input[name="empRole"]').forEach(x=>x.checked=x.value===r); }
+async function loadEmployees(){
+  const body=$('employeeRows'); body.innerHTML='<tr><td colspan="5">Đang tải…</td></tr>';
+  try{
+    if(!isAdmin()) throw new Error('Chỉ Admin');
+    const snap=await fbStore.collection('users').get(); body.innerHTML='';
+    if(snap.empty){ body.innerHTML='<tr><td colspan="5">Chưa có tài khoản.</td></tr>'; return; }
+    snap.forEach(doc=>{
+      const u=doc.data(), tr=document.createElement('tr'), me=doc.id===signedProfile.uid;
+      [(u.displayName||u.username||'Người dùng')+(me?' (bạn)':''), loginName(u.email)||u.username||'', roleLabel(u), u.active?'Đang hoạt động':'Đã khóa']
+        .forEach(v=>{ const td=document.createElement('td'); td.textContent=v; tr.appendChild(td); });
+      const td=document.createElement('td');
+      if(me) td.textContent='–';
+      else{
+        const b=document.createElement('button'); b.type='button'; b.className='lnk'; b.textContent='Sửa'; b.addEventListener('click',()=>editEmployee(doc.id,u)); td.appendChild(b);
+        const lock=document.createElement('button'); lock.type='button'; lock.className='del'; lock.textContent=u.active?'Khóa':'Mở khóa'; lock.addEventListener('click',()=>toggleEmployee(doc.id,u)); td.appendChild(lock);
+      }
+      tr.appendChild(td); body.appendChild(tr);
+    });
+  }catch(e){ console.error(e); body.innerHTML='<tr><td colspan="5">Không tải được danh sách. Kiểm tra quyền đọc collection users trong Firestore Rules.</td></tr>'; }
+}
+function editEmployee(uid,u){
+  $('empUid').value=uid; $('empName').value=u.displayName||u.username||''; $('empEmail').value=loginName(u.email)||u.username||''; $('empEmail').disabled=true;
+  $('empPasswordWrap').hidden=true; $('empPassword').required=false; $('empActive').checked=u.active===true; setRole(roleOf(u));
+  $('empFormTitle').textContent='Sửa tài khoản'; $('empSaveBtn').textContent='Lưu thay đổi'; setEmployeeMessage('Đang sửa tài khoản '+$('empEmail').value);
+  $('employeeForm').scrollIntoView({behavior:'smooth'});
+}
+function resetEmployeeForm(){
+  $('employeeForm').reset(); $('empUid').value=''; $('empEmail').disabled=false; $('empPasswordWrap').hidden=false; $('empPassword').required=true;
+  $('empActive').checked=true; setRole('member'); $('empFormTitle').textContent='Tạo tài khoản mới'; $('empSaveBtn').textContent='Tạo tài khoản'; setEmployeeMessage('');
+}
+$('empCancelBtn').addEventListener('click',resetEmployeeForm); $('btnReloadUsers').addEventListener('click',loadEmployees);
+async function toggleEmployee(uid,u){
+  if(!isAdmin()) return; const active=!u.active;
+  if(!confirm((active?'Mở khóa':'Khóa')+' tài khoản '+(loginName(u.email)||uid)+'?')) return;
+  try{ await fbStore.collection('users').doc(uid).update({active,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid}); await writeAudit(active?'Mở khóa tài khoản':'Khóa tài khoản',loginName(u.email)||uid); await loadEmployees(); }
+  catch(e){ console.error(e); toast('Không cập nhật được tài khoản: '+viErr(e),true); }
+}
+$('employeeForm').addEventListener('submit',async e=>{
+  e.preventDefault(); if(!isAdmin()) return setEmployeeMessage('Bạn không có quyền quản trị.',true);
+  const uid=$('empUid').value, name=$('empName').value.trim(), emailRaw=$('empEmail').value.trim().toLowerCase(), password=$('empPassword').value;
+  const role=pickedRole(), permissions=rolePermissions(role), dbRole=role==='admin'?'admin':'employee';
+  if(uid&&uid===signedProfile.uid) return setEmployeeMessage('Không tự đổi vai trò của chính mình.',true);
+  const btn=$('empSaveBtn'); btn.disabled=true; setEmployeeMessage('Đang lưu…'); let email=emailRaw;
+  try{
+    if(uid){
+      await fbStore.collection('users').doc(uid).update({displayName:name,active:$('empActive').checked,role:dbRole,permissions,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});
+      await writeAudit('Cập nhật tài khoản',loginName(email)+' · '+(role==='admin'?'Admin':'Thành viên')); setEmployeeMessage('Đã cập nhật tài khoản.');
+    }else{
+      email=checkLoginInput(emailRaw);
+      if(password.length<6) throw new Error('Mật khẩu cần ít nhất 6 ký tự.');
+      if(!creatorApp){ creatorApp=firebase.initializeApp(firebaseConfig,'employeeCreator'); creatorAuth=creatorApp.auth(); }
+      const cred=await creatorAuth.createUserWithEmailAndPassword(email,password), newUid=cred.user.uid;
+      await fbStore.collection('users').doc(newUid).set({username:loginName(email).split('@')[0],email,displayName:name,role:dbRole,active:$('empActive').checked,permissions,createdBy:signedProfile.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      await creatorAuth.signOut(); await writeAudit('Tạo tài khoản',loginName(email)+' · '+(role==='admin'?'Admin':'Thành viên'));
+      setEmployeeMessage('Đã tạo tài khoản. Đăng nhập bằng tên: '+loginName(email));
+    }
+    const doneMsg=$('empMessage').textContent; await loadEmployees(); resetEmployeeForm(); setEmployeeMessage(doneMsg);
+  }catch(err){ console.error(err); setEmployeeMessage('Không lưu được: '+viErr(err),true); if(creatorAuth){ try{ await creatorAuth.signOut(); }catch(_){} } }
+  finally{ btn.disabled=false; }
+});
+
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>(Math.round(n)||0).toLocaleString('vi-VN')+' ₫';
 const qnum=n=>(Math.round((n||0)*1000)/1000).toLocaleString('vi-VN');
@@ -1150,7 +1256,8 @@ function render(){
   fillYears();
   const s=db.settings;
   $('shopName').textContent=s.name||'Chưa đặt tên hộ kinh doanh'; $('sideShop').textContent=s.name||'Chưa đặt tên hộ kinh doanh'; $('sideMst').textContent=s.mst?'MST '+s.mst:'Chưa có mã số thuế';
-  $('sampleBar').hidden=![...db.products,...db.invoices].some(x=>x.sample);
+  { const ns=[...db.products,...db.invoices].filter(x=>x.sample).length; $('sampleBar').hidden=!ns;
+    $('btnClearSample').disabled=!ns; $('sampleState').textContent=ns?`Đang có ${ns} mục mẫu (hóa đơn, hàng hóa đi kèm khi mới cài).`:'Không còn dữ liệu mẫu nào.'; }
   renderOverview(); renderStock(); renderList(); if(typeof renderQc==='function') renderQc(); if(typeof renderPo==='function') renderPo(); if(typeof renderWatch==='function'){ renderWatch(); renderDay(); }
   const opts=s.industries.map(x=>`<option value="${x.id}">${esc(x.name)} (GTGT ${qnum(x.vat)}% + TNCN ${qnum(x.pit)}%)</option>`).join('');
   const keep=$('iInd').value; $('iInd').innerHTML=opts; $('iInd').value=s.industries.some(x=>x.id===keep)?keep:s.defInd;
@@ -1991,6 +2098,8 @@ $('btnCsv').addEventListener('click',()=>{
   download(`hoa-don-${today()}.csv`,'﻿'+rows.map(r=>r.map(cell).join(sep)).join('\r\n'),'text/csv;charset=utf-8');
 });
 $('btnBackup').addEventListener('click',()=>download(`sao-luu-ke-toan-hkd-${today()}.json`,JSON.stringify(db),'application/json'));
+$('btnBackup2').addEventListener('click',()=>$('btnBackup').click());
+$('btnGoClear').addEventListener('click',()=>{ showTab('cai'); setPage('cai','dulieu'); });
 $('btnRestore').addEventListener('click',()=>$('fileRestore').click());
 function resetAll(){ queue=[]; queueSize=0; $('pForm').reset(); loadSettingsForm(); openDraft(blankDraft()); }
 $('fileRestore').addEventListener('change',async e=>{
@@ -2569,7 +2678,7 @@ function showTab(name){
 $('tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b) showTab(b.dataset.tab); });
 /* ===== Trang con trong một mục (Tồn kho): mỗi khoản là một trang riêng ===== */
 const PAGES={kho:{canchuy:'Cần chú ý',goiy:'Gợi ý nhập hàng',danhmuc:'Danh mục hàng hóa',nxt:'Nhập – Xuất – Tồn'},
-  cai:{thongtin:'Thông tin hộ kinh doanh',thue:'Thông tư & thuế suất',nhanvien:'Nhân viên & phân quyền',lichsu:'Lịch sử thao tác'}};
+  cai:{thongtin:'Thông tin & Thuế',taikhoan:'Tài khoản nội bộ',dulieu:'Dữ liệu & Nhật ký'}};
 const curPage={kho:'canchuy',cai:'thongtin'};
 /* Trang con có dùng được không: trang bọc (.pgwrap) chỉ dùng được khi còn phần bên trong không bị ẩn (VD phần chỉ Admin thấy) */
 const pageUsable=(tab,pg)=>[...$('tab-'+tab).querySelectorAll(`[data-page="${pg}"]`)].some(el=>!el.classList.contains('pgwrap')||[...el.children].some(c=>!c.hidden));
