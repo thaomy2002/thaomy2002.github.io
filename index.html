@@ -117,6 +117,21 @@
 
   <!-- 2. TỒN KHO -->
   <section id="tab-kho" class="space-y-4" hidden>
+    <div class="card" id="poCard">
+      <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+        <div><h2 class="h2 mb-1">📈 Gợi ý nhập hàng</h2><p class="text-[13px] text-slate-500">Dựa trên số lượng đã bán gần đây và tồn kho hiện tại, mỗi món nên nhập thêm bao nhiêu.</p></div>
+        <div class="flex flex-wrap gap-2"><button type="button" class="btn-s !py-1.5" id="poCopy">📋 Sao chép đơn đặt hàng</button><button type="button" class="btn-s !py-1.5" id="poExport">⬇ Xuất Excel</button></div>
+      </div>
+      <div class="flex flex-wrap items-end gap-3 mb-3">
+        <label class="lbl !mb-0">Tính tốc độ bán trong<select id="poWin" class="inp !w-auto !py-1.5 mt-1"><option value="30">30 ngày gần nhất</option><option value="60">60 ngày gần nhất</option><option value="90">90 ngày gần nhất</option></select></label>
+        <label class="lbl !mb-0">Chờ hàng về mất (ngày)<input id="poLead" type="number" min="0" class="inp !w-24 !py-1.5 mt-1" value="7"></label>
+        <label class="lbl !mb-0">Muốn đủ hàng bán thêm (ngày)<input id="poCover" type="number" min="1" class="inp !w-24 !py-1.5 mt-1" value="30"></label>
+        <label class="flex items-center gap-2 text-sm text-slate-600 pb-2"><input type="checkbox" id="poOnly" checked class="w-4 h-4"> Chỉ hiện món cần nhập</label>
+      </div>
+      <div id="poSum" class="text-sm mb-2"></div>
+      <div class="tblwrap"><table class="tbl" id="poTable"></table></div>
+      <p id="poNote" class="text-xs text-slate-500 mt-2"></p>
+    </div>
     <div class="card flex flex-wrap items-center justify-between gap-3">
       <div><h2 class="h2 mb-1">Danh mục hàng hóa</h2><p class="text-xs text-slate-500">Quản lý danh mục chung của Hộ Kinh Doanh Phúc Linh.</p></div>
       <div class="flex flex-wrap gap-2">
@@ -806,7 +821,7 @@ function render(){
   const s=db.settings;
   $('shopName').textContent=s.name||'Chưa đặt tên hộ kinh doanh';
   $('sampleBar').hidden=![...db.products,...db.invoices].some(x=>x.sample);
-  renderOverview(); renderStock(); renderList(); if(typeof renderQc==='function') renderQc();
+  renderOverview(); renderStock(); renderList(); if(typeof renderQc==='function') renderQc(); if(typeof renderPo==='function') renderPo();
   const opts=s.industries.map(x=>`<option value="${x.id}">${esc(x.name)} (GTGT ${qnum(x.vat)}% + TNCN ${qnum(x.pit)}%)</option>`).join('');
   const keep=$('iInd').value; $('iInd').innerHTML=opts; $('iInd').value=s.industries.some(x=>x.id===keep)?keep:s.defInd;
   renderLines();
@@ -1957,6 +1972,53 @@ $('bVinFile').addEventListener('change',async e=>{
     if(!vin) throw new Error('Không nhận ra file. Hãy dùng nút “Xuất Excel” trong danh sách hóa đơn VIN-HOADON (có cột Số hóa đơn, Ngày lập, Tổng cộng tiền thanh toán).');
     const okv=vin.filter(v=>!v.bad); vinProposals=proposeInvoices(bl,okv); showVinReview(okv.length);
   }catch(err){ console.error(err); toast('Không đọc được file VIN-HOADON: '+viErr(err),true); }
+});
+
+/* ================= GỢI Ý NHẬP HÀNG ================= */
+try{ const s0=JSON.parse(localStorage.getItem('hkd_po')||'{}'); if(s0.win) $('poWin').value=s0.win; if(s0.lead!=null) $('poLead').value=s0.lead; if(s0.cover) $('poCover').value=s0.cover; }catch(_){}
+function poCalc(){
+  const win=+$('poWin').value||30, lead=Math.max(0,+$('poLead').value||0), cover=Math.max(1,+$('poCover').value||30), from=addDays(today(),-win+1);
+  const sold=new Map();
+  for(const i of db.invoices) if(i.type==='ra'&&i.post&&i.date>=from&&i.date<=today()) for(const l of i.items) if(l.pid&&l.kind!=='ck') sold.set(l.pid,(sold.get(l.pid)||0)+l.qty*l.factor);
+  const st=new Map(stockReport(9999,0).map(r=>[r.p.id,r]));
+  const rows=db.products.filter(p=>!p.service).map(p=>{
+    const r=st.get(p.id), have=r?r.end:0, q=sold.get(p.id)||0, daily=q/win, days=daily>0?have/daily:Infinity;
+    const need=daily>0?Math.max(0,Math.ceil(daily*(lead+cover)-have)):(have<=0?0:0), cost=(r?r.avg:p.buy)||p.buy||0;
+    const status=daily===0?(have<=0?'out0':'idle'):have<=0?'out':days<lead?'urgent':need>0?'soon':'ok';
+    return {p,have,q,daily,days,need,cost,status};
+  });
+  const rank={out:0,urgent:1,soon:2,out0:3,ok:4,idle:5};
+  rows.sort((a,b)=>rank[a.status]-rank[b.status]||a.days-b.days||b.q-a.q);
+  const listOnly=db.invoices.filter(i=>i.type==='ra'&&i.post&&i.date>=from&&isListOnly(i)).length;
+  return {rows,win,lead,cover,listOnly};
+}
+function renderPo(){
+  if(!$('poTable')) return;
+  const {rows,win,lead,cover,listOnly}=poCalc(), only=$('poOnly').checked;
+  const show=only?rows.filter(r=>r.need>0):rows;
+  const label={out:['Hết hàng','b-cancel'],urgent:['Sắp hết','b-cancel'],soon:['Nên nhập','b-new'],ok:['Đủ hàng','b-out'],idle:['Chưa bán','b-muted'],out0:['Hết, chưa bán','b-muted']};
+  const tr=show.map(r=>{ const [t,c]=label[r.status];
+    return `<tr><td class="!whitespace-normal min-w-[180px]"><p class="font-medium">${esc(r.p.name)}</p><p class="text-xs text-slate-500">${esc(r.p.code)} · ${esc(r.p.unit)}</p></td><td><span class="badge ${c}">${t}</span></td>
+      <td class="num font-semibold ${r.have<=0?'text-red-700':''}">${qnum(r.have)}</td><td class="num">${qnum(r.q)}</td><td class="num">${r.daily?qnum(Math.round(r.daily*10)/10):'–'}</td>
+      <td class="num">${r.days===Infinity?'–':Math.floor(r.days)+' ngày'}</td><td class="num font-bold text-blue-900">${r.need?qnum(r.need):'–'}</td><td class="num">${r.need?money(r.need*r.cost):'–'}</td></tr>`; }).join('');
+  $('poTable').innerHTML=table([['Hàng hóa'],['Tình trạng'],['Tồn',1],[`Đã bán ${win} ngày`,1],['TB / ngày',1],['Còn đủ bán',1],['Gợi ý nhập',1],['Tiền ước tính',1]],tr,only?'Chưa có món nào cần nhập thêm 👍':'Chưa có hàng hóa');
+  const needs=rows.filter(r=>r.need>0), total=needs.reduce((a,r)=>a+r.need*r.cost,0), urgent=rows.filter(r=>r.status==='out'||r.status==='urgent').length;
+  $('poSum').innerHTML=needs.length?`<b class="${urgent?'text-red-700':'text-amber-700'}">${needs.length} món nên nhập thêm</b>${urgent?` (${urgent} món đã hết hoặc sẽ hết trước khi kịp về)`:''} · ước tính <b>${money(total)}</b> theo giá nhập bình quân.`:'<b class="text-green-700">✓ Kho đủ hàng cho '+(lead+cover)+' ngày tới theo tốc độ bán hiện tại.</b>';
+  $('poNote').textContent=`Gợi ý nhập = bán TB/ngày × (${lead} ngày chờ hàng + ${cover} ngày muốn đủ bán) − tồn hiện tại.`+(listOnly?` Có ${listOnly} hóa đơn bán ra trong ${win} ngày chưa có chi tiết hàng (nhập từ danh sách VIN-HOADON) nên chưa được tính vào số đã bán; tải XML để gợi ý chính xác hơn.`:'');
+}
+['poWin','poLead','poCover','poOnly'].forEach(id=>$(id).addEventListener('change',()=>{ try{ localStorage.setItem('hkd_po',JSON.stringify({win:$('poWin').value,lead:$('poLead').value,cover:$('poCover').value})); }catch(_){} renderPo(); }));
+const poLines=()=>poCalc().rows.filter(r=>r.need>0);
+$('poCopy').addEventListener('click',()=>{
+  const l=poLines(); if(!l.length) return toast('Chưa có món nào cần nhập thêm');
+  const txt=`ĐƠN ĐẶT HÀNG – ${dmy(today())}\n`+l.map((r,n)=>`${n+1}. ${r.p.name} (${r.p.code}): ${qnum(r.need)} ${r.p.unit}`).join('\n');
+  (navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>toast('Đã sao chép đơn đặt hàng, dán vào Zalo hoặc tin nhắn gửi nhà cung cấp')).catch(()=>toast('Trình duyệt chặn sao chép.',true));
+});
+$('poExport').addEventListener('click',()=>{
+  if(!window.XLSX) return toast('Không tải được bộ ghi Excel. Kiểm tra mạng rồi tải lại trang.',true);
+  const {rows,win}=poCalc();
+  const aoa=[['Mã hàng','Tên hàng','ĐVT','Tồn',`Đã bán ${win} ngày`,'TB/ngày','Còn đủ bán (ngày)','Gợi ý nhập','Giá nhập BQ','Tiền ước tính'],...rows.map(r=>[r.p.code,r.p.name,r.p.unit,r.have,r.q,Math.round(r.daily*100)/100,r.days===Infinity?'':Math.floor(r.days),r.need,Math.round(r.cost),Math.round(r.need*r.cost)])];
+  const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[10,36,8,8,12,9,14,11,12,14].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Goi y nhap'); XLSX.writeFile(wb,`goi-y-nhap-hang-${today()}.xlsx`);
 });
 
 /* ================= KIỂM KHO TRƯỚC KHI XUẤT HĐ ================= */
