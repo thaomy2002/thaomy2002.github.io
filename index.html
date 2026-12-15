@@ -554,6 +554,10 @@ function showLoginError(msg){$('loginError').textContent=msg||'';}
 function setEmployeeMessage(msg,bad=false){$('empMessage').textContent=msg||'';$('empMessage').className='text-sm '+(bad?'text-red-700':'text-green-700');}
 const MODULES=[['dashboard','Tổng quan'],['inventory','Tồn kho / hàng hóa'],['invoices','Hóa đơn'],['reports','Báo cáo'],['bank','Tiền về / Quẹt thẻ'],['settings','Cài đặt']];
 const ACTIONS=['view','create','edit','delete'];
+/* Mỗi mục menu cần quyền xem của module nào */
+const TAB_PERM={tong:'dashboard',kho:'inventory',nhap:'invoices',vao:'invoices',tien:'bank',luu:'invoices',cai:'settings'};
+const TAB_ORDER=['tong','nhap','vao','luu','tien','kho','cai'];
+const canTab=t=>can(TAB_PERM[t]||'settings','view');
 const ACTION_LABELS=['Xem','Thêm','Sửa','Xóa'];
 function defaultPermissions(){const p={};MODULES.forEach(([k])=>p[k]={view:false,create:false,edit:false,delete:false});return p;}
 function renderPermissionRows(perms={}){$('permissionRows').innerHTML=MODULES.map(([key,label])=>{const p=perms[key]||{};return `<tr><td>${label}</td>${ACTIONS.map((a)=>`<td><input type="checkbox" data-module="${key}" data-action="${a}" ${p[a]?'checked':''}></td>`).join('')}</tr>`}).join('');}
@@ -565,10 +569,12 @@ function can(module,action='view'){
   return !!(p&&p[action]===true);
 }
 function applyUiPermissions(){
-  const map={tong:'dashboard',kho:'inventory',nhap:'invoices',vao:'invoices',tien:'bank',luu:'invoices',cai:'settings'};
-  document.querySelectorAll('.tab[data-tab]').forEach(b=>{
-    const allowed=can(map[b.dataset.tab]||'settings','view');
-    b.hidden=!allowed;
+  document.querySelectorAll('.tab[data-tab]').forEach(b=>{ b.hidden=!canTab(b.dataset.tab); });
+  // Ẩn tiêu đề nhóm menu khi cả nhóm không còn mục nào được xem
+  document.querySelectorAll('#sideNav .sgroup').forEach(g=>{
+    let el=g.nextElementSibling, any=false;
+    while(el&&!el.classList.contains('sgroup')){ if(el.matches('.tab[data-tab]')&&!el.hidden) any=true; el=el.nextElementSibling; }
+    g.hidden=!any;
   });
   const controls=[
     ['pForm','inventory','create','edit'],['iForm','invoices','create','edit'],['sForm','settings','edit','edit']
@@ -747,7 +753,9 @@ if(fbAuth){fbAuth.onAuthStateChanged(async user=>{
     applyUiPermissions();
     await startCloudSync();
     $('authGate').hidden=true;document.querySelector('header').hidden=false;document.querySelector('main').hidden=false;
-    { const cur=document.querySelector('.tab[aria-selected="true"]')?.dataset.tab||'tong'; showTab(can({tong:'dashboard'}[cur]||'dashboard','view')?cur:'tong'); }
+    { const cur=document.querySelector('.tab[aria-selected="true"]')?.dataset.tab||'tong', first=[cur,...TAB_ORDER].find(canTab);
+      if(first) showTab(first);
+      else{ TAB_ORDER.forEach(n=>$('tab-'+n).hidden=true); $('periodBar').hidden=true; $('pageTitle').textContent=''; toast('Tài khoản chưa được cấp quyền xem mục nào. Hãy nhờ Admin phân quyền.',true); } }
     if(isAdmin())loadEmployees();
     migrateLegacyImages();
   }catch(err){console.error(err);showLoginError('Không đọc được hồ sơ tài khoản: '+viErr(err));await fbAuth.signOut();}
@@ -2320,8 +2328,7 @@ applyTheme(document.documentElement.dataset.theme);
 
 /* ================= KHỞI ĐỘNG ================= */
 function showTab(name){
-  const keyMap={tong:'dashboard',kho:'inventory',nhap:'invoices',vao:'invoices',tien:'bank',luu:'invoices',cai:'settings'};
-  if(!can(keyMap[name]||'settings','view')){if(signedProfile)toast('Tài khoản chưa được cấp quyền xem mục này.',true);return;}
+  if(!canTab(name)){if(signedProfile)toast('Tài khoản chưa được cấp quyền xem mục này.',true);return;}
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name));
   for(const n of ['tong','kho','nhap','vao','tien','luu','cai']) $('tab-'+n).hidden=n!==name;
   if(name==='tien'){ if(!$('bMonth').value) $('bMonth').value=today().slice(0,7); blOpen($('bMonth').value); }
