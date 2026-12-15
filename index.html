@@ -208,7 +208,7 @@
     </div>
     <div class="grp" data-grp="cai">
       <button type="button" class="grph" aria-expanded="true" title="Cài đặt"><span class="sic">⚙️</span><span class="slabel">Cài đặt</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="cai">Thông tin hộ kinh doanh</button><button type="button" class="sub" data-tab="cai" data-go="h2:Cài đặt Thông tư">Thông tư & thuế suất</button><button type="button" class="sub" data-tab="cai" data-go="#adminPanel">Nhân viên & phân quyền</button><button type="button" class="sub" data-tab="cai" data-go="#btnLoadAudit">Lịch sử thao tác</button></div>
+      <div class="subs"><button type="button" class="sub" data-tab="cai" data-go="page:thongtin">Thông tin hộ kinh doanh</button><button type="button" class="sub" data-tab="cai" data-go="page:thue">Thông tư & thuế suất</button><button type="button" class="sub" data-tab="cai" data-go="page:nhanvien">Nhân viên & phân quyền</button><button type="button" class="sub" data-tab="cai" data-go="page:lichsu">Lịch sử thao tác</button></div>
     </div>
   </nav>
   <div class="px-3 pb-4"><button type="button" id="sideMini" class="tab" title="Thu gọn / mở rộng menu"><span class="sic">«</span><span class="slabel">Thu gọn</span></button></div>
@@ -530,7 +530,10 @@
 
   <!-- 5. CÀI ĐẶT -->
   <section id="tab-cai" class="space-y-4" hidden>
-    <div class="card">
+    <div class="pgbar md:hidden" role="tablist" aria-label="Các trang cài đặt">
+      <button type="button" class="pgb" data-pg="thongtin">🏪 Thông tin hộ</button><button type="button" class="pgb" data-pg="thue">🧮 Thông tư & thuế</button><button type="button" class="pgb" data-pg="nhanvien">👥 Nhân viên</button><button type="button" class="pgb" data-pg="lichsu">🕘 Lịch sử</button>
+    </div>
+    <div class="card" data-page="thongtin">
       <h2 class="h2">Thông tin hộ kinh doanh</h2>
       <div class="grid sm:grid-cols-3 gap-3">
         <div><label class="lbl" for="sName">Tên hộ</label><input id="sName" class="inp"></div>
@@ -539,7 +542,7 @@
       </div>
       <p class="text-xs text-slate-500 mt-2">Điền đúng mã số thuế để khi đọc XML, ứng dụng tự nhận ra hóa đơn đầu vào hay đầu ra.</p>
     </div>
-    <form id="sForm" class="card">
+    <form id="sForm" class="card" data-page="thue">
       <h2 class="h2">Cài đặt Thông tư & Thuế suất</h2>
       <div class="flex flex-wrap gap-2 mb-3">
         <button type="button" class="btn-p" data-act="preset26">Áp dụng quy định 2026</button>
@@ -561,6 +564,7 @@
       <div class="mt-4"><button class="btn-p">Lưu cài đặt</button></div>
       <p class="text-xs text-slate-500 mt-2">Cài đặt áp dụng cho mọi năm trong sổ.</p>
     </form>
+    <div class="pgwrap" data-page="nhanvien">
     <section id="adminPanel" class="card space-y-4" hidden>
       <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="h2 mb-1">Quản trị nhân viên & phân quyền</h2><p class="text-xs text-slate-500">Chỉ Admin mới được tạo tài khoản, cấp quyền và khóa tài khoản.</p></div><button type="button" id="btnReloadUsers" class="btn-s">Tải lại danh sách</button></div>
       <form id="employeeForm" class="rounded-xl border border-slate-200 p-3 space-y-3">
@@ -580,12 +584,15 @@
       </form>
       <div><h3 class="font-bold text-sm mb-2">Danh sách tài khoản</h3><div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Nhân viên</th><th>Tên đăng nhập</th><th>Điểm bán / kho</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="employeeRows"><tr><td colspan="5">Bấm “Tải lại danh sách”.</td></tr></tbody></table></div></div>
     </section>
-    <div class="card">
+    </div>
+    <div class="pgwrap" data-page="lichsu">
+    <div class="card" id="auditCard">
       <div class="flex flex-wrap justify-between items-center gap-2"><h2 class="h2 mb-0">Lịch sử thao tác</h2><button id="btnLoadAudit" type="button" class="btn-s">Tải lịch sử</button></div>
       <p class="text-xs text-slate-500 my-2">Ghi nhận thao tác lưu dữ liệu trên thiết bị này. Nhật ký được gửi lên Firestore; chỉ tài khoản Admin xem được.</p>
       <div class="overflow-x-auto"><table class="tbl" id="auditTable"><thead><tr><th>Thời gian</th><th>Người thao tác</th><th>Nội dung</th><th>Đối chiếu trước/sau</th></tr></thead><tbody><tr><td colspan="4">Chưa tải lịch sử.</td></tr></tbody></table></div>
     </div>
-    <a class="btn-p" href="https://hoadondientu.gdt.gov.vn" target="_blank" rel="noopener noreferrer">🔎 Tra cứu Hóa đơn điện tử Tổng cục Thuế ↗</a>
+    </div>
+    <a class="btn-p" data-page="thongtin" href="https://hoadondientu.gdt.gov.vn" target="_blank" rel="noopener noreferrer">🔎 Tra cứu Hóa đơn điện tử Tổng cục Thuế ↗</a>
   </section>
 </main>
 
@@ -688,7 +695,7 @@ function can(module,action='view'){
 }
 function applyUiPermissions(){
   document.querySelectorAll('.tab[data-tab]').forEach(b=>{ b.hidden=!canTab(b.dataset.tab); });
-  $('adminPanel').hidden=!isAdmin();
+  $('adminPanel').hidden=!isAdmin(); $('auditCard').hidden=!isAdmin();
   sideRefresh();
   const controls=[
     ['pForm','inventory','create','edit'],['iForm','invoices','create','edit'],['sForm','settings','edit','edit']
@@ -2561,14 +2568,18 @@ function showTab(name){
 }
 $('tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b) showTab(b.dataset.tab); });
 /* ===== Trang con trong một mục (Tồn kho): mỗi khoản là một trang riêng ===== */
-const PAGES={kho:{canchuy:'Cần chú ý',goiy:'Gợi ý nhập hàng',danhmuc:'Danh mục hàng hóa',nxt:'Nhập – Xuất – Tồn'}};
-const curPage={kho:'canchuy'};
+const PAGES={kho:{canchuy:'Cần chú ý',goiy:'Gợi ý nhập hàng',danhmuc:'Danh mục hàng hóa',nxt:'Nhập – Xuất – Tồn'},
+  cai:{thongtin:'Thông tin hộ kinh doanh',thue:'Thông tư & thuế suất',nhanvien:'Nhân viên & phân quyền',lichsu:'Lịch sử thao tác'}};
+const curPage={kho:'canchuy',cai:'thongtin'};
+/* Trang con có dùng được không: trang bọc (.pgwrap) chỉ dùng được khi còn phần bên trong không bị ẩn (VD phần chỉ Admin thấy) */
+const pageUsable=(tab,pg)=>[...$('tab-'+tab).querySelectorAll(`[data-page="${pg}"]`)].some(el=>!el.classList.contains('pgwrap')||[...el.children].some(c=>!c.hidden));
 function setPage(tab,pg){
   if(!PAGES[tab]||!PAGES[tab][pg]) return;
+  if(!pageUsable(tab,pg)) pg=Object.keys(PAGES[tab]).find(k=>pageUsable(tab,k))||pg;
   curPage[tab]=pg;
   const sec=$('tab-'+tab);
   sec.querySelectorAll('[data-page]').forEach(el=>el.hidden=el.dataset.page!==pg);
-  sec.querySelectorAll('.pgb').forEach(b=>b.setAttribute('aria-selected',b.dataset.pg===pg));
+  sec.querySelectorAll('.pgb').forEach(b=>{ b.setAttribute('aria-selected',b.dataset.pg===pg); b.hidden=!pageUsable(tab,b.dataset.pg); });
   if(!sec.hidden){
     $('pageTitle').textContent=PAGES[tab][pg]; sideMark(tab,'page:'+pg);
     if(tab==='kho') $('periodBar').hidden=pg!=='nxt'||$('nMode').value!=='ky';  // chọn năm/kỳ chỉ cần cho bảng Nhập – Xuất – Tồn khi xem theo năm/quý
@@ -2587,7 +2598,8 @@ function sideTarget(go,tab){
 function sideRefresh(){  // ẩn mục con không có quyền / phần đang bị ẩn, ẩn nhóm trống
   document.querySelectorAll('#sideNav .sub').forEach(s=>{
     let ok=canTab(s.dataset.tab);
-    if(ok&&s.dataset.go&&!/^(bsub|page):/.test(s.dataset.go)){  // chỉ xét phần bị ẩn bên trong trang của mục đó (không tính trang / vùng nội dung đang ẩn)
+    if(ok&&s.dataset.go&&s.dataset.go.startsWith('page:')) ok=pageUsable(s.dataset.tab,s.dataset.go.slice(5));
+    else if(ok&&s.dataset.go&&!s.dataset.go.startsWith('bsub:')){  // chỉ xét phần bị ẩn bên trong trang của mục đó (không tính trang / vùng nội dung đang ẩn)
       const sec=$('tab-'+s.dataset.tab); let t=sideTarget(s.dataset.go,s.dataset.tab); ok=!!t;
       for(;ok&&t&&t!==sec;t=t.parentElement) if(t.hidden) ok=false; }
     s.hidden=!ok;
