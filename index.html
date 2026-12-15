@@ -1254,7 +1254,10 @@ render(); resetAll(); showTab('tong');
 // Đọc ảnh hóa đơn bằng Gemini qua Firebase AI Logic (Gemini Developer API)
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import { getAI, getGenerativeModel, GoogleAIBackend } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-ai.js';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js';
 const aiApp=initializeApp(firebaseConfig,'ai-reader');
+// App Check (Fraud Defense / reCAPTCHA Enterprise): Firebase bắt buộc để dùng AI Logic. Site key là khóa công khai.
+initializeAppCheck(aiApp,{provider:new ReCaptchaEnterpriseProvider('6LfsG0guAAAAAIr0ylI_PNmbYeRGSdoyPJgs1sM7'),isTokenAutoRefreshEnabled:true});
 const ai=getAI(aiApp,{backend:new GoogleAIBackend()});
 const MODELS=['gemini-3.6-flash','gemini-3.5-flash-lite'];
 const PROMPT=`Bạn là kế toán Việt Nam. Đọc ảnh hóa đơn (hóa đơn GTGT, hóa đơn bán hàng, phiếu xuất/bán lẻ) và trả về DUY NHẤT một đối tượng JSON theo đúng mẫu:
