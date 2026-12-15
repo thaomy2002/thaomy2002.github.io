@@ -131,10 +131,13 @@
     <div class="card">
       <div class="flex flex-wrap gap-2">
         <button type="button" class="btn-p" id="btnXml">📄 Tải lên file XML Hóa đơn điện tử</button>
+        <button type="button" class="btn-p" id="btnImgAi">📷 Chụp / chọn ảnh hóa đơn (AI đọc)</button>
+        <input type="file" id="fileImgAi" accept="image/*" multiple hidden>
         <a class="btn-s" href="https://hoadondientu.gdt.gov.vn" target="_blank" rel="noopener noreferrer">Mở trang hóa đơn điện tử Tổng cục Thuế ↗</a>
         <input type="file" id="fileXml" accept=".xml,text/xml,application/xml" multiple hidden>
       </div>
-      <p class="text-xs text-slate-500 mt-2">Chọn được nhiều file cùng lúc. Mỗi hóa đơn hiện ra để bạn kiểm tra rồi mới lưu. Không có XML thì nhập tay ở form dưới.</p>
+      <p id="aiStatus" class="text-sm text-blue-900 mt-2" aria-live="polite"></p>
+      <p class="text-xs text-slate-500 mt-2">Ảnh hóa đơn: AI tự đọc số hóa đơn, đối tác, từng dòng hàng rồi điền sẵn để bạn kiểm tra. Có file XML thì nên dùng XML vì chính xác tuyệt đối. Chọn được nhiều file cùng lúc. Mỗi hóa đơn hiện ra để bạn kiểm tra rồi mới lưu. Không có XML thì nhập tay ở form dưới.</p>
       <div id="xmlErrors" class="text-sm text-red-700 mt-2"></div>
     </div>
     <form id="iForm" class="card">
@@ -735,8 +738,8 @@ function openDraft(d){
   draft=d;
   for(const [el,k] of [['iType','type'],['iNo','no'],['iSerial','serial'],['iDate','date'],['iPartner','partner'],['iMst','mst'],['iTotal','total'],['iLink','link']]) $(el).value=draft[k];
   $('iInd').value=draft.ind; $('iPost').checked=draft.post; $('iFile').value='';
-  const pos=queueSize?` (XML ${queueSize-queue.length}/${queueSize})`:'';
-  $('iTitle').textContent=(draft.id?'Sửa hóa đơn '+draft.no:draft.fromXml?'Kiểm tra hóa đơn từ XML':'Lập hóa đơn')+pos;
+  const pos=queueSize?` (${queueSize-queue.length}/${queueSize})`:'';
+  $('iTitle').textContent=(draft.id?'Sửa hóa đơn '+draft.no:draft.fromAi?'Kiểm tra hóa đơn AI đọc từ ảnh':draft.fromXml?'Kiểm tra hóa đơn từ XML':'Lập hóa đơn')+pos;
   $('iNotice').innerHTML=draft.notice; $('iNotice').hidden=!draft.notice;
   $('btnSkip').hidden=!draft.fromXml;
   $('iIndWrap').hidden=draft.type!=='ra';
@@ -794,7 +797,14 @@ $('btnNew').addEventListener('click',()=>{
   queue=[]; queueSize=0; openDraft(blankDraft());
 });
 function nextInQueue(){
-  if(queue.length){ openDraft(prepareXml(queue.shift())); $('iForm').scrollIntoView(); }
+  if(queue.length){
+    const x=queue.shift(), d=prepareXml(x);
+    if(x.aiImg){
+      d.fromAi=true; d.img=x.aiImg; d.imgChanged=true;
+      d.notice=['🤖 <b>AI đọc từ ảnh – hãy kiểm tra kỹ</b> số hóa đơn, ngày, số lượng, đơn giá và tổng tiền trước khi lưu. Ảnh đã được gắn sẵn làm chứng từ.',...x.aiNotes,d.notice].filter(Boolean).join('<br>');
+    }
+    openDraft(d); $('iForm').scrollIntoView();
+  }
   else{ queueSize=0; openDraft(blankDraft()); }
 }
 $('btnSkip').addEventListener('click',nextInQueue);
@@ -942,6 +952,70 @@ $('fileXml').addEventListener('change',async e=>{
   if(!found.length) return toast('Không đọc được hóa đơn nào',true);
   queue=found.sort((a,b)=>a.date.localeCompare(b.date)); queueSize=found.length;
   nextInQueue();
+});
+
+/* ================= ĐỌC ẢNH HÓA ĐƠN BẰNG AI ================= */
+function shrink(file,max,q){
+  return new Promise((ok,fail)=>{
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{ const k=Math.min(1,max/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+      const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg',q)); };
+    img.onerror=()=>{URL.revokeObjectURL(url); fail(new Error('Không đọc được ảnh, hãy dùng JPG hoặc PNG'));};
+    img.src=url;
+  });
+}
+function aiNum(v){
+  if(typeof v==='number') return Number.isFinite(v)?v:null;
+  const t=String(v??'').replace(/[\s₫đ]/gi,''); if(!t) return null;
+  const n=Number(/,\d{1,2}$/.test(t)?t.replace(/\./g,'').replace(',','.'):t.replace(/[.,](?=\d{3}(\D|$))/g,''));
+  return Number.isFinite(n)?n:null;
+}
+/* Chuyển kết quả AI sang cùng dạng với hóa đơn đọc từ XML */
+function fromAi(o){
+  if(!o||typeof o!=='object') throw new Error('AI trả về dữ liệu không hợp lệ');
+  if(o.isInvoice===false) throw new Error('Ảnh không giống hóa đơn');
+  const notes=[];
+  let date=S(o.date).trim().slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ date=today(); notes.push('⚠️ Không đọc được ngày lập, đang tạm để ngày hôm nay.'); }
+  const items=(Array.isArray(o.items)?o.items:[]).map(l=>{
+    let qty=aiNum(l.qty), price=aiNum(l.price), amount=aiNum(l.amount);
+    const kind=['km','ck'].includes(l.kind)?l.kind:'hh';
+    if(amount===null) amount=(qty||0)*(price||0);
+    if(qty===null) qty=1;
+    if(price===null) price=qty?amount/qty:amount;
+    if(kind==='ck') amount=-Math.abs(amount); if(kind==='km') amount=0;
+    return {code:S(l.code).trim(),name:S(l.name).trim(),unit:S(l.unit).trim(),qty,price:Math.round(price*100)/100,amount:Math.round(amount),factor:1,kind,pid:''};
+  }).filter(l=>l.name||l.amount);
+  const sum=items.reduce((a,l)=>a+l.amount,0);
+  let total=aiNum(o.total); if(total===null){ total=sum; notes.push('⚠️ Không đọc được tổng tiền thanh toán, đang lấy tổng các dòng.'); }
+  const form=S(o.form).trim(), serial=S(o.serial).trim();
+  if(!S(o.no).trim()) notes.push('⚠️ Không đọc được số hóa đơn, hãy nhập tay.');
+  return {no:S(o.no).trim(),date,serial:(form&&!serial.startsWith(form)?form:'')+serial,seller:{name:S(o.seller?.name).trim(),mst:S(o.seller?.mst).replace(/\s/g,'')},buyer:{name:S(o.buyer?.name).trim(),mst:S(o.buyer?.mst).replace(/\s/g,'')},items,total:Math.round(total),currency:'',related:'',aiNotes:notes};
+}
+$('btnImgAi').addEventListener('click',()=>{
+  if(!can('invoices','create')) return toast('Bạn chưa có quyền thêm hóa đơn.',true);
+  if(typeof window.aiReadInvoice!=='function') return toast('Chưa tải được bộ đọc AI. Kiểm tra mạng rồi tải lại trang.',true);
+  $('fileImgAi').click();
+});
+$('fileImgAi').addEventListener('change',async e=>{
+  const files=[...e.target.files]; e.target.value=''; if(!files.length) return;
+  const found=[], errors=[], st=$('aiStatus'), btn=$('btnImgAi');
+  btn.disabled=true;
+  for(const [n,f] of files.entries()){
+    st.textContent=`🤖 AI đang đọc ảnh ${n+1}/${files.length}: ${f.name}… (khoảng 5–15 giây)`;
+    try{
+      const [forAi,forStore]=await Promise.all([shrink(f,2000,0.85),shrink(f,1200,0.65)]);
+      const x=fromAi(await window.aiReadInvoice(forAi));
+      x.aiImg=forStore; found.push(x);
+    }catch(err){ console.error(err); errors.push(`❌ ${esc(f.name)}: ${esc(/quota|429|RESOURCE_EXHAUSTED/i.test(String(err.message))?'Đã hết lượt AI miễn phí, thử lại sau ít phút hoặc ngày mai':(err.message||'Lỗi không xác định'))}`); }
+  }
+  btn.disabled=false; st.textContent=found.length?`✅ Đã đọc ${found.length} ảnh. Kiểm tra từng hóa đơn bên dưới rồi bấm Lưu.`:'';
+  $('xmlErrors').innerHTML=errors.join('<br>');
+  if(!found.length) return toast('Không đọc được hóa đơn nào từ ảnh',true);
+  if(queue.length && !confirm(`Đang có ${queue.length} hóa đơn chờ kiểm tra. Thêm ${found.length} hóa đơn từ ảnh vào cuối hàng chờ?`)) return;
+  const wasEmpty=!queue.length && !draft.fromXml;
+  queue.push(...found); queueSize=(wasEmpty?0:queueSize)+found.length;
+  if(wasEmpty) nextInQueue(); else openDraft(draft);
 });
 
 /* ================= NHẬP DANH MỤC HÀNG HÓA EXCEL ================= */
@@ -1153,6 +1227,41 @@ $('pSearch').addEventListener('input',renderStock);
 $('qPeriod').innerHTML='<option value="">Mọi tháng/quý</option>'+[1,2,3,4].map(n=>`<option value="q${n}">Quý ${n}</option>`).join('')+Array.from({length:12},(_,i)=>`<option value="m${i+1}">Tháng ${i+1}</option>`).join('');
 db=load();
 render(); resetAll(); showTab('tong');
+</script>
+<script type="module">
+// Đọc ảnh hóa đơn bằng Gemini qua Firebase AI Logic (Gemini Developer API)
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import { getAI, getGenerativeModel, GoogleAIBackend } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-ai.js';
+const aiApp=initializeApp(firebaseConfig,'ai-reader');
+const ai=getAI(aiApp,{backend:new GoogleAIBackend()});
+const MODELS=['gemini-3.6-flash','gemini-3.5-flash-lite'];
+const PROMPT=`Bạn là kế toán Việt Nam. Đọc ảnh hóa đơn (hóa đơn GTGT, hóa đơn bán hàng, phiếu xuất/bán lẻ) và trả về DUY NHẤT một đối tượng JSON theo đúng mẫu:
+{"isInvoice":true,"form":"mẫu số, ví dụ 1","serial":"ký hiệu, ví dụ C26TTH","no":"số hóa đơn","date":"YYYY-MM-DD",
+"seller":{"name":"","mst":""},"buyer":{"name":"","mst":""},
+"items":[{"code":"","name":"tên hàng","unit":"đơn vị tính","qty":0,"price":0,"amount":0,"vatRate":0,"kind":"hh"}],
+"total":0}
+Quy tắc:
+- Số tiền, số lượng, đơn giá là SỐ JSON thuần, không dấu chấm/phẩy phân cách nghìn (25.900 -> 25900; 1.927.412 -> 1927412). Số lẻ dùng dấu chấm.
+- amount = thành tiền chưa thuế của dòng. total = TỔNG TIỀN THANH TOÁN cuối cùng (đã gồm thuế).
+- vatRate là phần trăm thuế suất của dòng (8% -> 8), không rõ thì 0.
+- kind: "hh" hàng hóa/dịch vụ bình thường, "km" hàng khuyến mại, "ck" dòng chiết khấu thương mại.
+- Bỏ qua dòng ghi chú, dòng cộng tổng. Giữ nguyên tên hàng tiếng Việt có dấu như trên ảnh.
+- mst chỉ gồm chữ số (và dấu - nếu có). Ngày "30 tháng 11 năm 2026" -> "2026-11-30".
+- Trường nào không đọc được thì để chuỗi rỗng hoặc null, TUYỆT ĐỐI không đoán.
+- Nếu ảnh không phải hóa đơn/chứng từ mua bán thì trả {"isInvoice":false}.`;
+window.aiReadInvoice=async dataUrl=>{
+  const comma=dataUrl.indexOf(','), mimeType=dataUrl.slice(5,dataUrl.indexOf(';')), data=dataUrl.slice(comma+1);
+  let lastErr;
+  for(const m of MODELS){
+    try{
+      const model=getGenerativeModel(ai,{model:m,generationConfig:{responseMimeType:'application/json',temperature:0}});
+      const r=await model.generateContent([PROMPT,{inlineData:{data,mimeType}}]);
+      const text=r.response.text().trim().replace(/^```(json)?|```$/g,'');
+      return JSON.parse(text);
+    }catch(e){ lastErr=e; console.warn('AI model '+m+' lỗi:',e); }
+  }
+  throw lastErr;
+};
 </script>
 </body>
 </html>
