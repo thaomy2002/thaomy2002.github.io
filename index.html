@@ -2484,7 +2484,7 @@ function picRender(){
     if(it.state==='err') return `<span class="text-sm" style="color:#B42343">❌ ${esc(it.why)}</span>`;
     const main=d.kind==='pos'?`💳 <b>${esc(d.card||'Thẻ')}</b> · <b class="tabular-nums">${fmtN(d.amount)} đ</b> · ${dmy(d.date)||'?'} ${esc(d.time)}<br><span class="text-xs text-slate-500">Lô ${esc(d.batch||'?')}${d.trace?' · Trace '+esc(d.trace):''}${d.approval?' · Mã CN '+esc(d.approval):''}</span>`
       :d.kind==='ck'?`🏦 Chuyển khoản · <b class="tabular-nums">${fmtN(d.amount)} đ</b> · ${dmy(d.date)||'?'} ${esc(d.time)}<br><span class="text-xs text-slate-500">${esc([d.sender,d.content,d.ref&&'Mã '+d.ref].filter(Boolean).join(' · ')||'—')}</span>`:'<span class="text-sm">Không nhận ra</span>';
-    return `<div class="min-w-0 text-sm">${main}${it.why?`<div><span class="tag" style="background:#FFF4E5;color:#8A4B00">${esc(it.why)}</span></div>`:''}</div>`; };
+    return `<div class="min-w-0 text-sm">${main}<span class="text-[11px] text-slate-400"> · đọc ${it.sec??'?'} giây${it.m?' ('+it.m+')':''}</span>${it.why?`<div><span class="tag" style="background:#FFF4E5;color:#8A4B00">${esc(it.why)}</span></div>`:''}</div>`; };
   box.innerHTML=`<div class="flex flex-wrap items-center justify-between gap-2"><b class="text-sm">📷 Đọc ảnh: ${done}/${picItems.length} ảnh ${picBusy?'· <span id="picSec" class="font-normal text-slate-500">'+Math.round((Date.now()-picT0)/1000)+' giây</span>':''}</b>
     <div class="flex gap-2"><button type="button" class="btn-p !py-1.5" id="bPicAdd" ${picBusy||!n?'disabled':''}>➕ Thêm ${n} mục vào sổ</button><button type="button" class="btn-s !py-1.5" id="bPicCancel">Đóng</button></div></div>
     <p class="text-xs text-slate-600 mt-1">Bill quẹt thẻ vào <b>Quẹt thẻ POS › Bảng 1</b>; ảnh chuyển khoản vào <b>Sổ tiền về</b> (tự khớp khi tải sao kê). Kiểm tra số tiền trước khi thêm, sai thì bỏ tick rồi nhập tay.</p>`
@@ -2500,9 +2500,10 @@ async function picRead(files){
     picItems.push({f,thumb,state:'reading',d:null,why:'',pick:false}); }
   picRender(); $('bPic').scrollIntoView({behavior:'smooth',block:'nearest'});
   let k=0; const worker=async()=>{ while(k<picItems.length){ const it=picItems[k++];
-    try{ const big=await shrink(it.f,1280,.8); it.d=picNorm(await window.aiReadSlip(big)); it.state='ok'; }
+    const t0=Date.now();
+    try{ const big=await shrink(it.f,1280,.8); const raw=await window.aiReadSlip(big); it.d=picNorm(raw); it.m=raw?._m||''; it.state='ok'; }
     catch(e){ console.error(e); it.state='err'; it.why='Không đọc được: '+viErr(e); }
-    picCheck(); picRender(); } };
+    it.sec=Math.round((Date.now()-t0)/1000); picCheck(); picRender(); } };
   await Promise.all([worker(),worker(),worker(),worker()]);
   picBusy=false; clearInterval(picTick); picCheck(); picRender();
   // Tất cả ảnh thuộc 1 tháng khác tháng đang mở: gợi ý chuyển tháng
@@ -3235,10 +3236,10 @@ Quy tắc:
 // Giảm thời gian "suy nghĩ" của AI cho nhanh (đọc chứng từ không cần suy luận sâu); mỗi model tối đa 40 giây rồi chuyển model dự phòng
 let thinkOk=true;
 const withTimeout=(pr,ms)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('AI phản hồi quá lâu'),{code:'deadline-exceeded'})),ms))]);
-async function aiJson(prompt,dataUrl){
+async function aiJson(prompt,dataUrl,models=MODELS){
   const comma=dataUrl.indexOf(','), mimeType=dataUrl.slice(5,dataUrl.indexOf(';')), data=dataUrl.slice(comma+1);
   let lastErr;
-  for(const m of MODELS){
+  for(const m of models){
     for(const think of thinkOk?[true,false]:[false]){
       try{
         const generationConfig={responseMimeType:'application/json',temperature:0};
@@ -3258,7 +3259,12 @@ async function aiJson(prompt,dataUrl){
   }
   throw lastErr;
 }
-window.aiReadSlip=dataUrl=>aiJson(SLIP_PROMPT,dataUrl);
+// Bill/CK: thử model nhanh (Flash-Lite) trước; chỉ khi đọc không ra số tiền/ngày mới gọi model mạnh hơn
+window.aiReadSlip=async dataUrl=>{
+  const fast=await aiJson(SLIP_PROMPT,dataUrl,[MODELS[1]]).catch(e=>{ console.warn('Flash-Lite lỗi, chuyển model chính:',e); return null; });
+  if(fast&&(fast.kind==='other'||(Number(String(fast.amount).replace(/[^\d]/g,''))>0&&/^\d{4}-\d{2}-\d{2}$/.test(String(fast.date))))) return {...fast,_m:'nhanh'};
+  return {...await aiJson(SLIP_PROMPT,dataUrl,[MODELS[0]]),_m:'kỹ'};
+};
 window.aiReadInvoice=dataUrl=>aiJson(PROMPT,dataUrl);
 
 </script>
