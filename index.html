@@ -260,8 +260,8 @@
       <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:canchuy">Cần chú ý</button><button type="button" class="sub" data-tab="kho" data-go="page:goiy">Gợi ý nhập hàng</button><button type="button" class="sub" data-tab="kho" data-go="page:danhmuc">Danh mục hàng hóa</button><button type="button" class="sub" data-tab="kho" data-go="page:nxt">Nhập – Xuất – Tồn</button></div>
     </div>
     <div class="grp" data-grp="tien">
-      <button type="button" class="grph" aria-expanded="true" title="Tiền về & quẹt thẻ"><span class="sic">💳</span><span class="slabel">Tiền về & quẹt thẻ</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="tien" data-go="bsub:bank">Sổ tiền về</button><button type="button" class="sub" data-tab="tien" data-go="bsub:pos">Quẹt thẻ POS</button></div>
+      <button type="button" class="grph" aria-expanded="true" title="Thủ quỹ"><span class="sic">💰</span><span class="slabel">Thủ quỹ</span><span class="chev" aria-hidden="true">›</span></button>
+      <div class="subs"><button type="button" class="sub" data-tab="tien" data-go="treasury:fund">Bảng tồn quỹ</button><button type="button" class="sub" data-tab="tien" data-go="treasury:vouchers">Phiếu thu – Phiếu chi</button><button type="button" class="sub" data-tab="tien" data-go="bsub:bank">Sổ tiền về</button><button type="button" class="sub" data-tab="tien" data-go="bsub:pos">Quẹt thẻ POS</button></div>
     </div>
     <div class="grp" data-grp="cai">
       <button type="button" class="grph" aria-expanded="true" title="Cài đặt"><span class="sic">⚙️</span><span class="slabel">Cài đặt</span><span class="chev" aria-hidden="true">›</span></button>
@@ -527,7 +527,13 @@
 
   <!-- TIỀN VỀ & QUẸT THẺ -->
   <section id="tab-tien" class="space-y-4" hidden>
-    <div class="card">
+    <div id="treasuryPanel" class="card space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="h2 mb-1">💰 Thủ quỹ</h2><p id="trStatus" class="text-xs text-slate-500">Dữ liệu đồng bộ trên hệ thống.</p></div><input id="trMonth" type="month" class="inp !w-auto"></div>
+      <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-2"><button type="button" class="btn-s trtab" data-trtab="fund">📊 Bảng tồn quỹ</button><button type="button" class="btn-s trtab" data-trtab="vouchers">🧾 Phiếu thu – Phiếu chi</button></div>
+      <div id="trFund" class="space-y-3"><div class="text-sm text-slate-600">Chọn ngày để lưu số tồn cuối ngày.</div><div class="flex flex-wrap items-end gap-3"><label class="lbl">Ngày<input id="trDate" type="date" class="inp mt-1"></label><button type="button" class="btn-s" id="trToday">Hôm nay</button></div><div class="tblwrap"><table class="tbl min-w-[620px]"><thead><tr><th>Khoản quỹ</th><th class="text-right">Số tồn cuối ngày (₫)</th></tr></thead><tbody id="trFundRows"></tbody><tfoot><tr><th>TỔNG TỒN QUỸ</th><th id="trTotal" class="text-right">0 ₫</th></tr></tfoot></table></div><div class="flex justify-end"><button type="button" class="btn-p" id="trFundSave">💾 Lưu tồn quỹ ngày</button></div></div>
+      <div id="trVouchers" class="space-y-3" hidden><div class="flex flex-wrap gap-2"><button type="button" class="btn-p" id="trNewIn">＋ Lập phiếu thu</button><button type="button" class="btn-s" id="trNewOut">－ Lập phiếu chi</button></div><form id="trVoucherForm" class="rounded-xl border border-slate-200 p-3 space-y-3" hidden><h3 id="trFormTitle" class="font-bold">Lập phiếu</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="lbl">Số phiếu<input id="trNo" class="inp mt-1" readonly></label><label class="lbl">Ngày<input id="trVDate" type="date" class="inp mt-1" required></label><label class="lbl">Nguồn tiền<input id="trSource" class="inp mt-1" list="trSources" placeholder="Chọn hoặc nhập nguồn tiền" required><datalist id="trSources"><option>HKD Cậu Vũ</option><option>HKD Hoàng My</option><option>Tiền mặt</option><option>VIETCOM A</option><option>VIETCOM B</option><option>VIETCOM HỘ PL</option></datalist></label><label class="lbl">Người nộp / nhận<input id="trPerson" class="inp mt-1"></label><label class="lbl sm:col-span-2">Nội dung<input id="trContent" class="inp mt-1" required></label><label class="lbl">Số tiền (₫)<input id="trAmount" class="inp mt-1" type="number" min="1" required></label><label class="lbl">Ghi chú<input id="trNote" class="inp mt-1"></label></div><div class="flex gap-2"><button class="btn-p" type="submit">💾 Lưu phiếu</button><button class="btn-s" type="button" id="trCancel">Hủy</button></div></form><div id="trStats" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input id="trSearch" class="inp" type="search" placeholder="Tìm số phiếu, nguồn tiền, nội dung…"><input id="trFilterDate" class="inp" type="date"><select id="trFilterType" class="inp"><option value="">Tất cả phiếu</option><option value="in">Phiếu thu</option><option value="out">Phiếu chi</option></select></div><div class="tblwrap"><table class="tbl min-w-[850px]"><thead><tr><th>Số phiếu</th><th>Ngày</th><th>Loại</th><th>Nguồn tiền</th><th>Người nộp / nhận</th><th>Nội dung</th><th class="text-right">Số tiền</th><th>Ghi chú</th><th></th></tr></thead><tbody id="trVoucherRows"></tbody></table></div></div>
+    </div>
+    <div id="bankLegacy" class="card" hidden>
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div><h2 class="h2 mb-1">💳 Tiền về ngân hàng & Quẹt thẻ POS</h2><p id="bStatus" class="text-xs text-slate-500" aria-live="polite"></p></div>
         <div class="flex flex-wrap gap-2 items-end">
@@ -2255,6 +2261,24 @@ $('btnClearSample').addEventListener('click',async()=>{
   if(commit(()=>{db={...db,settings,products,invoices};},'Đã xóa dữ liệu mẫu')) resetAll();
 });
 
+/* ================= THỦ QUỸ ================= */
+let trBook=null,trMonth='',trUnsub=null,trType='in',trTab='fund';
+const TR_FUNDS=['VIETCOM A','VIETCOM B','VIETCOM HỘ PL','HỘ CẬU VŨ','HỘ HOÀNG MY','TIỀN MẶT'];
+const trNum=v=>Math.max(0,Number(v)||0),trMoney=v=>trNum(v).toLocaleString('vi-VN')+' ₫';
+function trShow(t){trTab=t==='vouchers'?'vouchers':'fund';$('treasuryPanel').hidden=false;$('bankLegacy').hidden=true;$('trFund').hidden=trTab!=='fund';$('trVouchers').hidden=trTab!=='vouchers';$('bankLegacy').hidden=true;sideMark('tien','treasury:'+trTab);document.querySelectorAll('.trtab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.trtab===trTab)));trTab==='fund'?trRenderFund():trRenderVouchers();}
+function trOpen(m){if(!fbStore||!signedProfile||!can('bank','view'))return;if(trMonth===m&&trBook){trRenderFund();trRenderVouchers();return;}if(trUnsub)trUnsub();trMonth=m;trBook={funds:{},vouchers:[],seq:{in:0,out:0}};$('trStatus').textContent='Đang tải…';trUnsub=fbStore.collection('treasuryBooks').doc(m).onSnapshot(s=>{if(trMonth!==m)return;const d=s.exists?s.data():{};trBook={funds:d.funds||{},vouchers:Array.isArray(d.vouchers)?d.vouchers:[],seq:d.seq||{in:0,out:0}};trRenderFund();trRenderVouchers();$('trStatus').textContent='☁ Đã đồng bộ thủ quỹ tháng '+m.split('-').reverse().join('/');},e=>{$('trStatus').textContent='Lỗi tải dữ liệu: '+viErr(e);});}
+function trRenderFund(){if(!$('trDate'))return;const d=$('trDate').value||today(),v=trBook?.funds?.[d]||{};let total=0;$('trFundRows').innerHTML=TR_FUNDS.map(n=>{const x=trNum(v[n]);total+=x;return '<tr><td>'+n+'</td><td><input class="inp text-right trFundInput" data-fund="'+n+'" type="number" min="0" value="'+(v[n]??'')+'" '+(can('bank','edit')?'':'disabled')+'></td></tr>';}).join('');$('trTotal').textContent=trMoney(total);}
+$('trDate').value=today();$('trDate').addEventListener('change',trRenderFund);$('trToday').addEventListener('click',()=>{$('trDate').value=today();trRenderFund();});$('trMonth').value=today().slice(0,7);$('trMonth').addEventListener('change',()=>{trOpen($('trMonth').value);$('trDate').value=$('trMonth').value+'-01';trRenderFund();});
+$('trFundRows').addEventListener('input',()=>{let t=0;document.querySelectorAll('.trFundInput').forEach(i=>t+=trNum(i.value));$('trTotal').textContent=trMoney(t);});
+$('trFundSave').addEventListener('click',async()=>{if(!can('bank','edit'))return toast('Bạn chưa có quyền sửa thủ quỹ.',true);const date=$('trDate').value;if(!date||date.slice(0,7)!==trMonth)return toast('Ngày phải thuộc tháng đang chọn.',true);const val={};document.querySelectorAll('.trFundInput').forEach(i=>val[i.dataset.fund]=trNum(i.value));try{await fbStore.runTransaction(async tx=>{const ref=fbStore.collection('treasuryBooks').doc(trMonth),snap=await tx.get(ref),d=snap.exists?snap.data():{};tx.set(ref,{funds:{...(d.funds||{}),[date]:val},updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid},{merge:true});});await writeAudit('Lưu tồn quỹ',date);toast('Đã lưu tồn quỹ ngày '+dmy(date));}catch(e){toast('Không lưu được: '+viErr(e),true);}});
+function trNo(t){return (t==='in'?'PT':'PC')+String((trBook?.seq?.[t]||0)+1).padStart(5,'0');}
+function trForm(t){if(!can('bank','create'))return toast('Bạn chưa có quyền lập phiếu.',true);trType=t;$('trVoucherForm').hidden=false;$('trFormTitle').textContent=t==='in'?'Lập phiếu thu':'Lập phiếu chi';$('trNo').value=trNo(t);$('trVDate').value=today();['trSource','trPerson','trContent','trAmount','trNote'].forEach(id=>$(id).value='');}
+$('trNewIn').addEventListener('click',()=>trForm('in'));$('trNewOut').addEventListener('click',()=>trForm('out'));$('trCancel').addEventListener('click',()=>{$('trVoucherForm').hidden=true;});
+$('trVoucherForm').addEventListener('submit',async e=>{e.preventDefault();if(!can('bank','create'))return;const date=$('trVDate').value,amount=trNum($('trAmount').value);if(!date||date.slice(0,7)!==trMonth||!amount)return toast('Kiểm tra ngày và số tiền phiếu.',true);const v={id:uid(),type:trType,date,source:$('trSource').value.trim(),person:$('trPerson').value.trim(),content:$('trContent').value.trim(),amount,note:$('trNote').value.trim(),createdAt:Date.now(),createdBy:signedProfile.uid};try{await fbStore.runTransaction(async tx=>{const ref=fbStore.collection('treasuryBooks').doc(trMonth),snap=await tx.get(ref),d=snap.exists?snap.data():{},seq=d.seq||{in:0,out:0},n=(seq[trType]||0)+1;v.no=(trType==='in'?'PT':'PC')+String(n).padStart(5,'0');tx.set(ref,{vouchers:[...(d.vouchers||[]),v],seq:{...seq,[trType]:n},updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid},{merge:true});});$('trVoucherForm').hidden=true;await writeAudit('Lập phiếu',v.no+' '+v.source);toast('Đã lưu '+v.no);}catch(err){toast('Không lưu được: '+viErr(err),true);}});
+function trRenderVouchers(){if(!$('trVoucherRows')||!trBook)return;const q=$('trSearch').value.trim().toLocaleLowerCase('vi'),dt=$('trFilterDate').value,ty=$('trFilterType').value,all=trBook.vouchers||[],a=all.filter(v=>(!q||[v.no,v.source,v.person,v.content,v.note].join(' ').toLocaleLowerCase('vi').includes(q))&&(!dt||v.date===dt)&&(!ty||v.type===ty)).sort((x,y)=>(y.date||'').localeCompare(x.date||''));const inc=all.filter(v=>v.type==='in').reduce((n,v)=>n+trNum(v.amount),0),out=all.filter(v=>v.type==='out').reduce((n,v)=>n+trNum(v.amount),0);$('trStats').innerHTML=[['Tổng thu',inc],['Tổng chi',out],['Chênh lệch',inc-out]].map(([n,x])=>'<div class="kpi"><span class="text-xs text-slate-500">'+n+'</span><b class="text-lg">'+trMoney(x)+'</b></div>').join('');$('trVoucherRows').innerHTML=a.length?a.map(v=>'<tr><td>'+esc(v.no)+'</td><td>'+dmy(v.date)+'</td><td>'+(v.type==='in'?'Phiếu thu':'Phiếu chi')+'</td><td>'+esc(v.source)+'</td><td>'+esc(v.person)+'</td><td>'+esc(v.content)+'</td><td class="num">'+trMoney(v.amount)+'</td><td>'+esc(v.note)+'</td><td>'+(can('bank','delete')?'<button class="del" data-trdel="'+esc(v.id)+'">Xóa</button>':'')+'</td></tr>').join(''):'<tr><td colspan="9" class="text-center py-5 text-slate-400">Chưa có phiếu phù hợp.</td></tr>';}
+['trSearch','trFilterDate','trFilterType'].forEach(id=>$(id).addEventListener('input',trRenderVouchers));$('trVoucherRows').addEventListener('click',async e=>{const b=e.target.closest('[data-trdel]');if(!b||!can('bank','delete'))return;const v=trBook.vouchers.find(x=>x.id===b.dataset.trdel);if(!v||!confirm('Xóa phiếu '+v.no+'?'))return;try{await fbStore.runTransaction(async tx=>{const ref=fbStore.collection('treasuryBooks').doc(trMonth),snap=await tx.get(ref),d=snap.exists?snap.data():{};tx.set(ref,{vouchers:(d.vouchers||[]).filter(x=>x.id!==v.id),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});});await writeAudit('Xóa phiếu',v.no);}catch(err){toast('Không xóa được: '+viErr(err),true);}});
+document.querySelectorAll('.trtab').forEach(b=>b.addEventListener('click',()=>trShow(b.dataset.trtab)));
+
 /* ================= TIỀN VỀ NGÂN HÀNG & QUẸT THẺ POS =================
    Làm theo 2 tab Google Sheet "12.2026" (sổ tiền về, đối soát theo Mã GD) và "Quẹt thẻ" (bill POS → lô → tiền về).
    Mỗi tháng lưu 1 tài liệu Firestore: bankLedgers/{YYYY-MM}. */
@@ -2639,7 +2663,7 @@ $('tab-tien').addEventListener('change',e=>{
   blChanged();
 });
 $('tab-tien').addEventListener('click',e=>{
-  const sub=e.target.closest('[data-bsub]'); if(sub){ blSub=sub.dataset.bsub; return renderBank(); }
+  const sub=e.target.closest('[data-bsub]'); if(sub){ $('treasuryPanel').hidden=true; $('bankLegacy').hidden=false; blSub=sub.dataset.bsub; return renderBank(); }
   const b=e.target.closest('[data-bact]'); if(!b||!bl) return;
   const i=+b.dataset.i, act=b.dataset.bact;
   if(act==='addRow') return brOpen(-1);
@@ -3007,7 +3031,7 @@ function showTab(name){
   if(!canTab(name)){if(signedProfile)toast('Tài khoản chưa được cấp quyền xem mục này.',true);return;}
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name));
   for(const n of ['tong','kiem','kho','nhap','vao','tien','luu','cai']) $('tab-'+n).hidden=n!==name;
-  if(name==='tien'){ if(!$('bMonth').value) $('bMonth').value=today().slice(0,7); blOpen($('bMonth').value); }
+  if(name==='tien'){ if(!$('bMonth').value) $('bMonth').value=today().slice(0,7); blOpen($('bMonth').value); trOpen($('trMonth').value||today().slice(0,7)); if(trTab==='fund') trShow('fund'); }
   $('periodBar').hidden=!['tong','kho'].includes(name);
   $('pageTitle').textContent=TAB_TITLE[name]||'';
   sideMark(name,'');
@@ -3087,7 +3111,8 @@ $('sideNav').addEventListener('click',e=>{
   const tab=s.dataset.tab, go=s.dataset.go||'';
   if(!canTab(tab)) return showTab(tab);
   showTab(tab); sideMark(tab,go);
-  if(go.startsWith('bsub:')){ const b=sideTarget(go,tab); if(b) b.click(); return; }
+  if(go.startsWith('bsub:')){ $('treasuryPanel').hidden=true; $('bankLegacy').hidden=false; const b=sideTarget(go,tab); if(b) b.click(); return; }
+  if(go.startsWith('treasury:')){ trShow(go.slice(9)); return; }
   if(go.startsWith('page:')){ setPage(tab,go.slice(5)); return; }
   const t=sideTarget(go,tab);
   if(t){ requestAnimationFrame(()=>{ t.scrollIntoView({behavior:'smooth',block:'start'}); t.classList.remove('flashgo'); void t.offsetWidth; t.classList.add('flashgo'); setTimeout(()=>t.classList.remove('flashgo'),1300); }); }

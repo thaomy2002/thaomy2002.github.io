@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bảng tồn quỹ cuối ngày</title>
+<style>
+:root{--bg:#fffdf9;--ink:#43384a;--muted:#8b7f90;--line:#f1e5eb;--peach:#ffe3d8}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}main{max-width:850px;margin:35px auto;padding:0 16px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 5px 20px #9a6e8010}h1{font-size:21px;margin:0 0 6px}.sub{font-size:13px;color:var(--muted);margin-bottom:20px}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}input{border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit}.tabs{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:white;border-radius:99px;padding:11px 18px;cursor:pointer;font-weight:700;color:var(--ink)}.tab.active{background:var(--peach);border-color:#ffc6b3}.panel[hidden]{display:none}.entry{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end;margin:18px 0}.entry label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}.entry input,.entry select{width:100%;min-width:0}.searchbox{width:240px;max-width:100%}.del{border:0;background:#fff0eb;color:#9b5144;border-radius:7px;padding:6px 9px;cursor:pointer}.totals{display:flex;gap:20px;flex-wrap:wrap;background:#fff3e9;padding:14px;border-radius:10px;margin:16px 0}.totals span{font-size:14px}table{border-collapse:collapse;width:100%}th,td{padding:13px 10px;border-bottom:1px solid var(--line);text-align:left}th{font-size:12px;color:var(--muted)}td:last-child,th:last-child{text-align:right}td input{width:100%;max-width:220px;text-align:right;border:1px solid transparent;background:#fffaf8;font-weight:600}.total td{background:#fff3e9;font-weight:800;font-size:16px}.sum{font-size:23px;text-align:right;font-weight:800;margin-top:16px}.muted{color:var(--muted);font-size:12px;margin-top:14px}.btn{background:var(--peach);border:1px solid #ffc6b3;border-radius:99px;padding:10px 16px;font-weight:700;cursor:pointer}@media(max-width:560px){th,td{padding:10px 6px;font-size:13px}.sum{font-size:20px}}
+</style></head><body><main><div class="tabs"><button class="tab active" data-tab="fund">Tồn quỹ hằng ngày</button><button class="tab" data-tab="cashbook">Thu chi tiền mặt</button></div>
+<section id="fundPanel" class="panel"><div class="card">
+<h1>BẢNG TỒN QUỸ CUỐI NGÀY</h1><div class="sub">Một bảng duy nhất · Chọn ngày để nhập và xem tổng tiền tồn cuối ngày</div>
+<div class="bar"><label>Ngày: <input id="day" type="date"></label><button class="btn" id="save">Lưu ngày</button></div>
+<table><thead><tr><th>Khoản tiền</th><th>Số tiền cuối ngày (đ)</th></tr></thead><tbody>
+<tr><td>VIETCOM A</td><td id="a">Tự động từ sổ ngân hàng</td></tr>
+<tr><td>VIETCOM B</td><td id="b">Tự động từ sổ ngân hàng</td></tr>
+<tr><td>VIETCOM HỘ PL</td><td id="h">Tự động từ sổ ngân hàng</td></tr>
+<tr><td>HỘ CẬU VŨ</td><td><input id="vu" inputmode="numeric" placeholder="Nhập số tiền"></td></tr>
+<tr><td>HỘ HOÀNG MY</td><td><input id="my" inputmode="numeric" placeholder="Nhập số tiền"></td></tr>
+<tr><td>TIỀN MẶT</td><td><input id="cash" inputmode="numeric" placeholder="Nhập số tiền"></td></tr>
+<tr class="total"><td>TỔNG TỒN QUỸ</td><td id="total">0</td></tr>
+</tbody></table>
+<div class="sum" id="sumText">TỔNG: 0 đ</div>
+<div class="muted">Ba số dư Vietcombank sẽ được tự lấy từ sổ ngân hàng khi tích hợp vào ứng dụng. Ba khoản Hộ Cậu Vũ, Hộ Hoàng My và Tiền mặt do bà tự nhập. Bản preview này chưa kết nối Firebase.</div>
+</div></section>
+<section id="cashbookPanel" class="panel" hidden><div class="card">
+<h1>PHIẾU THU / PHIẾU CHI</h1><div class="sub">Lập phiếu nhanh khi chưa kịp nhập vào phần mềm. Có thể tìm lại theo nguồn tiền, ngày hoặc nội dung.</div>
+<div class="tabs" style="margin:14px 0"><button class="tab active" id="receiptMode">+ Lập phiếu thu</button><button class="tab" id="paymentMode">− Lập phiếu chi</button></div>
+<div class="entry">
+<label>Số phiếu <input id="voucherNo" readonly></label>
+<label>Ngày lập phiếu <input id="txDate" type="date"></label>
+<label>Nguồn tiền <input id="txSource" list="sourceOptions" placeholder="Chọn hoặc nhập để tìm nguồn tiền"><datalist id="sourceOptions"><option value="HKD Cậu Vũ"></option><option value="HKD Hoàng My"></option><option value="Tiền mặt"></option></datalist></label>
+<label>Người nộp / nhận tiền <input id="txPerson" placeholder="Nhập tên người nộp hoặc nhận"></label>
+<label>Nội dung thu / chi <input id="txNote" placeholder="Nhập nội dung phiếu"></label>
+<label>Số tiền (đ) <input id="txAmount" inputmode="numeric" placeholder="Nhập số tiền"></label>
+<label>Ghi chú <input id="txMemo" placeholder="Không bắt buộc"></label>
+<button class="btn" id="addTx">Lưu phiếu</button>
+</div>
+<div class="totals"><span>Tổng thu: <b id="incomeTotal">0 đ</b></span><span>Tổng chi: <b id="expenseTotal">0 đ</b></span><span>Chênh lệch: <b id="netTotal">0 đ</b></span></div>
+<div class="bar"><b>DANH SÁCH PHIẾU</b><div style="display:flex;gap:8px;flex-wrap:wrap"><label>Lọc ngày <input id="filterDate" type="date"></label><input class="searchbox" id="txSearch" placeholder="Tìm số phiếu, nguồn tiền, nội dung..."></div></div>
+<table><thead><tr><th>Số phiếu</th><th>Ngày</th><th>Loại</th><th>Nguồn tiền</th><th>Nội dung</th><th>Người nộp/nhận</th><th>Số tiền</th><th></th></tr></thead><tbody id="txRows"></tbody></table>
+<div class="muted">Bản thử nghiệm lưu phiếu trên trình duyệt này, chưa đồng bộ Firebase hoặc tự động ghi vào sổ quỹ chính.</div>
+</div></section></main><script>
+const $=id=>document.getElementById(id),fmt=n=>Math.round(n||0).toLocaleString('vi-VN'),num=id=>Number(String($(id).value||'').replace(/[^0-9-]/g,''))||0;
+const today=new Date().toISOString().slice(0,10);$('day').value=today;$('txDate').value=today;let records={};try{records=JSON.parse(localStorage.getItem('simple-fund-preview')||'{}')}catch{}
+function calc(){const t=num('vu')+num('my')+num('cash');$('total').textContent=fmt(t);$('sumText').textContent='TỔNG: '+fmt(t)+' đ'}
+function load(){const x=records[$('day').value]||{}; $('vu').value=x.vu??'';$('my').value=x.my??'';$('cash').value=x.cash??'';calc()}
+['vu','my','cash'].forEach(id=>$(id).addEventListener('input',calc));$('day').addEventListener('change',load);$('save').addEventListener('click',()=>{records[$('day').value]={vu:num('vu'),my:num('my'),cash:num('cash')};localStorage.setItem('simple-fund-preview',JSON.stringify(records));alert('Đã lưu ngày trong trình duyệt này.');});load();
+let transactions=[];try{transactions=JSON.parse(localStorage.getItem('cash-vouchers-preview')||'[]')}catch{}
+let voucherType='thu';
+function setVoucherMode(type){voucherType=type;$('receiptMode').classList.toggle('active',type==='thu');$('paymentMode').classList.toggle('active',type==='chi');$('addTx').textContent=type==='thu'?'Lưu phiếu thu':'Lưu phiếu chi';$('txNote').placeholder=type==='thu'?'Ví dụ: Thu tiền bán hàng':'Ví dụ: Chi mua vật tư';}
+function nextVoucherNo(){const prefix=voucherType==='thu'?'PT':'PC';const n=transactions.filter(t=>t.type===voucherType).length+1;return prefix+String(n).padStart(5,'0')}
+function renderTx(){const d=$('filterDate').value,q=$('txSearch').value.trim().toLocaleLowerCase('vi');const match=t=>(!d||t.date===d)&&(!q||[t.no,t.source,t.note,t.person,t.memo].join(' ').toLocaleLowerCase('vi').includes(q));const rows=transactions.filter(match).sort((a,b)=>b.date.localeCompare(a.date));$('txRows').innerHTML=rows.map(t=>{const i=transactions.indexOf(t);return '<tr><td>'+esc(t.no)+'</td><td>'+t.date.split('-').reverse().join('/')+'</td><td>'+(t.type==='thu'?'Phiếu thu':'Phiếu chi')+'</td><td>'+esc(t.source)+'</td><td>'+esc(t.note)+'</td><td>'+esc(t.person||'—')+'</td><td style="text-align:right">'+fmt(t.amount)+' đ</td><td><button class="del" data-i="'+i+'">Xóa</button></td></tr>'}).join('')||'<tr><td colspan="8" class="muted">Chưa có phiếu</td></tr>';const scoped=transactions.filter(match);const income=scoped.filter(t=>t.type==='thu').reduce((s,t)=>s+t.amount,0),expense=scoped.filter(t=>t.type==='chi').reduce((s,t)=>s+t.amount,0);$('incomeTotal').textContent=fmt(income)+' đ';$('expenseTotal').textContent=fmt(expense)+' đ';$('netTotal').textContent=fmt(income-expense)+' đ'}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('receiptMode').addEventListener('click',()=>setVoucherMode('thu'));$('paymentMode').addEventListener('click',()=>setVoucherMode('chi'));
+$('addTx').addEventListener('click',()=>{const amount=Number(String($('txAmount').value).replace(/[^0-9]/g,''))||0;if(!$('txDate').value||!$('txSource').value.trim()||!$('txNote').value.trim()||amount<=0){alert('Nhập ngày, nguồn tiền, nội dung và số tiền hợp lệ nha.');return}transactions.push({no:nextVoucherNo(),date:$('txDate').value,type:voucherType,source:$('txSource').value.trim(),person:$('txPerson').value.trim(),note:$('txNote').value.trim(),amount,memo:$('txMemo').value.trim()});localStorage.setItem('cash-vouchers-preview',JSON.stringify(transactions));$('txSource').value='';$('txPerson').value='';$('txNote').value='';$('txAmount').value='';$('txMemo').value='';$('voucherNo').value=nextVoucherNo();renderTx()});
+$('filterDate').addEventListener('change',renderTx);$('txSearch').addEventListener('input',renderTx);$('txRows').addEventListener('click',e=>{if(e.target.matches('.del')){transactions.splice(Number(e.target.dataset.i),1);localStorage.setItem('cash-vouchers-preview',JSON.stringify(transactions));renderTx()}});
+$('txDate').value=today;setVoucherMode('thu');$('voucherNo').value=nextVoucherNo();renderTx();
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('fundPanel').hidden=b.dataset.tab!=='fund';$('cashbookPanel').hidden=b.dataset.tab!=='cashbook'}));renderTx();
+</script></body></html>
