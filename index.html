@@ -159,6 +159,11 @@
   .allres .it{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:7px 0;border-top:1px dashed var(--line)}
   .allres .it:first-of-type{border-top:0}
   #bTable tr.hit td{background:#FFFBEA}
+  .picbox{margin-top:12px;border:1.5px solid var(--acc);background:var(--accsoft);border-radius:16px;padding:12px 14px}
+  .picit{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:#fff;border:1px solid var(--line);margin-top:6px}
+  .picit img{width:46px;height:58px;object-fit:cover;border-radius:8px;flex-shrink:0;background:#eee}
+  .picit.skip{opacity:.65}
+  .picit .tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
   #side .shop{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
   #side .brandmark{background:var(--acc);color:var(--acctx)}
   @media(min-width:768px){
@@ -522,11 +527,13 @@
           <div><label class="lbl" for="bMonth">Tháng</label><input id="bMonth" type="month" class="inp"></div>
           <div><label class="lbl" for="bOpen">Số dư đầu kỳ</label><input id="bOpen" inputmode="decimal" class="inp text-right" style="width:11rem" placeholder="0"></div>
           <button type="button" class="btn-s" id="bVin" title="Tải file “Xuất Excel” từ danh sách hóa đơn VIN-HOADON để tự điền số HĐ">🧾 Ghép số HĐ (VIN-HOADON)</button><input type="file" id="bVinFile" accept=".xlsx,.xls" hidden>
+          <button type="button" class="btn-p" id="bPicBtn" title="Chọn ảnh bill quẹt thẻ hoặc ảnh chụp màn hình chuyển khoản (chọn được nhiều ảnh)">📷 Đọc ảnh bill / CK</button><input type="file" id="bPicFile" accept="image/*" multiple hidden>
           <button type="button" class="btn-s" id="bExport">⬇ Xuất Excel</button>
           <button type="button" class="btn-s" id="bWipe" style="color:#B42343" title="Xóa toàn bộ sổ tiền về và bill quẹt thẻ của tháng đang chọn">🗑 Xóa sổ tháng này</button>
         </div>
       </div>
       <div id="bKpi" class="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-3"></div>
+      <div id="bPic" class="picbox" hidden></div>
       <div class="flex gap-1 mt-4 border-b border-slate-200" role="tablist">
         <button type="button" class="bsub px-3 py-2 text-sm font-semibold rounded-t-lg" data-bsub="bank">🏦 Sổ tiền về</button>
         <button type="button" class="bsub px-3 py-2 text-sm font-semibold rounded-t-lg" data-bsub="pos">💳 Quẹt thẻ POS</button>
@@ -984,6 +991,7 @@ if(fbAuth){fbAuth.onAuthStateChanged(async user=>{
       else{ TAB_ORDER.forEach(n=>$('tab-'+n).hidden=true); $('periodBar').hidden=true; $('pageTitle').textContent=''; toast('Tài khoản chưa được cấp quyền xem mục nào. Hãy nhờ Admin phân quyền.',true); } }
     if(isAdmin())loadEmployees();
     migrateLegacyImages();
+    takeShared().catch(e=>console.error('Ảnh chia sẻ:',e));
   }catch(err){console.error(err);showLoginError('Không đọc được hồ sơ tài khoản: '+viErr(err));await fbAuth.signOut();}
 });}else{showLoginError('Không khởi tạo được Firebase. Hãy tải trang qua Live Server và kiểm tra mạng.');}
 /* Chuyển ảnh kiểu cũ (lưu chung trong hóa đơn) sang kho ảnh riêng, chạy 1 lần mỗi phiên */
@@ -2230,8 +2238,8 @@ function confirmState(t,x){ t.src=x.src==='auto'?'auto':''; t.why=S(x.why); t.ok
 function normLedger(d,m){
   d=d||{};
   return {month:m,open:bnum(d.open),
-    rows:(Array.isArray(d.rows)?d.rows:[]).map(x=>confirmState({id:validId(S(x.id)),date:S(x.date),code:S(x.code),desc:S(x.desc),gross:bnum(x.gross),cost:bnum(x.cost),fee:bnum(x.fee),bank:bnum(x.bank),pt:S(x.pt),pc:S(x.pc),inv:S(x.inv),channel:S(x.channel),note:S(x.note)},x)),
-    bills:(Array.isArray(d.bills)?d.bills:[]).map(x=>confirmState(billInv({id:validId(S(x.id)),date:S(x.date),batch:S(x.batch).trim(),card:S(x.card).toUpperCase().trim(),amount:bnum(x.amount),inv:S(x.inv).trim(),note:S(x.note)}),x)),
+    rows:(Array.isArray(d.rows)?d.rows:[]).map(x=>confirmState({id:validId(S(x.id)),date:S(x.date),code:S(x.code),desc:S(x.desc),gross:bnum(x.gross),cost:bnum(x.cost),fee:bnum(x.fee),bank:bnum(x.bank),pt:S(x.pt),pc:S(x.pc),inv:S(x.inv),channel:S(x.channel),note:S(x.note),pic:S(x.pic)},x)),
+    bills:(Array.isArray(d.bills)?d.bills:[]).map(x=>confirmState(billInv({id:validId(S(x.id)),date:S(x.date),batch:S(x.batch).trim(),card:S(x.card).toUpperCase().trim(),amount:bnum(x.amount),inv:S(x.inv).trim(),note:S(x.note),tr:S(x.tr)}),x)),
     lots:(Array.isArray(d.lots)?d.lots:[]).map(x=>({id:validId(S(x.id)),batch:S(x.batch).trim(),card:S(x.card).toUpperCase().trim()}))};
 }
 /* "T/t T/ung the VISA:... Gross Amt: Not On-Us=2,085,000.00 VND; VAT Amt:65,595.00/11 ..." → loại thẻ, tổng Gross */
@@ -2345,6 +2353,94 @@ function blSave(){
 const ci=(tbl,i,k,v,type,extra)=>`<input class="ci" data-tbl="${tbl}" data-r="${i}" data-k="${k}" ${type==='num'?'inputmode="decimal"':`type="${type||'text'}"`} value="${esc(type==='num'?fmtN(v):v)}" ${extra||''} ${canBankEdit()?'':'disabled'}>`;
 const cardSel=(tbl,i,v)=>`<select class="ci" style="min-width:6.5rem" data-tbl="${tbl}" data-r="${i}" data-k="card" ${canBankEdit()?'':'disabled'}><option value=""></option>${[...new Set([...CARD_TYPES,v].filter(Boolean))].map(c=>`<option ${c===v?'selected':''}>${esc(c)}</option>`).join('')}</select>`;
 const stBadge=s=>!s?'':s.startsWith('Khớp')?`<span class="badge b-out">${esc(s)}</span>`:s.startsWith('⏳')?`<span class="badge b-new">${esc(s)}</span>`:s.startsWith('Lệch')?`<span class="badge b-cancel">${esc(s)}</span>`:`<span class="badge b-muted">${esc(s)}</span>`;
+/* ----- Đọc ảnh bill quẹt thẻ / ảnh chuyển khoản bằng AI ----- */
+let picItems=[], picBusy=false;
+const PIC_CARD={MASTERCARD:'MASTER',MC:'MASTER',ATM:'NAPAS'};
+function picNorm(x){ x=x||{}; const kind=['pos','ck'].includes(x.kind)?x.kind:'other';
+  let date=S(x.date).trim(); if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) date='';
+  const card=S(x.card).toUpperCase().trim(); return {kind,date,time:S(x.time).trim(),amount:bnum(x.amount),card:PIC_CARD[card]||card,batch:S(x.batch).replace(/\s/g,''),trace:S(x.trace).replace(/\s/g,''),
+    approval:S(x.approval).trim(),sender:S(x.sender).trim(),content:S(x.content).trim(),ref:S(x.ref).replace(/\s/g,''),bank:S(x.bank).trim()}; }
+function picDup(d){
+  if(!bl) return '';
+  if(d.kind==='pos') return bl.bills.some(b=>(d.trace&&b.tr===d.trace&&b.batch===d.batch)||(!d.trace&&b.batch===d.batch&&b.amount===d.amount&&b.date===d.date))?'Bill này đã có trong sổ':'';
+  if(d.ref&&bl.rows.some(r=>r.code===d.ref||S(r.note).includes(d.ref))) return 'Đã có trong sổ (cùng mã GD)';
+  const r=bl.rows.find(r=>(r.gross===d.amount||r.bank===d.amount)&&r.date&&Math.abs((new Date(r.date)-new Date(d.date))/864e5)<=1);
+  return r?(r.pic?'Ảnh này đã nhập rồi':'Đã có trong sổ (khớp sao kê)'):'';
+}
+function picCheck(){
+  const seen=new Set();
+  picItems.forEach(it=>{ if(it.state!=='ok') return; const d=it.d;
+    if(d.kind==='other'){ it.why='Không phải bill quẹt thẻ / chuyển khoản'; it.pick=false; return; }
+    if(!d.amount||!d.date){ it.why='Không đọc rõ số tiền hoặc ngày — nhập tay'; it.pick=false; return; }
+    if(d.date.slice(0,7)!==blMonth){ it.why='Thuộc tháng '+d.date.slice(0,7).split('-').reverse().join('/')+' (đang mở tháng '+blMonth.split('-').reverse().join('/')+')'; it.pick=false; return; }
+    const k=d.kind+'|'+(d.trace||d.ref||'')+'|'+d.batch+'|'+d.amount+'|'+d.date+(d.trace||d.ref?'':'|'+d.time);
+    if(seen.has(k)){ it.why='Trùng với ảnh khác vừa chọn'; it.pick=false; return; } seen.add(k);
+    it.why=picDup(d); it.pick=!it.why; });
+}
+function picRender(){
+  const box=$('bPic'); if(!picItems.length){ box.hidden=true; box.innerHTML=''; return; }
+  box.hidden=false; const done=picItems.filter(i=>i.state!=='reading').length, n=picItems.filter(i=>i.pick).length;
+  const line=it=>{ const d=it.d;
+    if(it.state==='reading') return '<span class="text-sm text-slate-500">⏳ Đang đọc ảnh…</span>';
+    if(it.state==='err') return `<span class="text-sm" style="color:#B42343">❌ ${esc(it.why)}</span>`;
+    const main=d.kind==='pos'?`💳 <b>${esc(d.card||'Thẻ')}</b> · <b class="tabular-nums">${fmtN(d.amount)} đ</b> · ${dmy(d.date)||'?'} ${esc(d.time)}<br><span class="text-xs text-slate-500">Lô ${esc(d.batch||'?')}${d.trace?' · Trace '+esc(d.trace):''}${d.approval?' · Mã CN '+esc(d.approval):''}</span>`
+      :d.kind==='ck'?`🏦 Chuyển khoản · <b class="tabular-nums">${fmtN(d.amount)} đ</b> · ${dmy(d.date)||'?'} ${esc(d.time)}<br><span class="text-xs text-slate-500">${esc([d.sender,d.content,d.ref&&'Mã '+d.ref].filter(Boolean).join(' · ')||'—')}</span>`:'<span class="text-sm">Không nhận ra</span>';
+    return `<div class="min-w-0 text-sm">${main}${it.why?`<div><span class="tag" style="background:#FFF4E5;color:#8A4B00">${esc(it.why)}</span></div>`:''}</div>`; };
+  box.innerHTML=`<div class="flex flex-wrap items-center justify-between gap-2"><b class="text-sm">📷 Đọc ảnh: ${done}/${picItems.length} ảnh</b>
+    <div class="flex gap-2"><button type="button" class="btn-p !py-1.5" id="bPicAdd" ${picBusy||!n?'disabled':''}>➕ Thêm ${n} mục vào sổ</button><button type="button" class="btn-s !py-1.5" id="bPicCancel">Đóng</button></div></div>
+    <p class="text-xs text-slate-600 mt-1">Bill quẹt thẻ vào <b>Quẹt thẻ POS › Bảng 1</b>; ảnh chuyển khoản vào <b>Sổ tiền về</b> (tự khớp khi tải sao kê). Kiểm tra số tiền trước khi thêm, sai thì bỏ tick rồi nhập tay.</p>`
+    +picItems.map((it,i)=>`<label class="picit${it.pick?'':' skip'}"><input type="checkbox" data-pici="${i}" ${it.pick?'checked':''} ${it.state==='ok'&&it.d.kind!=='other'?'':'disabled'}><img src="${it.thumb}" alt="">${line(it)}</label>`).join('');
+}
+async function picRead(files){
+  if(!canBankEdit()) return toast('Bạn chưa có quyền sửa sổ tiền về.',true);
+  if(!bl) return toast('Sổ tiền về đang tải, thử lại sau giây lát.',true);
+  if(!window.aiReadSlip) return toast('Chưa tải xong bộ đọc ảnh AI. Kiểm tra mạng rồi tải lại trang.',true);
+  files=[...files].filter(f=>/^image\//.test(f.type)).slice(0,30); if(!files.length) return;
+  picBusy=true; picItems=[];
+  for(const f of files){ let thumb=''; try{ thumb=await shrink(f,160,.6); }catch(_){}
+    picItems.push({f,thumb,state:'reading',d:null,why:'',pick:false}); }
+  picRender(); $('bPic').scrollIntoView({behavior:'smooth',block:'nearest'});
+  let k=0; const worker=async()=>{ while(k<picItems.length){ const it=picItems[k++];
+    try{ const big=await shrink(it.f,1600,.82); it.d=picNorm(await window.aiReadSlip(big)); it.state='ok'; }
+    catch(e){ console.error(e); it.state='err'; it.why='Không đọc được: '+viErr(e); }
+    picCheck(); picRender(); } };
+  await Promise.all([worker(),worker(),worker()]);
+  picBusy=false; picCheck(); picRender();
+  // Tất cả ảnh thuộc 1 tháng khác tháng đang mở: gợi ý chuyển tháng
+  const ms=[...new Set(picItems.filter(i=>i.state==='ok'&&i.d.date&&i.d.kind!=='other').map(i=>i.d.date.slice(0,7)))];
+  if(ms.length===1&&ms[0]!==blMonth&&!blDirty&&confirm(`Các ảnh thuộc tháng ${ms[0].split('-').reverse().join('/')}. Mở sổ tháng đó để thêm?`)){
+    $('bMonth').value=ms[0]; blOpen(ms[0]); for(let t=0;t<100&&!(bl&&blMonth===ms[0]);t++) await new Promise(r=>setTimeout(r,100)); picCheck(); picRender(); }
+}
+function picAdd(){
+  if(!bl||picBusy) return; picCheck(); const chosen=picItems.filter(i=>i.pick);
+  if(!chosen.length) return;
+  let nb=0,nr=0;
+  chosen.forEach(({d})=>{
+    if(d.kind==='pos'){ bl.bills.push({id:uid(),date:d.date,batch:d.batch,card:CARD_TYPES.includes(d.card)?d.card:(d.card||''),amount:d.amount,inv:'',note:['📷',d.time,d.trace&&'Trace '+d.trace,d.approval&&'Mã CN '+d.approval].filter(Boolean).join(' · '),tr:d.trace,src:'',why:'',ok:false}); nb++; }
+    else { bl.rows.push({id:uid(),date:d.date,code:'',desc:'📷 Ảnh CK: '+[d.sender,d.content].filter(Boolean).join(' – '),gross:d.amount,cost:0,fee:0,bank:null,pt:'',pc:'',inv:'',channel:'',note:'Chờ đối chiếu sao kê'+(d.ref?' · Mã CK '+d.ref:''),pic:'ck',src:'',why:'',ok:false}); nr++; }
+  });
+  bl.bills.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')); bl.rows.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
+  if(nb) autoLots(bl);
+  picItems=[]; picRender(); blSub=nb&&!nr?'pos':'bank'; blChanged();
+  writeAudit('Đọc ảnh bill/CK',`Thêm ${nb} bill quẹt thẻ, ${nr} chuyển khoản · tháng ${blMonth}`).catch(()=>{});
+  toast(`Đã thêm ${nb?nb+' bill quẹt thẻ':''}${nb&&nr?', ':''}${nr?nr+' khoản chuyển khoản':''}. Nhớ điền số HĐ.`);
+}
+$('bPicBtn').addEventListener('click',()=>$('bPicFile').click());
+$('bPicFile').addEventListener('change',e=>{ const fs=[...e.target.files]; e.target.value=''; picRead(fs); });
+$('bPic').addEventListener('change',e=>{ const i=e.target.dataset.pici; if(i===undefined) return; picItems[+i].pick=e.target.checked; picRender(); });
+$('bPic').addEventListener('click',e=>{ if(e.target.id==='bPicAdd') picAdd(); else if(e.target.id==='bPicCancel'){ picItems=[]; picRender(); } });
+/* Nhận ảnh chia sẻ từ Zalo (Android: Chia sẻ › THẢO MY) — service worker giữ ảnh, app mở mục Tiền về rồi đọc */
+async function takeShared(){
+  if(!/[?&]shared=1/.test(location.search)) return;
+  history.replaceState(null,'',location.pathname);
+  if(!('caches' in window)) return;
+  const c=await caches.open('hkd-share'), keys=await c.keys(); if(!keys.length) return;
+  const files=[]; for(const k of keys){ const r=await c.match(k); const b=await r.blob(); files.push(new File([b],'zalo.jpg',{type:b.type||'image/jpeg'})); await c.delete(k); }
+  if(!canTab('tien')||!canBankEdit()) return toast('Tài khoản này chưa được nhập sổ tiền về.',true);
+  showTab('tien'); for(let t=0;t<100&&!bl;t++) await new Promise(r=>setTimeout(r,100));
+  picRead(files);
+}
+
 /* ----- Tìm kiếm tiền về & nhắc dòng chưa có số hóa đơn ----- */
 const bNorm=s=>S(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
 const needInv=r=>isIncome(r)&&!S(r.inv).trim();
@@ -2394,7 +2490,7 @@ function renderBank(){
   const tab=$('tab-tien'); if(!tab||tab.hidden) return;
   document.querySelectorAll('.bsub').forEach(b=>b.setAttribute('aria-selected',b.dataset.bsub===blSub));
   $('bBank').hidden=blSub!=='bank'; $('bPos').hidden=blSub!=='pos';
-  const ro=!canBankEdit(); ['bAddRow','bAddBill','bImport','bVin'].forEach(id=>$(id).disabled=ro); $('bOpen').disabled=ro;
+  const ro=!canBankEdit(); ['bAddRow','bAddBill','bImport','bVin','bPicBtn'].forEach(id=>$(id).disabled=ro); $('bOpen').disabled=ro;
   if(!bl){ $('bKpi').innerHTML=''; $('bTable').innerHTML=''; $('bBills').innerHTML=''; $('bLots').innerHTML=''; $('bPosSum').innerHTML=''; return; }
   if(document.activeElement!==$('bOpen')) $('bOpen').value=fmtN(bl.open);
   const bc=bankCalc(bl), T=bankTotals(bl);
@@ -2526,11 +2622,15 @@ $('bFile').addEventListener('change',async e=>{
     const rows=parseStatement(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:true}));
     const mine=rows.filter(r=>r.date.slice(0,7)===blMonth), other=rows.length-mine.length;
     const key=r=>r.code?'c:'+r.code:'d:'+r.date+'|'+r.bank+'|'+r.desc.slice(0,40);
-    const have=new Set(bl.rows.map(key)), add=mine.filter(r=>!have.has(key(r)));
+    const have=new Set(bl.rows.map(key)); let add=mine.filter(r=>!have.has(key(r)));
+    // Dòng thêm từ ảnh chuyển khoản (chưa có mã GD): gặp giao dịch sao kê cùng số tiền, lệch ≤1 ngày thì gộp vào, không thêm trùng
+    let merged=0; add=add.filter(r=>{ const amt=r.bank??r.gross; const p=bl.rows.find(x=>x.pic==='ck'&&!x.code&&(x.gross===amt)&&Math.abs((new Date(x.date)-new Date(r.date))/864e5)<=1);
+      if(!p) return true; Object.assign(p,{date:r.date,code:r.code,desc:r.desc,bank:r.bank,pic:'ok',note:p.note.replace('Chờ đối chiếu sao kê','📷 Có ảnh CK')}); merged++; return false; });
+    if(merged&&!add.length){ blChanged(); return toast(`Đã khớp ${merged} giao dịch sao kê với ảnh chuyển khoản đã nhập.`); }
     if(!add.length) return toast(mine.length?`Tất cả ${mine.length} giao dịch tháng này đã có trong sổ.`:`File không có giao dịch nào của tháng ${blMonth.split('-').reverse().join('/')}.`,true);
     if(!confirm(`Thêm ${add.length} giao dịch vào sổ tháng ${blMonth.split('-').reverse().join('/')}?${mine.length-add.length?`\nBỏ qua ${mine.length-add.length} giao dịch đã có.`:''}${other?`\nBỏ qua ${other} giao dịch thuộc tháng khác (chọn đúng tháng rồi tải lại file để thêm).`:''}\n\nGiao dịch quẹt thẻ được tự tách Tổng thu (Gross) và Phí.`)) return;
     bl.rows.push(...add); bl.rows.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
-    blChanged(); toast(`Đã thêm ${add.length} giao dịch từ sao kê`);
+    blChanged(); toast(`Đã thêm ${add.length} giao dịch từ sao kê`+(merged?` · khớp ${merged} dòng từ ảnh CK`:''));
   }catch(err){ console.error(err); toast('Không đọc được sao kê: '+viErr(err),true); }
 });
 $('bExport').addEventListener('click',()=>{
@@ -3020,6 +3120,31 @@ Quy tắc:
 - mst chỉ gồm chữ số (và dấu - nếu có). Ngày "30 tháng 11 năm 2026" -> "2026-11-30".
 - Trường nào không đọc được thì để chuỗi rỗng hoặc null, TUYỆT ĐỐI không đoán.
 - Nếu ảnh không phải hóa đơn/chứng từ mua bán thì trả {"isInvoice":false}.`;
+const SLIP_PROMPT=`Bạn là kế toán Việt Nam. Ảnh là MỘT trong hai loại:
+(A) bill/hóa đơn in từ máy POS quẹt thẻ (VD Vietcombank, có SỐ LÔ/BATCH, SỐ HĐ/INVOICE hoặc TRACE, TỔNG TIỀN/TOTAL), có thể chụp nghiêng, cầm trên tay;
+(B) ảnh chụp màn hình chuyển khoản thành công trên app ngân hàng.
+Trả về DUY NHẤT một JSON:
+{"kind":"pos|ck|other","date":"YYYY-MM-DD","time":"HH:MM","amount":0,"card":"VISA|MASTER|JCB|AMEX|NAPAS|UNIONPAY|","batch":"","trace":"","approval":"","tid":"","sender":"","receiver":"","content":"","ref":"","bank":""}
+Quy tắc:
+- amount là SỐ JSON thuần (1.250.000 -> 1250000). Với bill POS lấy dòng TỔNG/TOTAL/SALE (số tiền khách trả), không lấy số dư.
+- batch = số lô (BATCH NO), giữ nguyên số 0 ở đầu dạng chuỗi. trace = số HĐ/INVOICE/TRACE NO in trên bill. approval = mã chuẩn chi (APPR CODE). tid = TID/Terminal.
+- card: loại thẻ in trên bill (VISA, MASTER/MASTERCARD -> MASTER, NAPAS/ATM nội địa -> NAPAS).
+- Với chuyển khoản: sender = tên người chuyển, receiver = tên người nhận, content = nội dung chuyển khoản, ref = mã giao dịch/mã tham chiếu, bank = ngân hàng của app.
+- Ngày dạng 15/12/26 hoặc 15-12-2026 -> 2026-12-15. Trường không đọc rõ thì để "" hoặc 0, TUYỆT ĐỐI không đoán.
+- Nếu ảnh không phải (A) hay (B) thì {"kind":"other"}.`;
+async function aiJson(prompt,dataUrl){
+  const comma=dataUrl.indexOf(','), mimeType=dataUrl.slice(5,dataUrl.indexOf(';')), data=dataUrl.slice(comma+1);
+  let lastErr;
+  for(const m of MODELS){
+    try{
+      const model=getGenerativeModel(ai,{model:m,generationConfig:{responseMimeType:'application/json',temperature:0}});
+      const r=await model.generateContent([prompt,{inlineData:{data,mimeType}}]);
+      return JSON.parse(r.response.text().trim().replace(/^```(json)?|```$/g,''));
+    }catch(e){ lastErr=e; console.warn('AI model '+m+' lỗi:',e); }
+  }
+  throw lastErr;
+}
+window.aiReadSlip=dataUrl=>aiJson(SLIP_PROMPT,dataUrl);
 window.aiReadInvoice=async dataUrl=>{
   const comma=dataUrl.indexOf(','), mimeType=dataUrl.slice(5,dataUrl.indexOf(';')), data=dataUrl.slice(comma+1);
   let lastErr;
