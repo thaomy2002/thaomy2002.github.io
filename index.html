@@ -217,6 +217,7 @@
         <div class="flex flex-wrap gap-2 items-end">
           <div><label class="lbl" for="bMonth">Tháng</label><input id="bMonth" type="month" class="inp"></div>
           <div><label class="lbl" for="bOpen">Số dư đầu kỳ</label><input id="bOpen" inputmode="decimal" class="inp text-right" style="width:11rem" placeholder="0"></div>
+          <button type="button" class="btn-s" id="bVin" title="Tải file “Xuất Excel” từ danh sách hóa đơn VIN-HOADON để tự điền số HĐ">🧾 Ghép số HĐ (VIN-HOADON)</button><input type="file" id="bVinFile" accept=".xlsx,.xls" hidden>
           <button type="button" class="btn-s" id="bExport">⬇ Xuất Excel</button>
         </div>
       </div>
@@ -846,7 +847,7 @@ function viewInvoice(id){
     </div>
     ${i.img||i.imgId?`<div class="lg:col-span-2 min-w-0"><p class="text-xs font-semibold text-slate-500 mb-1">Ảnh chứng từ (bấm để phóng to)</p><img id="ivImg" alt="Ảnh hóa đơn" class="w-full rounded-lg border bg-slate-50 cursor-zoom-in min-h-[120px]" ${i.img?`src="${esc(i.img)}"`:''}><p id="ivImgMsg" class="text-xs text-slate-500 mt-1">${i.img?'':'Đang tải ảnh…'}</p></div>`:''}
   </div>`;
-  $('ivEdit').hidden=!can('invoices','edit');
+  $('ivEdit').hidden=!can('invoices','edit'); $('ivPrint').hidden=false;
   $('invView').hidden=false; document.body.style.overflow='hidden';
   const im=$('ivImg');
   if(im){ im.addEventListener('click',()=>{ if(!im.src) return; $('mImg').src=im.src; $('mImg').style.maxWidth='100%'; $('mImg').style.width=''; $('modal').hidden=false; });
@@ -1617,7 +1618,7 @@ function renderBank(){
   const tab=$('tab-tien'); if(!tab||tab.hidden) return;
   document.querySelectorAll('.bsub').forEach(b=>b.setAttribute('aria-selected',b.dataset.bsub===blSub));
   $('bBank').hidden=blSub!=='bank'; $('bPos').hidden=blSub!=='pos';
-  const ro=!canBankEdit(); ['bAddRow','bAddBill','bImport'].forEach(id=>$(id).disabled=ro); $('bOpen').disabled=ro;
+  const ro=!canBankEdit(); ['bAddRow','bAddBill','bImport','bVin'].forEach(id=>$(id).disabled=ro); $('bOpen').disabled=ro;
   if(!bl){ $('bKpi').innerHTML=''; $('bTable').innerHTML=''; $('bBills').innerHTML=''; $('bLots').innerHTML=''; $('bPosSum').innerHTML=''; return; }
   if(document.activeElement!==$('bOpen')) $('bOpen').value=fmtN(bl.open);
   const bc=bankCalc(bl), T=bankTotals(bl);
@@ -1767,6 +1768,86 @@ $('bExport').addEventListener('click',()=>{
   w1['!cols']=[10,14,60,12,12,12,12,14,16,9,9,9,16,18].map(w=>({wch:w})); w2['!cols']=[6,12,14,10,12,14,18,12,10,16].map(w=>({wch:w}));
   XLSX.utils.book_append_sheet(wb,w1,blMonth.split('-').reverse().join('.')); XLSX.utils.book_append_sheet(wb,w2,'Quẹt thẻ');
   XLSX.writeFile(wb,`Tien-ve-VCB-${blMonth}.xlsx`);
+});
+
+/* ----- Ghép số HĐ từ file "Xuất Excel" của VIN-HOADON ----- */
+const invNo=v=>{ const t=S(v).trim().replace(/\.0+$/,''); return /^\d+$/.test(t)?String(+t):t; };
+function parseVinList(rows){
+  const h=rows.findIndex(r=>{ const k=r.map(excelKey); return k.includes('sohoadon')&&k.includes('ngaylap')&&k.some(x=>x.startsWith('tongcongtienthanhtoan')); });
+  if(h<0) return null;
+  const k=rows[h].map(excelKey), c=n=>k.findIndex(x=>x.startsWith(n));
+  const ci={no:c('sohoadon'),date:c('ngaylap'),total:c('tongcongtienthanhtoan'),serial:c('kyhieu'),st:c('trangthaihoadon'),buyer:c('tencongty')};
+  return rows.slice(h+1).map(r=>({no:invNo(r[ci.no]),date:cellDate(r[ci.date]),total:bnum(r[ci.total]),serial:S(r[ci.serial]).trim(),st:S(r[ci.st]).trim(),buyer:S(r[ci.buyer]).trim()}))
+    .filter(x=>x.no&&x.date&&x.total!==null&&!/bị thay thế|bị hủy|đã hủy|bị điều chỉnh/i.test(x.st));
+}
+/* Đề xuất số HĐ cho bill / dòng tiền thu còn trống */
+function proposeInvoices(L,vin){
+  const bc=bankCalc(L), P=posCalc(L,bc);
+  const usedB=new Set(L.bills.map(b=>invNo(b.inv)).filter(Boolean)), usedR=new Set(L.rows.map(r=>invNo(r.inv)).filter(Boolean));
+  const out=[];
+  P.bills.forEach((x,i)=>{
+    const b=x.b; if(b.inv||!b.amount) return;
+    const cands=vin.filter(v=>v.total===b.amount&&(v.date===b.date||v.date===addDays(b.date,1))&&!usedB.has(v.no)).sort((a,c)=>(a.date===b.date?0:1)-(c.date===b.date?0:1));
+    let pick='', why='';
+    const linked=x.code?L.rows.filter(r=>r.code===x.code&&r.gross===b.amount&&r.inv&&!usedB.has(invNo(r.inv))):[];
+    if(linked.length===1){ pick=invNo(linked[0].inv); why=`Lấy từ Sổ tiền về (Mã GD ${x.code})`; }
+    else if(cands.length===1){ pick=cands[0].no; why=`VIN-HOADON: cùng số tiền, ngày ${dmy(cands[0].date)}`; }
+    else if(cands.length>1) why=`${cands.length} hóa đơn cùng số tiền, hãy chọn`;
+    else why='Không tìm thấy hóa đơn cùng số tiền (ngày quẹt hoặc hôm sau)';
+    const opts=[...new Set([...(pick?[pick]:[]),...linked.map(r=>invNo(r.inv)),...cands.map(v=>v.no)])];
+    if(pick) usedB.add(pick);
+    out.push({kind:'bill',idx:i,date:b.date,amount:b.amount,label:`Bill ${b.card} · lô ${b.batch}`,pick,opts,why});
+  });
+  const lotOf=code=>P.lots.find(l=>l.code===code);
+  L.rows.forEach((r,i)=>{
+    if(r.inv||!isIncome(r)) return;
+    const amt=r.gross, lot=r.code?lotOf(r.code):null;
+    const linked=lot?lot.bills.filter(b=>b.amount===amt&&b.inv&&!usedR.has(invNo(b.inv))):[];
+    const cands=vin.filter(v=>v.total===amt&&v.date>=addDays(r.date,-3)&&v.date<=addDays(r.date,1)&&!usedR.has(v.no)).sort((a,c)=>Math.abs(Date.parse(a.date)-Date.parse(r.date))-Math.abs(Date.parse(c.date)-Date.parse(r.date)));
+    let pick='', why='';
+    if(linked.length===1){ pick=invNo(linked[0].inv); why='Lấy từ bill quẹt thẻ cùng lô, cùng số tiền'; }
+    else if(cands.length===1){ pick=cands[0].no; why=`VIN-HOADON: cùng số tiền, ngày ${dmy(cands[0].date)}`; }
+    else why=cands.length>1?`${cands.length} hóa đơn cùng số tiền, hãy chọn`:'Không tìm thấy hóa đơn cùng số tiền';
+    const opts=[...new Set([...(pick?[pick]:[]),...linked.map(b=>invNo(b.inv)),...cands.map(v=>v.no)])];
+    if(pick) usedR.add(pick);
+    out.push({kind:'row',idx:i,date:r.date,amount:amt,label:`Tiền về ${r.code||''}`.trim(),pick,opts,why});
+  });
+  return out;
+}
+let vinProposals=[];
+function showVinReview(vinCount){
+  const P=vinProposals, ok=P.filter(p=>p.pick).length, choose=P.filter(p=>!p.pick&&p.opts.length).length, none=P.filter(p=>!p.opts.length).length;
+  const rows=P.map((p,n)=>`<tr style="${p.pick?'':p.opts.length?'background:#fffbeb':''}"><td>${p.kind==='bill'?'<span class="badge b-in">Bill quẹt thẻ</span>':'<span class="badge b-out">Sổ tiền về</span>'}</td><td>${dmy(p.date)}</td><td>${esc(p.label)}</td><td class="num font-semibold">${fmtN(p.amount)}</td>
+    <td>${p.opts.length?`<select class="ci" data-vin="${n}" style="min-width:7rem;font-weight:600"><option value="">— Bỏ qua —</option>${p.opts.map(o=>`<option ${o===p.pick?'selected':''}>${esc(o)}</option>`).join('')}</select>`:'<span class="text-slate-400">—</span>'}</td><td class="!whitespace-normal text-xs text-slate-600 min-w-[200px]">${esc(p.why)}</td></tr>`).join('');
+  $('ivTitle').innerHTML='🧾 Ghép số HĐ từ VIN-HOADON';
+  $('ivBody').innerHTML=`<p class="text-sm mb-3">Đọc được <b>${vinCount}</b> hóa đơn trong file. Có <b>${P.length}</b> bill / dòng tiền thu đang thiếu số HĐ trong tháng ${blMonth.split('-').reverse().join('/')}: <b class="text-green-700">${ok}</b> ghép được ngay, <b class="text-amber-700">${choose}</b> cần bạn chọn, <b class="text-slate-500">${none}</b> không tìm thấy.</p>
+    ${P.length?`<div class="tblwrap"><table class="tbl">${table([['Loại'],['Ngày'],['Bill / khoản tiền'],['Số tiền',1],['Số HĐ'],['Căn cứ']],rows,'')}</table></div>
+    <div class="flex flex-wrap gap-2 mt-4"><button type="button" class="btn-p" id="vinApply">✅ Điền các số HĐ đã chọn</button><button type="button" class="btn-s" id="vinCancel">Hủy</button></div>
+    <p class="text-xs text-slate-500 mt-2">Chỉ điền vào ô Số HĐ đang trống, không ghi đè số đã có. Một số HĐ không được gán cho 2 bill.</p>`:'<p class="text-green-700 font-semibold">Mọi bill và dòng tiền thu tháng này đều đã có số HĐ ✓</p>'}`;
+  $('ivEdit').hidden=true; $('ivPrint').hidden=true; viewing=null;
+  $('invView').hidden=false; document.body.style.overflow='hidden';
+  $('ivBody').querySelectorAll('[data-vin]').forEach(s=>s.addEventListener('change',()=>{ vinProposals[+s.dataset.vin].pick=s.value; }));
+  $('vinCancel')?.addEventListener('click',closeInvoice);
+  $('vinApply')?.addEventListener('click',()=>{
+    const picks=vinProposals.filter(p=>p.pick), billNos=picks.filter(p=>p.kind==='bill').map(p=>p.pick);
+    const dup=billNos.find((x,i)=>billNos.indexOf(x)!==i); if(dup) return toast(`Số HĐ ${dup} đang được chọn cho 2 bill, hãy sửa lại.`,true);
+    let n=0;
+    for(const p of picks){ const t=p.kind==='bill'?bl.bills[p.idx]:bl.rows[p.idx]; if(t&&!t.inv){ t.inv=p.pick; n++; } }
+    closeInvoice(); $('ivPrint').hidden=false;
+    if(!n) return toast('Chưa có số HĐ nào được chọn.',true);
+    blChanged(); toast(`Đã điền ${n} số HĐ`);
+  });
+}
+$('bVin').addEventListener('click',()=>{ if(!canBankEdit()) return toast('Bạn chưa có quyền sửa sổ tiền về.',true); $('bVinFile').click(); });
+$('bVinFile').addEventListener('change',async e=>{
+  const file=e.target.files?.[0]; e.target.value=''; if(!file||!bl) return;
+  try{
+    if(!window.XLSX) throw new Error('Không tải được bộ đọc Excel. Kiểm tra mạng rồi tải lại trang.');
+    const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+    const vin=parseVinList(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:true}));
+    if(!vin) throw new Error('Không nhận ra file. Hãy dùng nút “Xuất Excel” trong danh sách hóa đơn VIN-HOADON (có cột Số hóa đơn, Ngày lập, Tổng cộng tiền thanh toán).');
+    vinProposals=proposeInvoices(bl,vin); showVinReview(vin.length);
+  }catch(err){ console.error(err); toast('Không đọc được file VIN-HOADON: '+viErr(err),true); }
 });
 
 /* ================= KHỞI ĐỘNG ================= */
