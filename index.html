@@ -26,6 +26,10 @@
   .tblwrap{@apply overflow-x-auto rounded-xl border border-slate-200;}
   .kpi{@apply bg-white rounded-2xl border border-slate-200/80 p-4 flex flex-col gap-1 min-w-0; box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.05);}
   .mcard{@apply rounded-xl border border-slate-200 bg-white p-3;}
+  .ci{@apply w-full min-w-0 rounded-md border border-transparent bg-transparent px-1.5 py-1 text-sm hover:border-slate-300 focus:border-blue-700 focus:bg-white focus:outline-none disabled:text-slate-700;}
+  .bsub{@apply text-slate-500 hover:text-blue-900;}
+  .bsub[aria-selected="true"]{@apply bg-blue-950 text-white;}
+  #bTable td,#bBills td,#bLots td{@apply px-1.5 py-1;}
   .num{@apply text-right tabular-nums;}
   .lnk{@apply text-blue-800 font-semibold hover:underline mr-3;}
   .del{@apply text-red-600 font-semibold hover:underline;}
@@ -67,11 +71,12 @@
       <input type="file" id="fileRestore" accept=".json,application/json" hidden>
     </div>
   </div>
-  <nav id="tabs" aria-label="Điều hướng chính" class="navy fixed bottom-0 inset-x-0 z-30 grid grid-cols-6 gap-1 p-1 md:static md:max-w-6xl md:mx-auto md:px-4 md:pt-1 md:pb-0">
+  <nav id="tabs" aria-label="Điều hướng chính" class="navy fixed bottom-0 inset-x-0 z-30 grid grid-cols-7 gap-1 p-1 md:static md:max-w-6xl md:mx-auto md:px-4 md:pt-1 md:pb-0">
     <button class="tab rounded-lg md:rounded-b-none md:rounded-t-xl py-2 text-[11px] md:text-sm font-semibold" data-tab="tong">📊<br class="md:hidden"> Tổng quan</button>
     <button class="tab rounded-lg md:rounded-b-none md:rounded-t-xl py-2 text-[11px] md:text-sm font-semibold" data-tab="kho">📦<br class="md:hidden"> Tồn kho</button>
     <button class="tab rounded-lg md:rounded-b-none md:rounded-t-xl py-2 text-[11px] md:text-sm font-semibold" data-tab="nhap">🧾<br class="md:hidden"> Nhập HĐ</button>
     <button class="tab rounded-lg md:rounded-b-none md:rounded-t-xl py-2 text-[11px] md:text-sm font-semibold" data-tab="vao">📥<br class="md:hidden"> HĐ đầu vào</button>
+    <button class="tab rounded-lg md:rounded-b-none md:rounded-t-xl py-2 text-[11px] md:text-sm font-semibold" data-tab="tien">💳<br class="md:hidden"> Tiền về</button>
     <button class="tab rounded-lg md:rounded-b-none md:rounded-t-xl py-2 text-[11px] md:text-sm font-semibold" data-tab="luu">🗂<br class="md:hidden"> Tra cứu</button>
     <button class="tab rounded-lg md:rounded-b-none md:rounded-t-xl py-2 text-[11px] md:text-sm font-semibold" data-tab="cai">⚙️<br class="md:hidden"> Cài đặt</button>
   </nav>
@@ -201,6 +206,42 @@
       <div id="mSummary" class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3"></div>
       <div id="mTop"></div>
       <div id="mList"></div>
+    </div>
+  </section>
+
+  <!-- TIỀN VỀ & QUẸT THẺ -->
+  <section id="tab-tien" class="space-y-4" hidden>
+    <div class="card">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div><h2 class="h2 mb-1">💳 Tiền về ngân hàng & Quẹt thẻ POS</h2><p id="bStatus" class="text-xs text-slate-500" aria-live="polite"></p></div>
+        <div class="flex flex-wrap gap-2 items-end">
+          <div><label class="lbl" for="bMonth">Tháng</label><input id="bMonth" type="month" class="inp"></div>
+          <div><label class="lbl" for="bOpen">Số dư đầu kỳ</label><input id="bOpen" inputmode="decimal" class="inp text-right" style="width:11rem" placeholder="0"></div>
+          <button type="button" class="btn-s" id="bExport">⬇ Xuất Excel</button>
+        </div>
+      </div>
+      <div id="bKpi" class="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-3"></div>
+      <div class="flex gap-1 mt-4 border-b border-slate-200" role="tablist">
+        <button type="button" class="bsub px-3 py-2 text-sm font-semibold rounded-t-lg" data-bsub="bank">🏦 Sổ tiền về</button>
+        <button type="button" class="bsub px-3 py-2 text-sm font-semibold rounded-t-lg" data-bsub="pos">💳 Quẹt thẻ POS</button>
+      </div>
+      <div id="bBank" class="pt-3">
+        <div class="flex flex-wrap gap-2 mb-2">
+          <button type="button" class="btn-p" id="bAddRow" data-bact="addRow">+ Thêm dòng</button>
+          <button type="button" class="btn-s" id="bImport" title="Nhận cả file sao kê VCB lẫn file Google Sheet sổ tiền về đang dùng (tải về dạng .xlsx)">📥 Tải sao kê VCB / file Sheet (Excel)</button>
+          <input type="file" id="bFile" accept=".xlsx,.xls,.csv" hidden>
+        </div>
+        <p class="text-xs text-slate-500 mb-2">💡 Mỗi chuyển khoản hoặc mỗi lần tiền thẻ POS về là 1 dòng (Tổng thu, Phí thẻ tách riêng). Một khoản tiền về cho nhiều hóa đơn: bấm <b>↳ Tách</b> để thêm dòng cùng Mã GD, chỉ nhập “Tiền về Bank” ở dòng đầu. Trạng thái tự cộng Thực nhận theo Mã GD rồi so với Tiền về Bank → <b>Khớp ✓</b>. Thực nhận = Tổng thu − Chi chính − Phí.</p>
+        <div class="tblwrap"><table class="tbl" id="bTable"></table></div>
+      </div>
+      <div id="bPos" class="pt-3" hidden>
+        <div id="bPosSum" class="flex flex-wrap gap-2 text-xs mb-3"></div>
+        <p class="text-xs text-slate-500 mb-2">💡 Bảng 1 nhập từng bill quẹt thẻ (ngày, số lô, loại thẻ, số tiền, số HĐ). Bảng 2 tự gom bill theo Số lô + Loại thẻ rồi tìm khoản tiền về ở Sổ tiền về: đúng loại thẻ, đúng tổng Gross, về trong vòng 7 ngày. Nhiều lô về chung 1 khoản: sửa ô “Số lô POS” thành <i>003301, 000331</i> rồi xóa lô thừa.</p>
+        <div class="grid gap-5">
+          <div><div class="flex items-center justify-between mb-2"><h3 class="font-bold text-sm">Bảng 1 · Bill quẹt thẻ</h3><button type="button" class="btn-p !py-1.5" id="bAddBill" data-bact="addBill">+ Thêm bill</button></div><div class="tblwrap"><table class="tbl" id="bBills"></table></div></div>
+          <div><h3 class="font-bold text-sm mb-2 py-1.5">Bảng 2 · Lô tiền về Bank</h3><div class="tblwrap"><table class="tbl" id="bLots"></table></div></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -341,7 +382,7 @@ function viErr(err){
 }
 function showLoginError(msg){$('loginError').textContent=msg||'';}
 function setEmployeeMessage(msg,bad=false){$('empMessage').textContent=msg||'';$('empMessage').className='text-sm '+(bad?'text-red-700':'text-green-700');}
-const MODULES=[['dashboard','Tổng quan'],['inventory','Tồn kho / hàng hóa'],['invoices','Hóa đơn'],['reports','Báo cáo'],['settings','Cài đặt']];
+const MODULES=[['dashboard','Tổng quan'],['inventory','Tồn kho / hàng hóa'],['invoices','Hóa đơn'],['reports','Báo cáo'],['bank','Tiền về / Quẹt thẻ'],['settings','Cài đặt']];
 const ACTIONS=['view','create','edit','delete'];
 const ACTION_LABELS=['Xem','Thêm','Sửa','Xóa'];
 function defaultPermissions(){const p={};MODULES.forEach(([k])=>p[k]={view:false,create:false,edit:false,delete:false});return p;}
@@ -354,7 +395,7 @@ function can(module,action='view'){
   return !!(p&&p[action]===true);
 }
 function applyUiPermissions(){
-  const map={tong:'dashboard',kho:'inventory',nhap:'invoices',vao:'invoices',luu:'invoices',cai:'settings'};
+  const map={tong:'dashboard',kho:'inventory',nhap:'invoices',vao:'invoices',tien:'bank',luu:'invoices',cai:'settings'};
   document.querySelectorAll('.tab').forEach(b=>{
     const allowed=can(map[b.dataset.tab]||'settings','view');
     b.hidden=!allowed;
@@ -472,7 +513,7 @@ async function startCloudSync(){
   },e=>{console.error(e);cloudStatus('☁ Mất kết nối',false);});
 }
 if(fbAuth){fbAuth.onAuthStateChanged(async user=>{
-  if(!user){if(cloudMetaUnsub){cloudMetaUnsub();cloudMetaUnsub=null;}cloudReady=false;cloudCache=null;cloudRevision=0;signedProfile=null;cloudStatus('☁ Chưa đăng nhập',false);$('authGate').hidden=false;document.querySelector('header').hidden=true;document.querySelector('main').hidden=true;return;}
+  if(!user){if(blUnsub){blUnsub();blUnsub=null;}bl=null;blMonth='';if(cloudMetaUnsub){cloudMetaUnsub();cloudMetaUnsub=null;}cloudReady=false;cloudCache=null;cloudRevision=0;signedProfile=null;cloudStatus('☁ Chưa đăng nhập',false);$('authGate').hidden=false;document.querySelector('header').hidden=true;document.querySelector('main').hidden=true;return;}
   try{const snap=await fbStore.collection('users').doc(user.uid).get();if(!snap.exists||snap.data().active!==true){showLoginError('Tài khoản chưa được Admin kích hoạt hoặc chưa có hồ sơ trong Firestore.');await fbAuth.signOut();return;}
     signedProfile={uid:user.uid,email:user.email||'',...snap.data()};
     $('currentUser').textContent=(signedProfile.displayName||signedProfile.username||user.email)+' · '+(isAdmin()?'Admin':'Nhân viên');
@@ -1395,12 +1436,284 @@ $('btnClearSample').addEventListener('click',()=>{
   if(commit(()=>{db={...db,settings,products,invoices};},'Đã xóa dữ liệu mẫu')) resetAll();
 });
 
+/* ================= TIỀN VỀ NGÂN HÀNG & QUẸT THẺ POS =================
+   Làm theo 2 tab Google Sheet "12.2026" (sổ tiền về, đối soát theo Mã GD) và "Quẹt thẻ" (bill POS → lô → tiền về).
+   Mỗi tháng lưu 1 tài liệu Firestore: bankLedgers/{YYYY-MM}. */
+const CARD_TYPES=['VISA','MASTER','JCB','AMEX','NAPAS','UNIONPAY'];
+let bl=null, blMonth='', blRev=0, blExpect=-1, blUnsub=null, blTimer=null, blDirty=false, blChain=Promise.resolve(), blSub='bank';
+const isBlank=v=>v===''||v===null||v===undefined;
+const bnum=v=>{ if(isBlank(v)) return null; if(typeof v==='number') return Number.isFinite(v)?v:null; const n=aiNum(v); return n===null?null:n; };
+const fmtN=v=>isBlank(v)?'':Math.round(v).toLocaleString('vi-VN');
+const addDays=(d,n)=>{ const t=new Date(d+'T00:00:00Z'); t.setUTCDate(t.getUTCDate()+n); return t.toISOString().slice(0,10); };
+const batchList=s=>S(s).split(',').map(x=>x.trim()).filter(Boolean);
+const canBank=a=>can('bank',a);
+const canBankEdit=()=>canBank('edit')||canBank('create');
+function normLedger(d,m){
+  d=d||{};
+  return {month:m,open:bnum(d.open),
+    rows:(Array.isArray(d.rows)?d.rows:[]).map(x=>({id:validId(S(x.id)),date:S(x.date),code:S(x.code),desc:S(x.desc),gross:bnum(x.gross),cost:bnum(x.cost),fee:bnum(x.fee),bank:bnum(x.bank),pt:S(x.pt),pc:S(x.pc),inv:S(x.inv),channel:S(x.channel),note:S(x.note)})),
+    bills:(Array.isArray(d.bills)?d.bills:[]).map(x=>({id:validId(S(x.id)),date:S(x.date),batch:S(x.batch).trim(),card:S(x.card).toUpperCase().trim(),amount:bnum(x.amount),note:S(x.note)})),
+    lots:(Array.isArray(d.lots)?d.lots:[]).map(x=>({id:validId(S(x.id)),batch:S(x.batch).trim(),card:S(x.card).toUpperCase().trim()}))};
+}
+/* "T/t T/ung the VISA:... Gross Amt: Not On-Us=2,085,000.00 VND; VAT Amt:65,595.00/11 ..." → loại thẻ, tổng Gross */
+function descCard(desc){ const m=/the\s+(VISA|MASTER|JCB|AMEX|NAPAS|UNIONPAY|CUP)\b/i.exec(desc||''); return m?m[1].toUpperCase():''; }
+function descGross(desc){
+  const m=/Gross Amt:([^;]*)/i.exec(desc||''); if(!m) return null;
+  let t=0,found=false; for(const x of m[1].matchAll(/=\s*([\d.,]+)/g)){ t+=Number(x[1].replace(/,/g,'')); found=true; }
+  return found&&Number.isFinite(t)?Math.round(t):null;
+}
+/* Cột G: Thực nhận = Tổng thu − Chi chính − Phí (để trống nếu cả 3 ô trống) */
+const netOf=r=>(isBlank(r.gross)&&isBlank(r.cost)&&isBlank(r.fee))?null:(r.gross||0)-(r.cost||0)-(r.fee||0);
+/* Cột I: dòng có "Tiền về Bank" so với tổng Thực nhận của mọi dòng cùng Mã GD (SUMIF) */
+function bankCalc(L){
+  const byCode=new Map();
+  for(const r of L.rows){ const n=netOf(r); if(n!==null) byCode.set(r.code,(byCode.get(r.code)||0)+n); }
+  return L.rows.map(r=>{
+    const net=netOf(r); let st='';
+    if(!isBlank(r.bank)){ const s=byCode.get(r.code)||0, d=Math.round(s-r.bank); st=d===0?'Khớp ✓':'Lệch '+d.toLocaleString('vi-VN'); }
+    return {net,st};
+  });
+}
+function bankTotals(L){
+  const sum=k=>L.rows.reduce((a,r)=>a+(r[k]||0),0), net=L.rows.reduce((a,r)=>a+(netOf(r)||0),0), bank=sum('bank');
+  return {gross:sum('gross'),cost:sum('cost'),fee:sum('fee'),net,bank,diff:net-bank,end:(L.open||0)+net};
+}
+/* Bảng 2 (lô): tìm Mã GD bank theo loại thẻ + tổng Gross + ngày về trong 7 ngày + chưa lô nào dùng. Bảng 1 (bill) lấy lại từ lô. */
+function posCalc(L,bc){
+  const firstDate=b=>{ const x=L.bills.find(y=>y.batch===b); return x?x.date:''; };
+  const used=new Set();
+  const lots=L.lots.map(lot=>{
+    const bs=batchList(lot.batch), bills=L.bills.filter(b=>b.batch&&bs.includes(b.batch)&&b.card===lot.card);
+    const gross=bills.reduce((a,b)=>a+(b.amount||0),0), d0=bs.length?firstDate(bs[0]):'';
+    let code='', date='';
+    if(bs.length&&gross&&lot.card&&d0){
+      const amtTxt=gross.toLocaleString('en-US');
+      for(const r of L.rows){
+        if(!r.code||used.has(r.code)) continue;
+        const up=(r.desc||'').toUpperCase();
+        const okCard=descCard(r.desc)===lot.card||up.includes(lot.card)||r.code.toUpperCase().includes(lot.card);
+        const g=descGross(r.desc), okAmt=g!==null?g===gross:(r.gross===gross||(r.desc||'').includes(amtTxt));  // có Gross trong nội dung thì so đúng Gross
+        const okDate=r.date>=d0&&r.date<=addDays(d0,7);
+        if(okCard&&okAmt&&okDate){ code=r.code; date=r.date; used.add(code); break; }
+      }
+    }
+    const head=code?L.rows.findIndex(r=>r.code===code&&!isBlank(r.bank)):-1;
+    const net=code?L.rows.filter(r=>r.code===code&&!isBlank(r.bank)).reduce((a,r)=>a+r.bank,0):null;
+    const st=!code?'⏳ Chờ về bank':(head>=0?bc[head].st:'')||'Đã có mã, chưa nhập tiền về';
+    return {lot,bills,count:bills.length,gross,code,net,st,date:code?date:d0};
+  });
+  const bills=L.bills.map(b=>{ const l=lots.find(x=>x.bills.includes(b)); return {b,code:l?.code||'',st:l&&l.code?l.st:'⏳ Chờ về bank',date:l&&l.code?l.date:''}; });
+  return {lots,bills};
+}
+/* Tự thêm lô cho mỗi cặp (Số lô, Loại thẻ) chưa có lô nào chứa. Gộp nhiều lô POS về 1 khoản tiền: sửa ô "Số lô POS" thành "003301, 000331". */
+function autoLots(L){
+  for(const b of L.bills){
+    if(!b.batch||!b.card) continue;
+    if(!L.lots.some(l=>l.card===b.card&&batchList(l.batch).includes(b.batch))) L.lots.push({id:uid(),batch:b.batch,card:b.card});
+  }
+}
+
+/* ----- Lưu / tải Firestore ----- */
+function bStatus(t,bad){ const el=$('bStatus'); el.textContent=t; el.style.color=bad?'#b91c1c':''; }
+function blOpen(m){
+  if(!fbStore||!signedProfile||!canBank('view')) return;
+  if(blMonth===m&&bl) return renderBank();
+  if(blUnsub){ blUnsub(); blUnsub=null; }
+  blMonth=m; bl=null; blRev=0; blDirty=false; renderBank(); bStatus('Đang tải sổ tháng '+m.split('-').reverse().join('/')+'…');
+  blUnsub=fbStore.collection('bankLedgers').doc(m).onSnapshot(snap=>{
+    if(blMonth!==m) return;
+    const d=snap.exists?snap.data():null, rev=d?.rev||0;
+    if(bl&&(rev===blRev||rev===blExpect)) return;
+    if(bl&&blDirty){ bStatus('⚠️ Sổ vừa được sửa ở máy khác. Tải lại trang để xem bản mới.',true); return; }
+    bl=normLedger(d,m); blRev=rev; renderBank();
+    bStatus(snap.exists?'☁ Đã đồng bộ':'Sổ tháng này chưa có dữ liệu. Thêm dòng hoặc tải sao kê VCB để bắt đầu.');
+  },err=>{ console.error(err); bStatus('Không tải được sổ tiền về: '+viErr(err),true); });
+}
+function blChanged(){
+  if(!canBankEdit()) return toast('Bạn chưa có quyền sửa sổ tiền về.',true);
+  blDirty=true; renderBank(); bStatus('Đang lưu…'); clearTimeout(blTimer); blTimer=setTimeout(blSave,700);
+}
+function blSave(){
+  const m=blMonth, data=JSON.parse(JSON.stringify(bl));
+  blChain=blChain.then(async()=>{
+    const ref=fbStore.collection('bankLedgers').doc(m);
+    await fbStore.runTransaction(async tx=>{
+      const s=await tx.get(ref), rev=s.exists?(s.data().rev||0):0;
+      if(rev!==blRev) throw new Error('Sổ tháng này vừa được sửa ở máy khác. Hãy tải lại trang trước khi sửa tiếp.');
+      blExpect=rev+1;
+      tx.set(ref,{...data,rev:rev+1,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});
+    });
+    if(blMonth===m){ blRev=blExpect; blDirty=false; bStatus('☁ Đã lưu lên hệ thống chung'); }
+  }).catch(e=>{ console.error(e); bStatus('Chưa lưu được: '+viErr(e),true); toast('Chưa lưu được sổ tiền về: '+viErr(e),true); });
+}
+
+/* ----- Hiển thị ----- */
+const ci=(tbl,i,k,v,type,extra)=>`<input class="ci" data-tbl="${tbl}" data-r="${i}" data-k="${k}" ${type==='num'?'inputmode="decimal"':`type="${type||'text'}"`} value="${esc(type==='num'?fmtN(v):v)}" ${extra||''} ${canBankEdit()?'':'disabled'}>`;
+const cardSel=(tbl,i,v)=>`<select class="ci" style="min-width:6.5rem" data-tbl="${tbl}" data-r="${i}" data-k="card" ${canBankEdit()?'':'disabled'}><option value=""></option>${[...new Set([...CARD_TYPES,v].filter(Boolean))].map(c=>`<option ${c===v?'selected':''}>${esc(c)}</option>`).join('')}</select>`;
+const stBadge=s=>!s?'':s.startsWith('Khớp')?`<span class="badge b-out">${esc(s)}</span>`:s.startsWith('⏳')?`<span class="badge b-new">${esc(s)}</span>`:s.startsWith('Lệch')?`<span class="badge b-cancel">${esc(s)}</span>`:`<span class="badge b-muted">${esc(s)}</span>`;
+function renderBank(){
+  const tab=$('tab-tien'); if(!tab||tab.hidden) return;
+  document.querySelectorAll('.bsub').forEach(b=>b.setAttribute('aria-selected',b.dataset.bsub===blSub));
+  $('bBank').hidden=blSub!=='bank'; $('bPos').hidden=blSub!=='pos';
+  const ro=!canBankEdit(); ['bAddRow','bAddBill','bImport'].forEach(id=>$(id).disabled=ro); $('bOpen').disabled=ro;
+  if(!bl){ $('bKpi').innerHTML=''; $('bTable').innerHTML=''; $('bBills').innerHTML=''; $('bLots').innerHTML=''; $('bPosSum').innerHTML=''; return; }
+  if(document.activeElement!==$('bOpen')) $('bOpen').value=fmtN(bl.open);
+  const bc=bankCalc(bl), T=bankTotals(bl);
+  const k=(t,v,cls)=>`<div class="rounded-xl border border-slate-200 p-3 ${cls||'bg-slate-50/60'}"><p class="text-xs font-semibold opacity-70">${t}</p><p class="text-base sm:text-lg font-bold tabular-nums">${v}</p></div>`;
+  $('bKpi').innerHTML=k('Tổng thu (Gross)',money(T.gross))+k('Chi chính',money(T.cost))+k('Phí UNC / POS / Ship',money(T.fee))+k('Thực nhận',money(T.net))
+    +k('Tiền về Bank',money(T.bank))+k('Chênh lệch đối soát',Math.round(T.diff)===0?'Khớp ✓':money(T.diff),Math.round(T.diff)===0?'bg-green-50 text-green-800':'bg-red-50 text-red-800')
+    +k('Số dư đầu kỳ',money(bl.open||0))+k('Số dư cuối kỳ',money(T.end),'text-white" style="background:linear-gradient(135deg,#0b1d42,#1e3a8a)');
+  // Sổ tiền về
+  const rows=bl.rows.map((r,i)=>{ const c=bc[i], same=i>0&&r.code&&bl.rows[i-1].code===r.code;
+    return `<tr style="${same?'background:#f8fafc':''}"><td>${ci('rows',i,'date',r.date,'date')}</td><td style="${same?'border-left:3px solid #93c5fd':''}">${ci('rows',i,'code',r.code,'text','style="min-width:7.5rem"')}</td><td>${ci('rows',i,'desc',r.desc,'text',`style="min-width:16rem" title="${esc(r.desc)}"`)}</td>
+    <td>${ci('rows',i,'gross',r.gross,'num','style="min-width:7rem;text-align:right"')}</td><td>${ci('rows',i,'cost',r.cost,'num','style="min-width:6rem;text-align:right"')}</td><td>${ci('rows',i,'fee',r.fee,'num','style="min-width:6rem;text-align:right"')}</td>
+    <td class="num font-semibold">${c.net===null?'':fmtN(c.net)}</td><td>${ci('rows',i,'bank',r.bank,'num','style="min-width:7rem;text-align:right"')}</td><td>${stBadge(c.st)}</td>
+    <td>${ci('rows',i,'pt',r.pt,'text','style="width:4.5rem"')}</td><td>${ci('rows',i,'pc',r.pc,'text','style="width:4.5rem"')}</td><td>${ci('rows',i,'inv',r.inv,'text','style="width:5.5rem"')}</td><td>${ci('rows',i,'channel',r.channel,'text','style="min-width:7rem"')}</td><td>${ci('rows',i,'note',r.note,'text','style="min-width:7rem"')}</td>
+    <td class="whitespace-nowrap">${ro?'':`<button type="button" class="lnk" data-bact="split" data-i="${i}" title="Thêm dòng cùng Mã GD ngay bên dưới (tách 1 khoản tiền về cho nhiều hóa đơn)">↳ Tách</button><button type="button" class="del" data-bact="delRow" data-i="${i}">Xóa</button>`}</td></tr>`; }).join('');
+  $('bTable').innerHTML=table([['Ngày'],['Mã GD / Nguồn'],['Nội dung diễn giải'],['Tổng thu',1],['Chi chính',1],['Phí',1],['Thực nhận',1],['Tiền về Bank',1],['Trạng thái'],['Phiếu thu'],['Phiếu chi'],['Số HĐ'],['Kênh / Cửa hàng'],['Ghi chú'],['']],rows,'Chưa có dòng nào. Bấm “+ Thêm dòng” hoặc “Tải sao kê VCB”.');
+  // Quẹt thẻ
+  const P=posCalc(bl,bc);
+  const brs=P.bills.map((x,i)=>`<tr><td class="text-slate-500">${i+1}</td><td>${ci('bills',i,'date',x.b.date,'date')}</td><td>${ci('bills',i,'batch',x.b.batch,'text','style="width:6rem"')}</td><td>${cardSel('bills',i,x.b.card)}</td><td>${ci('bills',i,'amount',x.b.amount,'num','style="min-width:7rem;text-align:right"')}</td>
+    <td class="font-semibold">${esc(x.code)}</td><td>${stBadge(x.st)}</td><td>${dmy(x.date)}</td><td>${ci('bills',i,'note',x.b.note,'text','style="min-width:7rem" placeholder="HĐ …"')}</td><td>${ro?'':`<button type="button" class="del" data-bact="delBill" data-i="${i}">Xóa</button>`}</td></tr>`).join('');
+  $('bBills').innerHTML=table([['STT'],['Ngày quẹt'],['Số lô (Batch)'],['Loại thẻ'],['Số tiền bill',1],['Mã lô Bank'],['Trạng thái'],['Ngày về Bank'],['Ghi chú / Số HĐ'],['']],brs,'Chưa có bill nào. Bấm “+ Thêm bill”.');
+  const lrs=P.lots.map((x,i)=>`<tr><td class="font-semibold">${x.code?esc(x.code):'<span class="text-amber-700">⏳ Chờ về bank</span>'}</td><td>${dmy(x.date)}</td><td>${ci('lots',i,'batch',x.lot.batch,'text','style="min-width:7rem" title="Nhiều lô về chung 1 khoản: ghi 003301, 000331"')}</td><td>${cardSel('lots',i,x.lot.card)}</td>
+    <td class="num">${x.count}</td><td class="num">${fmtN(x.gross)}</td><td class="num">${x.net===null?'':fmtN(x.net)}</td><td>${stBadge(x.st)}</td><td>${ro?'':`<button type="button" class="del" data-bact="delLot" data-i="${i}">Xóa</button>`}</td></tr>`).join('');
+  $('bLots').innerHTML=table([['Mã lô Bank'],['Ngày GD / về'],['Số lô POS'],['Loại thẻ'],['Số bill',1],['Tổng Gross',1],['Tiền về (Net)',1],['Trạng thái'],['']],lrs,'Lô được tạo tự động khi thêm bill.');
+  const nb=P.bills.length, ok=P.bills.filter(x=>x.st==='Khớp ✓').length, wait=P.bills.filter(x=>x.st.includes('Chờ về')).length;
+  const pill=(t)=>`<span class="rounded-lg border border-slate-200 bg-white px-2 py-1">${t}</span>`;
+  $('bPosSum').innerHTML=[pill(`📊 Tổng bill: <b>${nb}</b>`),pill(`💰 Tổng tiền quẹt: <b>${fmtN(P.bills.reduce((a,x)=>a+(x.b.amount||0),0))} đ</b>`),pill(`✅ Đã về Bank: <b>${ok}</b> bill`),pill(`⏳ Chờ về Bank: <b>${wait}</b> bill`),
+    pill(`📦 Số lô: <b>${P.lots.length}</b>`),pill(`💵 Tiền các lô: <b>${fmtN(P.lots.reduce((a,x)=>a+x.gross,0))} đ</b>`),pill(`⏳ Lô chờ: <b>${P.lots.filter(x=>!x.code).length}</b>`),pill(`✅ Lô đã về: <b>${P.lots.filter(x=>x.st==='Khớp ✓').length}</b>`)].join('');
+}
+
+/* ----- Thao tác ----- */
+const NUMK=new Set(['gross','cost','fee','bank','amount']);
+$('tab-tien').addEventListener('change',e=>{
+  const el=e.target;
+  if(el.id==='bMonth'){ if(el.value) blOpen(el.value); return; }
+  if(el.id==='bOpen'){ if(!bl) return; bl.open=bnum(el.value); el.value=fmtN(bl.open); return blChanged(); }
+  const t=el.dataset.tbl; if(!t||!bl) return;
+  const item=bl[t][+el.dataset.r], k=el.dataset.k; if(!item) return;
+  item[k]=NUMK.has(k)?bnum(el.value):(k==='card'?el.value.toUpperCase():el.value.trim());
+  if(t==='bills') autoLots(bl);
+  if(t==='rows'&&k==='date') bl.rows.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
+  blChanged();
+});
+$('tab-tien').addEventListener('click',e=>{
+  const sub=e.target.closest('[data-bsub]'); if(sub){ blSub=sub.dataset.bsub; return renderBank(); }
+  const b=e.target.closest('[data-bact]'); if(!b||!bl) return;
+  const i=+b.dataset.i, act=b.dataset.bact;
+  if(act==='addRow'){ const last=bl.rows[bl.rows.length-1]; bl.rows.push({id:uid(),date:last?.date||(blMonth+'-01'),code:'',desc:'',gross:null,cost:null,fee:null,bank:null,pt:'',pc:'',inv:'',channel:last?.channel||'',note:''}); }
+  else if(act==='split'){ const r=bl.rows[i]; bl.rows.splice(i+1,0,{id:uid(),date:r.date,code:r.code,desc:'',gross:null,cost:0,fee:0,bank:null,pt:r.pt,pc:r.pc,inv:'',channel:r.channel,note:''}); }
+  else if(act==='delRow'){ if(!confirm('Xóa dòng này?')) return; bl.rows.splice(i,1); }
+  else if(act==='addBill'){ const last=bl.bills[bl.bills.length-1]; bl.bills.push({id:uid(),date:last?.date||today(),batch:last?.batch||'',card:last?.card||'VISA',amount:null,note:''}); }
+  else if(act==='delBill'){ if(!confirm('Xóa bill này?')) return; bl.bills.splice(i,1); }
+  else if(act==='delLot'){ bl.lots.splice(i,1); autoLots(bl); }
+  else return;
+  blChanged();
+  if(act==='addRow'||act==='addBill'){ const tb=act==='addRow'?$('bTable'):$('bBills'); const ins=tb.querySelectorAll('tbody tr'); ins[ins.length-1]?.querySelector('input:not([type=date])')?.focus(); }
+});
+$('bImport').addEventListener('click',()=>$('bFile').click());
+function cellDate(v){
+  if(v instanceof Date&&!isNaN(v)) return `${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;
+  const t=String(v||'').trim(); let m=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/.exec(t); if(m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  m=/^(\d{4})-(\d{2})-(\d{2})/.exec(t); return m?m[0]:'';
+}
+/* Đọc file Google Sheet đang dùng (tải về .xlsx): tab "MM.YYYY" (Sổ tiền về) + tab "Quẹt thẻ" */
+function parseOwnWorkbook(wb,month){
+  const [y,mm]=month.split('-'), names=[`${mm}.${y}`,`${mm}.${y.slice(2)}`,`${+mm}.${y}`];
+  const name=wb.SheetNames.find(n=>names.includes(n.trim()));
+  if(!name) return null;
+  const grid=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:true});
+  const h=grid.findIndex(r=>r.some(c=>excelKey(c)==='magdnguon'));
+  if(h<0) return null;
+  const out={open:bnum(grid[1]?.[0]),rows:[],bills:[],lots:[],sheet:name};
+  let last='';
+  for(const r of grid.slice(h+1)){
+    if(![1,2,3,4,5,7].some(c=>!isBlank(r[c]))) continue;
+    const date=cellDate(r[0])||last; last=date;
+    out.rows.push({id:uid(),date,code:S(r[1]).trim(),desc:S(r[2]).replace(/\s+/g,' ').trim(),gross:bnum(r[3]),cost:bnum(r[4]),fee:bnum(r[5]),bank:bnum(r[7]),pt:S(r[9]).trim(),pc:S(r[10]).trim(),inv:S(r[11]).trim(),channel:S(r[12]).trim(),note:S(r[13]).trim()});
+  }
+  const q=wb.SheetNames.find(n=>excelKey(n)==='quetthe');
+  if(q){
+    const g=XLSX.utils.sheet_to_json(wb.Sheets[q],{header:1,defval:'',raw:true}), qh=g.findIndex(r=>r.some(c=>excelKey(c)==='ngayquet'));
+    if(qh>=0) for(const r of g.slice(qh+1)){
+      const d=cellDate(r[1]);
+      if(d&&d.slice(0,7)===month&&!isBlank(r[4])) out.bills.push({id:uid(),date:d,batch:S(r[2]).trim(),card:S(r[3]).toUpperCase().trim(),amount:bnum(r[4]),note:S(r[8]).trim()});
+      if(!isBlank(r[12])&&!isBlank(r[13])) out.lots.push({id:uid(),batch:S(r[12]).trim(),card:S(r[13]).toUpperCase().trim()});
+    }
+    if(!out.bills.length) out.lots=[];
+  }
+  return out;
+}
+/* Đọc file sao kê VCB (Excel): tự tìm dòng tiêu đề có Ngày / Nội dung / Ghi có / Ghi nợ / Số tham chiếu */
+function parseStatement(rows){
+  const f=v=>excelKey(v);
+  let h=-1, col={};
+  for(let i=0;i<Math.min(rows.length,60);i++){
+    const keys=rows[i].map(f), find=re=>keys.findIndex(k=>re.test(k));
+    const c={date:find(/^ngay(giaodich|gd|hieuluc)?|^date|^transactiondate/),desc:find(/noidung|mota|diengiai|description|chitiet/),credit:find(/ghico|credit|sotienco|tienvao|^co$/),debit:find(/ghino|debit|sotienno|tienra|^no$/),code:find(/sothamchieu|soct|sochungtu|magd|magiaodich|reference|^ref|sobuttoan/)};
+    if(c.date>=0&&c.desc>=0&&(c.credit>=0||c.debit>=0)){ h=i; col=c; break; }
+  }
+  if(h<0) throw new Error('Không nhận ra cột của file sao kê. File cần có các cột Ngày, Nội dung/Mô tả và Ghi có/Ghi nợ.');
+  const out=[];
+  for(const r of rows.slice(h+1)){
+    const date=cellDate(r[col.date]); if(!date) continue;
+    const desc=S(r[col.desc]).replace(/\s+/g,' ').trim(), credit=col.credit>=0?bnum(r[col.credit]):null, debit=col.debit>=0?bnum(r[col.debit]):null, code=col.code>=0?S(r[col.code]).trim():'';
+    const row={id:uid(),date,code,desc,gross:null,cost:null,fee:null,bank:null,pt:'',pc:'',inv:'',channel:'',note:''};
+    if(credit&&credit>0){ const g=descGross(desc); if(descCard(desc)&&g&&g>=credit){ row.gross=g; row.fee=Math.round(g-credit); } else row.gross=credit; row.bank=credit; }
+    else if(debit&&debit>0){ row.cost=debit; row.bank=-debit; }
+    else continue;
+    out.push(row);
+  }
+  return out;
+}
+$('bFile').addEventListener('change',async e=>{
+  const file=e.target.files?.[0]; e.target.value=''; if(!file) return;
+  if(!canBankEdit()) return toast('Bạn chưa có quyền sửa sổ tiền về.',true);
+  try{
+    if(!window.XLSX) throw new Error('Không tải được bộ đọc Excel. Kiểm tra mạng rồi tải lại trang.');
+    const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+    const own=parseOwnWorkbook(wb,blMonth);
+    if(own){
+      const has=bl.rows.length||bl.bills.length, mlabel=blMonth.split('-').reverse().join('/');
+      if(!confirm(`Đây là file Google Sheet sổ tiền về (tab “${own.sheet}”).\nNhập vào sổ tháng ${mlabel}: ${own.rows.length} dòng tiền về, ${own.bills.length} bill quẹt thẻ, ${own.lots.length} lô${own.open!==null?`, số dư đầu kỳ ${fmtN(own.open)}`:''}.${has?'\n\n⚠️ Sổ tháng này đang có dữ liệu, bấm OK sẽ THAY THẾ toàn bộ.':''}`)) return;
+      bl.rows=own.rows; bl.bills=own.bills; bl.lots=own.lots; if(own.open!==null) bl.open=own.open; autoLots(bl);
+      blChanged(); return toast(`Đã nhập sổ tháng ${mlabel} từ Google Sheet`);
+    }
+    const rows=parseStatement(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:true}));
+    const mine=rows.filter(r=>r.date.slice(0,7)===blMonth), other=rows.length-mine.length;
+    const key=r=>r.code?'c:'+r.code:'d:'+r.date+'|'+r.bank+'|'+r.desc.slice(0,40);
+    const have=new Set(bl.rows.map(key)), add=mine.filter(r=>!have.has(key(r)));
+    if(!add.length) return toast(mine.length?`Tất cả ${mine.length} giao dịch tháng này đã có trong sổ.`:`File không có giao dịch nào của tháng ${blMonth.split('-').reverse().join('/')}.`,true);
+    if(!confirm(`Thêm ${add.length} giao dịch vào sổ tháng ${blMonth.split('-').reverse().join('/')}?${mine.length-add.length?`\nBỏ qua ${mine.length-add.length} giao dịch đã có.`:''}${other?`\nBỏ qua ${other} giao dịch thuộc tháng khác (chọn đúng tháng rồi tải lại file để thêm).`:''}\n\nGiao dịch quẹt thẻ được tự tách Tổng thu (Gross) và Phí.`)) return;
+    bl.rows.push(...add); bl.rows.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
+    blChanged(); toast(`Đã thêm ${add.length} giao dịch từ sao kê`);
+  }catch(err){ console.error(err); toast('Không đọc được sao kê: '+viErr(err),true); }
+});
+$('bExport').addEventListener('click',()=>{
+  if(!bl) return;
+  if(!window.XLSX) return toast('Không tải được bộ ghi Excel. Kiểm tra mạng rồi tải lại trang.',true);
+  const bc=bankCalc(bl), T=bankTotals(bl), P=posCalc(bl,bc), m=blMonth.split('-').reverse().join('/');
+  const s1=[[`HỘ KINH DOANH ${(db.settings.name||'').toUpperCase()} - THÁNG ${m}`],['Số dư đầu kỳ',bl.open||0,'Số dư cuối kỳ',T.end,'Tổng thu (Gross)',T.gross,'Tổng chi chính',T.cost,'Tổng phí',T.fee,'Thực nhận',T.net,'Tiền về Bank',T.bank,'Chênh lệch',T.diff],[],
+    ['Ngày','Mã GD / Nguồn','Nội dung diễn giải','Tổng thu','Chi chính (Hàng/DV)','Phí UNC / POS / Ship','Thực nhận','Tiền về Bank (Đối soát)','Trạng thái đối soát','Phiếu Thu','Phiếu Chi','Số HĐ','Kênh / Cửa hàng','Nhân viên / Ghi chú'],
+    ...bl.rows.map((r,i)=>[dmy(r.date),r.code,r.desc,r.gross??'',r.cost??'',r.fee??'',bc[i].net??'',r.bank??'',bc[i].st,r.pt,r.pc,r.inv,r.channel,r.note])];
+  const s2=[[`QUẸT THẺ POS THÁNG ${m}`],[],['STT','Ngày quẹt','Số lô (Batch)','Loại thẻ','Số tiền bill','Mã lô Bank','Trạng thái đối soát','Ngày về Bank','Ghi chú'],
+    ...P.bills.map((x,i)=>[i+1,dmy(x.b.date),x.b.batch,x.b.card,x.b.amount??'',x.code,x.st,dmy(x.date),x.b.note]),[],
+    ['Mã lô Bank','Ngày GD / Ngày về','Số lô POS (Batch)','Loại thẻ','Số bill (SLGD)','Tổng tiền Gross','Tiền về Bank (Net)','Trạng thái đối soát'],
+    ...P.lots.map(x=>[x.code||'⏳ Chờ về bank',dmy(x.date),x.lot.batch,x.lot.card,x.count,x.gross,x.net??'',x.st])];
+  const wb=XLSX.utils.book_new(), w1=XLSX.utils.aoa_to_sheet(s1), w2=XLSX.utils.aoa_to_sheet(s2);
+  w1['!cols']=[10,14,60,12,12,12,12,14,16,9,9,9,16,18].map(w=>({wch:w})); w2['!cols']=[6,12,14,10,12,14,18,12,16].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb,w1,blMonth.split('-').reverse().join('.')); XLSX.utils.book_append_sheet(wb,w2,'Quẹt thẻ');
+  XLSX.writeFile(wb,`Tien-ve-VCB-${blMonth}.xlsx`);
+});
+
 /* ================= KHỞI ĐỘNG ================= */
 function showTab(name){
-  const keyMap={tong:'dashboard',kho:'inventory',nhap:'invoices',vao:'invoices',luu:'invoices',cai:'settings'};
+  const keyMap={tong:'dashboard',kho:'inventory',nhap:'invoices',vao:'invoices',tien:'bank',luu:'invoices',cai:'settings'};
   if(!can(keyMap[name]||'settings','view')){if(signedProfile)toast('Tài khoản chưa được cấp quyền xem mục này.',true);return;}
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name));
-  for(const n of ['tong','kho','nhap','vao','luu','cai']) $('tab-'+n).hidden=n!==name;
+  for(const n of ['tong','kho','nhap','vao','tien','luu','cai']) $('tab-'+n).hidden=n!==name;
+  if(name==='tien'){ if(!$('bMonth').value) $('bMonth').value=today().slice(0,7); blOpen($('bMonth').value); }
   $('periodBar').hidden=!['tong','kho'].includes(name);
   window.scrollTo(0,0);
 }
