@@ -3244,7 +3244,12 @@ async function aiJson(prompt,dataUrl){
         const generationConfig={responseMimeType:'application/json',temperature:0};
         if(think) generationConfig.thinkingConfig={thinkingLevel:'LOW'};
         const model=getGenerativeModel(ai,{model:m,generationConfig});
-        const r=await withTimeout(model.generateContent([prompt,{inlineData:{data,mimeType}}]),40000);
+        let r;
+        for(let tries=0;;tries++){
+          try{ r=await withTimeout(model.generateContent([prompt,{inlineData:{data,mimeType}}]),40000); break; }
+          catch(e){ // gói miễn phí giới hạn số lượt mỗi phút: chờ rồi đọc lại (tối đa 3 lần)
+            if(tries<3&&/429|RESOURCE_EXHAUSTED|quota|rate|too many/i.test(String(e?.message||e)+' '+(e?.code||''))){ await new Promise(ok=>setTimeout(ok,12000*(tries+1))); continue; }
+            throw e; } }
         return JSON.parse(r.response.text().trim().replace(/^```(json)?|```$/g,''));
       }catch(e){ lastErr=e; console.warn('AI model '+m+(think?' (think LOW)':'')+' lỗi:',e);
         if(think&&/think/i.test(String(e?.message||e))){ thinkOk=false; continue; } // model không nhận thinkingLevel: thử lại không đặt
