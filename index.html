@@ -2562,31 +2562,41 @@ const CT_ALIASES={
  'HKD Hoàng My':['HKD HOANG MY','HỘ HOÀNG MY','HO HOANG MY'],
  'Tiền mặt':['TIEN MAT']
 };
-let ctYear='',ctTrack=null,ctVouchers=null,ctTrackUnsub=null,ctVoucherUnsub=null;
+let ctTrack=null,ctTrackUnsub=null,ctVoucherUnsubs={},ctVoucherDocs={};
 const ctNorm=s=>bNorm(S(s).trim()).replace(/\s+/g,' ');
 function ctMatchSource(v,source){const x=ctNorm(v);return [source,...(CT_ALIASES[source]||[])].map(ctNorm).includes(x);}
-function ctWatch(year){
- if(ctYear===year&&ctTrackUnsub&&ctVoucherUnsub)return;
- if(ctTrackUnsub)ctTrackUnsub();if(ctVoucherUnsub)ctVoucherUnsub();
- ctYear=year;ctTrack=null;ctVouchers=null;
- ctTrackUnsub=fbStore.collection('bankLedgers').doc('cashTrack_'+year).onSnapshot(s=>{ctTrack=s.exists?s.data():null;ctRender();},e=>{$('ctNote').textContent='Không tải được số dư đầu kỳ: '+viErr(e);});
- ctVoucherUnsub=fbStore.collection('bankLedgers').doc('vouchers_'+year).onSnapshot(s=>{ctVouchers=s.exists?s.data():{list:[]};ctRender();},e=>{$('ctNote').textContent='Không tải được Phiếu thu / chi: '+viErr(e);});
+function ctWatch(){
+ if(ctTrackUnsub)return;
+ ctTrackUnsub=fbStore.collection('bankLedgers').doc('cashTrack_main').onSnapshot(s=>{ctTrack=s.exists?s.data():{};ctRender();},e=>{$('ctNote').textContent='Không tải được số dư đầu kỳ: '+viErr(e);});
 }
+function ctLoadVoucherYears(day){
+ const anchor=ctTrack?.startDate;if(!anchor)return;
+ const first=+anchor.slice(0,4),last=+day.slice(0,4);
+ for(let y=first;y<=last;y++){
+  const key=String(y);if(ctVoucherUnsubs[key])continue;
+  ctVoucherDocs[key]=null;
+  ctVoucherUnsubs[key]=fbStore.collection('bankLedgers').doc('vouchers_'+key).onSnapshot(s=>{ctVoucherDocs[key]=s.exists?s.data():{list:[]};ctRender();},e=>{$('ctNote').textContent='Không tải được Phiếu thu / chi năm '+key+': '+viErr(e);});
+ }
+}
+function ctAllVouchers(){return Object.values(ctVoucherDocs).flatMap(d=>d?.list||[]);}
 function ctDaily(source,day){
- const rows=(ctVouchers?.list||[]).filter(v=>v.status!=='huy'&&v.date===day&&ctMatchSource(v.source,source));
+ const rows=ctAllVouchers().filter(v=>v.status!=='huy'&&v.date===day&&ctMatchSource(v.source,source));
  return {inc:rows.filter(v=>v.type==='thu').reduce((n,v)=>n+(+v.amount||0),0),out:rows.filter(v=>v.type==='chi').reduce((n,v)=>n+(+v.amount||0),0),count:rows.length};
 }
 function ctRender(){
  if(blSub!=='cash'||$('bCash').hidden||!fbStore)return;
- const day=$('ctDay').value||today(),year=day.slice(0,4);ctWatch(year);
+ const day=$('ctDay').value||today();ctWatch();
  const anchor=ctTrack?.startDate||'',opening=ctTrack?.opening||{};
  $('ctSetup').hidden=!!anchor;
- if(!anchor){$('ctTable').innerHTML='<tbody><tr><td>Nhập số dư ban đầu ở khung phía trên rồi bấm “Lưu số dư đầu kỳ”.</td></tr></tbody>';$('ctNote').textContent=ctTrack===null||ctVouchers===null?'Đang tải dữ liệu…':'Chưa thiết lập số dư đầu kỳ cho năm '+year+'.';return;}
+ if(!anchor){$('ctTable').innerHTML='<tbody><tr><td>Nhập số dư ban đầu ở khung phía trên rồi bấm “Lưu số dư đầu kỳ”.</td></tr></tbody>';$('ctNote').textContent=ctTrack===null?'Đang tải dữ liệu…':'Chưa thiết lập số dư đầu kỳ.';return;}
  if(day<anchor){$('ctTable').innerHTML='<tbody><tr><td>Ngày đang chọn nằm trước ngày bắt đầu theo dõi ('+dmy(anchor)+').</td></tr></tbody>';$('ctNote').textContent='Chọn ngày từ '+dmy(anchor)+' trở đi.';return;}
- if(ctTrack===null||ctVouchers===null){$('ctTable').innerHTML='<tbody><tr><td>Đang tải dữ liệu…</td></tr></tbody>';return;}
+ ctLoadVoucherYears(day);
+ const years=[];for(let y=+anchor.slice(0,4);y<=+day.slice(0,4);y++)years.push(String(y));
+ if(years.some(y=>ctVoucherDocs[y]===null||ctVoucherDocs[y]===undefined)){$('ctTable').innerHTML='<tbody><tr><td>Đang tải Phiếu thu / chi…</td></tr></tbody>';return;}
+ const all=ctAllVouchers();
  const rows=CT_SOURCES.map(source=>{
   let open=+opening[source]||0;
-  (ctVouchers.list||[]).filter(v=>v.status!=='huy'&&v.date>=anchor&&v.date<day&&ctMatchSource(v.source,source)).forEach(v=>open+=(v.type==='thu'?1:-1)*(+v.amount||0));
+  all.filter(v=>v.status!=='huy'&&v.date>=anchor&&v.date<day&&ctMatchSource(v.source,source)).forEach(v=>open+=(v.type==='thu'?1:-1)*(+v.amount||0));
   const d=ctDaily(source,day),close=open+d.inc-d.out;
   return {source,open,inc:d.inc,out:d.out,close,count:d.count};
  });
@@ -2596,16 +2606,15 @@ function ctRender(){
 }
 async function ctSaveOpening(){
  if(!canBankEdit())return toast('Bạn chưa có quyền thiết lập số dư.',true);
- const day=$('ctDay').value,year=day.slice(0,4);if(!day)return toast('Chọn ngày bắt đầu theo dõi.',true);
- if(ctTrack?.startDate)return toast('Năm này đã có số dư đầu kỳ. Không ghi đè để tránh sai lịch sử.',true);
+ const day=$('ctDay').value;if(!day)return toast('Chọn ngày bắt đầu theo dõi.',true);
+ if(ctTrack?.startDate)return toast('Đã có số dư đầu kỳ. Không ghi đè để tránh sai lịch sử.',true);
  const opening={};
  for(const [source,id] of [['HKD Nguyễn Đức Vũ','ctOpenVu'],['HKD Hoàng My','ctOpenMy'],['Tiền mặt','ctOpenCash']]){
   const n=moneyIn($(id).value);if(n===null||n<0)return toast('Nhập số dư hợp lệ cho '+source+'.',true);opening[source]=n;
  }
- try{await fbStore.collection('bankLedgers').doc('cashTrack_'+year).set({startDate:day,opening,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile?.uid||''});toast('Đã lưu số dư đầu kỳ theo dõi tiền mặt.');writeAudit('Thiết lập số dư đầu kỳ tiền mặt',dmy(day)).catch(()=>{});}
+ try{await fbStore.collection('bankLedgers').doc('cashTrack_main').set({startDate:day,opening,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile?.uid||''});toast('Đã lưu số dư đầu kỳ theo dõi tiền mặt.');writeAudit('Thiết lập số dư đầu kỳ tiền mặt',dmy(day)).catch(()=>{});}
  catch(e){toast('Không lưu được số dư đầu kỳ: '+viErr(e),true);}
 }
-
 /* ---------- Phiếu thu / chi ---------- */
 let vDoc=null, vYearShown='', vUnsub=null, vLinkRow=null;
 const vType=()=>document.querySelector('input[name="vType"]:checked')?.value||'thu';
