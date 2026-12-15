@@ -2,7 +2,7 @@
    - Trang chính: luôn lấy bản mới nhất từ mạng; mất mạng thì mở bản đã lưu.
    - Biểu tượng, manifest: lấy bản đã lưu cho nhanh, cập nhật ngầm.
    - Không đụng tới Firebase / dữ liệu kế toán (khác tên miền, đi thẳng ra mạng). */
-const CACHE='hkd-app-v2';
+const CACHE='hkd-app-v3';
 // Đường dẫn tương đối: chạy được cả ở gốc tên miền (Netlify) lẫn thư mục con (GitHub Pages)
 const SHELL=['./','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon-32.png'];
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())); });
