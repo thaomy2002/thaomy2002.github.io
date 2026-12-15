@@ -212,7 +212,7 @@
   <form id="loginForm" class="card w-full max-w-sm space-y-3">
     <h1 class="text-xl font-bold text-blue-950">Đăng nhập – Kế toán Phúc Linh</h1>
     <p class="text-sm text-slate-600">Đăng nhập bằng tài khoản đã được cấp.</p>
-    <div><label class="lbl" for="loginEmail">Email</label><input id="loginEmail" type="email" class="inp" autocomplete="username" required></div>
+    <div><label class="lbl" for="loginEmail">Tên đăng nhập</label><input id="loginEmail" type="text" class="inp" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Tên đăng nhập hoặc email" required></div>
     <div><label class="lbl" for="loginPassword">Mật khẩu</label><input id="loginPassword" type="password" class="inp" autocomplete="current-password" required></div>
     <button class="btn-p w-full" type="submit">Đăng nhập</button>
     <p id="loginError" class="text-sm text-red-700" role="alert"></p>
@@ -544,7 +544,7 @@
         <h3 id="empFormTitle" class="font-bold text-sm">Tạo tài khoản nhân viên</h3>
         <div class="grid sm:grid-cols-2 gap-3">
           <div><label class="lbl" for="empName">Tên nhân viên *</label><input id="empName" class="inp" required maxlength="80"></div>
-          <div><label class="lbl" for="empEmail">Email đăng nhập *</label><input id="empEmail" type="email" class="inp" required></div>
+          <div><label class="lbl" for="empEmail">Tên đăng nhập *</label><input id="empEmail" type="text" class="inp" required autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="VD: lan, thungan1"><p class="text-xs text-slate-500 mt-1">Chữ không dấu, số, dấu chấm hoặc gạch; 3–30 ký tự. Không cần email (vẫn có thể nhập email nếu muốn).</p></div>
           <div id="empPasswordWrap"><label class="lbl" for="empPassword">Mật khẩu khởi tạo *</label><input id="empPassword" type="password" class="inp" minlength="6" autocomplete="new-password"><p class="text-xs text-slate-500 mt-1">Tối thiểu 6 ký tự. Nhân viên có thể đổi mật khẩu sau khi đăng nhập.</p></div>
           <div><label class="lbl" for="empBranches">Điểm bán được phép (phân cách bằng dấu phẩy)</label><input id="empBranches" class="inp" placeholder="Chợ Hàn, Vincom, Chợ Cồn, Mega"></div>
           <div><label class="lbl" for="empWarehouses">Kho được phép (phân cách bằng dấu phẩy)</label><input id="empWarehouses" class="inp" placeholder="Kho tổng, Kho bán hàng"></div>
@@ -554,7 +554,7 @@
         <div class="flex flex-wrap gap-2"><button type="submit" class="btn-p" id="empSaveBtn">Tạo tài khoản</button><button type="button" class="btn-s" id="empCancelBtn">Làm mới</button></div>
         <p id="empMessage" class="text-sm" role="status"></p>
       </form>
-      <div><h3 class="font-bold text-sm mb-2">Danh sách tài khoản</h3><div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Nhân viên</th><th>Email</th><th>Điểm bán / kho</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="employeeRows"><tr><td colspan="5">Bấm “Tải lại danh sách”.</td></tr></tbody></table></div></div>
+      <div><h3 class="font-bold text-sm mb-2">Danh sách tài khoản</h3><div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Nhân viên</th><th>Tên đăng nhập</th><th>Điểm bán / kho</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="employeeRows"><tr><td colspan="5">Bấm “Tải lại danh sách”.</td></tr></tbody></table></div></div>
     </section>
     <div class="card">
       <div class="flex flex-wrap justify-between items-center gap-2"><h2 class="h2 mb-0">Lịch sử thao tác</h2><button id="btnLoadAudit" type="button" class="btn-s">Tải lịch sử</button></div>
@@ -621,8 +621,8 @@ const VI_CHARS=/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽê�
 function viErr(err){
   const code=String(err?.code||''), msg=String(err?.message||err||''), m=code+' '+msg;
   if(/app ?check/i.test(m)) return 'Firebase chặn yêu cầu vì ứng dụng chưa được xác minh (App Check). Cần chỉnh phần App Check trong Firebase Console.';
-  if(/invalid-credential|wrong-password|user-not-found|invalid-email/i.test(m)) return 'Email hoặc mật khẩu không đúng.';
-  if(/email-already-in-use/i.test(m)) return 'Email này đã có tài khoản.';
+  if(/invalid-credential|wrong-password|user-not-found|invalid-email/i.test(m)) return 'Tên đăng nhập hoặc mật khẩu không đúng.';
+  if(/email-already-in-use/i.test(m)) return 'Tên đăng nhập này đã có người dùng, hãy chọn tên khác.';
   if(/weak-password/i.test(m)) return 'Mật khẩu quá yếu, cần ít nhất 6 ký tự.';
   if(/too-many-requests/i.test(m)) return 'Thao tác quá nhiều lần, hãy chờ vài phút rồi thử lại.';
   if(/quota|resource[-_ ]exhausted|429|rate limit/i.test(m)) return 'Đã hết lượt dùng miễn phí trong lúc này, hãy thử lại sau ít phút hoặc ngày mai.';
@@ -638,6 +638,12 @@ function viErr(err){
   if(VI_CHARS.test(msg)) return msg;   // lỗi do app tự đặt, vốn đã là tiếng Việt
   return 'Lỗi không xác định. Hãy thử lại; nếu vẫn lỗi, chụp màn hình gửi người quản trị.';
 }
+/* Đăng nhập bằng tên: Firebase cần email, nên tên đăng nhập được ghép thành email nội bộ (không gửi thư) */
+const LOGIN_DOMAIN='taikhoan.hkd.local';
+const toLoginEmail=v=>{ v=String(v||'').trim().toLowerCase(); return v.includes('@')?v:v+'@'+LOGIN_DOMAIN; };
+const loginName=email=>{ email=String(email||''); return email.endsWith('@'+LOGIN_DOMAIN)?email.slice(0,-LOGIN_DOMAIN.length-1):email; };
+const validUsername=v=>/^[a-z0-9][a-z0-9._-]{2,29}$/.test(v);
+function checkLoginInput(v){ v=String(v||'').trim().toLowerCase(); if(!v.includes('@')&&!validUsername(v)) throw new Error('Tên đăng nhập chỉ gồm chữ không dấu, số, dấu chấm hoặc gạch, dài 3–30 ký tự.'); return toLoginEmail(v); }
 function showLoginError(msg){$('loginError').textContent=msg||'';}
 function setEmployeeMessage(msg,bad=false){$('empMessage').textContent=msg||'';$('empMessage').className='text-sm '+(bad?'text-red-700':'text-green-700');}
 const MODULES=[['dashboard','Tổng quan'],['inventory','Tồn kho / hàng hóa'],['invoices','Hóa đơn'],['reports','Báo cáo'],['bank','Tiền về / Quẹt thẻ'],['settings','Cài đặt']];
@@ -675,8 +681,9 @@ function applyUiPermissions(){
   $('btnClearSample').hidden=!isAdmin();
 }
 
-async function loginWithEmail(e){e.preventDefault();const btn=$('loginForm').querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Đang đăng nhập…';showLoginError('');try{if(!fbAuth)throw new Error('Firebase chưa khởi tạo.');await fbAuth.signInWithEmailAndPassword($('loginEmail').value.trim(),$('loginPassword').value);}catch(err){console.error(err);showLoginError('Đăng nhập thất bại: '+viErr(err));}finally{btn.disabled=false;btn.textContent='Đăng nhập';}}
+async function loginWithEmail(e){e.preventDefault();const btn=$('loginForm').querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Đang đăng nhập…';showLoginError('');try{if(!fbAuth)throw new Error('Firebase chưa khởi tạo.');const em=checkLoginInput($('loginEmail').value);await fbAuth.signInWithEmailAndPassword(em,$('loginPassword').value);try{localStorage.setItem('hkd_last_login',$('loginEmail').value.trim().toLowerCase());}catch(_){}}catch(err){console.error(err);showLoginError('Đăng nhập thất bại: '+viErr(err));}finally{btn.disabled=false;btn.textContent='Đăng nhập';}}
 $('loginForm').addEventListener('submit',loginWithEmail);
+try{const last=localStorage.getItem('hkd_last_login');if(last)$('loginEmail').value=last;}catch(_){}
 $('btnLogout').addEventListener('click',()=>fbAuth&&fbAuth.signOut());
 /* ===== Trạng thái đồng bộ: xanh = đã lưu đám mây, vàng = đang lưu, đỏ nhấp nháy = mất mạng ===== */
 const NET={saving:0,loading:false,offline:!navigator.onLine,err:'',unsynced:false,flash:''};
@@ -873,15 +880,15 @@ async function loadAudit(){const body=$('auditTable').querySelector('tbody');bod
       detailTd.textContent=(before||after)?'Có lưu tóm tắt trước/sau':'Không có dữ liệu trước/sau';
       tr.appendChild(detailTd);body.appendChild(tr);});}catch(e){console.error(e);body.innerHTML='<tr><td colspan="4">Không tải được lịch sử. Hãy kiểm tra Firestore Rules.</td></tr>';}}
 $('btnLoadAudit').addEventListener('click',loadAudit);
-async function loadEmployees(){const body=$('employeeRows');body.innerHTML='<tr><td colspan="5">Đang tải…</td></tr>';try{if(!isAdmin())throw new Error('Chỉ Admin');const snap=await fbStore.collection('users').get();body.innerHTML='';if(snap.empty){body.innerHTML='<tr><td colspan="5">Chưa có tài khoản.</td></tr>';return;}snap.forEach(doc=>{const u=doc.data(),tr=document.createElement('tr');const scope=[(u.branchNames||[]).join(', '),(u.warehouseNames||[]).join(', ')].filter(Boolean).join(' / ')||'Chưa giới hạn';const name=(u.displayName||u.username||'Nhân viên')+(u.role==='admin'?' (Admin)':'');const vals=[name,u.email||'',scope,u.active?'Đang hoạt động':'Đã khóa'];vals.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});const td=document.createElement('td');if(u.role!=='admin'){const b=document.createElement('button');b.type='button';b.className='lnk';b.textContent='Chỉnh sửa';b.addEventListener('click',()=>editEmployee(doc.id,u));td.appendChild(b);const lock=document.createElement('button');lock.type='button';lock.className='del';lock.textContent=u.active?'Khóa':'Mở khóa';lock.addEventListener('click',()=>toggleEmployee(doc.id,u));td.appendChild(lock);}else td.textContent='Tài khoản quản trị';tr.appendChild(td);body.appendChild(tr);});}catch(e){console.error(e);body.innerHTML='<tr><td colspan="5">Không tải được danh sách. Kiểm tra quyền đọc collection users trong Firestore Rules.</td></tr>';}}
-function editEmployee(uid,u){$('empUid').value=uid;$('empName').value=u.displayName||u.username||'';$('empEmail').value=u.email||'';$('empEmail').disabled=true;$('empPasswordWrap').hidden=true;$('empPassword').required=false;$('empBranches').value=(u.branchNames||[]).join(', ');$('empWarehouses').value=(u.warehouseNames||[]).join(', ');$('empActive').checked=u.active===true;renderPermissionRows(u.permissions||{});$('empFormTitle').textContent='Chỉnh sửa nhân viên';$('empSaveBtn').textContent='Lưu thay đổi';setEmployeeMessage('Đang chỉnh sửa tài khoản '+($('empEmail').value));$('employeeForm').scrollIntoView({behavior:'smooth'});}
+async function loadEmployees(){const body=$('employeeRows');body.innerHTML='<tr><td colspan="5">Đang tải…</td></tr>';try{if(!isAdmin())throw new Error('Chỉ Admin');const snap=await fbStore.collection('users').get();body.innerHTML='';if(snap.empty){body.innerHTML='<tr><td colspan="5">Chưa có tài khoản.</td></tr>';return;}snap.forEach(doc=>{const u=doc.data(),tr=document.createElement('tr');const scope=[(u.branchNames||[]).join(', '),(u.warehouseNames||[]).join(', ')].filter(Boolean).join(' / ')||'Chưa giới hạn';const name=(u.displayName||u.username||'Nhân viên')+(u.role==='admin'?' (Admin)':'');const vals=[name,loginName(u.email)||u.username||'',scope,u.active?'Đang hoạt động':'Đã khóa'];vals.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});const td=document.createElement('td');if(u.role!=='admin'){const b=document.createElement('button');b.type='button';b.className='lnk';b.textContent='Chỉnh sửa';b.addEventListener('click',()=>editEmployee(doc.id,u));td.appendChild(b);const lock=document.createElement('button');lock.type='button';lock.className='del';lock.textContent=u.active?'Khóa':'Mở khóa';lock.addEventListener('click',()=>toggleEmployee(doc.id,u));td.appendChild(lock);}else td.textContent='Tài khoản quản trị';tr.appendChild(td);body.appendChild(tr);});}catch(e){console.error(e);body.innerHTML='<tr><td colspan="5">Không tải được danh sách. Kiểm tra quyền đọc collection users trong Firestore Rules.</td></tr>';}}
+function editEmployee(uid,u){$('empUid').value=uid;$('empName').value=u.displayName||u.username||'';$('empEmail').value=loginName(u.email)||u.username||'';$('empEmail').disabled=true;$('empPasswordWrap').hidden=true;$('empPassword').required=false;$('empBranches').value=(u.branchNames||[]).join(', ');$('empWarehouses').value=(u.warehouseNames||[]).join(', ');$('empActive').checked=u.active===true;renderPermissionRows(u.permissions||{});$('empFormTitle').textContent='Chỉnh sửa nhân viên';$('empSaveBtn').textContent='Lưu thay đổi';setEmployeeMessage('Đang chỉnh sửa tài khoản '+($('empEmail').value));$('employeeForm').scrollIntoView({behavior:'smooth'});}
 function resetEmployeeForm(){$('employeeForm').reset();$('empUid').value='';$('empEmail').disabled=false;$('empPasswordWrap').hidden=false;$('empPassword').required=true;$('empActive').checked=true;$('empFormTitle').textContent='Tạo tài khoản nhân viên';$('empSaveBtn').textContent='Tạo tài khoản';renderPermissionRows(defaultPermissions());setEmployeeMessage('');}
 $('empCancelBtn').addEventListener('click',resetEmployeeForm);$('btnReloadUsers').addEventListener('click',loadEmployees);
-async function toggleEmployee(uid,u){if(!isAdmin())return;const active=!u.active;if(!confirm((active?'Mở khóa':'Khóa')+' tài khoản '+(u.email||uid)+'?'))return;try{await fbStore.collection('users').doc(uid).update({active,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});await writeAudit(active?'Mở khóa tài khoản':'Khóa tài khoản',u.email||uid);await loadEmployees();}catch(e){console.error(e);toast('Không cập nhật được tài khoản: '+viErr(e),true);}}
-$('employeeForm').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin())return setEmployeeMessage('Bạn không có quyền quản trị.',true);const uid=$('empUid').value,name=$('empName').value.trim(),email=$('empEmail').value.trim().toLowerCase(),password=$('empPassword').value;const branchNames=$('empBranches').value.split(',').map(x=>x.trim()).filter(Boolean),warehouseNames=$('empWarehouses').value.split(',').map(x=>x.trim()).filter(Boolean);const permissions=readPermissions();const btn=$('empSaveBtn');btn.disabled=true;setEmployeeMessage('Đang lưu…');try{
-  if(uid){await fbStore.collection('users').doc(uid).update({displayName:name,active:$('empActive').checked,branchNames,warehouseNames,permissions,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});await writeAudit('Cập nhật phân quyền nhân viên',email);setEmployeeMessage('Đã cập nhật hồ sơ và quyền.');}
-  else{if(password.length<6)throw new Error('Mật khẩu khởi tạo cần ít nhất 6 ký tự.');if(!creatorApp){creatorApp=firebase.initializeApp(firebaseConfig,'employeeCreator');creatorAuth=creatorApp.auth();}const cred=await creatorAuth.createUserWithEmailAndPassword(email,password);const newUid=cred.user.uid;await fbStore.collection('users').doc(newUid).set({username:email.split('@')[0],email,displayName:name,role:'employee',active:$('empActive').checked,permissions,branchNames,warehouseNames,createdBy:signedProfile.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});await creatorAuth.signOut();await writeAudit('Tạo tài khoản nhân viên',email);setEmployeeMessage('Đã tạo tài khoản nhân viên thành công.');}
-  await loadEmployees();if(uid)resetEmployeeForm();else resetEmployeeForm();
+async function toggleEmployee(uid,u){if(!isAdmin())return;const active=!u.active;if(!confirm((active?'Mở khóa':'Khóa')+' tài khoản '+(loginName(u.email)||uid)+'?'))return;try{await fbStore.collection('users').doc(uid).update({active,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});await writeAudit(active?'Mở khóa tài khoản':'Khóa tài khoản',u.email||uid);await loadEmployees();}catch(e){console.error(e);toast('Không cập nhật được tài khoản: '+viErr(e),true);}}
+$('employeeForm').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin())return setEmployeeMessage('Bạn không có quyền quản trị.',true);const uid=$('empUid').value,name=$('empName').value.trim(),emailRaw=$('empEmail').value.trim().toLowerCase(),password=$('empPassword').value;const branchNames=$('empBranches').value.split(',').map(x=>x.trim()).filter(Boolean),warehouseNames=$('empWarehouses').value.split(',').map(x=>x.trim()).filter(Boolean);const permissions=readPermissions();const btn=$('empSaveBtn');btn.disabled=true;setEmployeeMessage('Đang lưu…');let email=emailRaw;try{if(!uid)email=checkLoginInput(emailRaw);
+  if(uid){await fbStore.collection('users').doc(uid).update({displayName:name,active:$('empActive').checked,branchNames,warehouseNames,permissions,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});await writeAudit('Cập nhật phân quyền nhân viên',loginName(email));setEmployeeMessage('Đã cập nhật hồ sơ và quyền.');}
+  else{if(password.length<6)throw new Error('Mật khẩu khởi tạo cần ít nhất 6 ký tự.');if(!creatorApp){creatorApp=firebase.initializeApp(firebaseConfig,'employeeCreator');creatorAuth=creatorApp.auth();}const cred=await creatorAuth.createUserWithEmailAndPassword(email,password);const newUid=cred.user.uid;await fbStore.collection('users').doc(newUid).set({username:loginName(email).split('@')[0],email,displayName:name,role:'employee',active:$('empActive').checked,permissions,branchNames,warehouseNames,createdBy:signedProfile.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});await creatorAuth.signOut();await writeAudit('Tạo tài khoản nhân viên',loginName(email));setEmployeeMessage('Đã tạo tài khoản. Nhân viên đăng nhập bằng tên: '+loginName(email));}
+  const doneMsg=$('empMessage').textContent;await loadEmployees();resetEmployeeForm();setEmployeeMessage(doneMsg);
  }catch(err){console.error(err);setEmployeeMessage('Không lưu được: '+viErr(err),true);if(creatorAuth){try{await creatorAuth.signOut();}catch(_){}}}finally{btn.disabled=false;}});
 renderPermissionRows(defaultPermissions());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2517,7 +2524,9 @@ function sideTarget(go,tab){
 function sideRefresh(){  // ẩn mục con không có quyền / phần đang bị ẩn, ẩn nhóm trống
   document.querySelectorAll('#sideNav .sub').forEach(s=>{
     let ok=canTab(s.dataset.tab);
-    if(ok&&s.dataset.go&&!s.dataset.go.startsWith('bsub:')){ const t=sideTarget(s.dataset.go,s.dataset.tab); ok=!!t&&!t.closest('[hidden]:not(section[id^="tab-"])'); }
+    if(ok&&s.dataset.go&&!s.dataset.go.startsWith('bsub:')){  // chỉ xét phần bị ẩn bên trong trang của mục đó (không tính trang / vùng nội dung đang ẩn)
+      const sec=$('tab-'+s.dataset.tab); let t=sideTarget(s.dataset.go,s.dataset.tab); ok=!!t;
+      for(;ok&&t&&t!==sec;t=t.parentElement) if(t.hidden) ok=false; }
     s.hidden=!ok;
   });
   document.querySelectorAll('#sideNav .grp').forEach(g=>{
