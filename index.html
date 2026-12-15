@@ -2,7 +2,8 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1d42">
 <title>Kế toán Hộ Kinh Doanh</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -10,16 +11,21 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style type="text/tailwindcss">
-  .card{@apply bg-white rounded-xl shadow-sm border border-slate-200 p-4;}
+  .card{@apply bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5; box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.05);}
   .lbl{@apply block text-xs font-semibold text-slate-600 mb-1;}
   .inp{@apply w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-800;}
   .btn{@apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition;}
-  .btn-p{@apply btn bg-blue-900 text-white hover:bg-blue-950;}
+  .btn-p{@apply btn bg-blue-900 text-white hover:bg-blue-950 shadow-sm disabled:opacity-60;}
   .btn-s{@apply btn bg-white text-blue-950 border border-slate-300 hover:bg-blue-50;}
   .h2{@apply text-base font-bold text-blue-950 mb-3;}
   .tbl{@apply w-full text-sm;}
-  .tbl th{@apply bg-blue-950 text-white text-left font-semibold px-3 py-2 whitespace-nowrap;}
-  .tbl td{@apply px-3 py-2 border-b border-slate-100 whitespace-nowrap;}
+  .tbl th{@apply bg-slate-50 text-slate-500 text-left text-xs font-semibold uppercase tracking-wide px-3 py-2.5 whitespace-nowrap border-b border-slate-200;}
+  .tbl tbody tr:hover td{@apply bg-blue-50/50;}
+  .tbl td{@apply px-3 py-2.5 border-b border-slate-100 whitespace-nowrap;}
+  .badge{@apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap;}
+  .tblwrap{@apply overflow-x-auto rounded-xl border border-slate-200;}
+  .kpi{@apply bg-white rounded-2xl border border-slate-200/80 p-4 flex flex-col gap-1 min-w-0; box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.05);}
+  .mcard{@apply rounded-xl border border-slate-200 bg-white p-3;}
   .num{@apply text-right tabular-nums;}
   .lnk{@apply text-blue-800 font-semibold hover:underline mr-3;}
   .del{@apply text-red-600 font-semibold hover:underline;}
@@ -28,13 +34,16 @@
   [hidden]{display:none!important}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
   .navy{background:#0b1d42}
-  .tab{color:#dbeafe}
+  .tab{color:#cbd5e1;transition:background .15s,color .15s}
+  .tab:hover{color:#fff}
   .tab[aria-selected="true"]{background:#fff;color:#0b1d42}
+  .b-in{background:#dbeafe;color:#1e40af}.b-out{background:#dcfce7;color:#166534}.b-cancel{background:#fee2e2;color:#b91c1c}.b-new{background:#fef3c7;color:#92400e}.b-muted{background:#f1f5f9;color:#475569}
+  .tbl td.num,.tbl th.num{text-align:right}
   .warn{background:#fffbeb;border-color:#fcd34d;color:#78350f}
-  @media(max-width:767px){#tabs .tab{min-height:54px;line-height:1.25;padding:7px 2px}#tabs .tab br{display:block}main{padding-bottom:5.5rem}.tbl th,.tbl td{padding:8px 9px}}
+  @media(max-width:767px){#tabs{border-radius:18px 18px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(11,29,66,.25)}#tabs .tab{min-height:54px;line-height:1.25;padding:7px 2px;border-radius:12px}#tabs .tab br{display:block}main{padding-bottom:5.5rem}.tbl th,.tbl td{padding:8px 9px}}
 </style>
 </head>
-<body class="bg-slate-100 text-slate-800 pb-24 md:pb-8">
+<body class="text-slate-800 pb-24 md:pb-8" style="background:#F8FAFC">
 <div id="authGate" class="fixed inset-0 z-[100] bg-slate-100 flex items-center justify-center p-4">
   <form id="loginForm" class="card w-full max-w-sm space-y-3">
     <h1 class="text-xl font-bold text-blue-950">Đăng nhập – Kế toán Phúc Linh</h1>
@@ -48,22 +57,22 @@
 </div>
 
 <header class="navy text-white">
-  <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap gap-3 items-center justify-between">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap gap-2 sm:gap-3 items-center justify-between">
     <div><h1 class="text-lg font-bold">📘 Kế toán Hộ Kinh Doanh</h1><p id="shopName" class="text-xs text-blue-200"></p></div>
     <div class="flex flex-wrap gap-2 items-center">
       <span id="currentUser" class="text-xs text-blue-100"></span><span id="cloudStatus" class="ml-2 text-xs font-semibold" aria-live="polite">☁ Đang kết nối…</span>
-      <button class="btn-s" id="btnLogout" type="button">Đăng xuất</button>
-      <button class="btn-s" id="btnBackup">⬇ Sao lưu dữ liệu (JSON)</button>
-      <button class="btn-s" id="btnRestore">⬆ Khôi phục dữ liệu</button>
+      <button class="btn-s !px-3 !py-1.5 sm:!px-4 sm:!py-2" id="btnBackup" title="Sao lưu dữ liệu (JSON)">⬇<span class="hidden sm:inline">&nbsp;Sao lưu</span></button>
+      <button class="btn-s !px-3 !py-1.5 sm:!px-4 sm:!py-2" id="btnRestore" title="Khôi phục dữ liệu từ file JSON">⬆<span class="hidden sm:inline">&nbsp;Khôi phục</span></button>
+      <button class="btn-s !px-3 !py-1.5 sm:!px-4 sm:!py-2" id="btnLogout" type="button">Đăng xuất</button>
       <input type="file" id="fileRestore" accept=".json,application/json" hidden>
     </div>
   </div>
-  <nav id="tabs" aria-label="Điều hướng chính" class="navy fixed bottom-0 inset-x-0 z-30 grid grid-cols-5 gap-1 p-1 md:static md:max-w-6xl md:mx-auto md:px-4 md:pt-0 md:pb-0">
-    <button class="tab rounded-lg md:rounded-b-none py-2 text-[11px] md:text-sm font-semibold" data-tab="tong">📊<br class="md:hidden"> Tổng quan</button>
-    <button class="tab rounded-lg md:rounded-b-none py-2 text-[11px] md:text-sm font-semibold" data-tab="kho">📦<br class="md:hidden"> Tồn kho</button>
-    <button class="tab rounded-lg md:rounded-b-none py-2 text-[11px] md:text-sm font-semibold" data-tab="nhap">🧾<br class="md:hidden"> Nhập HĐ</button>
-    <button class="tab rounded-lg md:rounded-b-none py-2 text-[11px] md:text-sm font-semibold" data-tab="luu">🗂<br class="md:hidden"> Tra cứu</button>
-    <button class="tab rounded-lg md:rounded-b-none py-2 text-[11px] md:text-sm font-semibold" data-tab="cai">⚙️<br class="md:hidden"> Cài đặt</button>
+  <nav id="tabs" aria-label="Điều hướng chính" class="navy fixed bottom-0 inset-x-0 z-30 grid grid-cols-5 gap-1 p-1 md:static md:max-w-6xl md:mx-auto md:px-4 md:pt-1 md:pb-0">
+    <button class="tab rounded-lg md:rounded-b-none md:rounded-t-xl py-2 text-[11px] md:text-sm font-semibold" data-tab="tong">📊<br class="md:hidden"> Tổng quan</button>
+    <button class="tab rounded-lg md:rounded-b-none md:rounded-t-xl py-2 text-[11px] md:text-sm font-semibold" data-tab="kho">📦<br class="md:hidden"> Tồn kho</button>
+    <button class="tab rounded-lg md:rounded-b-none md:rounded-t-xl py-2 text-[11px] md:text-sm font-semibold" data-tab="nhap">🧾<br class="md:hidden"> Nhập HĐ</button>
+    <button class="tab rounded-lg md:rounded-b-none md:rounded-t-xl py-2 text-[11px] md:text-sm font-semibold" data-tab="luu">🗂<br class="md:hidden"> Tra cứu</button>
+    <button class="tab rounded-lg md:rounded-b-none md:rounded-t-xl py-2 text-[11px] md:text-sm font-semibold" data-tab="cai">⚙️<br class="md:hidden"> Cài đặt</button>
   </nav>
 </header>
 
@@ -84,8 +93,19 @@
     <div id="alertBox" class="rounded-xl border p-4 text-sm"></div>
     <div id="stats" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
     <div class="card">
+      <div class="flex flex-wrap items-end justify-between gap-3 mb-3">
+        <div><h2 class="h2 mb-1">🗓 Hóa đơn đã nhập trong tháng</h2><p id="mNote" class="text-xs text-slate-500"></p></div>
+        <div class="flex flex-wrap gap-2">
+          <div><label class="lbl" for="mBy">Tính theo</label><select id="mBy" class="inp"><option value="entered">Ngày nhập vào app</option><option value="date">Ngày lập hóa đơn</option></select></div>
+          <div><label class="lbl" for="mMonth">Tháng</label><input id="mMonth" type="month" class="inp"></div>
+        </div>
+      </div>
+      <div id="mSummary" class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3"></div>
+      <div id="mList"></div>
+    </div>
+    <div class="card">
       <h2 class="h2" id="taxTitle">Thuế tạm tính theo quý</h2>
-      <div class="overflow-x-auto"><table class="tbl" id="taxTable"></table></div>
+      <div class="tblwrap"><table class="tbl" id="taxTable"></table></div>
       <p id="taxNote" class="text-xs text-slate-500 mt-2"></p>
     </div>
   </section>
@@ -121,7 +141,8 @@
         <select id="pSortOrder" class="inp" aria-label="Thứ tự sắp xếp"><option value="asc">Tăng dần (A–Z / nhỏ–lớn)</option><option value="desc">Giảm dần (Z–A / lớn–nhỏ)</option></select>
       </div>
       <div id="excelImportStatus" class="text-sm mb-3" aria-live="polite"></div>
-      <div class="overflow-x-auto"><table class="tbl" id="nxtTable"></table></div>
+      <div class="tblwrap hidden md:block"><table class="tbl" id="nxtTable"></table></div>
+      <div id="nxtCards" class="md:hidden space-y-2"></div>
       <p class="text-xs text-slate-500 mt-2">Tô đỏ: tồn dưới 5. Giá trị tồn theo giá bình quân gia quyền; giá nhập gồm cả thuế trên hóa đơn đầu vào. “Tồn đầu kỳ” là số tồn trước hóa đơn đầu tiên trong sổ.</p>
     </div>
   </section>
@@ -139,6 +160,7 @@
       <p id="aiStatus" class="text-sm text-blue-900 mt-2" aria-live="polite"></p>
       <p class="text-xs text-slate-500 mt-2">Ảnh hóa đơn: AI tự đọc số hóa đơn, đối tác, từng dòng hàng rồi điền sẵn để bạn kiểm tra. Có file XML thì nên dùng XML vì chính xác tuyệt đối. Chọn được nhiều file cùng lúc. Mỗi hóa đơn hiện ra để bạn kiểm tra rồi mới lưu. Không có XML thì nhập tay ở form dưới.</p>
       <div id="xmlErrors" class="text-sm text-red-700 mt-2"></div>
+      <div id="dupBox" class="text-sm rounded-xl border mt-2 p-3" style="background:#fffbeb;border-color:#fcd34d;color:#78350f" hidden></div>
     </div>
     <form id="iForm" class="card">
       <h2 class="h2" id="iTitle">Lập hóa đơn</h2>
@@ -162,7 +184,7 @@
         <div><label class="lbl" for="iFile">Ảnh chụp hóa đơn (tự nén)</label><input id="iFile" type="file" accept="image/*" class="inp"></div>
         <div id="iPreviewWrap" hidden><img id="iPreview" alt="Xem trước" class="max-h-32 rounded border"><button type="button" class="del text-sm" id="iRemoveImg">Bỏ ảnh</button></div>
       </div>
-      <label class="flex gap-2 text-sm mt-3"><input type="checkbox" id="iPost" checked> Ghi sổ (tính vào kho, doanh thu và thuế). Bỏ chọn nếu chỉ lưu trữ, ví dụ hóa đơn đã hủy hoặc bị thay thế.</label>
+      <label class="flex gap-2 text-sm mt-3"><input type="checkbox" id="iPost" checked> Ghi sổ (tính vào kho, doanh thu và thuế). Bỏ chọn nếu hóa đơn <b>đã hủy</b> hoặc bị thay thế — hóa đơn sẽ mang nhãn “Đã hủy” và chỉ lưu trữ.</label>
       <div class="mt-3 flex flex-wrap gap-2">
         <button class="btn-p">Lưu hóa đơn</button>
         <button type="button" class="btn-s" id="btnSkip" hidden>Bỏ qua hóa đơn này</button>
@@ -185,7 +207,8 @@
         <select id="csvSep" class="inp" style="width:auto" aria-label="Dấu phân cách"><option value=",">CSV dấu phẩy</option><option value=";">CSV dấu chấm phẩy</option></select>
         <button class="btn-p" type="button" id="btnCsv">Xuất Excel (CSV)</button>
       </div>
-      <div class="overflow-x-auto"><table class="tbl" id="iTable"></table></div>
+      <div class="tblwrap hidden md:block"><table class="tbl" id="iTable"></table></div>
+      <div id="iCards" class="md:hidden space-y-2"></div>
       <p id="listInfo" class="text-xs text-slate-500 mt-2"></p>
     </div>
   </section>
@@ -558,7 +581,7 @@ function normalize(d){
     settings:{name:S(s.name),mst:S(s.mst),addr:S(s.addr),law:S(s.law)||def.law,threshold:s.threshold!=null?N(s.threshold):def.threshold,
       pitMode:s.pitMode==='excess'?'excess':'all',cross:s.cross==='q'?'q':'cum',cut:N(s.cut),cutFrom:N(s.cutFrom),cutTo:N(s.cutTo),prevOver:!!s.prevOver,industries,defInd:indId(s.defInd)},
     products:d.products.map(p=>({id:validId(p.id),code:S(p.code),name:S(p.name),unit:S(p.unit),buy:N(p.buy),sell:N(p.sell),open:N(p.open),service:!!p.service,sample:!!p.sample})),
-    invoices:d.invoices.map(i=>({id:validId(i.id),type:i.type==='ra'?'ra':'vao',no:S(i.no),serial:S(i.serial),date:S(i.date),partner:S(i.partner),mst:S(i.mst),total:N(i.total),ind:indId(i.ind),link:safeUrl(i.link),img:safeImg(i.img),imgId:/^[\w-]+$/.test(S(i.imgId))?S(i.imgId):'',post:i.post!==false,sample:!!i.sample,
+    invoices:d.invoices.map(i=>({id:validId(i.id),type:i.type==='ra'?'ra':'vao',no:S(i.no),serial:S(i.serial),date:S(i.date),partner:S(i.partner),mst:S(i.mst),total:N(i.total),ind:indId(i.ind),link:safeUrl(i.link),img:safeImg(i.img),imgId:/^[\w-]+$/.test(S(i.imgId))?S(i.imgId):'',createdAt:/^\d{4}-\d{2}-\d{2}$/.test(S(i.createdAt))?S(i.createdAt):'',post:i.post!==false,sample:!!i.sample,
       items:(Array.isArray(i.items)?i.items:[]).map(l=>({pid:S(l.pid),code:S(l.code),name:S(l.name),unit:S(l.unit),qty:N(l.qty),price:N(l.price),amount:N(l.amount),factor:N(l.factor)||1,kind:['km','ck'].includes(l.kind)?l.kind:'hh'}))}))
   };
   const ids=new Set(out.products.map(p=>p.id));
@@ -700,8 +723,16 @@ function renderOverview(){
   $('basis').textContent='Căn cứ áp dụng: '+s.law;
   const sel=q?[tax.rows[q-1]]:tax.rows, sum=k=>sel.reduce((a,r)=>a+r[k],0);
   const value=stockReport(y,q).reduce((a,r)=>a+r.value,0);
-  $('stats').innerHTML=[['Doanh thu hóa đơn xuất',sum('rev'),label],['Giá trị hóa đơn đầu vào',sum('buy'),label],['Giá trị tồn kho',value,'Cuối '+label],['Thuế dự tính phải nộp',sum('total'),`GTGT ${money(sum('vat'))} · TNCN ${money(sum('pit'))}`]]
-    .map((c,i)=>`<div class="card" style="${i===3?'background:#102858;color:#fff':'border-top:4px solid #1e3a8a'}"><p class="text-xs font-semibold opacity-70">${c[0]}</p><p class="text-base sm:text-2xl font-bold break-words">${money(c[1])}</p><p class="text-xs opacity-70">${c[2]}</p></div>`).join('');
+  const kpis=[
+    {icon:'💰',label:'Doanh thu',value:sum('rev'),sub:'Hóa đơn đầu ra · '+label,color:'#16a34a',bg:'#dcfce7'},
+    {icon:'🧾',label:'Chi phí',value:sum('buy'),sub:'Hóa đơn đầu vào · '+label,color:'#2563eb',bg:'#dbeafe'},
+    {icon:'📦',label:'Giá trị tồn',value:value,sub:'Cuối '+label,color:'#d97706',bg:'#fef3c7'},
+    {icon:'🏛',label:'Thuế tạm tính',value:sum('total'),sub:`GTGT ${money(sum('vat'))} · TNCN ${money(sum('pit'))}`,dark:true}];
+  $('stats').innerHTML=kpis.map(k=>`<div class="kpi" style="${k.dark?'background:linear-gradient(135deg,#0b1d42,#1e3a8a);color:#fff;border-color:#0b1d42':''}">
+      <div class="flex items-center justify-between gap-2"><p class="text-xs sm:text-sm font-semibold ${k.dark?'text-blue-100':'text-slate-500'}">${k.label}</p><span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl grid place-items-center text-base shrink-0" style="background:${k.dark?'rgba(255,255,255,.12)':k.bg}">${k.icon}</span></div>
+      <p class="text-lg sm:text-2xl font-bold tabular-nums break-words" style="${k.dark?'':'color:#0f172a'}">${money(k.value)}</p>
+      <p class="text-[11px] sm:text-xs ${k.dark?'text-blue-100':'text-slate-500'}">${k.sub}</p></div>`).join('');
+  renderMonth();
   const old=y>=2026 && s.threshold<1e9;
   $('lawBar').hidden=!old;
   $('lawBar').innerHTML=old?`⚠️ <b>Số thuế đang tính theo ngưỡng ${money(s.threshold)}, có thể cao hơn thực tế.</b> Từ 01/01/2026, ngưỡng không chịu thuế là 1 tỷ đồng/năm (NĐ 141/2026) và Thông tư 88/2021 đã được thay bằng Thông tư 152/2025. <button class="btn-p mt-2" data-act="preset26">Áp dụng quy định 2026</button>`:'';
@@ -713,6 +744,31 @@ function renderOverview(){
   const tr=(n,r,hl)=>`<tr style="${hl?'background:#eff6ff':''}"><td class="font-semibold">${n}</td>${['rev','buy','vatBase','vat','pitBase','pit'].map(k=>`<td class="num">${money(r[k])}</td>`).join('')}<td class="num font-bold">${money(r.total)}</td></tr>`;
   $('taxTable').innerHTML=table([['Kỳ'],['Doanh thu',1],['HĐ đầu vào',1],['DT tính GTGT',1],['Thuế GTGT',1],['DT tính TNCN',1],['Thuế TNCN',1],['Cộng',1]],tax.rows.map(r=>tr('Quý '+r.q,r,q===r.q)).join('')+tr('Cả năm',tot),'');
   $('taxNote').textContent=`Tỷ lệ lấy theo ngành nghề của từng hóa đơn đầu ra. TNCN tính trên ${s.pitMode==='excess'?'phần doanh thu vượt ngưỡng (trừ theo thứ tự ngày)':'toàn bộ doanh thu khi đã vượt ngưỡng'}${tax.cutRate?`, đã giảm ${qnum(tax.cutRate*100)}%`:''}. Giảm 30% TNCN năm 2026–2027 chỉ áp dụng khi doanh thu năm không quá 10 tỷ (NQ 43/2026/QH16). Chưa gồm phương pháp tính theo thu nhập (doanh thu − chi phí); Quốc hội đã nâng mốc được chọn cách tính theo tỷ lệ từ 3 tỷ lên 10 tỷ, hãy hỏi cơ quan thuế thời điểm áp dụng. Chỉ là số ước tính.`;
+}
+/* Nhãn màu cho hóa đơn */
+function invBadges(i){
+  return (i.type==='ra'?'<span class="badge b-out">↑ Đầu ra</span>':'<span class="badge b-in">↓ Đầu vào</span>')+(i.post?'':' <span class="badge b-cancel" title="Không ghi sổ: không tính vào kho, doanh thu, thuế">✕ Đã hủy</span>');
+}
+function invActions(i){
+  return `${i.link?`<a class="lnk" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">🔗 Web</a>`:''}${i.img||i.imgId?`<button class="lnk" data-act="vi" data-id="${i.id}">🔍 Ảnh</button>`:''}${can('invoices','edit')?`<button class="lnk" data-act="ei" data-id="${i.id}">Sửa</button>`:''}${can('invoices','delete')?`<button class="del" data-act="di" data-id="${i.id}">Xóa</button>`:''}`;
+}
+/* Thẻ hóa đơn dùng cho điện thoại và mục tổng quan tháng */
+function invCard(i){
+  return `<div class="mcard"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="flex flex-wrap gap-1 mb-1">${invBadges(i)}</div><p class="font-semibold truncate">${esc(i.partner)}</p><p class="text-xs text-slate-500">Số ${esc(i.no)}${i.serial?' · '+esc(i.serial):''} · ${dmy(i.date)}${i.mst?' · MST '+esc(i.mst):''}</p></div><p class="font-bold tabular-nums whitespace-nowrap ${i.post?'':'line-through text-slate-400'}">${money(i.total)}</p></div><div class="mt-2 text-sm">${invActions(i)}</div></div>`;
+}
+function renderMonth(){
+  const el=$('mMonth'); if(!el) return;
+  if(!el.value) el.value=today().slice(0,7);
+  const m=el.value, by=$('mBy').value, keyOf=i=>(by==='entered'?(i.createdAt||i.date):i.date).slice(0,7);
+  const list=byDate(db.invoices.filter(i=>keyOf(i)===m)).reverse();
+  $('mNote').textContent=by==='entered'?'Hóa đơn được nhập vào app trong tháng (hóa đơn nhập trước khi có tính năng này tính theo ngày lập).':'Hóa đơn có ngày lập trong tháng.';
+  const g=(f)=>list.filter(f), sumT=a=>a.reduce((x,i)=>x+i.total,0);
+  const vin=g(i=>i.post&&i.type==='vao'), vout=g(i=>i.post&&i.type==='ra'), vc=g(i=>!i.post), noImg=g(i=>!i.img&&!i.imgId).length;
+  const box=(t,n,v,cls)=>`<div class="rounded-xl border border-slate-200 p-3 bg-slate-50/60"><div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold text-slate-500">${t}</span>${cls}</div><p class="text-lg font-bold">${n} <span class="text-xs font-normal text-slate-500">hóa đơn</span></p>${v===null?'':`<p class="text-sm tabular-nums text-slate-700">${money(v)}</p>`}</div>`;
+  $('mSummary').innerHTML=box('Tổng cộng',list.length,null,'<span class="badge b-muted">'+m.split('-').reverse().join('/')+'</span>')+box('Đầu vào',vin.length,sumT(vin),'<span class="badge b-in">↓</span>')+box('Đầu ra',vout.length,sumT(vout),'<span class="badge b-out">↑</span>')+box('Đã hủy / chỉ lưu',vc.length,null,'<span class="badge b-cancel">✕</span>');
+  if(!list.length){ $('mList').innerHTML='<p class="text-sm text-slate-400 text-center py-6">Chưa có hóa đơn nào trong tháng này.</p>'; return; }
+  const rows=list.map(i=>`<tr><td>${dmy(i.date)}</td><td>${invBadges(i)}</td><td class="font-semibold">${esc(i.no)}</td><td>${esc(i.serial)}</td><td class="!whitespace-normal min-w-[180px]">${esc(i.partner)}</td><td class="num font-bold ${i.post?'':'line-through text-slate-400'}">${money(i.total)}</td><td>${invActions(i)}</td></tr>`).join('');
+  $('mList').innerHTML=`${noImg?`<p class="text-xs text-amber-700 mb-2">📎 ${noImg} hóa đơn chưa có ảnh chứng từ.</p>`:''}<div class="tblwrap hidden md:block"><table class="tbl">${table([['Ngày'],['Loại'],['Số HĐ'],['Ký hiệu'],['Đối tác'],['Tổng tiền',1],['Thao tác']],rows,'')}</table></div><div class="md:hidden space-y-2">${list.map(invCard).join('')}</div>`;
 }
 function renderStock(){
   const y=curYear(), q=curQ(), k=norm($('pSearch').value);
@@ -734,6 +790,10 @@ function renderStock(){
     const sv=r.p.service, low=!sv&&r.end<LOW, v=x=>sv?'–':qnum(x);
     return `<tr style="${low?'background:#fee2e2;color:#b91c1c':''}"><td class="font-semibold">${esc(r.p.code)}</td><td>${esc(r.p.name)}${low?' ⚠️':''}</td><td>${esc(r.p.unit)}</td><td class="num">${r.p.buy?money(r.p.buy):'–'}</td><td class="num">${money(r.p.sell)}</td><td class="num">${v(r.begin)}</td><td class="num">${v(r.inQ)}</td><td class="num">${v(r.outQ)}</td><td class="num font-bold">${v(r.end)}</td><td class="num">${sv?'–':money(r.value)}</td><td>${can('inventory','edit')?`<button class="lnk" data-act="ep" data-id="${r.p.id}">Sửa</button>`:''}${can('inventory','delete')?`<button class="del" data-act="dp" data-id="${r.p.id}">Xóa</button>`:''}</td></tr>`;
   }).join('');
+  $('nxtCards').innerHTML=data.length?data.map(r=>{
+    const sv=r.p.service, low=!sv&&r.end<LOW;
+    return `<div class="mcard" style="${low?'border-color:#fca5a5;background:#fef2f2':''}"><div class="flex justify-between gap-2"><div class="min-w-0"><p class="font-semibold">${esc(r.p.name)}${low?' ⚠️':''}</p><p class="text-xs text-slate-500">${esc(r.p.code)} · ${esc(r.p.unit)} · Bán ${money(r.p.sell)}</p></div><div class="text-right shrink-0"><p class="text-lg font-bold ${low?'text-red-700':''}">${sv?'–':qnum(r.end)}</p><p class="text-xs text-slate-500">tồn cuối</p></div></div>${sv?'<p class="text-xs text-slate-500 mt-1">Dịch vụ, không theo dõi tồn</p>':`<div class="grid grid-cols-4 gap-1 text-center text-xs mt-2 bg-slate-50 rounded-lg p-2"><div><p class="text-slate-500">Đầu</p><b>${qnum(r.begin)}</b></div><div><p class="text-slate-500">Nhập</p><b class="text-blue-700">+${qnum(r.inQ)}</b></div><div><p class="text-slate-500">Xuất</p><b class="text-green-700">−${qnum(r.outQ)}</b></div><div><p class="text-slate-500">Giá trị</p><b>${money(r.value)}</b></div></div>`}<div class="mt-2 text-sm">${can('inventory','edit')?`<button class="lnk" data-act="ep" data-id="${r.p.id}">Sửa</button>`:''}${can('inventory','delete')?`<button class="del" data-act="dp" data-id="${r.p.id}">Xóa</button>`:''}</div></div>`;
+  }).join(''):'<p class="text-sm text-slate-400 text-center py-6">Chưa có hàng hóa</p>';
   $('nxtTable').innerHTML=table([['Mã'],['Tên hàng'],['ĐVT'],['Giá nhập',1],['Giá bán',1],['Tồn đầu',1],['Nhập',1],['Xuất',1],['Tồn cuối',1],['Giá trị tồn',1],['Thao tác']],rows,'Chưa có hàng hóa');
 }
 function filtered(){
@@ -744,8 +804,9 @@ function filtered(){
 }
 function renderList(){
   const list=filtered();
-  const rows=list.map(i=>`<tr><td class="font-semibold">${esc(i.no)}</td><td>${esc(i.serial)}</td><td>${dmy(i.date)}</td><td><span class="px-2 py-0.5 rounded-full text-xs font-bold" style="${i.type==='ra'?'background:#dcfce7;color:#166534':'background:#dbeafe;color:#1e40af'}">${i.type==='ra'?'Đầu ra':'Đầu vào'}</span>${i.post?'':' <span class="text-xs text-slate-500">(chỉ lưu)</span>'}</td><td>${esc(i.partner)}</td><td>${esc(i.mst)}</td><td class="num font-bold">${money(i.total)}</td><td>${i.link?`<a class="lnk" href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">🔗 Mở web</a>`:''}${i.img||i.imgId?`<button class="lnk" data-act="vi" data-id="${i.id}">🔍 Xem ảnh</button>`:''}${!i.link&&!i.img&&!i.imgId?'<span class="text-slate-400">Chưa có</span>':''}</td><td>${can('invoices','edit')?`<button class="lnk" data-act="ei" data-id="${i.id}">Sửa</button>`:''}${can('invoices','delete')?`<button class="del" data-act="di" data-id="${i.id}">Xóa</button>`:''}</td></tr>`).join('');
-  $('iTable').innerHTML=table([['Số HĐ'],['Ký hiệu'],['Ngày'],['Loại'],['Đối tác'],['MST'],['Tổng tiền',1],['Chứng từ'],['Thao tác']],rows,'Không tìm thấy hóa đơn');
+  const rows=list.map(i=>`<tr><td class="font-semibold">${esc(i.no)}</td><td>${esc(i.serial)}</td><td>${dmy(i.date)}</td><td>${invBadges(i)}</td><td class="!whitespace-normal min-w-[180px]">${esc(i.partner)}</td><td>${esc(i.mst)}</td><td class="num font-bold ${i.post?'':'line-through text-slate-400'}">${money(i.total)}</td><td>${invActions(i)}</td></tr>`).join('');
+  $('iCards').innerHTML=list.length?list.map(invCard).join(''):'<p class="text-sm text-slate-400 text-center py-6">Không tìm thấy hóa đơn</p>';
+  $('iTable').innerHTML=table([['Số HĐ'],['Ký hiệu'],['Ngày'],['Loại'],['Đối tác'],['MST'],['Tổng tiền',1],['Chứng từ / thao tác']],rows,'Không tìm thấy hóa đơn');
   const sum=t=>list.filter(i=>i.type===t&&i.post).reduce((a,i)=>a+i.total,0);
   $('listInfo').textContent=`${list.length} hóa đơn · Đầu vào ${money(sum('vao'))} · Đầu ra ${money(sum('ra'))} · Dữ liệu sổ khoảng ${Math.round(JSON.stringify(db).length/1024)} KB (ảnh chứng từ lưu riêng, không tính vào đây).`;
 }
@@ -878,12 +939,37 @@ function nextInQueue(){
 }
 $('btnSkip').addEventListener('click',nextInQueue);
 
-const sameInvoice=(a,b)=>a.type===b.type && norm(a.no).replace(/^0+/,'')===norm(b.no).replace(/^0+/,'') && norm(a.serial)===norm(b.serial) && (a.type==='ra'||(a.mst&&b.mst?a.mst===b.mst:norm(a.partner)===norm(b.partner)));
+/* Hóa đơn trùng: cùng Số + Ký hiệu + MST người bán (không có MST thì so tên người bán) */
+const cleanId=v=>String(v||'').replace(/[^0-9A-Za-z]/g,'').toUpperCase();
+const noKey=v=>norm(v).replace(/^0+/,'');
+function invSellerKey(i){ const mine=i.type==='ra'; return cleanId(mine?db.settings.mst:i.mst)||('#'+norm(mine?db.settings.name:i.partner)); }
+function rawSellerKey(x){ return cleanId(x.seller?.mst)||('#'+norm(x.seller?.name)); }
+const dupKey=(no,serial,seller)=>[noKey(no),norm(serial),seller].join('|');
+const sameInvoice=(a,b)=>dupKey(a.no,a.serial,invSellerKey(a))===dupKey(b.no,b.serial,invSellerKey(b));
+/* Kiểm tra trùng khi tải lên XML / ảnh: so với sổ và với các file trong cùng lượt */
+function filterDuplicates(found,source){
+  const inBook=new Map(db.invoices.map(i=>[dupKey(i.no,i.serial,invSellerKey(i)),i])), seen=new Set(), dups=[];
+  for(const x of found){
+    const k=dupKey(x.no,x.serial,rawSellerKey(x)), old=inBook.get(k);
+    if(old) dups.push({x,why:`đã có trong sổ (${old.type==='ra'?'đầu ra':'đầu vào'}, ngày ${dmy(old.date)}, ${old.partner})`});
+    else if(seen.has(k)) dups.push({x,why:'bị chọn 2 lần trong lượt tải này'});
+    else seen.add(k);
+  }
+  if(!dups.length) return found;
+  const line=({x,why})=>`Số ${x.no||'?'} · Ký hiệu ${x.serial||'–'} · MST người bán ${x.seller?.mst||'–'}: ${why}`;
+  $('dupBox').hidden=false;
+  $('dupBox').innerHTML=`<b>⚠️ Phát hiện ${dups.length} hóa đơn trùng</b> (cùng Số + Ký hiệu + MST người bán) trong ${source}:<ul class="list-disc ml-5 mt-1">${dups.map(d=>`<li>${esc(line(d))}</li>`).join('')}</ul>`;
+  const skip=confirm(`⚠️ Phát hiện ${dups.length} hóa đơn TRÙNG (cùng Số + Ký hiệu + MST người bán):\n\n${dups.slice(0,8).map(line).join('\n')}${dups.length>8?'\n…':''}\n\nOK: tự bỏ qua các hóa đơn trùng.\nHủy: vẫn mở ra để kiểm tra (không lưu được hóa đơn đã có trong sổ).`);
+  if(!skip) return found;
+  const drop=new Set(dups.map(d=>d.x));
+  $('dupBox').innerHTML+=`<p class="mt-1">→ Đã tự bỏ qua ${drop.size} hóa đơn trùng.</p>`;
+  return found.filter(x=>!drop.has(x));
+}
 
 $('iForm').addEventListener('submit',e=>{
   e.preventDefault();if(draft.id&&!can('invoices','edit'))return toast('Bạn chưa có quyền sửa hóa đơn.',true);if(!draft.id&&!can('invoices','create'))return toast('Bạn chưa có quyền thêm hóa đơn.',true);
   if(imgBusy) return toast('Đang nén ảnh, vui lòng bấm lại',true);
-  const inv={id:draft.id||uid(),type:$('iType').value,no:$('iNo').value.trim(),serial:$('iSerial').value.trim(),date:$('iDate').value,partner:$('iPartner').value.trim(),mst:$('iMst').value.trim(),total:N($('iTotal').value),ind:$('iInd').value,link:$('iLink').value.trim(),img:'',imgId:draft.imgId||'',post:$('iPost').checked,sample:false};
+  const inv={createdAt:(db.invoices.find(x=>x.id===draft.id)?.createdAt)||today(),id:draft.id||uid(),type:$('iType').value,no:$('iNo').value.trim(),serial:$('iSerial').value.trim(),date:$('iDate').value,partner:$('iPartner').value.trim(),mst:$('iMst').value.trim(),total:N($('iTotal').value),ind:$('iInd').value,link:$('iLink').value.trim(),img:'',imgId:draft.imgId||'',post:$('iPost').checked,sample:false};
   let newImg=null;
   if(draft.imgChanged){ if(draft.img){ newImg={id:'img-'+uid(),data:draft.img}; inv.imgId=newImg.id; } else inv.imgId=''; }
   if(!inv.no||!inv.date||!inv.partner) return toast('Vui lòng nhập đủ số, ngày và tên đối tác',true);
@@ -999,7 +1085,7 @@ function prepareXml(x){
   const other=type==='ra'?x.buyer:x.seller;
   const d={...blankDraft(),fromXml:true,type,no:x.no,serial:x.serial,date:x.date,partner:other.name||(type==='ra'?'Khách lẻ':''),mst:other.mst,total:x.total,totalManual:true,buyer:x.buyer,seller:x.seller,
     items:x.items.map(l=>{ const p=matchProduct(l); return {...l,pid:l.kind==='ck'?'':p?p.id:'+'}; })};
-  if(db.invoices.some(i=>sameInvoice(i,d))) notes.unshift('<b>Hóa đơn này đã có trong sổ.</b> Bấm “Bỏ qua hóa đơn này”.');
+  if(db.invoices.some(i=>sameInvoice(i,d))) { const o=db.invoices.find(i=>sameInvoice(i,d)); notes.unshift(`<span style="color:#b91c1c">⛔ <b>TRÙNG: hóa đơn này đã có trong sổ</b> (cùng Số + Ký hiệu + MST người bán; ${o.type==='ra'?'đầu ra':'đầu vào'} ngày ${dmy(o.date)}, ${esc(o.partner)}). Bấm “Bỏ qua hóa đơn này”.</span>`); }
   d.notice=notes.join('<br>');
   return d;
 }
@@ -1018,9 +1104,11 @@ $('fileXml').addEventListener('change',async e=>{
     try{ if(f.size>5e6) throw new Error('File quá lớn'); found.push(...parseXml(await readText(f))); }
     catch(err){ errors.push(`❌ ${esc(f.name)}: ${esc(viErr(err))}`); }
   }
-  $('xmlErrors').innerHTML=errors.join('<br>');
+  $('xmlErrors').innerHTML=errors.join('<br>'); $('dupBox').hidden=true;
   if(!found.length) return toast('Không đọc được hóa đơn nào',true);
-  queue=found.sort((a,b)=>a.date.localeCompare(b.date)); queueSize=found.length;
+  const fresh=filterDuplicates(found,'file XML vừa chọn');
+  if(!fresh.length) return toast('Tất cả hóa đơn vừa chọn đều đã có trong sổ',true);
+  queue=fresh.sort((a,b)=>a.date.localeCompare(b.date)); queueSize=fresh.length;
   nextInQueue();
 });
 
@@ -1080,8 +1168,11 @@ $('fileImgAi').addEventListener('change',async e=>{
     }catch(err){ console.error(err); errors.push(`❌ ${esc(f.name)}: ${esc(viErr(err))}`); }
   }
   btn.disabled=false; st.textContent=found.length?`✅ Đã đọc ${found.length} ảnh. Kiểm tra từng hóa đơn bên dưới rồi bấm Lưu.`:'';
-  $('xmlErrors').innerHTML=errors.join('<br>');
+  $('xmlErrors').innerHTML=errors.join('<br>'); $('dupBox').hidden=true;
   if(!found.length) return toast('Không đọc được hóa đơn nào từ ảnh',true);
+  const fresh=[...filterDuplicates(found,'ảnh vừa chọn')];
+  if(!fresh.length){ st.textContent=''; return toast('Tất cả hóa đơn trong ảnh đều đã có trong sổ',true); }
+  found.length=0; found.push(...fresh);
   if(queue.length && !confirm(`Đang có ${queue.length} hóa đơn chờ kiểm tra. Thêm ${found.length} hóa đơn từ ảnh vào cuối hàng chờ?`)) return;
   const wasEmpty=!queue.length && !draft.fromXml;
   queue.push(...found); queueSize=(wasEmpty?0:queueSize)+found.length;
@@ -1290,6 +1381,7 @@ function showTab(name){
 }
 $('tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b) showTab(b.dataset.tab); });
 ['fYear','fQuarter'].forEach(i=>$(i).addEventListener('change',()=>{ renderOverview(); renderStock(); }));
+$('mMonth').addEventListener('change',renderMonth); $('mBy').addEventListener('change',renderMonth);
 $('pSearch').addEventListener('input',renderStock);
 ['pSortBy','pSortOrder'].forEach(id=>$(id).addEventListener('change',renderStock));
 ['qText','qType','qPeriod','qYear'].forEach(i=>$(i).addEventListener('input',renderList));
