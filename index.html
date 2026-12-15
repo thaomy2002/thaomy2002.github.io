@@ -173,6 +173,7 @@
   @media(max-width:520px){.brtype{grid-template-columns:1fr}}
   .vhuy td{text-decoration:line-through;color:var(--muted)}
   .vhuy td:last-child{text-decoration:none}
+  @media (max-width:640px){#qTable th:nth-child(3),#qTable td:nth-child(3){display:none} #qTable th,#qTable td{white-space:normal;padding-left:8px;padding-right:8px} #qTable .qin{width:100%;min-width:0;max-width:none!important}}
   #side .shop{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
   #side .brandmark{background:var(--acc);color:var(--acctx)}
   @media(min-width:768px){
@@ -262,7 +263,7 @@
       <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:canchuy">Cần chú ý</button><button type="button" class="sub" data-tab="kho" data-go="page:goiy">Gợi ý nhập hàng</button><button type="button" class="sub" data-tab="kho" data-go="page:danhmuc">Danh mục hàng hóa</button><button type="button" class="sub" data-tab="kho" data-go="page:nxt">Nhập – Xuất – Tồn</button></div>
     </div>
     <div class="grp" data-grp="tien">
-      <button type="button" class="grph" aria-expanded="true" title="Tiền về & quẹt thẻ"><span class="sic">💳</span><span class="slabel">Tiền về & quẹt thẻ</span><span class="chev" aria-hidden="true">›</span></button>
+      <button type="button" class="grph" aria-expanded="true" title="Thủ quỹ"><span class="sic">💰</span><span class="slabel">Thủ quỹ</span><span class="chev" aria-hidden="true">›</span></button>
       <div class="subs"><button type="button" class="sub" data-tab="tien" data-go="bsub:bank">Sổ tiền về</button><button type="button" class="sub" data-tab="tien" data-go="bsub:pos">Quẹt thẻ POS</button><button type="button" class="sub" data-tab="tien" data-go="bsub:quy">Tồn quỹ cuối ngày</button><button type="button" class="sub" data-tab="tien" data-go="bsub:phieu">Phiếu thu / chi</button></div>
     </div>
     <div class="grp" data-grp="cai">
@@ -303,7 +304,7 @@
     <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="kiem">🛒<br class="md:hidden"> Kiểm kho</button>
     <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="nhap">🧾<br class="md:hidden"> Nhập HĐ</button>
     <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="vao">📑<br class="md:hidden"> HĐ vào/ra</button>
-    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="tien">💳<br class="md:hidden"> Tiền về</button>
+    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="tien">💰<br class="md:hidden"> Thủ quỹ</button>
     <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="cai">⚙️<br class="md:hidden"> Cài đặt</button>
   </nav>
 </header>
@@ -527,11 +528,14 @@
     </div>
   </section>
 
-  <!-- TIỀN VỀ & QUẸT THẺ -->
+  <!-- THỦ QUỸ: Sổ tiền về · Quẹt thẻ POS · Tồn quỹ · Phiếu thu/chi (mỗi mục một trang) -->
   <section id="tab-tien" class="space-y-4" hidden>
+    <div class="pgbar md:hidden" role="tablist" aria-label="Các trang thủ quỹ" id="bSubBar">
+      <button type="button" class="pgb" data-bsub="bank">🏦 Sổ tiền về</button><button type="button" class="pgb" data-bsub="pos">💳 Quẹt thẻ POS</button><button type="button" class="pgb" data-bsub="quy">💵 Tồn quỹ</button><button type="button" class="pgb" data-bsub="phieu">🧾 Phiếu thu / chi</button>
+    </div>
     <div class="card">
       <div class="flex flex-wrap items-end justify-between gap-3">
-        <div><h2 class="h2 mb-1">💳 Tiền về ngân hàng & Quẹt thẻ POS</h2><p id="bStatus" class="text-xs text-slate-500" aria-live="polite"></p></div>
+        <div><h2 class="h2 mb-1" id="bTitle">🏦 Sổ tiền về</h2><p id="bDesc" class="text-[13px] text-slate-500"></p><p id="bStatus" class="text-xs text-slate-500" aria-live="polite"></p></div>
         <div class="flex flex-wrap gap-2 items-end">
           <div><label class="lbl" for="bAcc">Tài khoản</label><select id="bAcc" class="inp" style="min-width:11rem"></select></div>
           <div><label class="lbl" for="bMonth">Tháng</label><input id="bMonth" type="month" class="inp"></div>
@@ -544,12 +548,6 @@
       </div>
       <div id="bKpi" class="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-3"></div>
       <div id="bPic" class="picbox" hidden></div>
-      <div class="flex gap-1 mt-4 border-b border-slate-200 overflow-x-auto" role="tablist" id="bSubBar">
-        <button type="button" class="bsub px-3 py-2 text-sm font-semibold rounded-t-lg" data-bsub="bank">🏦 Sổ tiền về</button>
-        <button type="button" class="bsub px-3 py-2 text-sm font-semibold rounded-t-lg" data-bsub="pos">💳 Quẹt thẻ POS</button>
-        <button type="button" class="bsub px-3 py-2 text-sm font-semibold rounded-t-lg" data-bsub="quy">💵 Tồn quỹ</button>
-        <button type="button" class="bsub px-3 py-2 text-sm font-semibold rounded-t-lg" data-bsub="phieu">🧾 Phiếu thu / chi</button>
-      </div>
       <div id="bBank" class="pt-3">
         <div class="flex flex-wrap gap-2 mb-2">
           <button type="button" class="btn-p" id="bAddRow" data-bact="addRow">+ Thêm dòng</button>
@@ -571,7 +569,7 @@
       </div>
       <div id="bQuy" class="pt-3" hidden>
         <div class="flex flex-wrap items-end justify-between gap-3 mb-3">
-          <div><h3 class="font-bold">Bảng tồn quỹ cuối ngày</h3><p class="text-xs text-slate-500">Tài khoản ngân hàng tự tính từ Sổ tiền về (số dư đầu kỳ + tiền về đến hết ngày). Các khoản khác nhập tay.</p></div>
+          <div></div>
           <div class="flex flex-wrap gap-2 items-end"><div><label class="lbl" for="qDay">Ngày</label><input id="qDay" type="date" class="inp"></div>
             <button type="button" class="btn-s" id="qPrev" title="Chép số nhập tay của ngày trước">↺ Lấy số hôm trước</button><button type="button" class="btn-p" id="qSave">Lưu ngày</button></div>
         </div>
@@ -1113,7 +1111,7 @@ const SCOPE=[
   ['dashboard','🏠 Tổng quan','Doanh thu & chi phí, Thuế theo quý',['off','view']],
   ['invoices','🧾 Hóa đơn','Kiểm kho trước khi xuất, Nhập hóa đơn, Hóa đơn vào / ra',['off','view','edit','full']],
   ['inventory','📦 Tồn kho','Cần chú ý, Gợi ý nhập hàng, Danh mục hàng hóa, Nhập – Xuất – Tồn',['off','view','edit','full']],
-  ['bank','💳 Tiền về & quẹt thẻ','Số tiền về, Quẹt thẻ POS',['off','view','edit','full']],
+  ['bank','💰 Thủ quỹ','Sổ tiền về, Quẹt thẻ POS, Tồn quỹ, Phiếu thu/chi',['off','view','edit','full']],
   ['settings','⚙️ Cài đặt thuế','Chỉ trang Thông tin & Thuế',['off','view','edit']],
   ['reports','⬇ Tải file sao lưu','Tải toàn bộ sổ sách về máy',['off','view']]];
 const LEVEL_TXT={off:'🚫 Không vào',view:'👀 Chỉ xem',edit:'✏️ Xem & nhập, sửa',full:'🗂 Toàn quyền (cả xóa)'};
@@ -1150,7 +1148,7 @@ function rolePermissions(role){
   return readScope();
 }
 const roleOf=u=>u.role==='admin'?'admin':'member';
-const SHORT={dashboard:'Tổng quan',invoices:'Hóa đơn',inventory:'Tồn kho',bank:'Tiền về',settings:'Cài đặt thuế'};
+const SHORT={dashboard:'Tổng quan',invoices:'Hóa đơn',inventory:'Tồn kho',bank:'Thủ quỹ',settings:'Cài đặt thuế'};
 function roleLabel(u){
   if(u.role==='admin') return '👑 Admin';
   const on=Object.keys(SHORT).filter(k=>u.permissions?.[k]?.view).map(k=>SHORT[k]+(u.permissions[k].create||u.permissions[k].edit?'':' (xem)'));
@@ -2851,9 +2849,18 @@ $('bAllRes').addEventListener('click',e=>{
   $('bAllRes').hidden=true; if(!$('bQ').value&&!$('bQDate').value) $('bQMiss').checked=true;
   blAcc=b.dataset.gacc||'main'; $('bAcc').value=blAcc; $('bMonth').value=b.dataset.gom; blSub='bank'; blOpen(b.dataset.gom); $('bTable').scrollIntoView({behavior:'smooth',block:'start'});
 });
+const BPAGE={bank:['🏦 Sổ tiền về','Tiền vào / ra từng tài khoản ngân hàng, đối soát theo mã giao dịch và số hóa đơn.'],
+  pos:['💳 Quẹt thẻ POS','Bill quẹt thẻ theo lô, đối chiếu với tiền về ngân hàng.'],
+  quy:['💵 Tồn quỹ cuối ngày','Tài khoản ngân hàng tự tính từ Sổ tiền về (số dư đầu kỳ + tiền về đến hết ngày). Các khoản khác nhập tay.'],
+  phieu:['🧾 Phiếu thu / chi','Lập, tìm, in và hủy phiếu thu – phiếu chi.']};
+function bPageUi(){  // mỗi mục Thủ quỹ là một trang riêng: tiêu đề, menu bên trái và thanh chọn trang trên điện thoại
+  const P=BPAGE[blSub]||BPAGE.bank; $('bTitle').textContent=P[0]; $('bDesc').textContent=P[1];
+  document.querySelectorAll('#bSubBar [data-bsub]').forEach(b=>b.setAttribute('aria-selected',b.dataset.bsub===blSub));
+  if(!$('tab-tien').hidden){ $('pageTitle').textContent=P[0].replace(/^\S+\s/,''); sideMark('tien','bsub:'+blSub); }
+}
 function renderBank(){
   const tab=$('tab-tien'); if(!tab||tab.hidden) return;
-  document.querySelectorAll('.bsub').forEach(b=>b.setAttribute('aria-selected',b.dataset.bsub===blSub));
+  bPageUi();
   $('bBank').hidden=blSub!=='bank'; $('bPos').hidden=blSub!=='pos'; $('bQuy').hidden=blSub!=='quy'; $('bPhieu').hidden=blSub!=='phieu';
   const ledgerView=blSub==='bank'||blSub==='pos';
   ['bOpen','bAcc','bMonth'].forEach(id=>$(id).parentElement.hidden=!ledgerView); ['bVin','bExport','bWipe','bPicBtn'].forEach(id=>$(id).hidden=!ledgerView);
@@ -3282,6 +3289,7 @@ function showTab(name){
   $('periodBar').hidden=!['tong','kho'].includes(name);
   $('pageTitle').textContent=TAB_TITLE[name]||'';
   sideMark(name,'');
+  if(name==='tien') bPageUi();
   if(PAGES[name]) setPage(name,curPage[name]);
   window.scrollTo(0,0);
 }
@@ -3306,7 +3314,7 @@ function setPage(tab,pg){
 }
 document.querySelectorAll('.pgbar').forEach(bar=>bar.addEventListener('click',e=>{ const b=e.target.closest('.pgb'); if(b){ setPage(bar.closest('section').id.slice(4),b.dataset.pg); window.scrollTo(0,0); } }));
 /* ===== Menu bên trái dạng nhóm mở/đóng ===== */
-const TAB_TITLE={tong:'Tổng quan',kiem:'Kiểm kho trước khi xuất',nhap:'Nhập hóa đơn',vao:'Hóa đơn vào/ra',luu:'Tra cứu & xuất CSV',tien:'Tiền về & quẹt thẻ',kho:'Tồn kho & nhập hàng',cai:'Cài đặt'};
+const TAB_TITLE={tong:'Tổng quan',kiem:'Kiểm kho trước khi xuất',nhap:'Nhập hóa đơn',vao:'Hóa đơn vào/ra',luu:'Tra cứu & xuất CSV',tien:'Thủ quỹ',kho:'Tồn kho & nhập hàng',cai:'Cài đặt'};
 function sideTarget(go,tab){
   const sec=$('tab-'+tab); if(!go||!sec) return null;
   if(go.startsWith('h2:')){ const t=go.slice(3); const h2=[...sec.querySelectorAll('h2')].find(x=>x.textContent.includes(t)); return h2?(h2.closest('.card')||h2):null; }
