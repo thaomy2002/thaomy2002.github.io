@@ -171,6 +171,8 @@
   .brtype input:checked+span{border-color:var(--acc);background:var(--accsoft);color:var(--acctx)}
   .brtype input:focus-visible+span{outline:2px solid var(--acctx);outline-offset:2px}
   @media(max-width:520px){.brtype{grid-template-columns:1fr}}
+  .vhuy td{text-decoration:line-through;color:var(--muted)}
+  .vhuy td:last-child{text-decoration:none}
   #side .shop{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
   #side .brandmark{background:var(--acc);color:var(--acctx)}
   @media(min-width:768px){
@@ -261,7 +263,7 @@
     </div>
     <div class="grp" data-grp="tien">
       <button type="button" class="grph" aria-expanded="true" title="Tiền về & quẹt thẻ"><span class="sic">💳</span><span class="slabel">Tiền về & quẹt thẻ</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="tien" data-go="bsub:bank">Sổ tiền về</button><button type="button" class="sub" data-tab="tien" data-go="bsub:pos">Quẹt thẻ POS</button></div>
+      <div class="subs"><button type="button" class="sub" data-tab="tien" data-go="bsub:bank">Sổ tiền về</button><button type="button" class="sub" data-tab="tien" data-go="bsub:pos">Quẹt thẻ POS</button><button type="button" class="sub" data-tab="tien" data-go="bsub:quy">Tồn quỹ cuối ngày</button><button type="button" class="sub" data-tab="tien" data-go="bsub:phieu">Phiếu thu / chi</button></div>
     </div>
     <div class="grp" data-grp="cai">
       <button type="button" class="grph" aria-expanded="true" title="Cài đặt"><span class="sic">⚙️</span><span class="slabel">Cài đặt</span><span class="chev" aria-hidden="true">›</span></button>
@@ -531,6 +533,7 @@
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div><h2 class="h2 mb-1">💳 Tiền về ngân hàng & Quẹt thẻ POS</h2><p id="bStatus" class="text-xs text-slate-500" aria-live="polite"></p></div>
         <div class="flex flex-wrap gap-2 items-end">
+          <div><label class="lbl" for="bAcc">Tài khoản</label><select id="bAcc" class="inp" style="min-width:11rem"></select></div>
           <div><label class="lbl" for="bMonth">Tháng</label><input id="bMonth" type="month" class="inp"></div>
           <div><label class="lbl" for="bOpen">Số dư đầu kỳ</label><input id="bOpen" inputmode="decimal" class="inp text-right" style="width:11rem" placeholder="0"></div>
           <button type="button" class="btn-s" id="bVin" title="Tải file “Xuất Excel” từ danh sách hóa đơn VIN-HOADON để tự điền số HĐ">🧾 Ghép số HĐ (VIN-HOADON)</button><input type="file" id="bVinFile" accept=".xlsx,.xls" hidden>
@@ -541,9 +544,11 @@
       </div>
       <div id="bKpi" class="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-3"></div>
       <div id="bPic" class="picbox" hidden></div>
-      <div class="flex gap-1 mt-4 border-b border-slate-200" role="tablist">
+      <div class="flex gap-1 mt-4 border-b border-slate-200 overflow-x-auto" role="tablist" id="bSubBar">
         <button type="button" class="bsub px-3 py-2 text-sm font-semibold rounded-t-lg" data-bsub="bank">🏦 Sổ tiền về</button>
         <button type="button" class="bsub px-3 py-2 text-sm font-semibold rounded-t-lg" data-bsub="pos">💳 Quẹt thẻ POS</button>
+        <button type="button" class="bsub px-3 py-2 text-sm font-semibold rounded-t-lg" data-bsub="quy">💵 Tồn quỹ</button>
+        <button type="button" class="bsub px-3 py-2 text-sm font-semibold rounded-t-lg" data-bsub="phieu">🧾 Phiếu thu / chi</button>
       </div>
       <div id="bBank" class="pt-3">
         <div class="flex flex-wrap gap-2 mb-2">
@@ -563,6 +568,49 @@
         <p id="bQInfo" class="text-xs text-slate-500 mb-2" hidden></p>
         <div id="bAllRes" class="allres" hidden></div>
         <div class="tblwrap"><table class="tbl" id="bTable" data-stick="0"></table></div>
+      </div>
+      <div id="bQuy" class="pt-3" hidden>
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-3">
+          <div><h3 class="font-bold">Bảng tồn quỹ cuối ngày</h3><p class="text-xs text-slate-500">Tài khoản ngân hàng tự tính từ Sổ tiền về (số dư đầu kỳ + tiền về đến hết ngày). Các khoản khác nhập tay.</p></div>
+          <div class="flex flex-wrap gap-2 items-end"><div><label class="lbl" for="qDay">Ngày</label><input id="qDay" type="date" class="inp"></div>
+            <button type="button" class="btn-s" id="qPrev" title="Chép số nhập tay của ngày trước">↺ Lấy số hôm trước</button><button type="button" class="btn-p" id="qSave">Lưu ngày</button></div>
+        </div>
+        <div class="tblwrap"><table class="tbl" id="qTable"></table></div>
+        <p id="qNote" class="text-xs text-slate-500 mt-2"></p>
+        <details class="adv mt-4" id="qCfgWrap" hidden><summary>⚙️ Sửa danh sách tài khoản / nguồn tiền (Admin)</summary>
+          <div class="grid md:grid-cols-2 gap-4 mt-3">
+            <div><p class="lbl">Tài khoản ngân hàng (mỗi tài khoản có Sổ tiền về riêng)</p><div id="cfgAccs" class="space-y-2"></div><button type="button" class="btn-s mt-2 !py-1.5" id="cfgAddAcc">+ Thêm tài khoản</button></div>
+            <div><p class="lbl">Nguồn tiền nhập tay (tiền mặt, tài khoản hộ khác…)</p><div id="cfgSrcs" class="space-y-2"></div><button type="button" class="btn-s mt-2 !py-1.5" id="cfgAddSrc">+ Thêm nguồn</button></div>
+          </div>
+          <button type="button" class="btn-p mt-3" id="cfgSave">Lưu danh sách</button>
+        </details>
+      </div>
+      <div id="bPhieu" class="pt-3" hidden>
+        <form id="vForm" class="rounded-2xl p-3 sm:p-4" style="background:var(--bg);border:1px solid var(--line)" novalidate>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="brtype" style="grid-template-columns:repeat(2,minmax(0,10rem))" role="radiogroup" aria-label="Loại phiếu"><label><input type="radio" name="vType" value="thu" checked><span>➕ Phiếu thu</span></label><label><input type="radio" name="vType" value="chi"><span>➖ Phiếu chi</span></label></div>
+            <p class="text-sm">Số phiếu: <b id="vNoPrev" class="tabular-nums">—</b> <span class="text-xs text-slate-500">(cấp khi lưu)</span></p>
+          </div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div><label class="lbl" for="vDate">Ngày lập phiếu *</label><input id="vDate" type="date" class="inp"></div>
+            <div><label class="lbl" for="vSource">Nguồn tiền *</label><input id="vSource" class="inp" list="vSourceList" placeholder="Chọn hoặc gõ"><datalist id="vSourceList"></datalist></div>
+            <div><label class="lbl" for="vAmount">Số tiền *</label><input id="vAmount" class="inp text-right font-semibold" inputmode="decimal" placeholder="VD: 2.350.000 hoặc 2tr35"><p class="text-xs text-slate-500 mt-1" id="vWords"></p></div>
+            <div><label class="lbl" for="vPerson" id="vPersonLbl">Người nộp tiền</label><input id="vPerson" class="inp"></div>
+            <div class="lg:col-span-2"><label class="lbl" for="vNote">Nội dung *</label><input id="vNote" class="inp" placeholder="VD: Thu tiền bán hàng"></div>
+            <div class="sm:col-span-2 lg:col-span-3"><label class="lbl" for="vMemo">Ghi chú / kèm chứng từ</label><input id="vMemo" class="inp" placeholder="Không bắt buộc"></div>
+          </div>
+          <p id="vLink" class="text-xs mt-2" style="color:var(--acctx)" hidden></p>
+          <p id="vErr" class="text-sm mt-2" style="color:#B42343" role="alert"></p>
+          <div class="flex flex-wrap gap-2 mt-3"><button type="submit" class="btn-p" id="vSave">Lưu phiếu thu</button><button type="button" class="btn-s" id="vSavePrint">Lưu &amp; in</button><button type="button" class="btn-s" id="vReset">Làm mới</button></div>
+        </form>
+        <div class="flex flex-wrap gap-2 mt-4 mb-2 items-end">
+          <div><label class="lbl" for="vYear">Năm</label><select id="vYear" class="inp"></select></div>
+          <div><label class="lbl" for="vFDate">Lọc ngày</label><input id="vFDate" type="date" class="inp"></div>
+          <div><label class="lbl" for="vFType">Loại</label><select id="vFType" class="inp"><option value="">Thu và chi</option><option value="thu">Phiếu thu</option><option value="chi">Phiếu chi</option></select></div>
+          <div class="grow"><label class="lbl" for="vQ">Tìm</label><input id="vQ" type="search" class="inp" placeholder="Số phiếu, nguồn tiền, người nộp/nhận, nội dung…"></div>
+        </div>
+        <div id="vTotals" class="flex flex-wrap gap-2 text-sm mb-2"></div>
+        <div class="tblwrap"><table class="tbl" id="vTable"></table></div>
       </div>
       <div id="bPos" class="pt-3" hidden>
         <div id="bPosSum" class="flex flex-wrap gap-2 text-xs mb-3"></div>
@@ -1015,7 +1063,7 @@ async function startCloudSync(){
   },e=>{console.error(e);cloudStatus('☁ Mất kết nối',false);});
 }
 if(fbAuth){fbAuth.onAuthStateChanged(async user=>{
-  if(!user){if(blUnsub){blUnsub();blUnsub=null;}bl=null;blMonth='';if(cloudMetaUnsub){cloudMetaUnsub();cloudMetaUnsub=null;}cloudReady=false;cloudCache=null;cloudRevision=0;signedProfile=null;NET.unsynced=false;NET.err='';cloudStatus('☁ Chưa đăng nhập',false);$('authGate').hidden=false;document.querySelector('header').hidden=true;document.querySelector('main').hidden=true;return;}
+  if(!user){if(blUnsub){blUnsub();blUnsub=null;} if(bCfgUnsub){bCfgUnsub();bCfgUnsub=null;} if(typeof vUnsub!=='undefined'&&vUnsub){vUnsub();vUnsub=null;vYearShown='';} if(typeof qFundUnsub!=='undefined'&&qFundUnsub){qFundUnsub();qFundUnsub=null;qFundMonth='';}bl=null;blMonth='';if(cloudMetaUnsub){cloudMetaUnsub();cloudMetaUnsub=null;}cloudReady=false;cloudCache=null;cloudRevision=0;signedProfile=null;NET.unsynced=false;NET.err='';cloudStatus('☁ Chưa đăng nhập',false);$('authGate').hidden=false;document.querySelector('header').hidden=true;document.querySelector('main').hidden=true;return;}
   try{const snap=await fbStore.collection('users').doc(user.uid).get();if(!snap.exists||snap.data().active!==true){showLoginError('Tài khoản chưa được Admin kích hoạt hoặc chưa có hồ sơ trong Firestore.');await fbAuth.signOut();return;}
     signedProfile={uid:user.uid,email:user.email||'',...snap.data()};
     $('currentUser').textContent=(signedProfile.displayName||signedProfile.username||user.email)+' · '+(isAdmin()?'Admin':'Nhân viên');
@@ -2259,6 +2307,10 @@ $('btnClearSample').addEventListener('click',async()=>{
    Làm theo 2 tab Google Sheet "12.2026" (sổ tiền về, đối soát theo Mã GD) và "Quẹt thẻ" (bill POS → lô → tiền về).
    Mỗi tháng lưu 1 tài liệu Firestore: bankLedgers/{YYYY-MM}. */
 const CARD_TYPES=['VISA','MASTER','JCB','AMEX','NAPAS','UNIONPAY'];
+let blAcc='main', blOpenAcc='', bCfg=null, bCfgUnsub=null;
+const BCFG_DEF=()=>({accounts:[{id:'main',name:'VIETCOM HỘ PL'},{id:'vcba',name:'VIETCOM A'},{id:'vcbb',name:'VIETCOM B'}],sources:['HỘ CẬU VŨ','HỘ HOÀNG MY','TIỀN MẶT']});
+const ledId=(acc,m)=>acc==='main'?m:acc+'_'+m;
+const accName=id=>(bCfg||BCFG_DEF()).accounts.find(a=>a.id===id)?.name||id;
 let bl=null, blMonth='', blRev=0, blExpect=-1, blUnsub=null, blTimer=null, blDirty=false, blChain=Promise.resolve(), blSub='bank';
 const isBlank=v=>v===''||v===null||v===undefined;
 const bnum=v=>{ if(isBlank(v)) return null; if(typeof v==='number') return Number.isFinite(v)?v:null; const n=aiNum(v); return n===null?null:n; };
@@ -2343,11 +2395,13 @@ function autoLots(L){
 function bStatus(t,bad){ const el=$('bStatus'); el.textContent=t; el.style.color=bad?'#b91c1c':''; }
 function blOpen(m){
   if(!fbStore||!signedProfile||!canBank('view')) return;
-  if(blMonth===m&&bl) return renderBank();
+  bCfgWatch();
+  if(blMonth===m&&bl&&blOpenAcc===blAcc) return renderBank();
   if(blUnsub){ blUnsub(); blUnsub=null; }
-  blMonth=m; bl=null; blRev=0; blDirty=false; renderBank(); bStatus('Đang tải sổ tháng '+m.split('-').reverse().join('/')+'…');
-  blUnsub=fbStore.collection('bankLedgers').doc(m).onSnapshot(snap=>{
-    if(blMonth!==m) return;
+  blMonth=m; blOpenAcc=blAcc; bl=null; blRev=0; blDirty=false; renderBank(); bStatus('Đang tải sổ tháng '+m.split('-').reverse().join('/')+'…');
+  const acc=blAcc;
+  blUnsub=fbStore.collection('bankLedgers').doc(ledId(acc,m)).onSnapshot(snap=>{
+    if(blMonth!==m||blOpenAcc!==acc) return;
     const d=snap.exists?snap.data():null, rev=d?.rev||0;
     if(bl&&(rev===blRev||rev===blExpect)) return;
     if(bl&&blDirty){ bStatus('⚠️ Sổ vừa được sửa ở máy khác. Tải lại trang để xem bản mới.',true); return; }
@@ -2361,7 +2415,7 @@ $('bWipe').addEventListener('click',async()=>{
   const m=blMonth, ml=m.split('-').reverse().join('/');
   if(!await confirmTyped(`Xóa sổ tiền về tháng ${ml}?`,`Sẽ xóa toàn bộ ${bl.rows.length} dòng tiền về, ${bl.bills.length} bill quẹt thẻ và các lô của tháng ${ml} trên hệ thống chung.\nNên bấm “Xuất Excel” trước để giữ bản cũ. Sau khi xóa, bạn tải lại sao kê / file Sheet để nhập lại.`,'Xóa sổ tháng này')) return;
   try{
-    await blChain; await fbStore.collection('bankLedgers').doc(m).delete();
+    await blChain; await fbStore.collection('bankLedgers').doc(ledId(blAcc,m)).delete();
     blDirty=false; await writeAudit('Xóa sổ tiền về','Tháng '+ml);
     bl=normLedger(null,m); blRev=0; renderBank(); bStatus('Đã xóa sổ tháng '+ml+'. Tải sao kê / file Sheet để nhập lại.'); toast('Đã xóa sổ tiền về tháng '+ml);
   }catch(e){ console.error(e); toast('Không xóa được: '+viErr(e),true); }
@@ -2371,12 +2425,12 @@ function blChanged(){
   blDirty=true; renderBank(); bStatus('Đang lưu…'); clearTimeout(blTimer); blTimer=setTimeout(blSave,700);
 }
 function blSave(){
-  const m=blMonth, data=JSON.parse(JSON.stringify(bl));
+  const m=blMonth, acc=blOpenAcc||blAcc, data=JSON.parse(JSON.stringify(bl));
   blChain=blChain.then(async()=>{
     if(!navigator.onLine){ const e=new Error('Mất kết nối mạng'); e.code='unavailable'; throw e; }
     NET.saving++; netPaint();
     try{
-    const ref=fbStore.collection('bankLedgers').doc(m);
+    const ref=fbStore.collection('bankLedgers').doc(ledId(acc,m));
     await fbStore.runTransaction(async tx=>{
       const s=await tx.get(ref), rev=s.exists?(s.data().rev||0):0;
       if(rev!==blRev) throw new Error('Sổ tháng này vừa được sửa ở máy khác. Hãy tải lại trang trước khi sửa tiếp.');
@@ -2384,7 +2438,7 @@ function blSave(){
       tx.set(ref,{...data,rev:rev+1,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});
     });
     } finally { NET.saving--; netPaint(); }
-    if(blMonth===m){ blRev=blExpect; blDirty=false; bStatus('☁ Đã lưu lên hệ thống chung'); }
+    if(blMonth===m&&blOpenAcc===acc){ blRev=blExpect; blDirty=false; bStatus('☁ Đã lưu lên hệ thống chung'); }
   }).catch(e=>{ console.error(e); if(isNetErr(e)){ NET.offline=!navigator.onLine||NET.offline; netPaint(); bStatus('Mất mạng · Sổ được giữ trên máy này, sẽ tự lưu khi có mạng lại. Đừng đóng trình duyệt.',true); return; } bStatus('Chưa lưu được: '+viErr(e),true); toast('Chưa lưu được sổ tiền về: '+viErr(e),true); });
 }
 
@@ -2392,6 +2446,208 @@ function blSave(){
 const ci=(tbl,i,k,v,type,extra)=>`<input class="ci" data-tbl="${tbl}" data-r="${i}" data-k="${k}" ${type==='num'?'inputmode="decimal"':`type="${type||'text'}"`} value="${esc(type==='num'?fmtN(v):v)}" ${extra||''} ${canBankEdit()?'':'disabled'}>`;
 const cardSel=(tbl,i,v)=>`<select class="ci" style="min-width:6.5rem" data-tbl="${tbl}" data-r="${i}" data-k="card" ${canBankEdit()?'':'disabled'}><option value=""></option>${[...new Set([...CARD_TYPES,v].filter(Boolean))].map(c=>`<option ${c===v?'selected':''}>${esc(c)}</option>`).join('')}</select>`;
 const stBadge=s=>!s?'':s.startsWith('Khớp')?`<span class="badge b-out">${esc(s)}</span>`:s.startsWith('⏳')?`<span class="badge b-new">${esc(s)}</span>`:s.startsWith('Lệch')?`<span class="badge b-cancel">${esc(s)}</span>`:`<span class="badge b-muted">${esc(s)}</span>`;
+/* ===== Nhiều tài khoản ngân hàng, Tồn quỹ cuối ngày, Phiếu thu / chi =====
+   Lưu chung trong collection bankLedgers: _config (danh sách), fund_YYYY-MM (tồn quỹ nhập tay), vouchers_YYYY (phiếu). */
+function bCfgWatch(){
+  if(bCfgUnsub||!fbStore) return;
+  bCfgUnsub=fbStore.collection('bankLedgers').doc('_config').onSnapshot(s=>{
+    const d=s.exists?s.data():null, def=BCFG_DEF();
+    bCfg={accounts:Array.isArray(d?.accounts)&&d.accounts.length?d.accounts.map(a=>({id:S(a.id),name:S(a.name)})).filter(a=>a.id&&a.name):def.accounts,
+      sources:Array.isArray(d?.sources)?d.sources.map(S).filter(Boolean):def.sources};
+    if(!bCfg.accounts.some(a=>a.id==='main')) bCfg.accounts.unshift({id:'main',name:'Tài khoản chính'});
+    bAccFill(); if(blSub==='quy') quyRender(); vSourceFill();
+  },e=>console.warn('Không tải được danh sách tài khoản:',e));
+}
+function bAccFill(){ const c=bCfg||BCFG_DEF(), sel=$('bAcc'); sel.innerHTML=c.accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
+  if(!c.accounts.some(a=>a.id===blAcc)) blAcc='main'; sel.value=blAcc; }
+try{ blAcc=localStorage.getItem('hkd_bacc')||'main'; }catch(_){}
+bAccFill();
+/* Đọc số tiền: 2350000 | 2.350.000 | 2tr35 | 890k */
+function moneyIn(v){ v=S(v).trim(); if(!v) return null; const m=/^(\d+(?:[.,]\d+)?)(k|tr|trieu|triệu)(\d*)$/i.exec(v.replace(/\s+/g,''));
+  if(m){ const u=/k/i.test(m[2])?1e3:1e6; return Math.round(parseFloat(m[1].replace(',','.'))*u+(m[3]?parseFloat('0.'+m[3])*u:0)); } return bnum(v); }
+/* Số tiền bằng chữ */
+function moneyWords(n){
+  n=Math.round(Math.abs(+n||0)); if(!n) return 'Không đồng';
+  const ch=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
+  const read3=(x,full)=>{ const t=Math.floor(x/100), c=Math.floor(x%100/10), d=x%10, out=[];
+    if(full||t) out.push(ch[t]+' trăm');
+    if(c>1){ out.push(ch[c]+' mươi'); if(d===1) out.push('mốt'); else if(d===5) out.push('lăm'); else if(d) out.push(ch[d]); }
+    else if(c===1){ out.push('mười'); if(d===5) out.push('lăm'); else if(d) out.push(ch[d]); }
+    else if(d){ if(full||t) out.push('lẻ'); out.push(ch[d]); }
+    return out.join(' '); };
+  const units=['',' nghìn',' triệu',' tỷ'], parts=[]; let i=0, rest=n;
+  while(rest>0){ const g=rest%1000; rest=Math.floor(rest/1000); if(g) parts.unshift(read3(g,rest>0)+units[i%4]+(i>=4?' tỷ'.repeat(Math.floor(i/4)):'')); else if(i%4===3&&rest>0) parts.unshift('tỷ'); i++; }
+  const s=parts.join(' ').replace(/\s+/g,' ').trim()+' đồng'; return s.charAt(0).toUpperCase()+s.slice(1);
+}
+/* ---------- Tồn quỹ cuối ngày ---------- */
+let qFund=null, qFundMonth='', qFundUnsub=null, qLedgers={}, qBusy=0;
+function quyLoad(day){
+  const m=day.slice(0,7);
+  if(qFundMonth!==m){ if(qFundUnsub) qFundUnsub(); qFundMonth=m; qFund=null; qLedgers={};
+    qFundUnsub=fbStore.collection('bankLedgers').doc('fund_'+m).onSnapshot(s=>{ qFund=s.exists?s.data():{days:{}}; quyRender(); },e=>{ console.error(e); $('qNote').textContent='Không tải được tồn quỹ: '+viErr(e); }); }
+  for(const a of (bCfg||BCFG_DEF()).accounts){ const id=ledId(a.id,m); if(qLedgers[id]!==undefined) continue; qLedgers[id]=null; qBusy++;
+    fbStore.collection('bankLedgers').doc(id).get().then(s=>{ qLedgers[id]=s.exists?normLedger(s.data(),m):'none'; }).catch(e=>{ console.error(e); qLedgers[id]='err'; }).finally(()=>{ qBusy--; quyRender(); }); }
+}
+function quyBank(acc,day){
+  const m=day.slice(0,7), id=ledId(acc,m);
+  const L=acc===blOpenAcc&&m===blMonth&&bl?bl:qLedgers[id];
+  if(L===null||L===undefined) return {txt:'Đang tải…'};
+  if(L==='none') return {txt:'Chưa có sổ tháng này',v:null};
+  if(L==='err') return {txt:'Không tải được',v:null};
+  const v=(L.open||0)+L.rows.reduce((a,r)=>a+(r.date&&r.date<=day&&!isBlank(r.bank)?r.bank:0),0);
+  return {v,txt:fmtN(v)+' đ',noOpen:isBlank(L.open)};
+}
+function quyRender(){
+  if(blSub!=='quy'||$('bQuy').hidden) return;
+  if(!$('qDay').value) $('qDay').value=today();
+  const day=$('qDay').value; quyLoad(day);
+  const c=bCfg||BCFG_DEF(), vals=qFund?.days?.[day]||{}, ro=!canBankEdit();
+  let total=0, miss=[];
+  const bankRows=c.accounts.map(a=>{ const r=quyBank(a.id,day); if(r.v!=null) total+=r.v; if(r.noOpen) miss.push(a.name);
+    return `<tr><td class="font-semibold">🏦 ${esc(a.name)}</td><td class="num">${esc(r.txt)}</td><td class="text-xs text-slate-500">Tự động từ Sổ tiền về</td></tr>`; }).join('');
+  const srcRows=c.sources.map((s,i)=>{ const v=vals[s]; if(typeof v==='number') total+=v;
+    return `<tr><td class="font-semibold">${/mặt/i.test(s)?'💵':'👛'} ${esc(s)}</td><td><input class="inp text-right qin" data-src="${esc(s)}" inputmode="decimal" value="${typeof v==='number'?fmtN(v):''}" placeholder="Nhập số tiền" ${ro?'disabled':''} style="max-width:12rem;margin-left:auto"></td><td class="text-xs text-slate-500">Nhập tay</td></tr>`; }).join('');
+  $('qTable').innerHTML=`<thead><tr><th>Khoản tiền</th><th class="text-right">Số tiền cuối ngày</th><th>Nguồn số liệu</th></tr></thead><tbody>${bankRows}${srcRows}
+    <tr style="background:var(--accsoft)"><td class="font-bold">TỔNG TỒN QUỸ ${dmy(day)}</td><td class="num font-bold text-lg" id="qTotal">${fmtN(total)} đ</td><td></td></tr></tbody>`;
+  const saved=qFund?.days?.[day];
+  $('qNote').textContent=(saved?`Đã lưu lúc ${saved._at?new Date(saved._at).toLocaleString('vi-VN'):''}${saved._by?' · '+saved._by:''}. `:'Ngày này chưa lưu số nhập tay. ')
+    +(miss.length?`⚠️ ${miss.join(', ')} chưa có "Số dư đầu kỳ" trong Sổ tiền về tháng này nên số dư có thể chưa đúng.`:'');
+  $('qSave').disabled=ro; $('qPrev').disabled=ro; $('qCfgWrap').hidden=!isAdmin(); if(isAdmin()&&!$('qCfgWrap').open) cfgFill();
+}
+function quyTotal(){ let t=0; const c=bCfg||BCFG_DEF(), day=$('qDay').value;
+  c.accounts.forEach(a=>{ const r=quyBank(a.id,day); if(r.v!=null) t+=r.v; }); document.querySelectorAll('#qTable .qin').forEach(i=>{ const v=moneyIn(i.value); if(v!=null) t+=v; });
+  $('qTotal').textContent=fmtN(t)+' đ'; }
+$('qDay').addEventListener('change',quyRender);
+$('qTable').addEventListener('input',quyTotal);
+$('qTable').addEventListener('change',e=>{ if(e.target.classList.contains('qin')){ const v=moneyIn(e.target.value); if(v!=null) e.target.value=fmtN(v); } });
+$('qPrev').addEventListener('click',()=>{ const day=$('qDay').value, prev=Object.keys(qFund?.days||{}).filter(d=>d<day).sort().pop();
+  if(!prev) return toast('Tháng này chưa có ngày nào trước đó đã lưu.',true);
+  document.querySelectorAll('#qTable .qin').forEach(i=>{ const v=qFund.days[prev][i.dataset.src]; i.value=typeof v==='number'?fmtN(v):''; }); quyTotal(); toast('Đã chép số của ngày '+dmy(prev)+'. Bấm Lưu ngày để lưu.'); });
+$('qSave').addEventListener('click',async()=>{
+  if(!canBankEdit()) return toast('Bạn chưa có quyền nhập quỹ.',true);
+  const day=$('qDay').value, m=day.slice(0,7), entry={_at:Date.now(),_by:signedProfile?.displayName||signedProfile?.email||''};
+  document.querySelectorAll('#qTable .qin').forEach(i=>{ const v=moneyIn(i.value); if(v!=null) entry[i.dataset.src]=v; });
+  try{ await fbStore.collection('bankLedgers').doc('fund_'+m).set({days:{[day]:entry},updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    toast('Đã lưu tồn quỹ ngày '+dmy(day)); writeAudit('Lưu tồn quỹ','Ngày '+dmy(day)).catch(()=>{}); }
+  catch(e){ console.error(e); toast('Không lưu được: '+viErr(e),true); }
+});
+/* Admin sửa danh sách tài khoản / nguồn */
+function cfgFill(){ const c=bCfg||BCFG_DEF();
+  $('cfgAccs').innerHTML=c.accounts.map(a=>`<div class="flex gap-2"><input class="inp cfgacc" data-id="${esc(a.id)}" value="${esc(a.name)}">${a.id==='main'?'<span class="text-xs text-slate-500 self-center whitespace-nowrap">(sổ cũ)</span>':''}</div>`).join('');
+  $('cfgSrcs').innerHTML=c.sources.map(s=>`<div class="flex gap-2"><input class="inp cfgsrc" value="${esc(s)}"><button type="button" class="del" data-cfgdel>Xóa</button></div>`).join(''); }
+$('cfgAddAcc').addEventListener('click',()=>{ const d=document.createElement('div'); d.className='flex gap-2'; d.innerHTML=`<input class="inp cfgacc" data-id="tk${Date.now().toString(36)}" placeholder="Tên tài khoản, VD: VIETCOM C">`; $('cfgAccs').appendChild(d); d.querySelector('input').focus(); });
+$('cfgAddSrc').addEventListener('click',()=>{ const d=document.createElement('div'); d.className='flex gap-2'; d.innerHTML='<input class="inp cfgsrc" placeholder="Tên nguồn tiền"><button type="button" class="del" data-cfgdel>Xóa</button>'; $('cfgSrcs').appendChild(d); d.querySelector('input').focus(); });
+$('cfgSrcs').addEventListener('click',e=>{ if(e.target.matches('[data-cfgdel]')) e.target.parentElement.remove(); });
+$('cfgSave').addEventListener('click',async()=>{
+  if(!isAdmin()) return;
+  const accounts=[...document.querySelectorAll('#cfgAccs .cfgacc')].map(i=>({id:i.dataset.id,name:i.value.trim()})).filter(a=>a.name);
+  const sources=[...new Set([...document.querySelectorAll('#cfgSrcs .cfgsrc')].map(i=>i.value.trim()).filter(Boolean))];
+  if(!accounts.some(a=>a.id==='main')) return toast('Không xóa được tài khoản đầu tiên (đang giữ sổ cũ). Chỉ đổi tên.',true);
+  try{ await fbStore.collection('bankLedgers').doc('_config').set({accounts,sources,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}); toast('Đã lưu danh sách tài khoản / nguồn tiền'); $('qCfgWrap').open=false; }
+  catch(e){ console.error(e); toast('Không lưu được: '+viErr(e),true); }
+});
+/* ---------- Phiếu thu / chi ---------- */
+let vDoc=null, vYearShown='', vUnsub=null, vLinkRow=null;
+const vType=()=>document.querySelector('input[name="vType"]:checked')?.value||'thu';
+function vSourceFill(){ const c=bCfg||BCFG_DEF(); $('vSourceList').innerHTML=[...c.accounts.map(a=>a.name),...c.sources].map(s=>`<option value="${esc(s)}">`).join(''); }
+function vWatch(y){
+  if(vYearShown===y&&vUnsub) return; if(vUnsub) vUnsub(); vYearShown=y; vDoc=null;
+  vUnsub=fbStore.collection('bankLedgers').doc('vouchers_'+y).onSnapshot(s=>{ vDoc=s.exists?s.data():{list:[],seq:{}}; vRender(); },e=>{ console.error(e); $('vTable').innerHTML=`<tbody><tr><td>Không tải được phiếu: ${esc(viErr(e))}</td></tr></tbody>`; });
+}
+function vNextNo(type,y,seq){ return (type==='thu'?'PT':'PC')+y+'-'+String((seq?.[type]||0)+1).padStart(4,'0'); }
+function vModeUi(){ const t=vType(); $('vSave').textContent=t==='thu'?'Lưu phiếu thu':'Lưu phiếu chi'; $('vPersonLbl').textContent=t==='thu'?'Người nộp tiền':'Người nhận tiền';
+  $('vNote').placeholder=t==='thu'?'VD: Thu tiền bán hàng':'VD: Chi mua vật tư'; const y=($('vDate').value||today()).slice(0,4);
+  $('vNoPrev').textContent=y===vYearShown&&vDoc?vNextNo(t,y,vDoc.seq):(t==='thu'?'PT':'PC')+y+'-…'; }
+function vRender(){
+  if($('bPhieu').hidden) return;
+  if(!$('vDate').value) $('vDate').value=today();
+  const ys=new Set([today().slice(0,4),$('vDate').value.slice(0,4)]); if(!$('vYear').value) $('vYear').value=today().slice(0,4);
+  const curY=$('vYear').value||today().slice(0,4); ys.add(curY); for(let y=+today().slice(0,4)-2;y<=+today().slice(0,4);y++) ys.add(String(y));
+  $('vYear').innerHTML=[...ys].sort().reverse().map(y=>`<option${y===curY?' selected':''}>${y}</option>`).join('');
+  vWatch(curY); vSourceFill(); vModeUi();
+  const ro=!canBankEdit(); $('vForm').querySelectorAll('input,button').forEach(x=>x.disabled=ro);
+  const L=(vDoc?.list||[]), d=$('vFDate').value, ty=$('vFType').value, q=bNorm($('vQ').value.trim());
+  const rows=L.filter(v=>(!d||v.date===d)&&(!ty||v.type===ty)&&(!q||bNorm([v.no,v.source,v.person,v.note,v.memo].join(' ')).includes(q))).sort((a,b)=>(b.date+b.no).localeCompare(a.date+a.no));
+  const ok=rows.filter(v=>v.status!=='huy'), inc=ok.filter(v=>v.type==='thu').reduce((a,v)=>a+v.amount,0), out=ok.filter(v=>v.type==='chi').reduce((a,v)=>a+v.amount,0);
+  const pill=t=>`<span class="rounded-lg border border-slate-200 bg-white px-2 py-1">${t}</span>`;
+  $('vTotals').innerHTML=pill(`➕ Tổng thu: <b>${fmtN(inc)} đ</b>`)+pill(`➖ Tổng chi: <b>${fmtN(out)} đ</b>`)+pill(`Chênh lệch: <b>${fmtN(inc-out)} đ</b>`)+pill(`${rows.length} phiếu`);
+  $('vTable').innerHTML=vDoc===null?'<tbody><tr><td>Đang tải…</td></tr></tbody>':table([['Số phiếu'],['Ngày'],['Loại'],['Nguồn tiền'],['Nội dung'],['Người nộp / nhận'],['Số tiền',1],['']],
+    rows.map(v=>`<tr class="${v.status==='huy'?'vhuy':''}"><td class="font-semibold whitespace-nowrap">${esc(v.no)}</td><td class="whitespace-nowrap">${dmy(v.date)}</td><td>${v.type==='thu'?'<span class="badge b-out">Thu</span>':'<span class="badge b-cancel">Chi</span>'}${v.status==='huy'?' <span class="text-xs">(đã hủy)</span>':''}</td>
+      <td>${esc(v.source)}</td><td>${esc(v.note)}${v.memo?`<div class="text-xs text-slate-500">${esc(v.memo)}</div>`:''}</td><td>${esc(v.person||'—')}</td><td class="num font-semibold">${fmtN(v.amount)}</td>
+      <td class="whitespace-nowrap"><button type="button" class="lnk" data-vact="print" data-id="${esc(v.id)}">🖨 In</button>${!ro&&v.status!=='huy'?`<button type="button" class="del" data-vact="huy" data-id="${esc(v.id)}">Hủy</button>`:''}${isAdmin()?`<button type="button" class="del" data-vact="del" data-id="${esc(v.id)}">Xóa</button>`:''}</td></tr>`).join(''),'Chưa có phiếu nào.');
+}
+function vReset(keepType){ ['vSource','vPerson','vNote','vAmount','vMemo'].forEach(id=>$(id).value=''); $('vWords').textContent=''; $('vErr').textContent=''; $('vDate').value=today(); vLinkRow=null; $('vLink').hidden=true; if(!keepType) document.querySelector('input[name="vType"][value="thu"]').checked=true; vModeUi(); }
+async function vSave(andPrint){
+  if(!canBankEdit()) return toast('Bạn chưa có quyền lập phiếu.',true);
+  const type=vType(), date=$('vDate').value, amount=moneyIn($('vAmount').value), source=$('vSource').value.trim(), note=$('vNote').value.trim();
+  if(!date||!source||!note||!(amount>0)){ $('vErr').textContent='Nhập ngày, nguồn tiền, nội dung và số tiền hợp lệ.'; return; }
+  const y=date.slice(0,4), ref=fbStore.collection('bankLedgers').doc('vouchers_'+y);
+  const v={id:uid(),type,date,source,person:$('vPerson').value.trim(),note,amount,memo:$('vMemo').value.trim(),status:'ok',by:signedProfile?.displayName||signedProfile?.email||'',at:Date.now(),link:vLinkRow?{acc:vLinkRow.acc,m:vLinkRow.m,row:vLinkRow.row}:null};
+  $('vSave').disabled=true; $('vErr').textContent='';
+  try{
+    await fbStore.runTransaction(async tx=>{ const s=await tx.get(ref), d=s.exists?s.data():{list:[],seq:{}}; const seq={thu:0,chi:0,...(d.seq||{})};
+      seq[type]++; v.no=(type==='thu'?'PT':'PC')+y+'-'+String(seq[type]).padStart(4,'0');
+      tx.set(ref,{list:[...(d.list||[]),v],seq,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}); });
+    // Ghi số phiếu vào dòng Sổ tiền về đã chọn
+    if(vLinkRow&&bl&&vLinkRow.acc===blOpenAcc&&vLinkRow.m===blMonth){ const r=bl.rows.find(x=>x.id===vLinkRow.row); if(r){ r[type==='thu'?'pt':'pc']=v.no; blChanged(); } }
+    toast('Đã lưu '+(type==='thu'?'phiếu thu ':'phiếu chi ')+v.no); writeAudit('Lập '+(type==='thu'?'phiếu thu':'phiếu chi'),v.no+' · '+fmtN(amount)+' đ').catch(()=>{});
+    if($('vYear').value!==y){ $('vYear').value=y; }
+    vReset(true); vRender(); if(andPrint) vPrint(v);
+  }catch(e){ console.error(e); $('vErr').textContent='Không lưu được: '+viErr(e); }
+  finally{ $('vSave').disabled=false; }
+}
+function vPrint(v){
+  const s=db.settings||{}, thu=v.type==='thu', [Y,M,D]=v.date.split('-');
+  const w=window.open('','_blank'); if(!w) return toast('Trình duyệt chặn cửa sổ in. Cho phép pop-up rồi thử lại.',true);
+  w.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>${esc(v.no)}</title><style>
+  body{font-family:"Times New Roman",serif;font-size:15px;color:#111;margin:0;padding:28px 36px}.top{display:flex;justify-content:space-between;gap:20px}.top p{margin:2px 0}
+  h1{text-align:center;font-size:22px;margin:22px 0 4px;letter-spacing:1px}.c{text-align:center}.row{margin:9px 0}.row b{font-weight:600}.dots{border-bottom:1px dotted #555;display:inline-block;min-width:60%}
+  .sig{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin-top:26px}.sig i{font-size:13px}.sig div{min-height:110px}.huy{color:#b91c1c;text-align:center;font-weight:700;font-size:20px;border:2px solid #b91c1c;padding:4px;margin:10px auto;width:220px}
+  @media print{body{padding:10mm 14mm}}</style></head><body>
+  <div class="top"><div><p><b>${esc((s.name||'Hộ kinh doanh').toUpperCase())}</b></p><p>Địa chỉ: ${esc(s.addr||'')}</p>${s.mst?`<p>MST: ${esc(s.mst)}</p>`:''}</div><div class="c"><p>Quyển số: ……</p><p>Số: <b>${esc(v.no)}</b></p><p>${thu?'Nợ: 111':'Có: 111'}</p></div></div>
+  <h1>${thu?'PHIẾU THU':'PHIẾU CHI'}</h1><p class="c"><i>Ngày ${D} tháng ${M} năm ${Y}</i></p>${v.status==='huy'?'<div class="huy">ĐÃ HỦY</div>':''}
+  <div class="row">Họ và tên người ${thu?'nộp':'nhận'} tiền: <b>${esc(v.person||'')}</b></div>
+  <div class="row">${thu?'Lý do nộp':'Lý do chi'}: <b>${esc(v.note)}</b></div>
+  <div class="row">Nguồn tiền: ${esc(v.source)}</div>
+  <div class="row">Số tiền: <b>${fmtN(v.amount)} đồng</b></div>
+  <div class="row">Viết bằng chữ: <b><i>${esc(moneyWords(v.amount))}</i></b></div>
+  <div class="row">Kèm theo: ${esc(v.memo||'……')} chứng từ gốc.</div>
+  <p style="text-align:right;margin-top:16px"><i>Ngày ${D} tháng ${M} năm ${Y}</i></p>
+  <div class="sig"><div><b>Chủ hộ kinh doanh</b><br><i>(Ký, họ tên)</i></div><div><b>Người lập phiếu</b><br><i>(Ký, họ tên)</i><br><br><br><br>${esc(v.by||'')}</div><div><b>Người ${thu?'nộp':'nhận'} tiền</b><br><i>(Ký, họ tên)</i><br><br><br><br>${esc(v.person||'')}</div><div><b>Thủ quỹ</b><br><i>(Ký, họ tên)</i></div></div>
+  <script>setTimeout(()=>print(),300)<\/script></body></html>`);
+  w.document.close();
+}
+$('vForm').addEventListener('submit',e=>{ e.preventDefault(); vSave(false); });
+$('vSavePrint').addEventListener('click',()=>vSave(true));
+$('vReset').addEventListener('click',()=>vReset(false));
+$('vForm').addEventListener('change',e=>{ if(e.target.name==='vType') vModeUi(); if(e.target.id==='vDate') vModeUi(); if(e.target.id==='vAmount'){ const n=moneyIn(e.target.value); if(n!=null) e.target.value=fmtN(n); } });
+$('vForm').addEventListener('input',e=>{ if(e.target.id==='vAmount'){ const n=moneyIn(e.target.value); $('vWords').textContent=n?moneyWords(n):''; } });
+['vFDate','vFType','vQ'].forEach(id=>$(id).addEventListener('input',vRender));
+$('vYear').addEventListener('change',vRender);
+$('vTable').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-vact]'); if(!b||!vDoc) return; const v=(vDoc.list||[]).find(x=>x.id===b.dataset.id); if(!v) return;
+  if(b.dataset.vact==='print') return vPrint(v);
+  const act=b.dataset.vact, ref=fbStore.collection('bankLedgers').doc('vouchers_'+vYearShown);
+  if(act==='huy'&&!confirm(`Hủy ${v.no}? Phiếu vẫn còn trong danh sách (gạch ngang) để giữ dấu vết, không tính vào tổng.`)) return;
+  if(act==='del'&&!await confirmTyped(`Xóa hẳn ${v.no}?`,'Phiếu sẽ biến mất khỏi danh sách. Thường chỉ nên Hủy phiếu để giữ dấu vết.','Xóa hẳn')) return;
+  try{ await fbStore.runTransaction(async tx=>{ const s=await tx.get(ref), d=s.data()||{list:[]};
+      const list=act==='del'?(d.list||[]).filter(x=>x.id!==v.id):(d.list||[]).map(x=>x.id===v.id?{...x,status:'huy',huyBy:signedProfile?.displayName||'',huyAt:Date.now()}:x);
+      tx.set(ref,{...d,list,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}); });
+    toast((act==='del'?'Đã xóa ':'Đã hủy ')+v.no); writeAudit(act==='del'?'Xóa phiếu':'Hủy phiếu',v.no).catch(()=>{}); }
+  catch(err){ console.error(err); toast('Không cập nhật được: '+viErr(err),true); }
+});
+/* Từ 1 dòng Sổ tiền về: mở phiếu điền sẵn */
+function vFromRow(i){
+  const r=bl?.rows[i]; if(!r) return; const thu=(r.gross||0)>0||(!r.cost&&(r.bank||0)>0);
+  blSub='phieu'; renderBank();
+  vReset(true); document.querySelector(`input[name="vType"][value="${thu?'thu':'chi'}"]`).checked=true;
+  $('vDate').value=r.date||today(); $('vSource').value=accName(blOpenAcc); $('vAmount').value=fmtN(thu?(r.gross||r.bank):(r.cost||Math.abs(r.bank||0)));
+  $('vWords').textContent=moneyWords(moneyIn($('vAmount').value)); $('vPerson').value=(r.desc||'').replace(/^📷 Ảnh CK:\s*/,'').split(/\s+(ck|chuyen|chuyển|CK)\b/i)[0].slice(0,60);
+  $('vNote').value=thu?('Thu tiền bán hàng'+(r.inv?' – HĐ '+r.inv:'')):('Chi '+(r.desc||'').slice(0,60)); $('vMemo').value=r.code?'Mã GD '+r.code:'';
+  vLinkRow={acc:blOpenAcc,m:blMonth,row:r.id}; $('vLink').hidden=false; $('vLink').textContent=`🔗 Số phiếu sẽ tự ghi vào cột ${thu?'Phiếu thu':'Phiếu chi'} của dòng ${dmy(r.date)} · ${fmtN(thu?r.gross:r.cost)} đ trong Sổ tiền về.`;
+  vModeUi(); $('vAmount').focus();
+}
+
 /* ----- Bảng nhập 1 khoản tiền về (thay cho gõ thẳng vào bảng ngang) ----- */
 let brIdx=-1, brBankTouched=false;
 const brKind=()=>document.querySelector('input[name="brKind"]:checked')?.value||'thu';
@@ -2573,11 +2829,13 @@ $('bQAll').addEventListener('click',async()=>{
   box.hidden=false; box.textContent='Đang tìm trong tất cả các tháng…';
   try{
     const snap=await fbStore.collection('bankLedgers').get(); const hits=[];
-    snap.forEach(doc=>{ const L=doc.id===blMonth&&bl?bl:normLedger(doc.data(),doc.id); L.rows.forEach(r=>{ if(bMatch(r,{...F,on:true})) hits.push({m:doc.id,r}); }); });
+    const accs=new Set((bCfg||BCFG_DEF()).accounts.map(a=>a.id));
+    snap.forEach(doc=>{ const mm=/^(?:(.+)_)?(\d{4}-\d{2})$/.exec(doc.id); if(!mm) return; const acc=mm[1]||'main'; if(!accs.has(acc)) return; const mo=mm[2];
+      const L=mo===blMonth&&acc===blOpenAcc&&bl?bl:normLedger(doc.data(),mo); L.rows.forEach(r=>{ if(bMatch(r,{...F,on:true})) hits.push({m:mo,acc,r}); }); });
     hits.sort((a,b)=>(b.r.date||b.m).localeCompare(a.r.date||a.m));
     const title=F.q||F.d?`Kết quả ở mọi tháng: ${hits.length} dòng`:`Khoản tiền về chưa có số HĐ ở mọi tháng: ${hits.length} dòng · tổng ${fmtN(hits.reduce((a,x)=>a+(x.r.gross||0),0))} đ`;
     box.innerHTML=`<div class="flex items-center justify-between gap-2 mb-1"><b class="text-sm">${esc(title)}</b><button type="button" class="lnk" id="bAllClose">Đóng</button></div>`+
-      (hits.length?hits.slice(0,200).map(x=>`<div class="it"><div class="min-w-0"><p class="text-sm"><b>${dmy(x.r.date)||'—'}</b> · <span class="tabular-nums font-semibold">${x.r.gross?fmtN(x.r.gross)+' đ':x.r.bank?fmtN(x.r.bank)+' đ':''}</span> ${x.r.inv?`· HĐ <b>${esc(x.r.inv)}</b>`:isIncome(x.r)?'· <span style="color:#B45309">chưa có số HĐ</span>':''}</p><p class="text-xs text-slate-500 truncate" style="max-width:52rem">${esc(x.r.desc||x.r.code||x.r.note||'')}</p></div><button type="button" class="btn-s !py-1 !px-3 text-xs shrink-0" data-gom="${x.m}">Mở tháng ${x.m.split('-').reverse().join('/')}</button></div>`).join('')
+      (hits.length?hits.slice(0,200).map(x=>`<div class="it"><div class="min-w-0"><p class="text-sm"><b>${dmy(x.r.date)||'—'}</b> · <span class="tabular-nums font-semibold">${x.r.gross?fmtN(x.r.gross)+' đ':x.r.bank?fmtN(x.r.bank)+' đ':''}</span> ${x.r.inv?`· HĐ <b>${esc(x.r.inv)}</b>`:isIncome(x.r)?'· <span style="color:#B45309">chưa có số HĐ</span>':''}</p><p class="text-xs text-slate-500 truncate" style="max-width:52rem">${esc(x.r.desc||x.r.code||x.r.note||'')}</p></div><button type="button" class="btn-s !py-1 !px-3 text-xs shrink-0" data-gom="${x.m}" data-gacc="${esc(x.acc)}">${esc(accName(x.acc))} · tháng ${x.m.split('-').reverse().join('/')}</button></div>`).join('')
         +(hits.length>200?`<p class="text-xs text-slate-500 mt-1">Chỉ hiện 200 dòng đầu, hãy gõ cụ thể hơn.</p>`:''):'<p class="text-sm text-slate-500">Không tìm thấy dòng nào.</p>');
   }catch(e){ console.error(e); box.textContent='Không tìm được ở các tháng khác: '+viErr(e); }
 });
@@ -2585,12 +2843,16 @@ $('bAllRes').addEventListener('click',e=>{
   if(e.target.id==='bAllClose'){ $('bAllRes').hidden=true; return; }
   const b=e.target.closest('[data-gom]'); if(!b) return;
   $('bAllRes').hidden=true; if(!$('bQ').value&&!$('bQDate').value) $('bQMiss').checked=true;
-  $('bMonth').value=b.dataset.gom; blSub='bank'; blOpen(b.dataset.gom); $('bTable').scrollIntoView({behavior:'smooth',block:'start'});
+  blAcc=b.dataset.gacc||'main'; $('bAcc').value=blAcc; $('bMonth').value=b.dataset.gom; blSub='bank'; blOpen(b.dataset.gom); $('bTable').scrollIntoView({behavior:'smooth',block:'start'});
 });
 function renderBank(){
   const tab=$('tab-tien'); if(!tab||tab.hidden) return;
   document.querySelectorAll('.bsub').forEach(b=>b.setAttribute('aria-selected',b.dataset.bsub===blSub));
-  $('bBank').hidden=blSub!=='bank'; $('bPos').hidden=blSub!=='pos';
+  $('bBank').hidden=blSub!=='bank'; $('bPos').hidden=blSub!=='pos'; $('bQuy').hidden=blSub!=='quy'; $('bPhieu').hidden=blSub!=='phieu';
+  const ledgerView=blSub==='bank'||blSub==='pos';
+  ['bOpen','bAcc','bMonth'].forEach(id=>$(id).parentElement.hidden=!ledgerView); ['bVin','bExport','bWipe','bPicBtn'].forEach(id=>$(id).hidden=!ledgerView);
+  $('bKpi').hidden=!ledgerView; $('bStatus').hidden=!ledgerView; if(!ledgerView) $('bPic').hidden=true;
+  if(blSub==='quy') quyRender(); if(blSub==='phieu') vRender();
   const ro=!canBankEdit(); ['bAddRow','bAddBill','bImport','bVin','bPicBtn'].forEach(id=>$(id).disabled=ro); $('bOpen').disabled=ro;
   if(!bl){ $('bKpi').innerHTML=''; $('bTable').innerHTML=''; $('bBills').innerHTML=''; $('bLots').innerHTML=''; $('bPosSum').innerHTML=''; return; }
   if(document.activeElement!==$('bOpen')) $('bOpen').value=fmtN(bl.open);
@@ -2606,7 +2868,7 @@ function renderBank(){
     <td>${ci('rows',i,'gross',r.gross,'num','style="min-width:7rem;text-align:right"')}</td><td>${ci('rows',i,'cost',r.cost,'num','style="min-width:6rem;text-align:right"')}</td><td>${ci('rows',i,'fee',r.fee,'num','style="min-width:6rem;text-align:right"')}</td>
     <td class="num font-semibold">${c.net===null?'':fmtN(c.net)}</td><td>${ci('rows',i,'bank',r.bank,'num','style="min-width:7rem;text-align:right"')}</td><td>${stBadge(c.st)}</td>
     <td>${ci('rows',i,'pt',r.pt,'text','style="width:4.5rem"')}</td><td>${ci('rows',i,'pc',r.pc,'text','style="width:4.5rem"')}</td><td style="${!r.inv&&isIncome(r)?'background:#fffbeb':r.inv&&!r.ok?'background:var(--lilac)':''}">${ci('rows',i,'inv',r.inv,'text','style="width:6rem;font-weight:600" placeholder="'+(isIncome(r)?'Chưa có':'')+'"')}${r.src==='auto'?`<label class="flex items-center gap-1 px-1.5 text-[11px] text-blue-800 cursor-pointer" title="${esc(r.why)}"><input type="checkbox" class="accent-green-700" data-tbl="rows" data-r="${i}" data-k="ok" ${r.ok?'checked':''} ${ro?'disabled':''}>${r.ok?'Đã xác nhận':'🤖 Chờ xác nhận'}</label>`:''}</td><td>${ci('rows',i,'channel',r.channel,'text','style="min-width:7rem"')}</td><td>${ci('rows',i,'note',r.note,'text','style="min-width:7rem"')}</td>
-    <td class="whitespace-nowrap">${ro?'':`<button type="button" class="lnk" data-bact="editRow" data-i="${i}" title="Sửa dòng này trong bảng nhập">✎ Sửa</button><button type="button" class="lnk" data-bact="split" data-i="${i}" title="Thêm dòng cùng Mã GD ngay bên dưới (tách 1 khoản tiền về cho nhiều hóa đơn)">↳ Tách</button><button type="button" class="del" data-bact="delRow" data-i="${i}">Xóa</button>`}</td></tr>`; }).join('');
+    <td class="whitespace-nowrap">${ro?'':`<button type="button" class="lnk" data-bact="editRow" data-i="${i}" title="Sửa dòng này trong bảng nhập">✎ Sửa</button>${r.pt||r.pc?'':`<button type="button" class="lnk" data-bact="voucher" data-i="${i}" title="Lập phiếu thu/chi cho khoản này">🧾 Phiếu</button>`}<button type="button" class="lnk" data-bact="split" data-i="${i}" title="Thêm dòng cùng Mã GD ngay bên dưới (tách 1 khoản tiền về cho nhiều hóa đơn)">↳ Tách</button><button type="button" class="del" data-bact="delRow" data-i="${i}">Xóa</button>`}</td></tr>`; }).join('');
   bMissUi(); bQInfoUi(F,shown);
   $('bTable').innerHTML=table([['Ngày'],['Mã GD / Nguồn'],['Nội dung diễn giải'],['Tổng thu',1],['Chi chính',1],['Phí',1],['Thực nhận',1],['Tiền về Bank',1],['Trạng thái'],['Phiếu thu'],['Phiếu chi'],['Số HĐ'],['Kênh / Cửa hàng'],['Ghi chú'],['']],rows,'Chưa có dòng nào. Bấm “+ Thêm dòng” hoặc “Tải sao kê VCB”.');
   // Quẹt thẻ
@@ -2628,6 +2890,8 @@ const NUMK=new Set(['gross','cost','fee','bank','amount']);
 $('tab-tien').addEventListener('change',e=>{
   const el=e.target;
   if(el.id==='bMonth'){ if(el.value) blOpen(el.value); return; }
+  if(el.id==='bAcc'){ if(blDirty&&!confirm('Sổ đang lưu dở. Vẫn chuyển tài khoản?')) { el.value=blAcc; return; } blAcc=el.value; try{localStorage.setItem('hkd_bacc',blAcc);}catch(_){} if($('bMonth').value) blOpen($('bMonth').value); return; }
+  if(el.closest('#bQuy,#bPhieu')) return;
   if(el.id==='bOpen'){ if(!bl) return; bl.open=bnum(el.value); el.value=fmtN(bl.open); return blChanged(); }
   const t=el.dataset.tbl; if(!t||!bl) return;
   const item=bl[t][+el.dataset.r], k=el.dataset.k; if(!item) return;
@@ -2644,6 +2908,7 @@ $('tab-tien').addEventListener('click',e=>{
   const i=+b.dataset.i, act=b.dataset.bact;
   if(act==='addRow') return brOpen(-1);
   if(act==='editRow') return brOpen(i);
+  if(act==='voucher') return vFromRow(i);
   else if(act==='split'){ const r=bl.rows[i]; if(!r.code) r.code='Tách-'+String(r.id).slice(-4); bl.rows.splice(i+1,0,{id:uid(),date:r.date,code:r.code,desc:'',gross:null,cost:0,fee:0,bank:null,pt:r.pt,pc:r.pc,inv:'',channel:r.channel,note:''}); }
   else if(act==='delRow'){ if(!confirm('Xóa dòng này?')) return; bl.rows.splice(i,1); }
   else if(act==='addBill'){ const last=bl.bills[bl.bills.length-1]; bl.bills.push({id:uid(),date:last?.date||today(),batch:last?.batch||'',card:last?.card||'VISA',amount:null,inv:'',note:''}); }
