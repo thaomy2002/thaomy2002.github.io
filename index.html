@@ -4776,7 +4776,8 @@ $('gdtAdd').addEventListener('click',()=>{
   if(commit(()=>{ db.invoices=[...db.invoices,...fresh]; },`Đã thêm ${fresh.length} hóa đơn đầu vào từ cổng thuế`)) renderGdt();
 });
 /* ----- Lấy tự động từ cổng thuế qua máy chủ /api/gdt (người dùng tự gõ captcha) ----- */
-const GDT_API=/\.netlify\.app$/.test(location.hostname)?'/api/gdt':'https://thaomy1208.netlify.app/api/gdt';
+// Tài khoản Netlify hết credit nên bản chính trên Netlify không cập nhật được: web chính (GitHub Pages) gọi máy chủ của bản đã dựng sẵn (cố định theo mã deploy)
+const GDT_API=/\.netlify\.app$/.test(location.hostname)?'/api/gdt':'https://6b22497896a5a6875e8c18db--thaomy1208.netlify.app/api/gdt';
 let gdtToken='', gdtBusy=false, gdtCapWait=null;
 async function gdtCall(body){
   let r; try{ r=await fetch(GDT_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}); }catch(_){ throw new Error('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.'); }
