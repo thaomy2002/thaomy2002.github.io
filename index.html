@@ -331,12 +331,11 @@
   #tabs .tab[aria-selected="true"]::after{content:"";position:absolute;left:30%;right:30%;bottom:3px;height:2px;border-radius:2px;background:var(--sideontx)}
   @media(max-width:767px){#tabs{border-radius:0!important;box-shadow:0 -1px 0 var(--line)!important;border-left:0!important;border-right:0!important}#pageTitle{font-size:26px!important}}
   #alertBox,#lawBar{border-radius:10px!important}
-  /* Bé mèo ở góc dưới bên phải (chỉ để trang trí, không chặn bấm) */
-  #mascot{position:fixed;right:18px;bottom:12px;width:104px;height:auto;z-index:20;pointer-events:none;user-select:none;filter:drop-shadow(0 6px 10px rgba(80,50,30,.18));transform-origin:50% 100%;animation:mascotBob 4.5s ease-in-out infinite}
-  @keyframes mascotBob{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(2deg) translateY(-3px)}}
-  @media(max-width:767px){#mascot{display:none}}
+  /* Bé mèo ngồi trên chữ THẢO MY ở menu trái */
+  #mascot{display:block;width:96px;height:auto;margin:14px 0 -6px 18px;pointer-events:none;user-select:none;filter:drop-shadow(0 4px 8px rgba(80,50,30,.16));transform-origin:50% 100%;animation:mascotBob 4.5s ease-in-out infinite}
+  @keyframes mascotBob{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-2px)}}
+  body.side-mini:not(.drawer-open) #mascot{width:52px;margin:12px auto -4px}
   @media (prefers-reduced-motion:reduce){#mascot{animation:none}}
-  @media print{#mascot{display:none}}
   /* Màn đăng nhập */
   #loginForm h1{font-family:var(--serif)!important;font-size:30px!important;font-weight:500!important;letter-spacing:.01em}
 </style>
@@ -345,6 +344,7 @@
 <script>try{if(localStorage.getItem('hkd_side_mini')==='1')document.body.classList.add('side-mini')}catch(e){}</script>
 <div id="sideOverlay" aria-hidden="true"></div>
 <aside id="side" class="hidden md:flex flex-col fixed inset-y-0 left-0 z-40 overflow-y-auto" aria-label="Menu chính">
+  <img id="mascot" src="icons/meo-vi-tien.png" alt="" aria-hidden="true" width="96" height="111" decoding="async">
   <div class="flex items-center gap-2 px-4 pt-4 pb-3"><span class="brandmark w-9 h-9 rounded-xl grid place-items-center font-bold shrink-0">TM</span><span class="slabel font-bold text-[19px] leading-tight tracking-wide">THẢO MY</span></div>
   <div class="shop mx-3 mb-1"><p id="sideShop" class="font-semibold text-sm truncate"></p><p id="sideMst" class="text-xs truncate" style="color:var(--muted)"></p></div>
   <nav id="sideNav" class="px-3 pb-3 flex-1" aria-label="Các mục">
@@ -6997,6 +6997,5 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
 })();
 
 </script>
-<img id="mascot" src="icons/meo-vi-tien.png" alt="" aria-hidden="true" width="104" height="120" decoding="async">
 </body>
 </html>
