@@ -3215,6 +3215,8 @@ function dashPrevFundLoad(day){
 }
 function dashboardFundRender(){
   if(!$('dashFundsStats')) return;
+  if(!can('bank','view')){ $('dashFundsCard').hidden=true; return; }
+  $('dashFundsCard').hidden=false;
   const dateEl=$('dashFundDate'), day=dateEl.value||today();
   if(!dateEl.value) dateEl.value=day;
   if(!fbStore||!signedProfile){ $('dashFundsStats').innerHTML='<div class="text-sm text-slate-500">Đăng nhập để xem số dư quỹ.</div>'; $('dashFundNote').textContent=''; return; }
@@ -4656,6 +4658,7 @@ const DASH_PAGES={revenue:'Doanh thu hóa đơn thuế',funds:'Tồn quỹ đầ
 let curDashPage='revenue';
 function setDashPage(page,mark=true){
   if(!DASH_PAGES[page]) return;
+  if(page==='funds'&&!can('bank','view')) page='revenue';
   curDashPage=page;
   const sec=$('tab-tong');
   sec.querySelectorAll('[data-dash-page]').forEach(el=>{el.hidden=el.dataset.dashPage!==page;});
