@@ -117,10 +117,10 @@
   .card,#iForm,#adminPanel{scroll-margin-top:84px}
   .flashgo{animation:flashgo 1.2s ease}
   @keyframes flashgo{0%,40%{box-shadow:0 0 0 4px var(--accsoft)}100%{box-shadow:var(--shadow)}}
-  .pgbar{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+  .pgbar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 16px -12px rgba(170,120,145,.45)}
   .pgbar::-webkit-scrollbar{display:none}
   @media (min-width:768px){.pgbar{display:none}}
-  .pgb{flex-shrink:0;white-space:nowrap;padding:8px 14px;border-radius:999px;font-weight:600;font-size:13.5px;background:#fff;border:1px solid var(--line2);color:var(--muted)}
+  .pgb{white-space:nowrap;padding:7px 12px;border-radius:999px;font-weight:600;font-size:13px;background:var(--bg);border:1px solid var(--line2);color:var(--muted)}
   .pgb[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:var(--acctx)}
   details.adv{border:1px dashed var(--line2);border-radius:14px;padding:10px 14px;background:#fff}
   details.adv>summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink);list-style:none}
@@ -657,10 +657,10 @@
       </div>
 
       <div id="bUncForm" class="pt-3" hidden>
-        <div class="grid xl:grid-cols-2 gap-4 items-start">
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start [&>*]:min-w-0">
           <form id="ufForm" class="rounded-2xl p-3 sm:p-4" style="background:var(--bg);border:1px solid var(--line)" novalidate>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-bold" id="ufTitle">Lập Ủy nhiệm chi</h3><span class="text-xs text-slate-500">Lưu vào bảng kê tháng <b id="ufMonthLbl"></b></span></div>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 gap-3 [&>*]:min-w-0">
               <div class="col-span-2"><label class="lbl" for="ufPayer">Trích từ tài khoản *</label><select id="ufPayer" class="inp"></select></div>
               <div><label class="lbl" for="ufDate">Ngày lập *</label><input id="ufDate" type="date" class="inp"></div>
               <div><label class="lbl" for="ufCode">Mã UNC (tự đánh số)</label><input id="ufCode" class="inp font-semibold"></div>
