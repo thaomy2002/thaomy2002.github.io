@@ -692,6 +692,7 @@
           <div><label class="lbl" for="ucMonth">Bảng kê tháng</label><input id="ucMonth" type="month" class="inp !w-auto"></div>
           <button type="button" class="btn-p" id="ucNewUnc">＋ Lập UNC mới</button>
           <select id="ucPrintGroup" class="inp !w-auto" aria-label="Nhóm cần in"></select>
+          <select id="ucPerPage" class="inp !w-auto" aria-label="Số UNC mỗi tờ A4"><option value="1">1 UNC / tờ A4 (nửa trên)</option><option value="2">2 UNC / tờ A4 (cắt đôi)</option></select>
           <button type="button" class="btn-s" id="ucPrint">🖨 In UNC</button>
           <button type="button" class="btn-s" id="ucExport">⬇ Xuất Excel bảng kê</button>
           <button type="button" class="btn-s" id="ucImport">📥 Nhập từ file Excel cũ</button><input type="file" id="ucImportFile" accept=".xlsx,.xlsm,.xls" hidden>
@@ -3013,7 +3014,7 @@ function ufPreview(){
   if(cash||!p){ $('ufPrev').srcdoc='<body style="font:14px sans-serif;color:#64748b;display:grid;place-items:center;height:90vh;margin:0">'+(cash?'Khoản chi tiền mặt chỉ ghi vào bảng kê, không in UNC.':'Chọn tài khoản trích tiền để xem mẫu.')+'</body>'; }
   else $('ufPrev').srcdoc=ucPrintRows([{...r,code:r.code||'UNC'}],{html:true});
   const w=$('ufPrevWrap').clientWidth||780, k=Math.min(1,w/780); $('ufPrev').style.transform='scale('+k+')'; $('ufPrevWrap').style.height=Math.round(540*k)+'px';
-  $('ufPrevNote').textContent=cash?'':'Bản xem trước thu nhỏ; khi in ra khổ A5 ngang (nửa tờ A4) đúng mẫu trong file Excel.';
+  $('ufPrevNote').textContent=cash?'':'Bản xem trước thu nhỏ; khi in ra giấy A4 dọc, UNC nằm nửa trên tờ (cỡ A5 ngang) đúng mẫu trong file Excel.';
  },150);
 }
 function ufRender(){
@@ -3118,10 +3119,13 @@ const UC_TPL={
  agri:{img:'unc/agribank.svg',x:5,y:2,w:563,h:418}
 };
 const UC_PRINT_CSS=[
- '@page{size:A5 landscape;margin:5mm}',
+ '@page{size:A4 portrait;margin:0}',
  '*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#000}',
- '.unc-page{width:200mm;height:138mm;overflow:hidden;position:relative;page-break-after:always;break-after:page}',
- '.unc-page:last-child{page-break-after:auto;break-after:auto}',
+ '.a4{width:210mm;height:296.5mm;overflow:hidden;page-break-after:always;break-after:page}',
+ '.a4:last-child{page-break-after:auto;break-after:auto}',
+ '.unc-page{width:210mm;height:148.2mm;padding:5mm;overflow:hidden;position:relative}',
+ '.unc-page+.unc-page{border-top:.3mm dashed #999}',
+ '.unc-page>.unc-sheet{left:5mm;top:5mm}',
  '.unc-sheet{position:absolute;left:0;top:0;transform-origin:0 0;background-repeat:no-repeat;font-family:"Times New Roman",Times,serif;color:#000}',
  '.f{position:absolute;display:flex;align-items:center;line-height:1.12;overflow:hidden;font-weight:bold}',
  '.f.c{justify-content:center;text-align:center}.f.r{justify-content:flex-end;text-align:right}.f.l{justify-content:flex-start;text-align:left}',
@@ -3173,9 +3177,10 @@ function ucPrintRows(list,opt={}){
   const bad=list.filter(r=>!(moneyIn(r.amount)>0)||!r.name||!r.number||!r.bank); if(bad.length)return toast('Còn '+bad.length+' UNC chưa đủ thông tin: '+bad.slice(0,4).map(r=>r.code).join(', '),true);
   const noPayer=list.filter(r=>!ucPayer(r.payerId)); if(noPayer.length)return toast('Chưa chọn tài khoản trích tiền cho: '+noPayer.slice(0,4).map(r=>r.code).join(', '),true);
  }
- const pages=list.map(r=>ucPageHtml(r,ucPayer(r.payerId)||{})).join('');
+ const per=opt.html?1:(+($('ucPerPage')?.value)||1), parts=list.map(r=>ucPageHtml(r,ucPayer(r.payerId)||{}));
+ let pages=''; for(let k=0;k<parts.length;k+=per) pages+='<div class="a4">'+parts.slice(k,k+per).join('')+'</div>';
  const css=UC_PRINT_CSS;
- if(opt.html) return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><style>'+css+' @media screen{body{background:#fff;margin:0}.unc-page{margin:0 auto}}</style></head><body>'+pages+'</body></html>';
+ if(opt.html) return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><style>'+css+' @media screen{body{background:#fff;margin:0}.a4{height:auto}}</style></head><body>'+pages+'</body></html>';
  const win=window.open('','_blank');
  if(!win)return toast('Trình duyệt đang chặn cửa sổ in. Cho phép mở pop-up rồi bấm in lại.',true);
  win.document.open();
