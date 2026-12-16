@@ -424,7 +424,7 @@
     <div class="card" id="sxCard" data-page="dinhmuc">
       <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
         <div><h2 class="h2 mb-1">🏭 Định mức sản xuất</h2><p class="text-[13px] text-slate-500">Mỗi sản phẩm tự làm cần bao nhiêu chai lọ, nhãn, tinh dầu, cồn… cho 1 đơn vị. Cuối tháng nhập số lượng đã làm ra, app tự cộng lượng nguyên liệu tiêu hao (ml, kg, cái).</p></div>
-        <div class="flex flex-wrap gap-2"><button type="button" class="btn-s" id="sxImport" title="Đọc sheet “Định mức nước hoa”">📥 Nhập định mức nước hoa (Excel)</button><input type="file" id="sxImportFile" accept=".xlsx,.xlsm,.xls" hidden><button type="button" class="btn-p" id="sxAdd">＋ Thêm sản phẩm</button><button type="button" class="btn-s" id="sxExport">⬇ Xuất Excel</button></div>
+        <div class="flex flex-wrap gap-2"><button type="button" class="btn-s" id="sxImport" title="Đọc sheet “Định mức nước hoa”">📥 Nhập định mức nước hoa (Excel)</button><input type="file" id="sxImportFile" accept=".xlsx,.xlsm,.xls" hidden><button type="button" class="btn-p" id="sxAdd">＋ Thêm định mức mới</button><button type="button" class="btn-s" id="sxExport">⬇ Xuất Excel</button></div>
       </div>
       <div class="flex flex-wrap gap-2 mb-3" role="tablist">
         <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-sxv="bom" aria-pressed="true">📋 Định mức theo sản phẩm</button>
@@ -461,8 +461,9 @@
           <div class="tblwrap"><table class="tbl"><thead><tr><th>Nguyên vật liệu</th><th class="text-right">Số lượng</th><th>ĐVT</th><th></th></tr></thead><tbody id="sxItems"></tbody></table></div>
           <datalist id="sxMatNames"></datalist>
           <button type="button" class="btn-s mt-2 !py-1.5" id="sxItemAdd">＋ Thêm nguyên liệu</button>
+          <p class="text-xs text-slate-500 mt-2">Gõ tên để chọn nguyên liệu có sẵn. Nguyên liệu mới (chưa có trong danh mục) cứ gõ tên và chọn đơn vị – khi lưu app tự thêm vào danh mục và thành cột mới trong bảng tiêu hao.</p>
         </div>
-        <div class="flex flex-wrap gap-2 mt-4"><button type="submit" class="btn-p">💾 Lưu định mức</button><button type="button" class="btn-s" id="sxCancel">Hủy</button><button type="button" class="del ml-auto" id="sxDelete">Xóa sản phẩm này</button></div>
+        <div class="flex flex-wrap gap-2 mt-4"><button type="submit" class="btn-p">💾 Lưu định mức</button><button type="button" class="btn-s" id="sxCancel">Hủy</button><button type="button" class="btn-s" id="sxCopy" title="Tạo định mức mới dựa trên định mức này (VD: thêm size mới)">📄 Sao chép thành định mức mới</button><button type="button" class="del ml-auto" id="sxDelete">Xóa định mức này</button></div>
       </form>
     </div>
   </section>
@@ -4368,25 +4369,26 @@ $('sxMatAdd').addEventListener('click',()=>{ const n=prompt('Tên nguyên vật 
 /* ---- sửa định mức 1 sản phẩm ---- */
 function sxOpen(b){
   sxEditId=b?.id||''; sxDraft=b?JSON.parse(JSON.stringify(b)):{id:'',name:'',unit:'',group:$('sxGroup').value||'',pid:'',items:[]};
-  $('sxEditTitle').textContent=b?'Định mức: '+b.name:'Thêm sản phẩm tự sản xuất';
+  $('sxEditTitle').textContent=b?'Định mức: '+b.name:'Thêm định mức mới';
   $('sxName').value=sxDraft.name; $('sxUnit').value=sxDraft.unit; $('sxGrp').value=sxDraft.group;
   $('sxPlan').parentElement.hidden=true;
   $('sxPid').innerHTML='<option value="">— Chưa khớp —</option>'+db.products.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.code)+' – '+esc(p.name)+'</option>').join(''); $('sxPid').value=sxDraft.pid||'';
   $('sxMatNames').innerHTML=sxData().materials.map(m=>'<option value="'+esc(m.name)+'">').join('');
   const ro=!sxCan(); $('sxForm').querySelectorAll('input,select,button[type=submit],#sxItemAdd,#sxDelete').forEach(x=>{ if(x.id!=='sxClose'&&x.id!=='sxCancel') x.disabled=ro; });
-  $('sxDelete').hidden=!b; sxItemsRender(); $('sxEdit').hidden=false; document.body.style.overflow='hidden'; setTimeout(()=>$('sxName').focus(),30);
+  $('sxDelete').hidden=!b; $('sxCopy').hidden=!b||!sxCan(); sxItemsRender(); $('sxEdit').hidden=false; document.body.style.overflow='hidden'; setTimeout(()=>$('sxName').focus(),30);
 }
 function sxClose(){ $('sxEdit').hidden=true; document.body.style.overflow=''; sxDraft=null; }
 function sxItemsRender(){
   const ro=!sxCan();
-  $('sxItems').innerHTML=sxDraft.items.map((i,k)=>{ const m=sxMat(i.m)||{name:i.newName||'',unit:i.newUnit||'ml',price:0}; return '<tr><td><input class="inp !py-1 min-w-[200px]" list="sxMatNames" data-sxi="'+k+'" data-f="m" value="'+esc(m.name)+'" '+(ro?'disabled':'')+'></td><td><input class="inp !py-1 text-right w-24 tabular-nums" data-sxi="'+k+'" data-f="q" inputmode="decimal" value="'+(i.q?sxFmt(i.q,4):'')+'" '+(ro?'disabled':'')+'></td><td class="text-xs">'+esc(m.unit)+'</td><td>'+(ro?'':'<button type="button" class="del" data-sxidel="'+k+'">×</button>')+'</td></tr>'; }).join('')||'<tr><td colspan="4" class="text-slate-500 text-sm py-3">Chưa có nguyên liệu. Bấm “＋ Thêm nguyên liệu”.</td></tr>';
+  $('sxItems').innerHTML=sxDraft.items.map((i,k)=>{ const m=sxMat(i.m)||{name:i.newName||'',unit:i.newUnit||'ml',price:0}; return '<tr><td><input class="inp !py-1 min-w-[200px]" list="sxMatNames" data-sxi="'+k+'" data-f="m" value="'+esc(m.name)+'" '+(ro?'disabled':'')+'></td><td><input class="inp !py-1 text-right w-24 tabular-nums" data-sxi="'+k+'" data-f="q" inputmode="decimal" value="'+(i.q?sxFmt(i.q,4):'')+'" '+(ro?'disabled':'')+'></td><td class="text-xs">'+(i.m?esc(m.unit):'<select class="inp !py-1 !w-auto text-xs" data-sxi="'+k+'" data-f="u" '+(ro?'disabled':'')+'>'+['ml','gr','cái'].map(u=>'<option'+(u===(i.newUnit||'ml')?' selected':'')+'>'+u+'</option>').join('')+'</select><span class="block text-[10px]" style="color:#7A5B00">✨ mới</span>')+'</td><td>'+(ro?'':'<button type="button" class="del" data-sxidel="'+k+'">×</button>')+'</td></tr>'; }).join('')||'<tr><td colspan="4" class="text-slate-500 text-sm py-3">Chưa có nguyên liệu. Bấm “＋ Thêm nguyên liệu”.</td></tr>';
   $('sxUnitCost').textContent=sxDraft.items.length?sxDraft.items.length+' nguyên liệu':'';
 }
 $('sxItems').addEventListener('change',e=>{
   const el=e.target.closest('[data-sxi]'); if(!el) return; const it=sxDraft.items[+el.dataset.sxi]; if(!it) return;
+  if(el.dataset.f==='u'){ it.newUnit=el.value; return; }
   if(el.dataset.f==='q') it.q=N(String(el.value).replace(/\./g,'').replace(',','.'))||moneyIn(el.value)||0;
-  else { const m=sxData().materials.find(x=>sxKey(x.name)===sxKey(el.value)||x.name===el.value.trim()); if(m){ it.m=m.id; delete it.newName; } else { it.m=''; it.newName=el.value.trim(); } }
-  sxItemsRender();
+  else { const v=el.value.trim().replace(/\s+/g,' ').toLowerCase(), M=sxData().materials, m=M.find(x=>x.name.replace(/\s+/g,' ').toLowerCase()===v); if(m){ it.m=m.id; delete it.newName; } else { it.m=''; it.newName=el.value.trim(); } }
+  setTimeout(sxItemsRender,0);
 });
 $('sxItems').addEventListener('click',e=>{ const b=e.target.closest('[data-sxidel]'); if(b){ sxDraft.items.splice(+b.dataset.sxidel,1); sxItemsRender(); } });
 $('sxItemAdd').addEventListener('click',()=>{ sxDraft.items.push({m:'',q:0}); sxItemsRender(); $('sxItems').querySelector('tr:last-child input')?.focus(); });
@@ -4394,14 +4396,16 @@ $('sxClose').addEventListener('click',sxClose); $('sxCancel').addEventListener('
 $('sxEdit').addEventListener('click',e=>{ if(e.target.id==='sxEdit') sxClose(); });
 $('sxTable').addEventListener('click',e=>{ const b=e.target.closest('[data-sxedit]'); if(b) sxOpen(sxData().boms.find(x=>x.id===b.dataset.sxedit)); });
 $('sxAdd').addEventListener('click',()=>sxOpen(null));
+$('sxCopy').addEventListener('click',()=>{ if(!sxDraft) return; const c=JSON.parse(JSON.stringify(sxDraft)); sxEditId=''; c.id=''; c.name=c.name+' (bản sao)'; c.pid=''; sxDraft=c; $('sxEditTitle').textContent='Thêm định mức mới (sao chép)'; $('sxName').value=c.name; $('sxPid').value=''; $('sxDelete').hidden=true; $('sxCopy').hidden=true; sxItemsRender(); $('sxName').focus(); $('sxName').select(); });
 $('sxDelete').addEventListener('click',()=>{ if(!sxEditId||!confirm('Xóa định mức của “'+sxDraft.name+'”?')) return; const id=sxEditId; commit(()=>{ const D=sxData(); D.boms=D.boms.filter(b=>b.id!==id); },'Xóa định mức sản phẩm'); sxClose(); });
 $('sxForm').addEventListener('submit',e=>{
   e.preventDefault(); if(!sxCan()) return;
   const name=$('sxName').value.trim(); if(!name) return toast('Nhập tên sản phẩm.',true);
+  if(sxData().boms.some(b=>b.id!==sxEditId&&b.name.toLowerCase()===name.toLowerCase()&&b.group===$('sxGrp').value.trim())) return toast('Đã có định mức “'+name+'” trong nhóm này.',true);
   const bad=sxDraft.items.filter(i=>!i.m&&!i.newName); if(bad.length) return toast('Còn dòng chưa chọn nguyên liệu.',true);
   commit(()=>{
     const D=sxData();
-    const items=sxDraft.items.filter(i=>i.q).map(i=>{ if(!i.m&&i.newName){ const nm={id:uid(),name:i.newName,unit:'ml',price:0}; D.materials.push(nm); return {m:nm.id,q:i.q}; } return {m:i.m,q:i.q}; });
+    const items=sxDraft.items.filter(i=>i.q).map(i=>{ if(!i.m&&i.newName){ const ex=D.materials.find(x=>x.name.toLowerCase()===i.newName.toLowerCase()); if(ex) return {m:ex.id,q:i.q}; const nm={id:uid(),name:i.newName,unit:i.newUnit||'ml',price:0}; D.materials.push(nm); return {m:nm.id,q:i.q}; } return {m:i.m,q:i.q}; });
     const b={id:sxEditId||uid(),name,unit:$('sxUnit').value.trim(),group:$('sxGrp').value.trim(),pid:$('sxPid').value,items};
     const k=D.boms.findIndex(x=>x.id===b.id); if(k>=0) D.boms[k]=b; else D.boms.push(b);
   },'Lưu định mức '+name);
