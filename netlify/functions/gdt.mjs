@@ -79,7 +79,7 @@ export default async (req) => {
 
     if (b.action === "list") {
       if (!isDate(b.from) || !isDate(b.to)) return json(400, { error: "Ngày không hợp lệ" }, okOrigin);
-      const q = new URLSearchParams({ sort: "tdlap:desc", size: "50", search: `tdlap=ge=${b.from}T00:00:00;tdlap=le=${b.to}T23:59:59` });
+      const q = new URLSearchParams({ sort: "tdlap:desc", size: "50", search: `tdlap=ge=${b.from}T00:00:00;tdlap=le=${b.to}T23:59:59` + ([5, 6, 8].includes(+b.ttxly) ? `;ttxly==${+b.ttxly}` : "") });
       if (b.state) q.set("state", str(b.state, 2000));
       const headers = { ...auth, action: ACTION_LIST };
       if (src === "sco-query") {
