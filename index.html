@@ -288,7 +288,7 @@
     </div>
     <div class="grp" data-grp="kho">
       <button type="button" class="grph" aria-expanded="false" title="Tồn kho Hộ Phúc Linh"><span class="sic">📦</span><span class="slabel">Tồn kho Hộ Phúc Linh</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:danhmuc">Danh mục hàng hóa</button><button type="button" class="sub" data-tab="kho" data-go="page:nxt">Nhập – Xuất – Tồn</button><button type="button" class="sub" data-tab="kho" data-go="page:goiy">Gợi ý nhập hàng</button></div>
+      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:danhmuc">Danh mục hàng hóa</button><button type="button" class="sub" data-tab="kho" data-go="page:nxt">Nhập – Xuất – Tồn</button></div>
     </div>
     <div class="grp" data-grp="khoct">
       <button type="button" class="grph" aria-expanded="false" title="Tồn kho Châu Thông"><span class="sic">🏭</span><span class="slabel">Tồn kho Châu Thông</span><span class="chev" aria-hidden="true">›</span></button>
@@ -410,6 +410,10 @@
               <label class="lbl !mb-0">Trung bình bán trong<select id="dashPoWin" class="inp !w-auto !py-1.5 mt-1"><option value="7">7 ngày</option><option value="14">14 ngày</option><option value="30" selected>30 ngày</option></select></label>
               <label class="lbl !mb-0">Muốn đủ hàng (ngày)<input id="dashPoCover" type="number" min="1" class="inp !w-24 !py-1.5 mt-1" value="14"></label>
               <label class="flex items-center gap-2 text-sm text-slate-600 pb-2"><input type="checkbox" id="dashPoOnly" checked> Chỉ hiện món cần nhập</label>
+              <div class="flex gap-2 pb-1">
+                <button type="button" class="btn-s !py-1.5" id="dashPoCopy">📋 Sao chép đề xuất</button>
+                <button type="button" class="btn-s !py-1.5" id="dashPoExport">⬇ Xuất Excel</button>
+              </div>
             </div>
           </div>
           <p id="dashPoSummary" class="text-sm mb-2"></p>
@@ -441,9 +445,9 @@
   <!-- 2. TỒN KHO -->
   <section id="tab-kho" class="space-y-4" hidden>
     <div class="pgbar md:hidden" role="tablist" aria-label="Các trang tồn kho">
-      <button type="button" class="pgb" data-pg="danhmuc">🗂 Danh mục PL</button><button type="button" class="pgb" data-pg="nxt">📊 Nhập–Xuất–Tồn PL</button><button type="button" class="pgb" data-pg="goiy">📈 Gợi ý nhập PL</button><button type="button" class="pgb" data-pg="sx_bom">🏭 Định mức CT</button><button type="button" class="pgb" data-pg="sx_need">✍️ Nhập đợt CT</button><button type="button" class="pgb" data-pg="sx_mat">🧮 Quy đổi CT</button><button type="button" class="pgb" data-pg="sx_stock">📦 Tồn NL CT</button><button type="button" class="pgb" data-pg="sx_map">🔗 Ghép NL CT</button>
+      <button type="button" class="pgb" data-pg="danhmuc">🗂 Danh mục PL</button><button type="button" class="pgb" data-pg="nxt">📊 Nhập–Xuất–Tồn PL</button><button type="button" class="pgb" data-pg="sx_bom">🏭 Định mức CT</button><button type="button" class="pgb" data-pg="sx_need">✍️ Nhập đợt CT</button><button type="button" class="pgb" data-pg="sx_mat">🧮 Quy đổi CT</button><button type="button" class="pgb" data-pg="sx_stock">📦 Tồn NL CT</button><button type="button" class="pgb" data-pg="sx_map">🔗 Ghép NL CT</button>
     </div>
-    <div class="card" id="poCard" data-page="goiy">
+    <div class="card" id="poCard" data-page="goiy" hidden>
       <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
         <div><h2 class="h2 mb-1">📈 Gợi ý nhập hàng</h2><p class="text-[13px] text-slate-500">Dựa trên số lượng đã bán gần đây và tồn kho hiện tại, mỗi món nên nhập thêm bao nhiêu.</p></div>
         <div class="flex flex-wrap gap-2"><button type="button" class="btn-s !py-1.5" id="poCopy">📋 Sao chép đơn đặt hàng</button><button type="button" class="btn-s !py-1.5" id="poExport">⬇ Xuất Excel</button></div>
@@ -4287,7 +4291,7 @@ function showTab(name){
 }
 $('tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b) showTab(b.dataset.tab); });
 /* ===== Trang con trong một mục (Tồn kho): mỗi khoản là một trang riêng ===== */
-const PAGES={kho:{danhmuc:'Danh mục hàng hóa',nxt:'Nhập – Xuất – Tồn',goiy:'Gợi ý nhập hàng',sx_bom:'Định mức sản xuất',sx_need:'Nhập số lượng theo đợt',sx_mat:'Tổng quy đổi nguyên liệu',sx_stock:'Tồn nguyên liệu',sx_map:'Ghép nguyên liệu'},
+const PAGES={kho:{danhmuc:'Danh mục hàng hóa',nxt:'Nhập – Xuất – Tồn',sx_bom:'Định mức sản xuất',sx_need:'Nhập số lượng theo đợt',sx_mat:'Tổng quy đổi nguyên liệu',sx_stock:'Tồn nguyên liệu',sx_map:'Ghép nguyên liệu'},
   cai:{thongtin:'Thông tin & Thuế',taikhoan:'Tài khoản nội bộ',dulieu:'Dữ liệu & Nhật ký'}};
 const curPage={kho:'danhmuc',cai:'thongtin'};
 /* Trang con có dùng được không: trang bọc (.pgwrap) chỉ dùng được khi còn phần bên trong không bị ẩn (VD phần chỉ Admin thấy) */
@@ -4718,9 +4722,35 @@ function setWatchTab(view){
   if(suggest) renderDashSuggestions();
 }
 document.querySelectorAll('[data-watch-tab]').forEach(b=>b.addEventListener('click',()=>setWatchTab(b.dataset.watchTab)));
+// Dùng chung thiết lập tốc độ bán/dự trữ với bộ gợi ý cũ để chỉ còn một nguồn tính.
+try{
+  const saved=JSON.parse(localStorage.getItem('hkd_po2')||'{}');
+  if(saved.win) $('dashPoWin').value=String(saved.win);
+  if(saved.cover) $('dashPoCover').value=String(saved.cover);
+}catch(_){}
 ['dashPoWin','dashPoCover','dashPoOnly','dashCtWin','dashCtCover','dashCtOnly'].forEach(id=>{
   const el=$(id); if(!el) return;
-  el.addEventListener(el.type==='checkbox'?'change':'input',renderDashSuggestions);
+  el.addEventListener(el.type==='checkbox'?'change':'input',()=>{
+    if(id==='dashPoWin'||id==='dashPoCover'){
+      try{localStorage.setItem('hkd_po2',JSON.stringify({win:$('dashPoWin').value,cover:$('dashPoCover').value}));}catch(_){}
+    }
+    renderDashSuggestions();
+  });
+});
+const dashPoRows=()=>poCalc(+$('dashPoWin').value||30,Math.max(1,+$('dashPoCover').value||14)).rows;
+$('dashPoCopy').addEventListener('click',()=>{
+  const rows=dashPoRows().filter(r=>r.need>0);
+  if(!rows.length) return toast('Chưa có mặt hàng nào cần bổ sung.');
+  const txt='ĐỀ XUẤT LẤY HÀNG HỘ PHÚC LINH – '+dmy(today())+'\\n'+rows.map((r,n)=>`${n+1}. ${r.p.name} (${r.p.code}): ${qnum(r.need)} ${r.p.unit}`).join('\\n');
+  (navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>toast('Đã sao chép đề xuất lấy hàng.')).catch(()=>toast('Trình duyệt chặn sao chép.',true));
+});
+$('dashPoExport').addEventListener('click',()=>{
+  if(!window.XLSX) return toast('Không tải được bộ ghi Excel. Kiểm tra mạng rồi tải lại trang.',true);
+  const rows=dashPoRows(), win=+$('dashPoWin').value||30;
+  const aoa=[['Mã hàng','Tên hàng','ĐVT','Tồn hiện tại',`Đã bán ${win} ngày`,'TB bán/ngày','Còn đủ bán (ngày)','Nên lấy thêm','Giá nhập bình quân','Tiền ước tính'],
+    ...rows.map(r=>[r.p.code,r.p.name,r.p.unit,r.have,r.q,Math.round(r.daily*100)/100,r.days===Infinity?'':Math.max(0,Math.floor(r.days)),r.need,Math.round(r.cost),Math.round(r.need*r.cost)])];
+  const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[12,36,10,12,14,12,16,13,16,16].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'De xuat lay hang PL'); XLSX.writeFile(wb,`de-xuat-lay-hang-phuc-linh-${today()}.xlsx`);
 });
 
  // Chỉ chạy cảnh báo
