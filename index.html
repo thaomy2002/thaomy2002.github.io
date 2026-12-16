@@ -424,7 +424,7 @@
     <div class="card" id="sxCard" data-page="dinhmuc">
       <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
         <div><h2 class="h2 mb-1">🏭 Định mức sản xuất</h2><p class="text-[13px] text-slate-500">Mỗi sản phẩm tự làm cần bao nhiêu chai lọ, nhãn, tinh dầu, cồn… cho 1 đơn vị. Cuối tháng nhập số lượng đã làm ra, app tự cộng lượng nguyên liệu tiêu hao (ml, kg, cái).</p></div>
-        <div class="flex flex-wrap gap-2"><button type="button" class="btn-s" id="sxImport">📥 Nhập từ file Excel SX</button><input type="file" id="sxImportFile" accept=".xlsx,.xlsm,.xls" hidden><button type="button" class="btn-p" id="sxAdd">＋ Thêm sản phẩm</button><button type="button" class="btn-s" id="sxExport">⬇ Xuất Excel</button></div>
+        <div class="flex flex-wrap gap-2"><button type="button" class="btn-s" id="sxImport" title="Đọc sheet “Định mức nước hoa”">📥 Nhập định mức nước hoa (Excel)</button><input type="file" id="sxImportFile" accept=".xlsx,.xlsm,.xls" hidden><button type="button" class="btn-p" id="sxAdd">＋ Thêm sản phẩm</button><button type="button" class="btn-s" id="sxExport">⬇ Xuất Excel</button></div>
       </div>
       <div class="flex flex-wrap gap-2 mb-3" role="tablist">
         <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-sxv="bom" aria-pressed="true">📋 Định mức theo sản phẩm</button>
@@ -4312,7 +4312,7 @@ function sxRenderBom(){
     const its=b.items.map(i=>{const m=sxMat(i.m);return '<span class="whitespace-nowrap">'+esc(m?.name||'?')+' <b>'+sxFmt(i.q)+'</b>'+esc(sxIsPiece(m)?' '+m.unit:' '+(m?.unit||''))+'</span>';}).join(' · ');
     return '<tr><td class="!whitespace-normal min-w-[220px]"><p class="font-semibold">'+esc(b.name)+'</p><p class="text-xs text-slate-500">'+(b.group?'<span class="chip chip-off">'+esc(b.group)+'</span> ':'')+(p?'✓ '+esc(p.code):'<span style="color:#7A5B00">chưa khớp mã hàng</span>')+'</p></td><td>'+esc(b.unit||'')+'</td><td class="!whitespace-normal text-xs min-w-[280px]">'+(its||'<span class="text-slate-400">Chưa có định mức</span>')+'</td><td><button type="button" class="lnk" data-sxedit="'+esc(b.id)+'">'+(sxCan()?'✏️ Sửa':'👁 Xem')+'</button></td></tr>';
   }).join('');
-  $('sxTable').innerHTML=table([['Sản phẩm'],['ĐVT'],['Định mức cho 1 sản phẩm'],['']],rows,D.boms.length?'Không có sản phẩm khớp bộ lọc':'Chưa có định mức. Bấm “📥 Nhập từ file Excel SX” để đưa định mức từ file đang dùng.');
+  $('sxTable').innerHTML=table([['Sản phẩm'],['ĐVT'],['Định mức cho 1 sản phẩm'],['']],rows,D.boms.length?'Không có sản phẩm khớp bộ lọc':'Chưa có định mức. Bấm “📥 Nhập định mức nước hoa (Excel)” và chọn file đang dùng.');
 }
 /* Bảng tính tiêu hao theo tháng: giống sheet Excel – nhập SL từng sản phẩm, dòng vàng cuối = tổng ml, dòng dưới = kg */
 function sxRenderNeed(){
@@ -4421,7 +4421,8 @@ $('sxImportFile').addEventListener('change',async e=>{
     const PIECE=/^(lọ|lo|chai|hủ|hũ|hu|in |decal|hộp|hop|đế|nắp|nhãn|tem)/i;
     const boms=[]; const notes=[];
     // 1) Dự tính SX - xx
-    for(const sn of wb.SheetNames.filter(n=>/d[ựu] t[íi]nh sx/i.test(bNorm(n))||/Dự tính SX/i.test(n))){
+    const SX_ONLY_PERFUME=true;   // giai đoạn 1: chỉ nhập sheet “Định mức nước hoa”
+    for(const sn of SX_ONLY_PERFUME?[]:wb.SheetNames.filter(n=>/d[ựu] t[íi]nh sx/i.test(bNorm(n))||/Dự tính SX/i.test(n))){
       const g=grid(sn), h=g.findIndex(r=>r.some(c=>/MẶT HÀNG SẢN XUẤT/i.test(S(c)))); if(h<0) continue;
       const H=g[h].map(clean), U=(g[h-1]||[]).map(clean);
       const cPlan=H.findIndex(x=>/SL dự tính SX/i.test(x)), cName=H.findIndex(x=>/MẶT HÀNG/i.test(x)), cUnit=H.findIndex(x=>/^ĐVT/i.test(x));
@@ -4450,7 +4451,7 @@ $('sxImportFile').addEventListener('change',async e=>{
     for(const sn of wb.SheetNames.filter(n=>/đơn giá tinh dầu/i.test(n))){
       for(const r of grid(sn)) for(let c=0;c<r.length;c++){ const name=clean(r[c]); if(!name||typeof r[c]!=='string'||/^(TÊN|ĐƠN GIÁ|TINH DẦU ĐIỀU CHẾ)/i.test(name)) continue; const pr=num(r[c+1]); if(!pr) continue; const k=sxKey(name); for(const [mk,m] of mats) if(mk===k&&!sxIsPiece(m)) m.price=pr; }
     }
-    if(!boms.length) throw new Error('Không thấy sheet “Dự tính SX …” hoặc “Định mức nước hoa” trong file.');
+    if(!boms.length) throw new Error('Không thấy sheet “Định mức nước hoa” trong file.');
     // khớp mã hàng theo tên
     const pn=new Map(db.products.map(p=>[sxKey(p.name),p.id])); boms.forEach(b=>{ b.pid=pn.get(sxKey(b.name))||''; });
     const matched=boms.filter(b=>b.pid).length, D=sxData();
