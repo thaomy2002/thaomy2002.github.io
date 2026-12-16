@@ -4672,8 +4672,15 @@ function showTab(name){
   if(name==='tien'){ if(!$('bMonth').value) $('bMonth').value=today().slice(0,7); blOpen($('bMonth').value); }
   $('periodBar').hidden=!['tong','kho'].includes(name);
   $('pageTitle').textContent=TAB_TITLE[name]||'';
-  if(name==='tong'){setDashPage(curDashPage,false);sideMark('tong','dashpage:'+curDashPage);}
+  if(name==='tong'){renderOverview();setDashPage(curDashPage,false);sideMark('tong','dashpage:'+curDashPage);}
   else sideMark(name,'');
+  if(name==='vao') renderList();
+  if(name==='kiem'){renderQc();renderDay();}
+  if(name==='nhap'){
+    const opts=db.settings.industries.map(x=>'<option value="'+x.id+'">'+esc(x.name)+' (GTGT '+qnum(x.vat)+'% + TNCN '+qnum(x.pit)+'%)</option>').join('');
+    const keep=$('iInd').value; $('iInd').innerHTML=opts; $('iInd').value=db.settings.industries.some(x=>x.id===keep)?keep:db.settings.defInd;
+    renderLines();
+  }
   if(name==='tien') bPageUi();
   if(name==='gdt'){ if(!$('gdtUser').value) $('gdtUser').value=gdtHoMst(gdtHo); gdtHoRender(); renderGdt(); gdtUi(); gdtSetPane(gdtPane); }
   if(name==='doitac'&&typeof renderDt==='function') renderDt();
@@ -4701,7 +4708,10 @@ function setPage(tab,pg){
   sec.querySelectorAll('.pgb').forEach(b=>{ b.setAttribute('aria-selected',b.dataset.pg===pg); b.hidden=!pageUsable(tab,b.dataset.pg); });
   if(!sec.hidden){
     $('pageTitle').textContent=PAGES[tab][pg]; sideMark(tab,'page:'+pg);
-    if(tab==='kho') $('periodBar').hidden=pg!=='nxt'||$('nMode').value!=='ky';  // chọn năm/kỳ chỉ cần cho bảng Nhập – Xuất – Tồn khi xem theo năm/quý
+    if(tab==='kho'){
+      $('periodBar').hidden=pg!=='nxt'||$('nMode').value!=='ky';  // chọn năm/kỳ chỉ cần cho bảng Nhập – Xuất – Tồn khi xem theo năm/quý
+      if(pg==='nxt') renderStock();
+    }
   }
 }
 document.querySelectorAll('.pgbar').forEach(bar=>bar.addEventListener('click',e=>{ const b=e.target.closest('.pgb'); if(b){ setPage(bar.closest('section').id.slice(4),b.dataset.pg); window.scrollTo(0,0); } }));
