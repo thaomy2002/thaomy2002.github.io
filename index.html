@@ -463,7 +463,7 @@
       </div>
       <div id="sxStockView" hidden>
         <p class="text-sm text-slate-600 mb-2">Tồn kho nguyên liệu dùng chung cho <b>nước hoa</b> và <b>tinh dầu</b> (giống sheet “Nguyên liệu tinh dầu”). Tồn = <b>số chốt gần nhất</b> + nhập − xuất. Phần <b>xuất</b> tự trừ theo <b>từng đợt sản xuất</b> đã lưu (ml → kg/lít tự chia 1000; 1 lít = 1 kg). Nguyên liệu trùng tên (các lô L2, L3…) đã gộp thành 1 mã.</p>
-        <div class="flex flex-wrap gap-2 items-center mb-3"><button type="button" class="btn-s" id="stImport">📥 Nhập tồn từ file Excel</button><input type="file" id="stImportFile" accept=".xlsx,.xlsm,.xls" hidden><button type="button" class="btn-p" id="stNewIn">＋ Phiếu nhập NL</button><button type="button" class="btn-s" id="stNewOut">－ Phiếu xuất NL</button><button type="button" class="btn-s" id="stNewChk">✔ Chốt kiểm kê</button><button type="button" class="btn-s ml-auto" id="stExport">⬇ Xuất Excel</button></div>
+        <div class="flex flex-wrap gap-2 items-center mb-3"><button type="button" class="btn-s" id="stImport">📥 Nhập tồn từ file Excel</button><input type="file" id="stImportFile" accept=".xlsx,.xlsm,.xls" hidden><button type="button" class="btn-p" id="stNewIn">＋ Phiếu nhập NL</button><button type="button" class="btn-s" id="stNewOut">－ Phiếu xuất NL</button><button type="button" class="btn-s" id="stNewChk">✔ Chốt kiểm kê</button><button type="button" class="btn-s" id="stMapGo">🔗 Ghép nguyên liệu trừ tồn</button><button type="button" class="btn-s ml-auto" id="stExport">⬇ Xuất Excel</button></div>
         <div id="stEdit" class="rounded-2xl p-3 sm:p-4 mb-4" style="background:var(--bg);border:2px solid var(--acc)" hidden>
           <div class="flex flex-wrap items-end gap-3 mb-3"><h3 class="font-bold text-base w-full sm:w-auto sm:mr-auto" id="stEditTitle">Phiếu</h3><div><label class="lbl" for="stEDate">Ngày *</label><input id="stEDate" type="date" class="inp !w-auto"></div><div class="flex-1 min-w-[180px]"><label class="lbl" for="stELabel">Tên cột / ghi chú</label><input id="stELabel" class="inp" placeholder="VD: Nhập 20.12"></div></div>
           <div class="flex flex-wrap gap-2 items-center mb-2"><input id="stEQ" class="inp !w-auto flex-1 min-w-[180px]" placeholder="Tìm nguyên liệu…"><label class="text-sm flex items-center gap-2"><input type="checkbox" id="stEOnly"> Chỉ hiện món đã nhập</label><span id="stETotal" class="text-sm font-bold ml-auto"></span></div>
@@ -4597,6 +4597,7 @@ $('stEDelete').addEventListener('click',()=>{ if(!stEditCol?.id||!sxCan()) retur
 $('stMapTable').addEventListener('change',e=>{ const el=e.target.closest('[data-stmap]'); if(!el||!sxCan()) return; const m=sxMat(el.dataset.stmap); if(!m) return; const cur={...stMapOf(m)};
   if(el.dataset.f==='s') cur.s=el.value; else cur.f=+el.value; commit(()=>{ stData().map[m.id]=cur; },'Ghép nguyên liệu '+m.name); setTimeout(stRender,0); });
 $('stImport').addEventListener('click',()=>$('stImportFile').click());
+$('stMapGo').addEventListener('click',()=>{ const d=$('stMapBox'); d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'}); });
 $('stImportFile').addEventListener('change',async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f||!sxCan()) return;
   try{
