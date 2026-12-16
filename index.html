@@ -292,7 +292,7 @@
     </div>
     <div class="grp" data-grp="khoct">
       <button type="button" class="grph" aria-expanded="false" title="Tồn kho Châu Thông"><span class="sic">🏭</span><span class="slabel">Tồn kho Châu Thông</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:sx_bom">Định mức sản xuất</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_need">Nhập số lượng theo đợt</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_mat">Tổng quy đổi nguyên liệu</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_stock">Tồn nguyên liệu</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_map">Ghép nguyên liệu</button></div>
+      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:sx_bom">Định mức sản xuất</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_need">Nhập số lượng theo đợt</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_mat">Tổng quy đổi nguyên liệu</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_stock">Tồn nguyên liệu</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_map">Ghép nguyên liệu</button><button type="button" class="sub" data-tab="kho" data-go="page:workshop">Nguyên liệu Workshop</button></div>
     </div>
     <div class="grp" data-grp="tien">
       <button type="button" class="grph" aria-expanded="false" title="Thủ quỹ"><span class="sic">💰</span><span class="slabel">Thủ quỹ</span><span class="chev" aria-hidden="true">›</span></button>
@@ -565,6 +565,34 @@
         <div id="stManual" class="flex flex-wrap gap-2 mb-3"></div>
         <div class="flex flex-wrap gap-2 items-end mb-2"><div><label class="lbl" for="stMonth">Xem theo tháng</label><select id="stMonth" class="inp !w-auto"></select></div><div><label class="lbl" for="stDay">Ngày phiếu</label><input id="stDay" type="date" class="inp !w-auto"></div><div class="flex-1 min-w-[200px]"><label class="lbl" for="stQ">Tìm nguyên liệu</label><input id="stQ" class="inp" placeholder="Tìm theo mã hoặc tên nguyên liệu…"></div><label class="text-sm flex items-center gap-2"><input type="checkbox" id="stNeg"> Chỉ hiện âm kho</label><label class="text-sm flex items-center gap-2 mb-2"><input type="checkbox" id="stFull"> Xem đầy đủ các phiếu (như Excel)</label></div>
         <div class="tblwrap mb-4" style="max-height:75vh;overflow:auto"><table class="tbl" id="stTable" data-stick="2"></table></div>
+      </div>
+    </div>
+    <div class="card" id="wkCard" data-page="workshop">
+      <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+        <div><h2 class="h2 mb-1">🕯 Nguyên liệu Workshop Rana</h2><p class="text-[13px] text-slate-500">Mỗi đơn / mỗi lần workshop lập một phiếu tiêu hao. Bảng bên dưới tự cộng dồn theo từng nguyên liệu.</p></div>
+        <div class="flex flex-wrap gap-2"><button type="button" class="btn-p" id="wkNew">＋ Tạo phiếu tiêu hao</button><button type="button" class="btn-s" id="wkMatAdd">＋ Thêm nguyên liệu</button></div>
+      </div>
+      <div id="wkStats" class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3"></div>
+      <p class="text-xs text-slate-500 mb-3">Dữ liệu tiêu hao cũ đã chuyển từ Excel. Quy ước: 30 giọt = 1 ml. Phiếu mới sẽ tự cộng vào bảng tổng hợp.</p>
+      <div id="wkEditor" class="rounded-2xl p-3 sm:p-4 mb-4" style="background:var(--bg);border:2px solid var(--acc)" hidden>
+        <div class="flex flex-wrap items-end gap-3 mb-3">
+          <h3 class="font-bold text-base w-full sm:w-auto sm:mr-auto" id="wkEditorTitle">Phiếu tiêu hao Workshop</h3>
+          <div><label class="lbl" for="wkDate">Ngày phát sinh *</label><input id="wkDate" type="date" class="inp !w-auto"></div>
+          <div class="flex-1 min-w-[190px]"><label class="lbl" for="wkRef">Mã đơn / tên khách / lần workshop</label><input id="wkRef" class="inp" placeholder="VD: Đơn workshop 01, khách A…"></div>
+        </div>
+        <div class="mb-3"><label class="lbl" for="wkNote">Ghi chú</label><input id="wkNote" class="inp" placeholder="Thông tin thêm (không bắt buộc)"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2"><b class="text-sm">Nguyên liệu đã sử dụng</b><span id="wkFormTotal" class="text-sm font-bold"></span></div>
+        <div class="tblwrap"><table class="tbl"><thead><tr><th>Nguyên liệu</th><th class="text-right">Số giọt tiêu hao</th><th></th></tr></thead><tbody id="wkItems"></tbody></table></div>
+        <div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn-s" id="wkItemAdd">＋ Thêm dòng nguyên liệu</button><button type="button" class="btn-p" id="wkSave">💾 Lưu phiếu</button><button type="button" class="btn-s" id="wkCancel">Hủy</button></div>
+      </div>
+      <div class="mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2"><h3 class="font-bold">📊 Tổng hợp tiêu hao theo nguyên liệu</h3><input id="wkSearch" class="inp !w-auto min-w-[200px] flex-1 max-w-sm" placeholder="Tìm tên nguyên liệu…"></div>
+        <div class="tblwrap" style="max-height:65vh;overflow:auto"><table class="tbl" id="wkSummaryTable" data-stick="0"></table></div>
+        <p class="text-xs text-slate-500 mt-2">Tổng tiêu hao = số liệu Excel cũ + số giọt trong các phiếu mới. Quy đổi ml = tổng giọt ÷ 30. Bảng này theo dõi lượng đã dùng, chưa phải số tồn thực tế trong kho.</p>
+      </div>
+      <div>
+        <h3 class="font-bold mb-2">🧾 Các phiếu đã nhập</h3>
+        <div class="tblwrap"><table class="tbl"><thead><tr><th>Ngày</th><th>Đơn / khách / workshop</th><th>Số nguyên liệu</th><th class="text-right">Tổng giọt</th><th>Thao tác</th></tr></thead><tbody id="wkVoucherRows"></tbody></table></div>
       </div>
     </div>
     <div id="sxEdit" class="fixed inset-0 z-[60] p-3 sm:p-6 overflow-auto" style="background:rgba(67,56,74,.45)" hidden>
@@ -1548,7 +1576,7 @@ const defaultIndustries=()=>[
 ];
 const PRESET88={law:'Thông tư 88/2021/TT-BTC',threshold:100000000,pitMode:'all',cross:'cum',cut:0,cutFrom:2026,cutTo:2027};
 const PRESET26={law:'NĐ 68/2026/NĐ-CP, NĐ 141/2026/NĐ-CP, NQ 43/2026/QH16, NĐ 398/2026/NĐ-CP, TT 152/2025/TT-BTC',threshold:1000000000,pitMode:'excess',cross:'cum',cut:30,cutFrom:2026,cutTo:2027};
-const defaultSettings=()=>({name:'',mst:'',addr:'',defInd:'pp',prevOver:false,industries:defaultIndustries(),...PRESET88});
+const defaultSettings=()=>({name:'',mst:'',addr:'',defInd:'pp',prevOver:false,industries:defaultIndustries(),workshop:normWorkshop(),...PRESET88});
 
 function sampleData(){
   const P=(id,code,name,unit,buy,sell,open)=>({id,code,name,unit,buy,sell,open,service:false,sample:true});
@@ -1565,6 +1593,19 @@ function sampleData(){
 }
 
 const validId=v=>/^[\w-]+$/.test(v)?v:uid();
+const WORKSHOP_SEED=[["Patchouli (Hoắc hương)",0],["Vetiver (Cỏ hương bài)",0],["Ambroxan (Long diên hương)",15],["Cashmeran (Xạ hương gỗ)",103],["Cedarword (Gỗ tuyết tùng)",0],["Oud Base (Nền trầm hương)",0],["Oud Natural",59],["Hedione",545],["Rosea Base",0],["Gravon Base",5],["Orryx Base",36],["Sandalwood (Gỗ đàn hương)",109],["Ember Base",43],["Black Pepper (Tiêu đen)",118],["Leather (Da thuộc)",20],["Tobacco (Thuốc lá)",188],["Musk (Xạ hương trắng)",98],["Vani",65],["Benzoin (Hổ phách)",0],["Lumor Base",0],["Oceana Base",217],["Mist Base",1],["Gardenia (Hoa dành dành)",61],["Black Tea (Trà đen)",10],["Bergamot (Cam chanh)",51],["Rose (Hoa hồng)",56],["Lavender (Hoa oải hương)",6],["Lychee (Vải)",19],["Iso E Super",551],["Lotus",89],["Amor",190],["Clove Base (Đinh hương)",0],["Peppermint Base (Bạc hà)",0],["Kaffir Lime Base (Chanh sần)",0],["Neroli Base (Hoa cam)",0],["Lemon Base (Chanh)",0],["Sweet Orange Base (Cam)",75],["Tea Tree Base (Tràm Trà)",0],["Rose Base",91],["Ginger Base",0],["Sandalwood Base",0],["Java Citronella Base",0],["Rosemary Base",0],["Ba Na Base",0],["Sai Gon Base",0],["Hoi An Base",0],["Da Nang Base",0],["Hue Base",0],["Chocolate",0],["Charcoal (Than củi)",0],["Cinnamoon",0],["Wood Scent (Gỗ hương)",0],["Kiwi",0],["Vanillin",0],["Neroli (Hoa cam)",75],["Jasmine",0],["Peppermint",0]];
+function normWorkshop(x){
+  x=x&&typeof x==='object'?x:{};
+  const materials=(Array.isArray(x.materials)?x.materials:WORKSHOP_SEED.map((m,k)=>({id:'wk-m-'+String(k+1).padStart(3,'0'),name:m[0],unit:'giọt',legacyDrops:m[1]})))
+    .map(m=>({id:validId(m.id),name:S(m.name).trim(),unit:'giọt',legacyDrops:Math.max(0,N(m.legacyDrops))})).filter(m=>m.name);
+  const ids=new Set(materials.map(m=>m.id));
+  const vouchers=(Array.isArray(x.vouchers)?x.vouchers:[]).map(v=>({
+    id:validId(v.id),date:/^\d{4}-\d{2}-\d{2}$/.test(S(v.date))?S(v.date):'',
+    reference:S(v.reference),note:S(v.note),
+    items:(Array.isArray(v.items)?v.items:[]).map(i=>({mid:S(i.mid),drops:Math.max(0,N(i.drops))})).filter(i=>ids.has(i.mid)&&i.drops>0)
+  })).filter(v=>v.items.length);
+  return {materials,vouchers};
+}
 /* Chuyển dữ liệu của phiên bản trước (phiếu kho + hóa đơn lưu trữ) sang cấu trúc mới */
 function fromV1(d){
   const s=d.settings||{}, products=d.products.map(p=>({...p}));
@@ -1593,7 +1634,7 @@ function normalize(d){
   const indId=v=>industries.some(x=>x.id===v)?v:industries[0].id;
   const out={version:2,
     settings:{name:S(s.name),mst:S(s.mst),addr:S(s.addr),law:S(s.law)||def.law,threshold:s.threshold!=null?N(s.threshold):def.threshold,
-      pitMode:s.pitMode==='excess'?'excess':'all',cross:s.cross==='q'?'q':'cum',cut:N(s.cut),cutFrom:N(s.cutFrom),cutTo:N(s.cutTo),prevOver:!!s.prevOver,industries,defInd:indId(s.defInd),sx:normSx(s.sx)},
+      pitMode:s.pitMode==='excess'?'excess':'all',cross:s.cross==='q'?'q':'cum',cut:N(s.cut),cutFrom:N(s.cutFrom),cutTo:N(s.cutTo),prevOver:!!s.prevOver,industries,defInd:indId(s.defInd),sx:normSx(s.sx),workshop:normWorkshop(s.workshop)},
     products:d.products.map(p=>({id:validId(p.id),code:S(p.code),name:S(p.name),unit:S(p.unit),buy:N(p.buy),sell:N(p.sell),open:N(p.open),service:!!p.service,sample:!!p.sample})),
     invoices:d.invoices.map(i=>({id:validId(i.id),type:i.type==='ra'?'ra':'vao',no:S(i.no),serial:S(i.serial),date:S(i.date),partner:S(i.partner),mst:S(i.mst),total:N(i.total),ind:indId(i.ind),link:safeUrl(i.link),img:safeImg(i.img),imgId:/^[\w-]+$/.test(S(i.imgId))?S(i.imgId):'',createdAt:/^\d{4}-\d{2}-\d{2}$/.test(S(i.createdAt))?S(i.createdAt):'',net:i.net===null||i.net===undefined||i.net===''?null:N(i.net),vat:i.vat===null||i.vat===undefined||i.vat===''?null:N(i.vat),src:i.src==='list'?'list':'',st:INV_ST[i.st]?i.st:(i.post===false?'huy':'goc'),post:i.post!==false,sample:!!i.sample,
       items:(Array.isArray(i.items)?i.items:[]).map(l=>({pid:S(l.pid),code:S(l.code),name:S(l.name),unit:S(l.unit),qty:N(l.qty),price:N(l.price),amount:N(l.amount),factor:N(l.factor)||1,kind:['km','ck'].includes(l.kind)?l.kind:'hh'}))}))
@@ -1745,7 +1786,7 @@ function render(){
   $('shopName').textContent=s.name||'Chưa đặt tên hộ kinh doanh'; $('sideShop').textContent=s.name||'Chưa đặt tên hộ kinh doanh'; $('sideMst').textContent=s.mst?'MST '+s.mst:'Chưa có mã số thuế';
   { const ns=[...db.products,...db.invoices].filter(x=>x.sample).length; $('sampleBar').hidden=!ns;
     $('btnClearSample').disabled=!ns; $('sampleState').textContent=ns?`Đang có ${ns} mục mẫu (hóa đơn, hàng hóa đi kèm khi mới cài).`:'Không còn dữ liệu mẫu nào.'; }
-  renderOverview(); renderStock(); renderList(); if(typeof renderQc==='function') renderQc(); if(typeof renderPo==='function') renderPo(); if(window.__sxReady) renderSx(); if(typeof renderWatch==='function'&&window.__stockWatchReady){ renderWatch(); renderDay(); renderDashSuggestions(); }
+  renderOverview(); renderStock(); renderList(); if(typeof renderQc==='function') renderQc(); if(typeof renderPo==='function') renderPo(); if(window.__sxReady) renderSx(); if(window.__workshopReady) renderWorkshop(); if(typeof renderWatch==='function'&&window.__stockWatchReady){ renderWatch(); renderDay(); renderDashSuggestions(); }
   const opts=s.industries.map(x=>`<option value="${x.id}">${esc(x.name)} (GTGT ${qnum(x.vat)}% + TNCN ${qnum(x.pit)}%)</option>`).join('');
   const keep=$('iInd').value; $('iInd').innerHTML=opts; $('iInd').value=s.industries.some(x=>x.id===keep)?keep:s.defInd;
   renderLines();
@@ -4291,7 +4332,7 @@ function showTab(name){
 }
 $('tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b) showTab(b.dataset.tab); });
 /* ===== Trang con trong một mục (Tồn kho): mỗi khoản là một trang riêng ===== */
-const PAGES={kho:{danhmuc:'Danh mục hàng hóa',nxt:'Nhập – Xuất – Tồn',sx_bom:'Định mức sản xuất',sx_need:'Nhập số lượng theo đợt',sx_mat:'Tổng quy đổi nguyên liệu',sx_stock:'Tồn nguyên liệu',sx_map:'Ghép nguyên liệu'},
+const PAGES={kho:{danhmuc:'Danh mục hàng hóa',nxt:'Nhập – Xuất – Tồn',sx_bom:'Định mức sản xuất',sx_need:'Nhập số lượng theo đợt',sx_mat:'Tổng quy đổi nguyên liệu',sx_stock:'Tồn nguyên liệu',sx_map:'Ghép nguyên liệu',workshop:'Nguyên liệu Workshop'},
   cai:{thongtin:'Thông tin & Thuế',taikhoan:'Tài khoản nội bộ',dulieu:'Dữ liệu & Nhật ký'}};
 const curPage={kho:'danhmuc',cai:'thongtin'};
 /* Trang con có dùng được không: trang bọc (.pgwrap) chỉ dùng được khi còn phần bên trong không bị ẩn (VD phần chỉ Admin thấy) */
@@ -4303,6 +4344,7 @@ function setPage(tab,pg){
   const sec=$('tab-'+tab);
   sec.querySelectorAll('[data-page]').forEach(el=>el.hidden=!el.dataset.page.split(' ').includes(pg));
   if(pg.startsWith('sx_')&&window.__sxReady){ sxView=pg.slice(3); renderSx(); }
+  if(pg==='workshop'&&window.__workshopReady) renderWorkshop();
   sec.querySelectorAll('.pgb').forEach(b=>{ b.setAttribute('aria-selected',b.dataset.pg===pg); b.hidden=!pageUsable(tab,b.dataset.pg); });
   if(!sec.hidden){
     $('pageTitle').textContent=PAGES[tab][pg]; sideMark(tab,'page:'+pg);
@@ -5061,6 +5103,89 @@ $('sxExport').addEventListener('click',()=>{
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(t),'Tiêu hao '+mon);
   XLSX.writeFile(wb,'Dinh muc san xuat '+mon+'.xlsx');
 });
+/* ================= NGUYÊN LIỆU WORKSHOP RANA =================
+   Lưu riêng trong db.settings.workshop, độc lập với sổ tiêu hao sản xuất và kho Phúc Linh.
+   legacyDrops là tổng tiêu hao trước đây trong file Excel (file gốc không ghi ngày cho từng lần). */
+const wkData=()=>{const s=db.settings;if(!s.workshop)s.workshop=normWorkshop();return s.workshop;};
+let wkDraft=null;
+const wkFmt=n=>(Math.round((N(n)||0)*1000)/1000).toLocaleString('vi-VN',{maximumFractionDigits:3});
+const wkVoucherDrops=v=>(v.items||[]).reduce((a,i)=>a+N(i.drops),0);
+function wkRenderStats(){
+  const D=wkData(),newTotal=D.vouchers.reduce((a,v)=>a+wkVoucherDrops(v),0),oldTotal=D.materials.reduce((a,m)=>a+N(m.legacyDrops),0);
+  const tile=(t,v,sub,bg)=>'<div class="rounded-2xl p-3" style="background:'+bg+'"><p class="text-xs font-semibold text-slate-500">'+t+'</p><p class="text-xl font-bold tabular-nums">'+v+'</p><p class="text-xs text-slate-500">'+sub+'</p></div>';
+  $('wkStats').innerHTML=tile('Danh mục nguyên liệu',D.materials.length,'nguyên liệu đang theo dõi','var(--peach)')+
+    tile('Số phiếu workshop',D.vouchers.length,'phiếu đã lưu','var(--mint)')+
+    tile('Đã tiêu hao từ Excel cũ',wkFmt(oldTotal)+' giọt',wkFmt(oldTotal/30)+' ml','var(--lilac)')+
+    tile('Tổng tiêu hao',wkFmt(oldTotal+newTotal)+' giọt',wkFmt((oldTotal+newTotal)/30)+' ml','var(--butter)');
+}
+function wkRenderSummary(){
+  const D=wkData(),totals=new Map(D.materials.map(m=>[m.id,0]));
+  D.vouchers.forEach(v=>(v.items||[]).forEach(i=>totals.set(i.mid,(totals.get(i.mid)||0)+N(i.drops))));
+  const q=norm($('wkSearch')?.value||''),rows=D.materials.filter(m=>!q||norm(m.name).includes(q));
+  const oldSum=D.materials.reduce((a,m)=>a+N(m.legacyDrops),0),newSum=[...totals.values()].reduce((a,n)=>a+n,0);
+  $('wkSummaryTable').innerHTML='<thead><tr><th>STT</th><th>Nguyên liệu</th><th class="text-right">Excel cũ (giọt)</th><th class="text-right">Từ phiếu mới (giọt)</th><th class="text-right">Tổng tiêu hao (giọt)</th><th class="text-right">Quy đổi (ml)</th></tr></thead><tbody>'+
+    rows.map((m,k)=>{const old=N(m.legacyDrops),fresh=totals.get(m.id)||0,all=old+fresh;return '<tr><td>'+(k+1)+'</td><td class="!whitespace-normal min-w-[190px] font-medium">'+esc(m.name)+'</td><td class="num">'+wkFmt(old)+'</td><td class="num">'+wkFmt(fresh)+'</td><td class="num font-bold">'+wkFmt(all)+'</td><td class="num">'+wkFmt(all/30)+'</td></tr>';}).join('')+
+    (rows.length?'':'<tr><td colspan="6" class="text-sm text-slate-500 py-4">Không tìm thấy nguyên liệu phù hợp.</td></tr>')+
+    '</tbody><tfoot><tr><th colspan="2" class="text-left">TỔNG CỘNG</th><th class="num">'+wkFmt(oldSum)+'</th><th class="num">'+wkFmt(newSum)+'</th><th class="num">'+wkFmt(oldSum+newSum)+'</th><th class="num">'+wkFmt((oldSum+newSum)/30)+'</th></tr></tfoot>';
+}
+function wkRenderVouchers(){
+  const list=wkData().vouchers.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  $('wkVoucherRows').innerHTML=list.map(v=>'<tr><td>'+esc(dmy(v.date)||'Số liệu cũ')+'</td><td class="!whitespace-normal min-w-[180px]">'+esc(v.reference||'—')+(v.note?'<div class="text-xs text-slate-500">'+esc(v.note)+'</div>':'')+'</td><td class="num">'+v.items.length+'</td><td class="num font-semibold">'+wkFmt(wkVoucherDrops(v))+'</td><td><button type="button" class="lnk" data-wkedit="'+esc(v.id)+'">Sửa</button><button type="button" class="del" data-wkdel="'+esc(v.id)+'">Xóa</button></td></tr>').join('')||
+    '<tr><td colspan="5" class="text-sm text-slate-500 py-4">Chưa có phiếu workshop mới. Bấm “＋ Tạo phiếu tiêu hao” để nhập lần đầu.</td></tr>';
+}
+function renderWorkshop(){if(!$('wkCard'))return;wkRenderStats();wkRenderSummary();wkRenderVouchers();}
+function wkRenderItems(){
+  if(!wkDraft)return;const mats=wkData().materials;
+  $('wkItems').innerHTML=wkDraft.items.map((it,k)=>'<tr><td><select class="inp !py-1 min-w-[210px]" data-wki="'+k+'" data-f="mid"><option value="">— Chọn nguyên liệu —</option>'+mats.map(m=>'<option value="'+esc(m.id)+'"'+(m.id===it.mid?' selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></td><td><input class="inp !py-1 text-right w-32 tabular-nums" data-wki="'+k+'" data-f="drops" type="number" min="0" step="1" inputmode="numeric" value="'+(it.drops||'')+'" placeholder="Số giọt"></td><td><button type="button" class="del" data-wkrowdel="'+k+'">×</button></td></tr>').join('')||
+    '<tr><td colspan="3" class="text-sm text-slate-500 py-3">Chưa có dòng nguyên liệu.</td></tr>';
+  wkFormTotal();
+}
+function wkFormTotal(){if($('wkFormTotal'))$('wkFormTotal').textContent='Tổng: '+wkFmt(wkDraft?.items.reduce((a,i)=>a+N(i.drops),0)||0)+' giọt';}
+function wkOpen(v){
+  if(!sxCan())return toast('Bạn chưa có quyền cập nhật nguyên liệu workshop.',true);
+  wkDraft=v?JSON.parse(JSON.stringify(v)):{id:'',date:today(),reference:'',note:'',items:[{mid:'',drops:0}]};
+  $('wkEditorTitle').textContent=v?'Sửa phiếu tiêu hao Workshop':'Phiếu tiêu hao Workshop mới';
+  $('wkDate').value=wkDraft.date||today();$('wkRef').value=wkDraft.reference||'';$('wkNote').value=wkDraft.note||'';
+  $('wkEditor').hidden=false;wkRenderItems();$('wkEditor').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function wkClose(){wkDraft=null;$('wkEditor').hidden=true;}
+$('wkNew').addEventListener('click',()=>wkOpen(null));
+$('wkItemAdd').addEventListener('click',()=>{if(!wkDraft)return;wkDraft.items.push({mid:'',drops:0});wkRenderItems();});
+$('wkItems').addEventListener('change',e=>{
+  const el=e.target.closest('[data-wki]');if(!el||!wkDraft)return;const it=wkDraft.items[+el.dataset.wki];if(!it)return;
+  if(el.dataset.f==='mid')it.mid=el.value;else it.drops=Math.max(0,N(el.value));wkFormTotal();
+});
+$('wkItems').addEventListener('input',e=>{
+  const el=e.target.closest('[data-wki][data-f="drops"]');if(!el||!wkDraft)return;const it=wkDraft.items[+el.dataset.wki];if(it){it.drops=Math.max(0,N(el.value));wkFormTotal();}
+});
+$('wkItems').addEventListener('click',e=>{const b=e.target.closest('[data-wkrowdel]');if(!b||!wkDraft)return;wkDraft.items.splice(+b.dataset.wkrowdel,1);wkRenderItems();});
+$('wkCancel').addEventListener('click',wkClose);
+$('wkSave').addEventListener('click',()=>{
+  if(!wkDraft||!sxCan())return;const date=$('wkDate').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return toast('Chọn ngày phát sinh.',true);
+  const merged=new Map();wkDraft.items.forEach(i=>{if(i.mid&&N(i.drops)>0)merged.set(i.mid,(merged.get(i.mid)||0)+N(i.drops));});
+  const items=[...merged].map(([mid,drops])=>({mid,drops}));if(!items.length)return toast('Nhập ít nhất một nguyên liệu và số giọt tiêu hao.',true);
+  const v={...wkDraft,id:wkDraft.id||uid(),date,reference:$('wkRef').value.trim(),note:$('wkNote').value.trim(),items,by:signedProfile?.uid||'',at:wkDraft.at||new Date().toISOString()};
+  const isNew=!wkDraft.id;
+  if(commit(()=>{const D=wkData(),k=D.vouchers.findIndex(x=>x.id===v.id);if(k>=0)D.vouchers[k]=v;else D.vouchers.push(v);},(isNew?'Lập':'Sửa')+' phiếu tiêu hao workshop '+dmy(date))){wkClose();renderWorkshop();}
+});
+$('wkVoucherRows').addEventListener('click',e=>{
+  const edit=e.target.closest('[data-wkedit]'),del=e.target.closest('[data-wkdel]');
+  if(edit){const v=wkData().vouchers.find(x=>x.id===edit.dataset.wkedit);if(v)wkOpen(v);return;}
+  if(del){const v=wkData().vouchers.find(x=>x.id===del.dataset.wkdel);if(!v||!confirm('Xóa phiếu workshop ngày '+dmy(v.date)+'?'))return;
+    if(commit(()=>{const D=wkData();D.vouchers=D.vouchers.filter(x=>x.id!==v.id);},'Xóa phiếu workshop '+(v.reference||dmy(v.date))))renderWorkshop();
+  }
+});
+$('wkMatAdd').addEventListener('click',()=>{
+  if(!sxCan())return toast('Bạn chưa có quyền cập nhật nguyên liệu workshop.',true);
+  const name=prompt('Tên nguyên liệu Workshop mới:');if(!name||!name.trim())return;
+  const clean=name.trim().replace(/\s+/g,' ');
+  if(wkData().materials.some(m=>norm(m.name)===norm(clean)))return toast('Nguyên liệu này đã có trong danh mục.',true);
+  if(commit(()=>wkData().materials.push({id:uid(),name:clean,unit:'giọt',legacyDrops:0}),'Thêm nguyên liệu workshop: '+clean))renderWorkshop();
+});
+$('wkSearch').addEventListener('input',wkRenderSummary);
+window.__workshopReady=true;try{renderWorkshop();}catch(e){console.warn('Workshop render:',e);}
+
 window.__sxReady=true; try{ renderSx(); }catch(_){}
 </script>
 <script type="module">
