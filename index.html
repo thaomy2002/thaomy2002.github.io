@@ -1207,6 +1207,11 @@
     <div class="pgwrap" data-page="taikhoan">
     <section id="adminPanel" class="card space-y-4" hidden>
       <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="h2 mb-1">Tài khoản nội bộ</h2><p class="text-xs text-slate-500">Tạo tài khoản cho người trong nhà, chọn vai trò, khóa khi không dùng nữa.</p></div><button type="button" id="btnReloadUsers" class="btn-s">Tải lại danh sách</button></div>
+      <div class="rounded-2xl p-3 sm:p-4 space-y-2" style="background:var(--bg);border:1px solid var(--line)">
+        <div><h3 class="font-bold text-sm">🔐 Tên đăng nhập Admin</h3><p class="text-xs text-slate-500 mt-1">Chuyển tài khoản Admin hiện tại sang tên <b>thaomy</b>. Giữ nguyên mật khẩu, quyền Admin và toàn bộ dữ liệu. Chỉ cần xác minh bằng mật khẩu hiện tại.</p></div>
+        <div class="flex flex-wrap items-end gap-2"><div class="min-w-[220px] flex-1"><label class="lbl" for="adminRenamePassword">Mật khẩu hiện tại</label><input id="adminRenamePassword" type="password" class="inp" autocomplete="current-password" placeholder="Nhập để xác minh khi đổi"></div><button type="button" id="btnRenameAdmin" class="btn-p">Đổi tên đăng nhập thành thaomy</button></div>
+        <p id="adminRenameMessage" class="text-xs" role="status"></p>
+      </div>
       <form id="employeeForm" class="rounded-2xl p-3 sm:p-4 space-y-3" style="background:var(--bg);border:1px solid var(--line)">
         <input type="hidden" id="empUid">
         <h3 id="empFormTitle" class="font-bold text-sm">Tạo tài khoản mới</h3>
@@ -1450,6 +1455,35 @@ function applyUiPermissions(){
 
 async function loginWithEmail(e){e.preventDefault();const btn=$('loginForm').querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Đang đăng nhập…';showLoginError('');try{if(!fbAuth)throw new Error('Firebase chưa khởi tạo.');const em=checkLoginInput($('loginEmail').value);await fbAuth.signInWithEmailAndPassword(em,$('loginPassword').value);try{localStorage.setItem('hkd_last_login',$('loginEmail').value.trim().toLowerCase());}catch(_){}}catch(err){console.error(err);showLoginError('Đăng nhập thất bại: '+viErr(err));}finally{btn.disabled=false;btn.textContent='Đăng nhập';}}
 $('loginForm').addEventListener('submit',loginWithEmail);
+/* Đổi tên đăng nhập Admin hiện tại sang thaomy, giữ nguyên UID, mật khẩu và dữ liệu */
+const ADMIN_LOGIN_NAME='thaomy';
+const ADMIN_LOGIN_EMAIL=toLoginEmail(ADMIN_LOGIN_NAME);
+function adminRenameMessage(msg,bad=false){const el=$('adminRenameMessage');if(!el)return;el.textContent=msg||'';el.className='text-xs '+(bad?'text-red-700':'text-green-700');}
+$('btnRenameAdmin').addEventListener('click',async()=>{
+  const btn=$('btnRenameAdmin'),pass=$('adminRenamePassword').value.trim(),user=fbAuth&&fbAuth.currentUser;
+  if(!isAdmin()||!user){adminRenameMessage('Chỉ tài khoản Admin đang đăng nhập mới được đổi tên.',true);return;}
+  const oldEmail=String(user.email||'').trim().toLowerCase();
+  if(!oldEmail){adminRenameMessage('Tài khoản hiện tại không có email đăng nhập để đổi.',true);return;}
+  if(oldEmail===ADMIN_LOGIN_EMAIL){
+    try{await fbStore.collection('users').doc(user.uid).update({username:ADMIN_LOGIN_NAME,email:ADMIN_LOGIN_EMAIL,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});signedProfile.username=ADMIN_LOGIN_NAME;signedProfile.email=ADMIN_LOGIN_EMAIL;adminRenameMessage('Tài khoản đã dùng tên đăng nhập thaomy.');$('adminRenamePassword').value='';}
+    catch(e){console.error(e);adminRenameMessage('Không cập nhật được hồ sơ: '+viErr(e),true);}return;
+  }
+  if(!pass){adminRenameMessage('Nhập mật khẩu hiện tại để xác minh trước khi đổi.',true);$('adminRenamePassword').focus();return;}
+  if(!confirm('Đổi tên đăng nhập Admin hiện tại thành thaomy? Mật khẩu và dữ liệu sẽ được giữ nguyên.'))return;
+  btn.disabled=true;adminRenameMessage('Đang xác minh tài khoản…');
+  try{
+    const credential=firebase.auth.EmailAuthProvider.credential(oldEmail,pass);
+    await user.reauthenticateWithCredential(credential);
+    await user.updateEmail(ADMIN_LOGIN_EMAIL);
+    signedProfile.email=ADMIN_LOGIN_EMAIL;signedProfile.username=ADMIN_LOGIN_NAME;
+    try{await fbStore.collection('users').doc(user.uid).update({email:ADMIN_LOGIN_EMAIL,username:ADMIN_LOGIN_NAME,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}
+    catch(profileErr){console.error('Đã đổi email Firebase nhưng chưa cập nhật hồ sơ:',profileErr);localStorage.setItem('hkd_last_login',ADMIN_LOGIN_NAME);$('currentUser').textContent=(signedProfile.displayName||ADMIN_LOGIN_NAME)+' · Admin';adminRenameMessage('Tên đăng nhập Firebase đã đổi thành thaomy. Hồ sơ hiển thị chưa đồng bộ được: '+viErr(profileErr)+'. Bà vẫn đăng nhập bằng thaomy và mật khẩu cũ.',true);return;}
+    localStorage.setItem('hkd_last_login',ADMIN_LOGIN_NAME);$('currentUser').textContent=(signedProfile.displayName||ADMIN_LOGIN_NAME)+' · Admin';$('adminRenamePassword').value='';adminRenameMessage('Đã đổi thành công! Từ lần sau đăng nhập bằng thaomy và mật khẩu hiện tại.');
+    await writeAudit('Đổi tên đăng nhập Admin','Tên đăng nhập Admin đã đổi sang thaomy');
+    await loadEmployees();
+  }catch(err){console.error('Đổi tên Admin:',err);adminRenameMessage('Chưa đổi được: '+viErr(err),true);}
+  finally{btn.disabled=false;}
+});
 /* Quên mật khẩu: gửi thư đặt lại cho tài khoản đăng nhập bằng email thật */
 $('btnForgot').addEventListener('click',async()=>{
   const v=$('loginEmail').value.trim().toLowerCase(), err=$('loginError');
@@ -1760,6 +1794,7 @@ async function toggleEmployee(uid,u){
 $('employeeForm').addEventListener('submit',async e=>{
   e.preventDefault(); if(!isAdmin()) return setEmployeeMessage('Bạn không có quyền quản trị.',true);
   const uid=$('empUid').value, name=$('empName').value.trim(), emailRaw=$('empEmail').value.trim().toLowerCase(), password=$('empPassword').value;
+    if(!uid&&emailRaw==='thaomy') throw new Error('Tên đăng nhập thaomy được dành riêng cho Admin.');
   const role=pickedRole(), permissions=rolePermissions(role), dbRole=role==='admin'?'admin':'employee';
   if(uid&&uid===signedProfile.uid) return setEmployeeMessage('Không tự đổi vai trò của chính mình.',true);
   if(role!=='admin'&&!Object.keys(SHORT).some(k=>permissions[k]?.view)) return setEmployeeMessage('Hãy cho tài khoản này vào ít nhất 1 mục.',true);
