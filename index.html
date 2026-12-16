@@ -332,10 +332,16 @@
   #tabs .tab[aria-selected="true"]::after{content:"";position:absolute;left:30%;right:30%;bottom:3px;height:2px;border-radius:2px;background:var(--sideontx)}
   @media(max-width:767px){#tabs{border-radius:0!important;box-shadow:0 -1px 0 var(--line)!important;border-left:0!important;border-right:0!important}#pageTitle{font-size:26px!important}}
   #alertBox,#lawBar{border-radius:10px!important}
-  /* Bé mèo ngồi trên chữ THẢO MY ở menu trái */
-  #mascot{display:block;width:96px;height:auto;margin:14px 0 -6px 18px;pointer-events:none;user-select:none;filter:drop-shadow(0 4px 8px rgba(80,50,30,.16));transform-origin:50% 100%;animation:mascotBob 4.5s ease-in-out infinite}
+  /* Logo tròn bé mèo ở giữa đầu menu, tên ngay bên dưới */
+  #mascotWrap{width:128px;height:128px;margin:18px auto 0;border-radius:999px;background:radial-gradient(circle at 50% 40%,#FFFFFF 0%,#FFF4EA 70%);box-shadow:0 0 0 4px #fff,0 0 0 6px var(--acc),0 10px 24px -12px rgba(150,100,80,.45);display:grid;place-items:end center;overflow:hidden}
+  #mascot{display:block;width:104px;height:auto;margin-bottom:-4px;pointer-events:none;user-select:none;transform-origin:50% 100%;animation:mascotBob 4.5s ease-in-out infinite}
   @keyframes mascotBob{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-2px)}}
-  body.side-mini:not(.drawer-open) #mascot{width:52px;margin:12px auto -4px}
+  #sideBrand{justify-content:center!important;padding-top:12px!important}
+  #sideBrand .brandmark{display:none!important}
+  #sideBrand .slabel{text-align:center}
+  body.side-mini:not(.drawer-open) #mascotWrap{width:48px;height:48px;margin-top:12px;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--acc)}
+  body.side-mini:not(.drawer-open) #mascot{width:42px}
+  body.side-mini:not(.drawer-open) #sideBrand{display:none!important}
   @media (prefers-reduced-motion:reduce){#mascot{animation:none}}
   /* Màn đăng nhập */
   #loginForm h1{font-family:var(--serif)!important;font-size:30px!important;font-weight:500!important;letter-spacing:.01em}
@@ -487,8 +493,8 @@
 <script>try{if(localStorage.getItem('hkd_side_mini')==='1')document.body.classList.add('side-mini')}catch(e){}</script>
 <div id="sideOverlay" aria-hidden="true"></div>
 <aside id="side" class="hidden md:flex flex-col fixed inset-y-0 left-0 z-40 overflow-y-auto" aria-label="Menu chính">
-  <img id="mascot" src="icons/meo-vi-tien.png" alt="" aria-hidden="true" width="96" height="111" decoding="async">
-  <div class="flex items-center gap-2 px-4 pt-4 pb-3"><span class="brandmark w-9 h-9 rounded-xl grid place-items-center font-bold shrink-0">TM</span><span class="slabel font-bold text-[19px] leading-tight tracking-wide">THẢO MY</span></div>
+  <div id="mascotWrap" aria-hidden="true"><img id="mascot" src="icons/meo-vi-tien.png" alt="" width="96" height="111" decoding="async"></div>
+  <div id="sideBrand" class="flex items-center gap-2 px-4 pt-4 pb-3"><span class="brandmark w-9 h-9 rounded-xl grid place-items-center font-bold shrink-0">TM</span><span class="slabel font-bold text-[19px] leading-tight tracking-wide">THẢO MY</span></div>
   <div class="shop mx-3 mb-1"><p id="sideShop" class="font-semibold text-sm truncate"></p><p id="sideMst" class="text-xs truncate" style="color:var(--muted)"></p></div>
   <nav id="sideNav" class="px-3 pb-3 flex-1" aria-label="Các mục">
     <div class="grp" data-grp="tong">
