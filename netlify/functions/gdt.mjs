@@ -73,6 +73,18 @@ export default async (req) => {
       return json(401, { error: String(j.message || j.error || text || "Đăng nhập không thành công").slice(0, 300) }, okOrigin);
     }
 
+    // Tra tình trạng một hóa đơn bất kỳ (trang tra cứu công khai của cổng, không cần đăng nhập; người dùng tự gõ captcha)
+    if (b.action === "guest") {
+      if (!b.ckey || !b.cvalue) return json(400, { error: "Thiếu captcha" }, okOrigin);
+      const q = new URLSearchParams({ khmshdon: str(String(b.khmshdon ?? ""), 5), khhdon: str(b.khhdon, 20), shdon: str(String(b.shdon ?? ""), 20), nbmst: str(b.nbmst, 20), tgtttbso: str(String(b.tgtttbso ?? ""), 20), cvalue: str(b.cvalue, 20), ckey: str(b.ckey, 200) });
+      const r = await call(`${BASE}/api/query/guest-invoices?${q}`, { headers: { ...baseHeaders("/tra-cuu/tra-cuu-hoa-don"), ...(b.cookie ? { cookie: str(b.cookie, 4000) } : {}) } });
+      const text = await r.text();
+      let j = null;
+      try { j = JSON.parse(text); } catch (_) {}
+      if (!r.ok) return json(r.status === 404 ? 404 : 502, { error: String((j && (j.message || j.error)) || text || "Cổng thuế báo lỗi " + r.status).slice(0, 300) }, okOrigin);
+      return json(200, { result: j }, okOrigin);
+    }
+
     const token = str(b.token, 4000);
     if (!token) return json(401, { error: "Chưa đăng nhập cổng thuế" }, okOrigin);
     const auth = { ...baseHeaders("/tra-cuu/tra-cuu-hoa-don"), authorization: "Bearer " + token, "accept-language": "vi" };
