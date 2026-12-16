@@ -5345,10 +5345,19 @@ async function gdtDeepRun(){
 ['dragleave','drop'].forEach(t=>$('gdtAuto').addEventListener(t,e=>{ e.preventDefault(); $('gdtAuto').style.outline=''; }));
 $('gdtAuto').addEventListener('drop',e=>{ const fs=[...(e.dataTransfer?.files||[])]; if(fs.length) gdtFiles(fs); });
 /* ===== Đối tác: nhà cung cấp / khách hàng tổng hợp từ hóa đơn trong sổ ===== */
-let dtType='vao', dtOpen='';
-const dtBad=i=>i.st==='huy'||i.st==='bithaythe'||i.post===false;
-const dtNet=i=>i.net!=null?i.net:(i.items.length?i.items.reduce((a,l)=>a+l.amount,0):(i.vat!=null?i.total-i.vat:i.total));
+let dtType='vao', dtHousehold='pl', dtOpen='';
+const dtIsArchive=i=>i.archiveOnly===true||String(i.id||'').startsWith('arc-');
+const dtBad=i=>i.st==='huy'||i.st==='bithaythe'||(!dtIsArchive(i)&&i.post===false);
+const dtNet=i=>i.net!=null?i.net:((i.items||[]).length?i.items.reduce((a,l)=>a+l.amount,0):(i.vat!=null?i.total-i.vat:i.total));
 const dtVat=i=>i.vat!=null?i.vat:i.total-dtNet(i);
+function dtSourceInvoices(){
+  if(dtHousehold==='pl') return db.invoices.filter(i=>!dtIsArchive(i));
+  return (db.archives||[]).filter(a=>a.household===dtHousehold).map(a=>({
+    ...a,id:a.id,archiveOnly:true,type:'vao',post:true,
+    partner:a.partner||a.seller?.name||'',mst:a.mst||a.seller?.mst||'',
+    items:Array.isArray(a.items)?a.items:[],total:N(a.total),net:a.net,vat:a.vat
+  }));
+}
 function dtRange(k){
   const t=today(), y=+t.slice(0,4), m=+t.slice(5,7), q=Math.ceil(m/3), p=n=>String(n).padStart(2,'0');
   const end=(yy,mm)=>addDays(`${mm===12?yy+1:yy}-${p(mm===12?1:mm+1)}-01`,-1);
@@ -5361,7 +5370,7 @@ function dtRange(k){
 }
 function dtGroups(){
   const from=$('dtFrom').value, to=$('dtTo').value, q=norm($('dtQ').value), map=new Map();
-  for(const i of db.invoices){
+  for(const i of dtSourceInvoices()){
     if(i.type!==dtType||dtBad(i)||(from&&i.date<from)||(to&&i.date>to)) continue;
     const k=cleanId(i.mst)||('#'+norm(i.partner));
     let g=map.get(k); if(!g) map.set(k,g={k,mst:S(i.mst).trim(),name:'',last:'',inv:[],net:0,vat:0,total:0});
@@ -5371,7 +5380,11 @@ function dtGroups(){
   return [...map.values()].filter(g=>!q||norm(g.mst).includes(q)||norm(g.name).includes(q)).sort((a,b)=>b.total-a.total);
 }
 function renderDt(){
+  $('dtHouseholds').querySelectorAll('[data-dh]').forEach(b=>{ const on=b.dataset.dh===dtHousehold; b.style.background=on?'var(--pri,#1e3a8a)':''; b.style.color=on?'#fff':''; });
   $('dtTypes').querySelectorAll('[data-dt]').forEach(b=>{ const on=b.dataset.dt===dtType; b.style.background=on?'var(--pri,#1e3a8a)':''; b.style.color=on?'#fff':''; });
+  const householdName=({pl:'Hộ Phúc Linh',hm:'Hộ Hoàng My',ndv:'Hộ Cậu Vũ'})[dtHousehold];
+  const archiveCount=dtHousehold==='pl'?db.invoices.filter(i=>!dtIsArchive(i)).length:(db.archives||[]).filter(a=>a.household===dtHousehold).length;
+  $('dtHouseholdNote').textContent=dtHousehold==='pl'?'Dữ liệu lấy từ sổ kế toán Phúc Linh.':'Dữ liệu lấy từ '+archiveCount+' hóa đơn đã lưu trữ của '+householdName+'; không dùng chung đối tác với hai hộ còn lại.';
   const G=dtGroups(), who=dtType==='vao'?'nhà cung cấp':'khách hàng';
   const tile=(t,v)=>`<div class="rounded-xl border border-slate-200 p-3"><p class="text-xs text-slate-500">${t}</p><p class="text-lg font-bold text-blue-950">${v}</p></div>`;
   $('dtSum').innerHTML=tile('Số '+who,G.length)+tile('Số hóa đơn',G.reduce((a,g)=>a+g.inv.length,0))+tile('Tiền chưa thuế',fmtN(G.reduce((a,g)=>a+g.net,0))+' đ')+tile('Tiền thuế',fmtN(G.reduce((a,g)=>a+g.vat,0))+' đ');
