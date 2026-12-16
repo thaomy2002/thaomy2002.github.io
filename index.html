@@ -423,6 +423,65 @@
   [data-style="tuoi"] header.appbar{border-bottom:1.5px solid var(--line2)!important}
   [data-style="tuoi"] #alertBox,[data-style="tuoi"] #lawBar{border-width:1.5px!important}
 </style>
+<style>
+  /* Kiểu Pastel mềm (lấy cảm hứng ứng dụng học tập nhẹ nhàng): chữ tròn, bóng nhẹ, không viền đậm, icon nhiều màu */
+  [data-style="tuoi"]{--serif:"Nunito","Be Vietnam Pro",system-ui,sans-serif;--soft:0 1px 2px rgba(150,110,90,.05),0 10px 30px -16px rgba(170,120,100,.28)}
+  [data-style="tuoi"] body{background:linear-gradient(180deg,#FFF6EE 0%,#FFFBF6 38%,#FFFDF9 100%) fixed!important}
+  [data-style="tuoi"] :is(#pageTitle,.h2,.appbrand h1,#side .slabel.font-bold,.kpi>p:nth-child(2),#dashRevenueValue,#loginForm h1){font-family:var(--serif)!important;letter-spacing:-.01em!important}
+  [data-style="tuoi"] #pageTitle{font-weight:800!important;font-size:28px!important}
+  [data-style="tuoi"] #pageTitle::before{display:none}
+  [data-style="tuoi"] .h2{font-weight:800!important;font-size:17px!important}
+  [data-style="tuoi"] .appbrand h1,[data-style="tuoi"] #side .slabel.font-bold{font-weight:800!important;letter-spacing:0!important;font-size:21px!important}
+  [data-style="tuoi"] .kpi>p:nth-child(2){font-weight:800!important}
+  [data-style="tuoi"] #dashRevenueValue{font-weight:800!important}
+  [data-style="tuoi"] .lbl,[data-style="tuoi"] .tbl th,[data-style="tuoi"] .kpi>div:first-child>p:first-child{letter-spacing:.06em!important}
+  /* Thẻ: trắng, bo tròn lớn, bóng mềm, không viền đậm */
+  [data-style="tuoi"] main .card{border:1px solid rgba(240,225,215,.7)!important;box-shadow:var(--soft)!important;border-radius:22px!important;background:rgba(255,255,255,.9)!important}
+  [data-style="tuoi"] main .card:hover{transform:none;box-shadow:var(--soft)!important}
+  [data-style="tuoi"] #stats .kpi{border:0!important;box-shadow:var(--soft)!important;border-radius:22px!important}
+  [data-style="tuoi"] .kpi-ic{border:0!important;background:rgba(255,255,255,.75)!important;color:var(--ink)}
+  [data-style="tuoi"] .tblwrap{border:1px solid rgba(240,225,215,.8)!important;border-radius:16px!important}
+  [data-style="tuoi"] .inp{border-width:1px!important;border-radius:14px!important;background:#FFFCFA!important}
+  /* Nút: viên thuốc mềm, không bóng khối */
+  [data-style="tuoi"] .btn-p{border:0!important;box-shadow:0 6px 16px -8px var(--accshadow)!important;font-weight:700}
+  [data-style="tuoi"] .btn-p:hover:not(:disabled){transform:none!important;box-shadow:0 8px 20px -8px var(--accshadow)!important;background:var(--acchover)!important}
+  [data-style="tuoi"] .btn-p:active:not(:disabled){transform:scale(.98)!important;box-shadow:0 3px 8px -6px var(--accshadow)!important}
+  [data-style="tuoi"] .btn-s{border-width:1px!important;background:#fff!important;box-shadow:0 1px 2px rgba(150,110,90,.06)}
+  /* Biểu tượng tiêu đề: ô màu nhạt, không viền */
+  [data-style="tuoi"] .h2ic{border:0!important;border-radius:12px;background:var(--accsoft)}
+  /* Menu trái: nền kính mờ sáng, mục chọn là viên thuốc màu nhấn */
+  [data-style="tuoi"] #side{background:rgba(255,250,245,.85)!important;border-right:0!important;box-shadow:1px 0 0 rgba(240,225,215,.8),8px 0 30px -24px rgba(170,120,100,.4)}
+  [data-style="tuoi"] #side :is(.grph,.tab)[aria-selected="true"]{border:0!important;background:var(--acc)!important;color:var(--acctx)!important;box-shadow:0 6px 14px -10px var(--accshadow)!important}
+  [data-style="tuoi"] #side .grph.on{color:var(--ink)!important}
+  [data-style="tuoi"] #side .grph{border-radius:14px!important}
+  [data-style="tuoi"] #side .sub[aria-current="true"]{text-decoration:none!important;background:var(--accsoft)!important;border-radius:10px!important;padding-left:10px!important;color:var(--acctx)!important}
+  [data-style="tuoi"] #side .sub{padding-left:10px!important}
+  [data-style="tuoi"] #side .subs{border-left:0!important;margin-left:34px!important}
+  /* Icon nhiều màu cho từng nhóm menu */
+  [data-style="tuoi"] #side .grph .sic{width:30px!important;height:30px!important;border-radius:10px!important;display:grid!important;place-items:center}
+  [data-style="tuoi"] #side .grph .sic svg{width:17px;height:17px;stroke-width:2}
+  [data-style="tuoi"] #sideNav>.grp:nth-of-type(7n+1) .grph .sic{background:#FFE3D8!important;color:#D9673F!important}
+  [data-style="tuoi"] #sideNav>.grp:nth-of-type(7n+2) .grph .sic{background:#FFF1C7!important;color:#C08A00!important}
+  [data-style="tuoi"] #sideNav>.grp:nth-of-type(7n+3) .grph .sic{background:#DDF5EA!important;color:#2E9C72!important}
+  [data-style="tuoi"] #sideNav>.grp:nth-of-type(7n+4) .grph .sic{background:#E3EEFF!important;color:#3E73D6!important}
+  [data-style="tuoi"] #sideNav>.grp:nth-of-type(7n+5) .grph .sic{background:#EEE7FB!important;color:#7A5CC9!important}
+  [data-style="tuoi"] #sideNav>.grp:nth-of-type(7n+6) .grph .sic{background:#FFE6EE!important;color:#D14D7A!important}
+  [data-style="tuoi"] #sideNav>.grp:nth-of-type(7n+7) .grph .sic{background:#E6F4F6!important;color:#2C8C9C!important}
+  [data-style="tuoi"] #side .grph[aria-selected="true"] .sic{background:rgba(255,255,255,.7)!important}
+  /* Đầu trang: trong suốt trên nền chuyển màu */
+  [data-style="tuoi"] header.appbar{background:transparent!important;border-bottom:0!important}
+  [data-style="tuoi"] #alertBox,[data-style="tuoi"] #lawBar{border-width:1px!important;border-radius:18px!important}
+  /* Thanh dưới điện thoại */
+  @media(max-width:767px){[data-style="tuoi"] #tabs{background:#FFF9F4!important;opacity:1!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -8px 24px -18px rgba(170,120,100,.5)!important;border-radius:22px 22px 0 0!important}
+    [data-style="tuoi"] #tabs .tab:nth-child(1) .tico{color:#D9673F}
+    [data-style="tuoi"] #tabs .tab:nth-child(2) .tico{color:#2E9C72}
+    [data-style="tuoi"] #tabs .tab:nth-child(3) .tico{color:#C08A00}
+    [data-style="tuoi"] #tabs .tab:nth-child(4) .tico{color:#3E73D6}
+    [data-style="tuoi"] #tabs .tab:nth-child(5) .tico{color:#7A5CC9}
+    [data-style="tuoi"] #tabs .tab:nth-child(6) .tico{color:#D14D7A}
+    [data-style="tuoi"] #tabs .tab:nth-child(7) .tico{color:#2C8C9C}
+    [data-style="tuoi"] #tabs .tab[aria-selected="true"]{background:var(--acc)!important;color:var(--acctx)!important;border-radius:14px!important}}
+</style>
 </head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
 <script>try{if(localStorage.getItem('hkd_side_mini')==='1')document.body.classList.add('side-mini')}catch(e){}</script>
