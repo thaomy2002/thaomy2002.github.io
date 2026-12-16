@@ -264,7 +264,7 @@
     </div>
     <div class="grp" data-grp="tien">
       <button type="button" class="grph" aria-expanded="true" title="Thủ quỹ"><span class="sic">💰</span><span class="slabel">Thủ quỹ</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="tien" data-go="bsub:bank">Sổ tiền về</button><button type="button" class="sub" data-tab="tien" data-go="bsub:pos">Quẹt thẻ POS</button><button type="button" class="sub" data-tab="tien" data-go="bsub:quy">Tồn quỹ cuối ngày</button><button type="button" class="sub" data-tab="tien" data-go="bsub:phieu">Phiếu thu / chi</button><button type="button" class="sub" data-tab="tien" data-go="bsub:cash">Theo dõi tiền mặt</button></div>
+      <div class="subs"><button type="button" class="sub" data-tab="tien" data-go="bsub:bank">Sổ tiền về</button><button type="button" class="sub" data-tab="tien" data-go="bsub:pos">Quẹt thẻ POS</button><button type="button" class="sub" data-tab="tien" data-go="bsub:quy">Tồn quỹ cuối ngày</button><button type="button" class="sub" data-tab="tien" data-go="bsub:phieu">Phiếu thu / chi</button><button type="button" class="sub" data-tab="tien" data-go="bsub:cash">Theo dõi tiền mặt</button><button type="button" class="sub" data-tab="tien" data-go="bsub:account">Danh mục tài khoản</button><button type="button" class="sub" data-tab="tien" data-go="bsub:unc">Ủy nhiệm chi</button></div>
     </div>
     <div class="grp" data-grp="cai">
       <button type="button" class="grph" aria-expanded="true" title="Cài đặt"><span class="sic">⚙️</span><span class="slabel">Cài đặt</span><span class="chev" aria-hidden="true">›</span></button>
@@ -531,7 +531,7 @@
   <!-- THỦ QUỸ: Sổ tiền về · Quẹt thẻ POS · Tồn quỹ · Phiếu thu/chi (mỗi mục một trang) -->
   <section id="tab-tien" class="space-y-4" hidden>
     <div class="pgbar md:hidden" role="tablist" aria-label="Các trang thủ quỹ" id="bSubBar">
-      <button type="button" class="pgb" data-bsub="bank">🏦 Sổ tiền về</button><button type="button" class="pgb" data-bsub="pos">💳 Quẹt thẻ POS</button><button type="button" class="pgb" data-bsub="quy">💵 Tồn quỹ</button><button type="button" class="pgb" data-bsub="phieu">🧾 Phiếu thu / chi</button><button type="button" class="pgb" data-bsub="cash">💵 Theo dõi tiền mặt</button>
+      <button type="button" class="pgb" data-bsub="bank">🏦 Sổ tiền về</button><button type="button" class="pgb" data-bsub="pos">💳 Quẹt thẻ POS</button><button type="button" class="pgb" data-bsub="quy">💵 Tồn quỹ</button><button type="button" class="pgb" data-bsub="phieu">🧾 Phiếu thu / chi</button><button type="button" class="pgb" data-bsub="cash">💵 Theo dõi tiền mặt</button><button type="button" class="pgb" data-bsub="account">📚 Danh mục tài khoản</button><button type="button" class="pgb" data-bsub="unc">🧾 Ủy nhiệm chi</button>
     </div>
     <div class="card">
       <div class="flex flex-wrap items-end justify-between gap-3">
@@ -589,6 +589,100 @@
         <div class="flex justify-end mb-2"><button type="button" class="btn-s !py-1.5 text-sm" id="ctEdit" hidden>✏️ Sửa số dư đầu kỳ</button></div>
         <div id="ctWarn" class="rounded-xl p-3 mb-2 text-sm font-semibold" style="background:#FFF5F7;border:1px solid #F8D5DD;color:#B42343" role="alert" hidden></div>
         <div class="tblwrap"><table class="tbl" id="ctTable"></table></div><p id="ctNote" class="text-xs text-slate-500 mt-2" aria-live="polite"></p>
+      </div>
+
+      <div id="bAccounts" class="pt-3" hidden>
+        <div class="rounded-xl p-3 sm:p-4 mb-3" style="background:var(--bg);border:1px solid var(--line)">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+            <div><h3 class="font-bold">Danh mục tài khoản dùng cho Ủy nhiệm chi</h3><p class="text-xs text-slate-500 mt-1">Lưu sẵn tài khoản bên trích tiền và bên thụ hưởng. Khi lập UNC, chọn tài khoản thay vì nhập lại.</p></div>
+            <span class="badge b-muted">Lưu riêng · Không ảnh hưởng Sổ tiền về</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <button type="button" id="uaToggle" class="btn-p">＋ Thêm tài khoản</button>
+            <span id="uaAdminOnly" class="text-xs text-slate-500" hidden>Chỉ quản trị viên được thêm, sửa hoặc xóa.</span>
+            <span id="uaStatus" class="text-xs text-slate-500" aria-live="polite">Đang tải danh mục…</span>
+          </div>
+          <form id="uaForm" class="rounded-xl p-3 mb-3" style="background:var(--bg);border:1px solid var(--line)" novalidate hidden>
+            <div class="grid sm:grid-cols-2 gap-2">
+              <div>
+                <label class="lbl" for="uaType">Loại tài khoản</label>
+                <select id="uaType" class="inp">
+                  <option value="payer">Tài khoản trích tiền</option>
+                  <option value="payee">Tài khoản thụ hưởng</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="uaOwner">Tên chủ tài khoản *</label>
+                <input id="uaOwner" class="inp" maxlength="160" placeholder="Tên đúng theo ngân hàng" required>
+              </div>
+              <div>
+                <label class="lbl" for="uaNumber">Số tài khoản *</label>
+                <input id="uaNumber" class="inp" inputmode="text" autocomplete="off" maxlength="40" placeholder="Nhập chính xác số tài khoản" required>
+              </div>
+              <div>
+                <label class="lbl" for="uaBank">Ngân hàng *</label>
+                <input id="uaBank" class="inp" list="uaBankList" maxlength="100" placeholder="Chọn hoặc gõ tên ngân hàng" required>
+                <datalist id="uaBankList">
+                  <option value="VIETCOMBANK"></option><option value="BIDV"></option><option value="VIETINBANK"></option><option value="AGRIBANK"></option>
+                  <option value="MB BANK"></option><option value="ACB"></option><option value="TECHCOMBANK"></option><option value="TP BANK"></option>
+                  <option value="SACOMBANK"></option><option value="VIB"></option><option value="VPBANK"></option><option value="HDBANK"></option>
+                  <option value="OCB"></option><option value="SHB"></option><option value="MSB"></option><option value="EXIMBANK"></option>
+                </datalist>
+              </div>
+            </div>
+            <details id="uaAdvanced" class="mt-2">
+              <summary class="text-xs font-semibold text-slate-600 cursor-pointer">Thông tin thêm (không bắt buộc)</summary>
+              <div class="grid sm:grid-cols-2 gap-2 mt-2">
+                <div><label class="lbl" for="uaBin">Mã BIN ngân hàng</label><input id="uaBin" class="inp" inputmode="numeric" maxlength="6" placeholder="Tự nhận diện theo ngân hàng"></div>
+                <div><label class="lbl" for="uaBranch">Chi nhánh</label><input id="uaBranch" class="inp" maxlength="160" placeholder="Không bắt buộc"></div>
+                <div><label class="lbl" for="uaAddress">Địa chỉ chủ tài khoản</label><input id="uaAddress" class="inp" maxlength="220" placeholder="Không bắt buộc"></div>
+                <div><label class="lbl" for="uaNote">Tên gợi nhớ / ghi chú</label><input id="uaNote" class="inp" maxlength="220" placeholder="VD: Châu Thông A, Châu Thông B"></div>
+              </div>
+            </details>
+            <div class="flex flex-wrap gap-2 items-center mt-3">
+              <button type="button" id="uaLookupBtn" class="btn-s">Kiểm tra tên chủ tài khoản</button>
+              <button type="submit" id="uaSave" class="btn-p">Lưu tài khoản</button>
+              <button type="button" id="uaCancel" class="btn-s">Hủy</button>
+              <span id="uaLookupStatus" class="text-xs text-slate-500" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+        <div class="rounded-xl p-3 sm:p-4" style="border:1px solid var(--line)">
+          <div class="flex flex-wrap items-end justify-between gap-2 mb-3">
+            <div><h3 class="font-bold">Tài khoản đã lưu</h3><p class="text-xs text-slate-500">Tài khoản trích tiền và tài khoản thụ hưởng được quản lý riêng.</p></div>
+            <input id="uaSearch" class="inp" style="max-width:20rem" type="search" placeholder="Tìm tên, số tài khoản, ngân hàng…">
+          </div>
+          <div id="uaList" class="space-y-2"><p class="text-sm text-slate-500">Đang tải…</p></div>
+        </div>
+      </div>
+
+      <div id="bUnc" class="pt-3" hidden>
+        <div class="rounded-xl p-3 sm:p-4 mb-3" style="background:var(--bg);border:1px solid var(--line)">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+            <div><h3 class="font-bold">Bảng kê Ủy nhiệm chi</h3><p class="text-xs text-slate-500 mt-1">Cách nhập giống sheet “BẢNG KÊ T12” trong file Excel: mỗi dòng là một khoản thanh toán, tự tạo UNC riêng để in.</p></div>
+            <span class="badge b-muted">Mẫu Vietcombank · In từng UNC hoặc in hàng loạt</span>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div><label class="lbl" for="ucPayer">Tài khoản đề nghị ghi nợ</label><select id="ucPayer" class="inp"><option value="">— Chọn tài khoản trích tiền —</option></select></div>
+            <div><label class="lbl" for="ucDate">Ngày lập UNC</label><input id="ucDate" type="date" class="inp"></div>
+            <div><label class="lbl" for="ucFee">Phí ngân hàng</label><select id="ucFee" class="inp"><option value="outside">Phí ngoài (người nhận chịu)</option><option value="inside">Phí trong (người chuyển chịu)</option></select></div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Chọn tài khoản trích tiền từ Danh mục tài khoản. Người thụ hưởng đã lưu có thể gõ tên để tự điền số tài khoản và ngân hàng; tài khoản mới có thể nhập trực tiếp tại bảng kê.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 mb-2">
+          <button type="button" class="btn-p" id="ucAdd">＋ Thêm dòng thanh toán</button>
+          <button type="button" class="btn-s" id="ucSave">☁ Lưu bảng kê</button>
+          <button type="button" class="btn-s" id="ucPrint">🖨 In tất cả UNC</button>
+          <span id="ucTotal" class="text-sm font-semibold self-center ml-auto">Tổng thanh toán: 0 đ</span>
+        </div>
+        <datalist id="ucPayeeHints"></datalist>
+        <div class="tblwrap">
+          <table class="tbl" id="ucTable" style="min-width:1050px">
+            <thead><tr><th style="width:90px">STT / Mã UNC</th><th style="min-width:200px">Người thụ hưởng</th><th style="min-width:150px">Số tài khoản</th><th style="min-width:140px">NH thụ hưởng</th><th style="width:140px;text-align:right">Số tiền</th><th style="min-width:230px">Nội dung</th><th style="width:55px"></th></tr></thead>
+            <tbody id="ucBody"></tbody>
+          </table>
+        </div>
+        <p id="ucStatus" class="text-xs text-slate-500 mt-2" aria-live="polite">Chưa tải bảng kê.</p>
       </div>
       <div id="bPhieu" class="pt-3" hidden>
         <form id="vForm" class="rounded-2xl p-3 sm:p-4" style="background:var(--bg);border:1px solid var(--line)" novalidate>
@@ -2560,6 +2654,373 @@ $('cfgSave').addEventListener('click',async()=>{
   try{ await fbStore.collection('bankLedgers').doc('_config').set({accounts,sources,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}); toast('Đã lưu danh sách tài khoản / nguồn tiền'); $('qCfgWrap').open=false; }
   catch(e){ console.error(e); toast('Không lưu được: '+viErr(e),true); }
 });
+
+/* ---------- Danh mục tài khoản phục vụ lập UNC ---------- 
+   Lưu riêng tại bankLedgers/unc_accounts_v1; không ghi đè _config, sổ tiền về hay Phiếu thu/chi. */
+const UA_DOC='unc_accounts_v1';
+const UA_DEFAULT_PAYERS=[
+ {id:'payer-vcb-chau-thong-a',type:'payer',name:'CT TNHH SX-TM VA DICH VU CHAU THONG',number:'0041000142663',bank:'VIETCOMBANK',bin:'970436',branch:'',address:'',note:'Châu Thông A'},
+ {id:'payer-vcb-chau-thong-b',type:'payer',name:'CT TNHH SX-TM VA DICH VU CHAU THONG',number:'1049952736',bank:'VIETCOMBANK',bin:'970436',branch:'',address:'',note:'Châu Thông B'},
+ {id:'payer-vcb-pls',type:'payer',name:'HKD PHUC LINH SHOP',number:'1063142685',bank:'VIETCOMBANK',bin:'970436',branch:'',address:'',note:'Hộ kinh doanh PLS'}
+];
+const UA_BANK_BINS={
+ VCB:'970436',VIETCOMBANK:'970436',NGANHANGNGOAITHUONGVIETNAM:'970436',
+ BIDV:'970418',VIETINBANK:'970415',VIETIN:'970415',AGRIBANK:'970405',VBA:'970405',
+ MB:'970422',MBBANK:'970422',ACB:'970416',TECHCOMBANK:'970407',TCB:'970407',
+ TPBANK:'970423',TPB:'970423',SACOMBANK:'970403',STB:'970403',VIB:'970441',
+ VPBANK:'970432',VPB:'970432',HDBANK:'970437',HDB:'970437',OCB:'970448',
+ SHB:'970443',MSB:'970426',EXIMBANK:'970431',EIB:'970431'
+};
+let uaRows=[],uaUnsub=null,uaReady=false,uaEditing='',uaFormOpen=false,uaSeedInFlight=false;
+function uaStatus(t,bad=false){const el=$('uaStatus');if(el){el.textContent=t;el.style.color=bad?'#b91c1c':'';}}
+function uaBankKey(v){return S(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+function uaApplyBankBin(){const bin=UA_BANK_BINS[uaBankKey($('uaBank').value)];if(bin)$('uaBin').value=bin;}
+function uaSeedDefaultPayers(rows){
+ if(uaSeedInFlight||!isAdmin())return;
+ uaSeedInFlight=true;
+ const next=[...rows];
+ for(const a of UA_DEFAULT_PAYERS){
+  if(!next.some(x=>x.type==='payer'&&S(x.number)===a.number))next.push(a);
+ }
+ fbStore.collection('bankLedgers').doc(UA_DOC).set({
+  list:next,payerDefaultsSeeded:true,
+  updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid
+ },{merge:true}).then(()=>{
+  uaRows=next;uaRender();if(blSub==='unc')ucRender();
+  uaStatus('Đã nạp 3 tài khoản trích tiền từ file Excel.');
+ }).catch(e=>{
+  console.error(e);uaStatus('Không tự nạp được tài khoản mẫu: '+viErr(e),true);
+ }).finally(()=>{uaSeedInFlight=false;});
+}
+function uaWatch(){
+ if(uaUnsub||!fbStore)return;
+ uaUnsub=fbStore.collection('bankLedgers').doc(UA_DOC).onSnapshot(s=>{
+  const d=s.exists?s.data():{};
+  uaRows=Array.isArray(d.list)?d.list.filter(a=>a&&a.id&&a.type&&a.name&&a.number):[];
+  uaReady=true;
+  if(d.payerDefaultsSeeded!==true&&isAdmin())uaSeedDefaultPayers(uaRows);
+  uaRender();if(blSub==='unc')ucRender();
+ },e=>{uaReady=true;uaStatus('Không tải được danh mục: '+viErr(e),true);uaRender();if(blSub==='unc')ucRender();});
+}
+function uaReset(){
+ uaEditing='';uaFormOpen=false;$('uaForm').reset();$('uaType').value='payee';
+ $('uaSave').textContent='Lưu tài khoản';$('uaAdvanced').open=false;$('uaLookupStatus').textContent='';
+}
+function uaRender(){
+ if(blSub!=='account'||$('bAccounts').hidden||!fbStore)return;
+ uaWatch();
+ const admin=isAdmin();
+ $('uaForm').hidden=!admin||!uaFormOpen;
+ $('uaToggle').hidden=!admin;
+ $('uaToggle').textContent=uaFormOpen?'Đóng biểu mẫu':'＋ Thêm tài khoản';
+ $('uaAdminOnly').hidden=admin;
+ $('uaCancel').hidden=!uaFormOpen;
+ $('uaSave').disabled=!admin||!uaReady;
+ const q=($('uaSearch').value||'').trim().toLocaleLowerCase('vi');
+ const items=uaRows.filter(a=>[a.name,a.number,a.bank,a.bin,a.branch,a.address,a.note].join(' ').toLocaleLowerCase('vi').includes(q));
+ const payer=items.filter(a=>a.type==='payer'),payee=items.filter(a=>a.type==='payee');
+ const card=a=>{
+  const label=a.note||a.name;
+  const actions=admin
+   ? '<div class="flex gap-3 shrink-0">'+(a.type==='payee'&&a.bin?'<button type="button" class="lnk" data-ua-act="verify" data-id="'+esc(a.id)+'">Kiểm tra STK</button>':'')+
+     '<button type="button" class="lnk" data-ua-act="edit" data-id="'+esc(a.id)+'">Sửa</button>'+
+     '<button type="button" class="del" data-ua-act="delete" data-id="'+esc(a.id)+'">Xóa</button></div>'
+   : '';
+  return '<div class="rounded-xl px-3 py-2.5" style="background:var(--bg);border:1px solid var(--line)"><div class="flex flex-wrap items-center justify-between gap-2">'+
+   '<div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><b class="text-sm">'+esc(label)+'</b><span class="badge '+(a.type==='payer'?'b-out':'b-muted')+'">'+(a.type==='payer'?'Trích tiền':'Thụ hưởng')+'</span></div>'+
+   '<p class="text-sm font-semibold tabular-nums mt-0.5">'+esc(a.number)+'</p><p class="text-xs text-slate-600">'+esc(a.name)+' · '+esc(a.bank)+(a.branch?' · '+esc(a.branch):'')+'</p></div>'+actions+'</div></div>';
+ };
+ $('uaList').innerHTML=!uaReady
+  ? '<p class="text-sm text-slate-500">Đang tải danh mục…</p>'
+  : !items.length
+   ? '<p class="text-sm text-slate-500">Chưa có tài khoản nào.</p>'
+   : '<div class="mb-3"><p class="text-sm font-semibold mb-2">Tài khoản trích tiền ('+payer.length+')</p>'+
+     (payer.length?payer.map(card).join(''):'<p class="text-xs text-slate-500">Chưa có tài khoản trích tiền.</p>')+'</div>'+
+     '<div><p class="text-sm font-semibold mb-2">Tài khoản thụ hưởng ('+payee.length+')</p>'+
+     (payee.length?payee.map(card).join(''):'<p class="text-xs text-slate-500">Chưa có tài khoản thụ hưởng.</p>')+'</div>';
+}
+async function uaWrite(rows){
+ await fbStore.collection('bankLedgers').doc(UA_DOC).set({
+  list:rows,payerDefaultsSeeded:true,
+  updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid
+ },{merge:true});
+}
+$('uaToggle').addEventListener('click',()=>{
+ if(uaFormOpen)uaReset();
+ else{uaFormOpen=true;$('uaForm').reset();$('uaType').value='payee';$('uaAdvanced').open=false;$('uaLookupStatus').textContent='';}
+ uaRender();
+});
+$('uaForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!isAdmin())return toast('Chỉ quản trị viên được sửa danh mục tài khoản.',true);
+ if(!uaReady)return toast('Danh mục đang tải, thử lại sau ít giây.',true);
+ const type=$('uaType').value,name=$('uaOwner').value.trim(),number=$('uaNumber').value.trim(),bank=$('uaBank').value.trim();
+ const bin=$('uaBin').value.trim(),branch=$('uaBranch').value.trim(),address=$('uaAddress').value.trim(),note=$('uaNote').value.trim();
+ if(!name||!number||!bank)return toast('Nhập đủ tên chủ tài khoản, số tài khoản và ngân hàng.',true);
+ const duplicate=uaRows.find(a=>a.id!==uaEditing&&a.type===type&&a.number.toLocaleLowerCase()===number.toLocaleLowerCase());
+ if(duplicate)return toast('Số tài khoản này đã có trong cùng nhóm.',true);
+ if(bin&&!/^\d{6}$/.test(bin))return toast('Mã BIN phải gồm đúng 6 chữ số.',true);
+ const id=uaEditing||uid(),record={id,type,name,number,bank,bin,branch,address,note};
+ const next=uaRows.filter(a=>a.id!==id);next.push(record);
+ $('uaSave').disabled=true;uaStatus('Đang lưu…');
+ try{await uaWrite(next);uaRows=next;uaReset();uaRender();uaStatus('Đã lưu tài khoản.');toast('Đã lưu tài khoản UNC.');}
+ catch(err){console.error(err);uaStatus('Không lưu được: '+viErr(err),true);toast('Không lưu được tài khoản: '+viErr(err),true);}
+ finally{$('uaSave').disabled=false;}
+});
+$('uaCancel').addEventListener('click',()=>{uaReset();uaRender();});
+$('uaSearch').addEventListener('input',uaRender);
+$('uaBank').addEventListener('input',uaApplyBankBin);
+$('uaBank').addEventListener('change',uaApplyBankBin);
+function uaSameName(a,b){
+ const norm=x=>S(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ return norm(a)===norm(b);
+}
+const UA_LOOKUP_URL=location.hostname.endsWith('.github.io')
+ ? 'https://thaomy-cash-preview.vercel.app/api/lookup-account'
+ : '/api/lookup-account';
+async function uaLookup(record){
+ const bin=S(record.bin||'').trim(),number=S(record.number||'').trim();
+ if(!/^\d{6}$/.test(bin))throw new Error('Chọn ngân hàng có mã BIN hoặc nhập BIN trong phần Thông tin thêm.');
+ if(!/^\d{6,19}$/.test(number))throw new Error('API tra cứu chỉ hỗ trợ số tài khoản gồm 6–19 chữ số.');
+ if(!fbAuth?.currentUser)throw new Error('Hãy đăng nhập app trước khi kiểm tra.');
+ const idToken=await fbAuth.currentUser.getIdToken();
+ const response=await fetch(UA_LOOKUP_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({bin:Number(bin),accountNumber:number})});
+ const payload=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(payload.message||payload.desc||('API trả về HTTP '+response.status));
+ if(payload.code!=='00'||!payload.accountName)throw new Error(payload.desc||'Không tìm thấy tài khoản hoặc ngân hàng chưa hỗ trợ.');
+ return payload;
+}
+$('uaLookupBtn').addEventListener('click',async()=>{
+ const btn=$('uaLookupBtn');btn.disabled=true;$('uaLookupStatus').textContent='Đang kiểm tra số tài khoản…';$('uaLookupStatus').style.color='';
+ try{
+  const result=await uaLookup({bin:$('uaBin').value.trim(),number:$('uaNumber').value.trim()}),found=result.accountName,typed=$('uaOwner').value.trim();
+  if(!typed){$('uaOwner').value=found;$('uaLookupStatus').textContent='Đã tra được tên chủ tài khoản: '+found;$('uaLookupStatus').style.color='#15803d';}
+  else if(uaSameName(found,typed)){$('uaLookupStatus').textContent='✓ Tên khớp với ngân hàng: '+found;$('uaLookupStatus').style.color='#15803d';}
+  else{$('uaLookupStatus').textContent='⚠ Tên không khớp. Ngân hàng trả về: '+found;$('uaLookupStatus').style.color='#b91c1c';}
+ }catch(err){console.error(err);$('uaLookupStatus').textContent=err.message;$('uaLookupStatus').style.color='#b91c1c';}
+ finally{btn.disabled=false;}
+});
+$('uaList').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-ua-act]');if(!b)return;
+ if(!isAdmin())return toast('Chỉ quản trị viên được sửa danh mục tài khoản.',true);
+ const row=uaRows.find(a=>a.id===b.dataset.id);if(!row)return;
+ if(b.dataset.uaAct==='verify'){
+  b.disabled=true;try{const result=await uaLookup(row);const ok=uaSameName(result.accountName,row.name);toast(ok?'Tên chủ tài khoản khớp: '+result.accountName:'Không khớp. Ngân hàng trả về: '+result.accountName,!ok);}
+  catch(err){toast('Không kiểm tra được: '+err.message,true);}finally{b.disabled=false;}return;
+ }
+ if(b.dataset.uaAct==='edit'){
+  uaEditing=row.id;uaFormOpen=true;
+  $('uaType').value=row.type;$('uaOwner').value=row.name;$('uaNumber').value=row.number;$('uaBank').value=row.bank;$('uaBin').value=row.bin||'';$('uaBranch').value=row.branch||'';$('uaAddress').value=row.address||'';$('uaNote').value=row.note||'';
+  $('uaAdvanced').open=!!(row.bin||row.branch||row.address||row.note);
+  $('uaSave').textContent='Lưu thay đổi';uaRender();$('uaOwner').focus();$('uaForm').scrollIntoView({behavior:'smooth',block:'nearest'});return;
+ }
+ if(b.dataset.uaAct==='delete'){
+  if(!confirm('Xóa tài khoản “'+(row.note||row.name)+' / '+row.name+'” khỏi danh mục UNC?'))return;
+  const next=uaRows.filter(a=>a.id!==row.id);b.disabled=true;
+  try{await uaWrite(next);uaRows=next;if(uaEditing===row.id)uaReset();uaRender();uaStatus('Đã xóa tài khoản.');toast('Đã xóa khỏi danh mục UNC.');}
+  catch(err){console.error(err);toast('Không xóa được: '+viErr(err),true);}
+ }
+});
+
+/* ---------- Bảng kê và in Ủy nhiệm chi ---------- */
+const UC_DOC='unc_workbench_v1';
+let ucRows=[],ucPayerId='',ucDate=today(),ucFee='outside',ucUnsub=null,ucReady=false,ucDirty=false;
+function ucStatus(t,bad=false){const el=$('ucStatus');if(el){el.textContent=t;el.style.color=bad?'#b91c1c':'';}}
+function ucWatch(){
+ if(ucUnsub||!fbStore)return;
+ ucUnsub=fbStore.collection('bankLedgers').doc(UC_DOC).onSnapshot(s=>{
+  if(ucDirty){ucStatus('Bảng kê đã thay đổi ở nơi khác. Hãy lưu hoặc tải lại để tránh ghi đè.',true);return;}
+  const d=s.exists?s.data():{};
+  ucRows=Array.isArray(d.list)?d.list.map(x=>({...x})):[];ucPayerId=S(d.payerId||'');ucDate=S(d.date||today());ucFee=S(d.fee||'outside');ucReady=true;ucRender();
+  ucStatus(s.exists?'Đã tải bảng kê đã lưu.':'Chưa có bảng kê được lưu.');
+ },e=>{ucReady=true;ucStatus('Không tải được bảng kê: '+viErr(e),true);});
+}
+function ucPayerFill(){
+ const sel=$('ucPayer'),pay=uaRows.filter(a=>a.type==='payer');
+ const current=ucPayerId||sel.value;
+ sel.innerHTML='<option value="">— Chọn tài khoản trích tiền —</option>'+pay.map(a=>'<option value="'+esc(a.id)+'">'+(a.note?esc(a.note)+' · ':'')+esc(a.name)+' · '+esc(a.number)+' · '+esc(a.bank)+'</option>').join('');
+ if(pay.some(a=>a.id===current))sel.value=current;
+}
+function ucPayeeHints(){
+ $('ucPayeeHints').innerHTML=uaRows.filter(a=>a.type==='payee').map(a=>'<option value="'+esc(a.name)+'"></option>').join('');
+}
+function ucNextCode(){
+ const nums=ucRows.map(r=>{const m=/^UNC\s*(\d+)$/i.exec(S(r.code));return m?+m[1]:0;});
+ return 'UNC '+String(Math.max(0,...nums)+1).padStart(2,'0');
+}
+function ucRender(){
+ if(blSub!=='unc'||$('bUnc').hidden||!fbStore)return;
+ uaWatch();ucWatch();ucPayerFill();ucPayeeHints();
+ if(!$('ucDate').value)$('ucDate').value=ucDate||today();
+ else ucDate=$('ucDate').value;
+ $('ucPayer').value=ucPayerId;$('ucFee').value=ucFee;
+ const rows=ucRows.map(r=>{
+  const id=esc(r.id),code=esc(r.code||''),name=esc(r.name||''),number=esc(r.number||''),bank=esc(r.bank||''),amount=esc(r.amount===undefined?'':r.amount),detail=esc(r.detail||'');
+  return '<tr data-uc-id="'+id+'">'+
+   '<td><input class="inp uc-field" data-field="code" value="'+code+'" style="min-width:78px"></td>'+
+   '<td><input class="inp uc-field" data-field="name" list="ucPayeeHints" value="'+name+'" placeholder="Tên người nhận" style="min-width:190px"></td>'+
+   '<td><input class="inp uc-field" data-field="number" value="'+number+'" placeholder="Số tài khoản" style="min-width:145px"></td>'+
+   '<td><input class="inp uc-field" data-field="bank" value="'+bank+'" placeholder="Ngân hàng" style="min-width:130px"></td>'+
+   '<td><input class="inp uc-field text-right" data-field="amount" value="'+amount+'" inputmode="decimal" placeholder="0" style="min-width:125px"></td>'+
+   '<td><input class="inp uc-field" data-field="detail" value="'+detail+'" placeholder="Nội dung chuyển khoản" style="min-width:220px"></td>'+
+   '<td><button type="button" class="del" data-uc-delete="'+id+'">Xóa</button></td></tr>';
+ }).join('');
+ $('ucBody').innerHTML=rows||'<tr><td colspan="7" class="text-center text-slate-500 py-5">Chưa có khoản thanh toán. Bấm “Thêm dòng thanh toán” để bắt đầu.</td></tr>';
+ ucTotalRender();
+}
+function ucTotalRender(){
+ const total=ucRows.reduce((n,r)=>n+(moneyIn(r.amount)||0),0);
+ $('ucTotal').textContent='Tổng thanh toán: '+Math.round(total).toLocaleString('vi-VN')+' đ';
+}
+$('ucAdd').addEventListener('click',()=>{
+ if(!isAdmin()&&!canBankEdit())return toast('Bạn chưa có quyền lập Ủy nhiệm chi.',true);
+ ucRows.push({id:uid(),code:ucNextCode(),name:'',number:'',bank:'',amount:'',detail:''});ucDirty=true;ucRender();
+ const inputs=$('ucBody').querySelectorAll('tr:last-child input');inputs[1]?.focus();
+});
+$('ucBody').addEventListener('input',e=>{
+ const input=e.target.closest('.uc-field');if(!input)return;
+ const tr=input.closest('tr[data-uc-id]'),row=ucRows.find(r=>r.id===tr?.dataset.ucId);if(!row)return;
+ row[input.dataset.field]=input.value;ucDirty=true;
+ if(input.dataset.field==='amount')ucTotalRender();
+});
+$('ucBody').addEventListener('change',e=>{
+ const input=e.target.closest('.uc-field[data-field="name"]');if(!input)return;
+ const tr=input.closest('tr[data-uc-id]'),row=ucRows.find(r=>r.id===tr?.dataset.ucId);if(!row)return;
+ const match=uaRows.find(a=>a.type==='payee'&&uaSameName(a.name,input.value));
+ if(match){row.payeeId=match.id;row.number=match.number;row.bank=match.bank;ucDirty=true;ucRender();}
+});
+$('ucBody').addEventListener('click',e=>{
+ const b=e.target.closest('[data-uc-delete]');if(!b)return;
+ ucRows=ucRows.filter(r=>r.id!==b.dataset.ucDelete);ucDirty=true;ucRender();
+});
+$('ucPayer').addEventListener('change',e=>{ucPayerId=e.target.value;ucDirty=true;});
+$('ucDate').addEventListener('change',e=>{ucDate=e.target.value;ucDirty=true;});
+$('ucFee').addEventListener('change',e=>{ucFee=e.target.value;ucDirty=true;});
+$('ucSave').addEventListener('click',async()=>{
+ if(!isAdmin()&&!canBankEdit())return toast('Bạn chưa có quyền lưu bảng kê UNC.',true);
+ if(!ucRows.length)return toast('Chưa có dòng thanh toán nào.',true);
+ if(!ucPayerId)return toast('Chọn tài khoản đề nghị ghi nợ.',true);
+ const blanks=ucRows.filter(r=>!r.name||!r.number||!r.bank||!(moneyIn(r.amount)>0));
+ if(blanks.length)return toast('Còn '+blanks.length+' dòng thiếu người nhận, số tài khoản, ngân hàng hoặc số tiền.',true);
+ $('ucSave').disabled=true;ucStatus('Đang lưu bảng kê…');
+ try{
+  await fbStore.collection('bankLedgers').doc(UC_DOC).set({
+   list:ucRows,payerId:ucPayerId,date:ucDate||today(),fee:ucFee||'outside',
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid
+  });
+  ucDirty=false;ucReady=true;ucStatus('Đã lưu '+ucRows.length+' dòng thanh toán.');toast('Đã lưu bảng kê UNC.');
+ }catch(err){console.error(err);ucStatus('Không lưu được bảng kê: '+viErr(err),true);toast('Không lưu được bảng kê: '+viErr(err),true);}
+ finally{$('ucSave').disabled=false;}
+});
+function ucPrintAll(){
+ if(!ucRows.length)return toast('Chưa có khoản thanh toán để in.',true);
+ const payer=uaRows.find(a=>a.type==='payer'&&a.id===ucPayerId);
+ if(!payer)return toast('Chọn tài khoản đề nghị ghi nợ.',true);
+ const invalid=ucRows.filter(r=>!r.name||!r.number||!r.bank||!(moneyIn(r.amount)>0));
+ if(invalid.length)return toast('Còn '+invalid.length+' dòng chưa đủ thông tin hoặc số tiền.',true);
+ const logo='data:image/webp;base64,UklGRooQAABXRUJQVlA4IH4QAAAQRQCdASoTAUIAPikSh0KhoQm0buYMAUJZQDUTzGX83y9Z5OVm/x3ku7HOrvKp5n/MntF9HH6G9Hfp2fuB6l/2q9Ur/l/sz73PNV/yXW7+jD5sP/f9p/ylLoN4X/jPz/9o/I39zf838dFf1qQfIfuv+L/uf7H/mP0H/IL+g/Kr+k/Ij+Jfyn+/fmP+XHL1gB/Mv65/pPzb/vfpm/2no59cf9F+Un0AfzP+n/6f+0ft9zp/mvsCfzH+1/8v/Fe65/ef9//TfmN7tv0H/Nf+b/KfAX/Nf7R/yf78XvYqUNgjDOlva+3qwt1Wbp/DYFejgBR6Hxqn5offcTzbJwY7VlbsvVNKsvlyS+tedoWsM5+EvXjPGHZbLKHgit/kA3W35TE/XD0EdE/esvfujVb+IHKVKiU0GmlsjEIDJzogIbiMDUtUIySecsugD+uEJn0bFJ1zmERkyv9lXHPlm9M2NceRLTce9X6m8Om142aXJgE1qmxvxYXCLCUxGXq3u7nY1cGrDckcxF55rnQR86ZkwfGUYRiV/HCddRDrCcvcWeGr9HXb+b3n6RAjqkEKumx/0iRkCXSWKUSUtNZ0qvnfBM38YNr9pB3XVSswXAxd22M5Ewzsq5P1bV1HMqrQN3Ef5d9J69at2HRwE5M4XGQwrU8OLaK0liZstJoxkrDNezIBdSnO9m9nXYV37QbSNf8+pozyJ028QYaMeewQqTMiXQiJ2B3QOr2xQKh0ANFwmZKzaaAA/v89e1CU1S2TSAFPYDSHwrr5J1RPX4HUXQpDmMPER7R3LkmxH4kp04K6r4KqLVd+gIS/zheTw67l7z9f7OQdUAANzjMpFvrLK/CpNRBqR16TJlnjAXXFzIyJsSWY2oPUJDFNukDVcDerp3mfSw/oxVToDbts227++LIqu31Nui+W7SH6JgGOVmVuQNDhXLVqkhhJxq734SB9rJBwTNL5qmTeXgz/zNsZ17wVrpIo0wuVoKuybCjA04gNzKy25/pR/1nHMSXtm8uSK17EiWrYgtdl789z0s35K2bCy8aI3etZhe7CfUW+P45qH+Q3RWbAz9brgHiy/kJklUm+zwo2hnl531edQxd+0HAiIa9qrTOcXP1u/yL6dx6jCNzvjKdeUaSdQ/zD4oT7AaWQToyjrLmf54PwPznB8qqKosrR9ef5tqcO9uz8Q/8e9FTJPZzc0OrgU5I0hbnahCDOOW/7ZQPH67L08ftXYVRKEbKM4Z3S2Ff32j7fklqc6tkIqHFokmQoAIqaOH0YYTQuadwU3x7H+scOwzaJWv/hUtSdOu3I8371Fl/6cVbDQXvRYW7qZgB0WF5p6fCsMrwLsUWPI7cEsUyOTl2kc3t1hk3l2VUWnMnxwBgVNazsEV599q7CC0h/g9qfHeqotbLmX4G4Vu5697e2Qs8nCFjA53r8cUKNUHsbbCCIfBHkhNQKmeMRkzqR+cj7Y2VonWO3J0xAgFh+VIB3eDFyBlh+8+y2+9VZDEbL3t27N6/b0pqGW2C50kcfPynu7Ul2GsjIVXAnbf9Icz4+xyaamU82ivZ1V+rp2PzFATqwy+MpwJ0R7mcu5Du06eD6HCdt3RzlOP0Y1/Bq88fmv/sz95VFIm+8Vo6zoGBCCR5nNCTcScUxUjc9HC76KvuLli1bZG9CdOXlB9WH+J4Wo4DVfIjrrZju5RbQUxyLp1d/SYX/Py+rmXQ6YWlNObL3CVV8Vq07M/f2C6arRx5SLTIPFVcGWuhBepJu3DU0mZEpZmNSRhHJn85qDccoxHzDWPI+Mk5sMADuTTEyqxkGpaDnjBW4FwzFiiqhRxMeTE68RvmUowbZXZ3Z+wew6IhjNt3rmOY69mVMFriDfQH4E35cRM/O/a4kTWY09Tl+izKDR50iDo3Nmm4OlcNtWuEyPwMbW55ypfi5DC1fhpAstcAQ15hBbMZ8qcyXIhJSBZC+S9cx6WwTGeDv0tbCVGe0nDHIDFFdLKPvg9FWrLsGOVpimvXaomAa5LeHi7+N8lQMLDzbK3/s9Cc2kOlSTOhZPZXotiFvx9sx03ZVJTcWl/owY7ScB0JKpiQ8IhopjgX9pZtW3oAMxC9C16LXmYxggiMgB3ZMkIMbKDvFFKYoXZp0yQDVf4gIugiPmzPCoiorhxle7bfvK7l/FYxlcHtGgXyPRGyfcI+jWfJV5+ypPKrZeCDU/BJ7vkZnaTRWm7NiX1udrB01GZfKDz3HtndOelo6fQ6kGdv4awNWrVgrlCbwY/JnjDEhhdBil+h9z5MXSMxa16SN+N2bofgzOGKv42JmaFsxaTtq3EWiSav/6TK7z/3CfNOHufmiEAeW6HiL0by5U8pBCHnvOM3aa0oJwR89bi6VTnN0tHDQRgpmZL8M+vspQZNPVxgh7W9r265k8YhcS+oIu7aTFE1qb/+Gux5lAPrkeWtiDKT2T3ldKNzrzsMQkmVsvEXngQFjwUjZGv9q1xBcfg5c7HrFplHl3gbAij5vtu5mgSd+mIcSLvlgEXLXANWt9CdsnHPw1qEn0FOLdTlTdwfkCkIeumMkh3qkeOY7Qp/37tfFHs2eSw2k/bScIk+sV11XUCYexga6zSyGSznBhaZsOQQKY93gJXvN7mQmu4RmqNnpWBKbz9JLnuLTJoXS786W+TpWNT9vpSnI9xF7EqF1m5doasTlqWczUBnQYXvcvnbsVr2z49HkBkqfiPpMrjM4gaZMLGXwGXO9/w2sXZu/60Frv1M8M/Yn2OM8CRa0Wyb/YJUQGPQjKXNgN48jwhqu3oKPkVQVodDh9on+/ITWRm0doTil1H5+f3g+yZ07astUE6lTQ7qy4U4wODIV/7xvgRtRNyaUT5nRMwpkfLtqL9TMeCk2EaPyA5EAhI4pthTp5YX/8Im0F8sWMv71551owuelxpG/FGgEAIBBjTS3NqG8gaY9Nx3/EAcU0nEbMNK+ec/A6mMxhNLJ01tH2M9lnrLk9mG5b0bb9h0dLrGkhK9ZOpoHnk3v3EI0t3TRMgjdygmVFk/f5cD6fvzh1Af46Xv19R659J9d9XPvNKuh0745GHSIA1+yysR9Gb53BfiGSP7YDTLof8uHh6HVjk6ArrkOGuA8T5h9nBNTngccTdW5ipWo7lwD6xvyG9gMEjFUpd3/lLBNUZEJ654oIC2nJ+iNGtweWoAE/8uTs5BhrDFH1m1CP+TWdqcNJzZkLVQ/wG9qkw68gv0Uf633PDrTZyWJX7meNB7c5PdV4X8u5/ukQtFns5oSXaWGZ7EneflPyfwcL31Pkmdov41ENu9jpRlXgQfxLpbg/3A3r3lp81feKU8zBnsVY7pFjxkYxFhyo0b1Jvn+7e4qcUti+LDz1AeOoJZLglNzYxyM2wnQLhBnI9OewaeRoyLWIoAd9QfuFVRr3rSxRPkPAyI8zKJhCdxzzYDrqIPI5Ufpf2DvcA6xcrEP6/3JbWfZ0l4PhrMOFGIm0+xYM9Y4qApWiAg3T8oEFvudDUTzrsOIgGlsRvL5Ybs07nf9ti+T9I/er2Kr/MOLnYwIORRqRw6wiqXOf0Za9kk+kLaEKnHfcVWbpJmKvwKGv6CYsffwzyGuBBsCJHwZwgEi8ax/+XE4nTIWf4htswIoXmqGdfBWPn9FVnlBtwPomuyeiWUbEpj/DqbPSVFQRihn/b4D+zlMfwAB61dsVRsyLBFU5Vt7TcJ/2k0bXKJ0akJquN8GLJhumKqMWi/cBiuYdMBje7gp85bij+tPE7hslq8FLM51+hZ+VXp6YXmS3tN9dYXLi/ZnpJwWS5HNcZ4RgpRSjm77U1lplKJozfXcYQwB4AbBPYvITe2D/aCq0lFFKYt6Y7ZNOcJbo+wbF/cgiWYjyMy6N+apw0Bh+vkSQHJ1MHioI/GgihUXoqaxmVQp9/6y7+p7HBieWI+H2zgSxgqvbrc0jzxsXaRMC8iFtkkjzdzUbjsU6CycLK/kZDJOCwYegz7ReI0g6NKcUbwpSGSGhxjO23FYUcM+4S/ADbLWoycqGoCWGMi7CLFWOeFPRv6wGZP8EMRJaV2ldo84IbD4zsFPg/8+1A5N93UJrVOn2XxFRCUKsyBslhmiKm0HeZkvA0RPbh6101DcNbqB6toD1w7wbC57yLAUgA0CdjU0f1df5x7sK9q24ntGZFNSn3khJEfYxHj/ypBQTBRD6tApiRZvpWLqN/o4XZ2xIPe4Vf27Um+rMxzLHfq/NIpxfwQI2rIaND3cU/RNZhPJ4Ba0nmS9cYC1/Ypr9N3qYBNkqXv3AQRNYdDsHwEDn8m0tf5bv/y3hAsTtbSyeGY4/lA2wdTcZVWYA85eodcY2XLwIr+8PtptljyCgwjt0T15z7F3hyXcEyYN72lG1qBsyOvWQ4pg1x1avgtr1CUyzJZRSC66KT98BOfrXHj+66Gd+QcnbNBaX9YkhuLJfLONjwDF7geZVI6cNwoSMDKeIEo2MpHGW1/WQheCYjuY6NjZuir0+vD2ZNDxiXesx/u1krMV2QkMYGYjl6a1Q0h7mO2iFmk/rn9OtDa8wFarrYpQjrLTJrxDKFGru4MJoc1bxjQHbmSj/+qEaeh24qEqMKUrPjKSvc9iTEs5OdqgTrqr3UIcz68vW/8LIXVFDQqyAVMFr6nOHmoWJC/8Azk/AFI0i5zAfqPsMaF4BrcxZ4/sR73lFAxph2uKFvwco2sW0Ms9p3jz1vdvb7Q9ha6ovjwtZ0yG6FyG+Yo2A5Y3vjBGXWuAtRU0NajmtX6SbrR+keVsJWSmX4SmYVhRB0b+uaZKRjn890CZ42LilowWY+X1sJ+LOfg6+2w6riNVa47qQ4YquWtk52Wwne4zmrtISdpZEmp3WkSnUSf4s5LE5Mlm9RD8mxn8Nc0XhvC0Mq9ttV2EmxhvzyD6oizi/hRxl+qrRXrpyWxfRF/epczQyL3NKsdXH3HN7Vo7oTvOPfv2EG2Rtd2LoA5VGdysrxMVrjU+KF/GZlnVnY4XgwEHiJzGo6VkOUcqTUrdOckqekUn/x2N2bJ4N4KrAjjMdH/JkrPo0NLNAybBjbuugnmHy5XRrldaH9AWo7/MjIEAEVGDVMaYctGP3z2HRlE+Ih3Ifmd+DSCcxxV9GJNkAEe1wJ/aVHt+O7mPFq2KQefpqVo8BV9xGS4vRJerXZym86dDrFZ2B+sOzqPAWC32KamrZFf2wwp6kLyx/x7rJRP/EZTroZ7Op/89eGxvHAeIGjQ5sS91/olZ4rJYk0xx4cDkGSNkD9b85Q2KTliLkljbFUAPkvNluGAfVqP0SZxGHg9Fs5gTL5yXWl9RsiVDADY6hYub4FPeLQPPEqqM/4YmJn0IdOCmnkucBt/xBwxYlIlw8Xv4HlBOjwbkZ71KlW1mdarPl9v5a/4HtJHUI+Y71jyqF86uM5IhLBGyXgoFcAo/vsaU0MSgOpkOD0qvwsijYJHTCD+u5JjRJACjQAAAAFEAADKfDEwvgmRp6XkVLdIWIkBpQy4ZkkkbBr9FfN2zxXbRwdhi36VtdqGJm4y6ijMJ295O83vlu7y3Kymucz/trl1Lax7dt3dMdA8qFhKJzKFyRzxOPBq950D0zqYPE7js17nNxYC4sb8aCFVTZ7JrTjvMCz8XuYDoMcSz9hwAEIkAAAAA';
+ const d=(ucDate||today()).split('-');
+ const dateLine='Ngày '+d[2]+' tháng '+d[1]+' năm '+d[0];
+ const pages=ucRows.map(r=>{
+  const amount=Math.round(moneyIn(r.amount)||0);
+  const amountNumber=amount.toLocaleString('vi-VN');
+  const amountWords=moneyWords(amount);
+  const feeInside=ucFee==='inside';
+  const savedPayee=uaRows.find(a=>a.type==='payee'&&(a.id===r.payeeId||a.number===r.number));
+  const payeeAddress=savedPayee?.address||'';
+  return '<section class="vcb-page"><div class="vcb-form">'+
+   '<div class="vcb-vertical">FORM NHBL 04-06/99, Liên 1: Lưu, Liên 2: KH</div>'+
+   '<div class="vcb-logo"><img src="'+logo+'" alt="Vietcombank"></div>'+
+   '<div class="vcb-branch">CHI NHÁNH ĐÀ NẴNG<br>140 - 142 Lê Lợi TP. Đà Nẵng<br>MST: 0100112437 - 003</div>'+
+   '<div class="vcb-doc">CHỨNG TỪ GIAO DỊCH</div>'+
+   '<div class="vcb-title">ỦY NHIỆM CHI - PAYMENT ORDER</div>'+
+   '<div class="vcb-date">'+esc(dateLine)+'</div>'+
+   '<div class="vcb-debit-head">ĐỀ NGHỊ GHI NỢ TÀI KHOẢN <i>(Please Debit account):</i></div>'+
+   '<div class="vcb-amount-head">SỐ TIỀN <i>(with amount)</i></div>'+
+   '<div class="vcb-charge-head">PHÍ NH <i>(Bank charges)</i></div>'+
+   '<div class="vcb-d-label vcb-d-no">Số TK <i>(A/c No.):</i></div><div class="vcb-d-value vcb-d-no-val">'+esc(payer.number)+'</div>'+
+   '<div class="vcb-d-label vcb-d-name">Tên TK <i>(A/c Name):</i></div><div class="vcb-d-value vcb-d-name-val">'+esc(payer.name)+(payer.address?'<small>'+esc(payer.address)+'</small>':'')+'</div>'+
+   '<div class="vcb-d-label vcb-d-address">Địa chỉ <i>(Address):</i></div>'+
+   '<div class="vcb-d-label vcb-d-bank">Tại NH <i>(with bank):</i></div><div class="vcb-d-value vcb-d-bank-val">'+esc(payer.bank||'VIETCOMBANK')+'</div>'+
+   '<div class="vcb-a-label">Bằng số <i>(In figures):</i></div><div class="vcb-a-number">'+esc(amountNumber)+'</div><div class="vcb-a-currency">VND</div>'+
+   '<div class="vcb-w-label">Bằng chữ <i>(in words)</i></div><div class="vcb-words">'+esc(amountWords)+'</div>'+
+   '<div class="vcb-fee-label vcb-fee-in">Phí trong<br><small>(including)</small></div><div class="vcb-fee-box vcb-fee-in-box">'+(feeInside?'✓':'')+'</div><div class="vcb-fee-tail vcb-fee-in-tail"></div>'+
+   '<div class="vcb-fee-label vcb-fee-out">Phí ngoài<br><small>(excluding)</small></div><div class="vcb-fee-box vcb-fee-out-box">'+(!feeInside?'✓':'')+'</div><div class="vcb-fee-tail vcb-fee-out-tail"></div>'+
+   '<div class="vcb-credit-head">&amp; GHI CÓ TÀI KHOẢN <i>(&amp; Credit account):</i></div>'+
+   '<div class="vcb-details-head">NỘI DUNG <i>(details of payment):</i></div>'+
+   '<div class="vcb-c-label vcb-c-no">Số TK <i>(A/c No.):</i></div><div class="vcb-c-value vcb-c-no-val">'+esc(r.number)+'</div>'+
+   '<div class="vcb-c-label vcb-c-name">Tên TK <i>(A/c Name):</i></div><div class="vcb-c-value vcb-c-name-val">'+esc(r.name)+(payeeAddress?'<small>'+esc(payeeAddress)+'</small>':'')+'</div>'+
+   '<div class="vcb-c-label vcb-c-address">Địa chỉ <i>(Address):</i></div>'+
+   '<div class="vcb-c-label vcb-c-bank">Tại NH <i>(with bank):</i></div><div class="vcb-c-value vcb-c-bank-val">'+esc(r.bank)+'</div>'+
+   '<div class="vcb-details">'+esc(r.detail||'')+'</div>'+
+   '<div class="vcb-sign-accountant">Kế toán trưởng<br><i>Chief Accountant</i></div>'+
+   '<div class="vcb-sign-owner">Chủ tài khoản ký và đóng dấu<br><i>Acc. holder &amp; stamp</i></div>'+
+   '<div class="vcb-bank-head">DÀNH CHO NGÂN HÀNG <i>(for Bank’s Use only)</i> &nbsp; MÃ VAT:</div>'+
+   '<div class="vcb-bank-cashier">Thanh toán viên</div><div class="vcb-bank-control">Kiểm soát</div><div class="vcb-bank-director">Giám đốc</div>'+
+  '</div></section>';
+ }).join('');
+ const css=[
+ '@page{size:A4 portrait;margin:6mm 6mm 4mm}',
+ '*{box-sizing:border-box}',
+ 'html,body{margin:0;padding:0;background:#fff;color:#111}',
+ 'body{font-family:"Times New Roman",serif}',
+ '.vcb-page{width:198mm;height:287mm;margin:0;page-break-after:always;break-after:page;overflow:hidden}',
+ '.vcb-page:last-child{page-break-after:auto;break-after:auto}',
+ '.vcb-form{position:relative;width:171.77mm;height:144.66mm;margin:0 auto;display:grid;grid-template-columns:2.625fr 17.25fr 34.875fr 2.25fr 20.75fr 13.75fr 4.875fr 9.75fr 4fr 4.375fr;grid-template-rows:19.5fr 23.25fr 19.5fr repeat(10,27fr) 72fr 21fr repeat(3,15fr) 36fr;border:.22mm solid #222;font-size:8pt;line-height:1.12;background:#fff;color:#111}',
+ '.vcb-form>div{min-width:0;min-height:0}',
+ '.vcb-vertical{grid-column:1;grid-row:1/20;border-right:.22mm solid #222;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;text-align:center;font-size:6.4pt;padding:.5mm;white-space:nowrap}',
+ '.vcb-logo{grid-column:2;grid-row:1/3;display:flex;align-items:center;justify-content:center;padding:.8mm}',
+ '.vcb-logo img{display:block;width:100%;max-width:27mm;height:auto;max-height:11mm;object-fit:contain}',
+ '.vcb-branch{grid-column:3;grid-row:1/4;border-top:.22mm solid #222;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#006b3c;font-weight:bold;font-size:7.8pt;line-height:1.3;padding:.5mm}',
+ '.vcb-doc{grid-column:4/11;grid-row:1;border-top:.22mm solid #222;display:flex;align-items:center;justify-content:center;font-size:8.3pt;font-weight:bold}',
+ '.vcb-title{grid-column:4/11;grid-row:2;display:flex;align-items:center;justify-content:center;font-size:11pt;font-weight:bold;font-style:italic}',
+ '.vcb-date{grid-column:4/11;grid-row:3;border-bottom:.22mm solid #222;display:flex;align-items:center;justify-content:center;font-size:8pt;font-style:italic;letter-spacing:.3px}',
+ '.vcb-debit-head{grid-column:2/4;grid-row:4;display:flex;align-items:center;padding:0 .8mm;font-size:7.8pt;font-weight:bold;white-space:nowrap}',
+ '.vcb-amount-head{grid-column:5/6;grid-row:4;display:flex;align-items:center;padding-left:.8mm;font-size:7.8pt;font-weight:bold;white-space:nowrap;overflow:visible;z-index:2}',
+ '.vcb-charge-head{grid-column:7/8;grid-row:4;border-right:.22mm solid #222;display:flex;align-items:center;justify-content:flex-start;font-size:7.6pt;font-weight:bold;white-space:nowrap;overflow:visible;z-index:2}',
+ '.vcb-d-label,.vcb-c-label{grid-column:2;border-left:.22mm solid #222;padding:0 .8mm;display:flex;align-items:center;font-size:7.8pt;font-weight:bold;white-space:nowrap}',
+ '.vcb-d-value,.vcb-c-value{grid-column:3;border-right:.22mm solid #222;padding:0 1mm;display:flex;align-items:center;justify-content:center;text-align:center;font-size:8.2pt;font-weight:bold;overflow-wrap:anywhere}',
+ '.vcb-d-label i,.vcb-c-label i,.vcb-a-label i,.vcb-w-label i,.vcb-credit-head i,.vcb-details-head i,.vcb-bank-head i{font-size:6.6pt;font-weight:normal}',
+ '.vcb-d-no,.vcb-d-no-val{grid-row:5;border-top:.22mm solid #222}',
+ '.vcb-d-name,.vcb-d-name-val{grid-row:6/8;border-top:.22mm solid #222}.vcb-d-name-val{flex-direction:column;gap:1mm}.vcb-d-name-val small{font-size:7pt;font-weight:normal}',
+ '.vcb-d-address{grid-row:7;border-bottom:.22mm solid #222}',
+ '',
+ '.vcb-d-bank,.vcb-d-bank-val{grid-row:8;border-bottom:.22mm solid #222}',
+ '.vcb-a-label{grid-column:5;grid-row:5;border-left:.22mm solid #222;border-top:.22mm solid #222;border-bottom:.22mm dashed #777;display:flex;align-items:center;padding:0 .7mm;font-size:7.4pt}',
+ '.vcb-a-number{grid-column:6;grid-row:5;border-top:.22mm solid #222;border-bottom:.22mm dashed #777;display:flex;align-items:center;justify-content:flex-end;padding:0 .8mm;font-size:9pt;font-weight:bold}',
+ '.vcb-a-currency{grid-column:7;grid-row:5;border-top:.22mm solid #222;border-right:.22mm solid #222;border-bottom:.22mm dashed #777;display:flex;align-items:center;justify-content:center;font-size:7.8pt}',
+ '.vcb-w-label{grid-column:5/8;grid-row:6;border-left:.22mm solid #222;border-right:.22mm solid #222;border-bottom:.22mm dashed #777;display:flex;align-items:center;padding:0 .8mm;font-size:7.5pt}',
+ '.vcb-words{grid-column:5/8;grid-row:7/9;border-left:.22mm solid #222;border-right:.22mm solid #222;border-bottom:.22mm solid #222;display:flex;align-items:flex-start;padding:1.2mm;font-size:8pt;font-weight:bold;line-height:1.35;overflow-wrap:anywhere}',
+ '.vcb-fee-label{grid-column:8;display:flex;align-items:center;justify-content:center;text-align:center;font-size:7.1pt}',
+ '.vcb-fee-label small{font-size:6.2pt}',
+ '.vcb-fee-in{grid-row:5}',
+ '.vcb-fee-out{grid-row:6}',
+ '.vcb-fee-box{grid-column:9/10;display:flex;align-items:center;justify-content:center;border:.22mm solid #222;font-size:10pt;font-weight:bold}.vcb-fee-tail{grid-column:10/11;border-right:.22mm solid #222}',
+ '.vcb-fee-in-box{grid-row:5}.vcb-fee-in-tail{grid-row:5}',
+ '.vcb-fee-out-box{grid-row:6}.vcb-fee-out-tail{grid-row:6}',
+ '.vcb-credit-head{grid-column:2/4;grid-row:9;border-top:.22mm solid #222;border-bottom:.22mm solid #222;display:flex;align-items:center;padding:0 .8mm;font-size:7.8pt;font-weight:bold;white-space:nowrap;overflow:visible;z-index:2}',
+ '.vcb-details-head{grid-column:5/6;grid-row:9;display:flex;align-items:center;padding:0 .8mm;font-size:7.8pt;font-weight:bold;white-space:nowrap;overflow:visible;z-index:2}',
+ '.vcb-c-no,.vcb-c-no-val{grid-row:10;border-top:.22mm solid #222}',
+ '.vcb-c-name,.vcb-c-name-val{grid-row:11/13;border-top:.22mm solid #222}.vcb-c-name-val{flex-direction:column;gap:1mm}.vcb-c-name-val small{font-size:7pt;font-weight:normal}',
+ '.vcb-c-address{grid-row:12;border-bottom:.22mm solid #222}',
+ '.vcb-c-bank,.vcb-c-bank-val{grid-row:13;border-bottom:.22mm solid #222}',
+ '.vcb-details{grid-column:5/10;grid-row:10/12;border:.22mm solid #222;display:flex;align-items:flex-start;padding:1.4mm;font-size:8pt;line-height:1.3;overflow-wrap:anywhere}',
+ '.vcb-sign-accountant{grid-column:5/6;grid-row:12/14;border-left:.22mm solid #222;border-right:.22mm solid #222;border-bottom:.22mm solid #222;text-align:center;padding-top:1.2mm;font-weight:bold;font-size:7.5pt}',
+ '.vcb-sign-owner{grid-column:6/10;grid-row:12/14;border-right:.22mm solid #222;border-bottom:.22mm solid #222;text-align:center;padding-top:1.2mm;font-weight:bold;font-size:7.5pt}',
+ '.vcb-sign-accountant i,.vcb-sign-owner i{font-weight:normal;font-style:italic;font-size:6.7pt}',
+ '.vcb-bank-head{grid-column:2/11;grid-row:15;border-top:.22mm solid #222;display:flex;align-items:center;padding-left:.8mm;font-size:7.8pt;font-weight:bold}',
+ '.vcb-bank-cashier{grid-column:3/4;grid-row:17;overflow:visible;white-space:nowrap;text-align:center;padding-top:1mm;font-size:7.3pt;font-weight:bold}',
+ '.vcb-bank-control{grid-column:5/7;grid-row:17;overflow:visible;white-space:nowrap;text-align:center;padding-top:1mm;font-size:7.3pt;font-weight:bold}',
+ '.vcb-bank-director{grid-column:8/9;grid-row:17;overflow:visible;white-space:nowrap;text-align:center;padding-top:1mm;font-size:7.3pt;font-weight:bold}',
+ '@media print{html,body{width:auto;height:auto}.vcb-form{-webkit-print-color-adjust:exact;print-color-adjust:exact}}'
+ ].join('');
+ const win=window.open('','_blank');
+ if(!win)return toast('Trình duyệt đang chặn cửa sổ in. Cho phép mở pop-up rồi bấm in lại.',true);
+ win.document.open();
+ win.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Ủy nhiệm chi Vietcombank</title><style>'+css+'</style></head><body>'+pages+'<script>window.onload=()=>setTimeout(()=>{window.focus();window.print()},700)<\/script></body></html>');
+ win.document.close();
+}
+$('ucPrint').addEventListener('click',ucPrintAll);
+
 /* ---------- Theo dõi tiền mặt: tổng hợp Phiếu thu / chi ---------- */
 const CT_SOURCES=['HKD Nguyễn Đức Vũ','HKD Hoàng My','Tiền mặt'];
 const CT_ALIASES={
@@ -2955,7 +3416,9 @@ const BPAGE={bank:['🏦 Sổ tiền về','Mỗi tài khoản có sổ riêng; 
   pos:['💳 Quẹt thẻ POS','Bill quẹt thẻ theo lô, đối chiếu với tiền về ngân hàng.'],
   quy:['💵 Tồn quỹ cuối ngày','Tài khoản ngân hàng tự tính từ Sổ tiền về (số dư đầu kỳ + tiền về đến hết ngày). Các khoản khác nhập tay.'],
   phieu:['🧾 Phiếu thu / chi','Lập, tìm, in và hủy phiếu thu – phiếu chi.'],
-  cash:['💵 Theo dõi tiền mặt','Theo dõi tồn đầu ngày, tổng thu, tổng chi và tồn cuối ngày của HKD Nguyễn Đức Vũ, HKD Hoàng My và Tiền mặt.']};
+  cash:['💵 Theo dõi tiền mặt','Theo dõi tồn đầu ngày, tổng thu, tổng chi và tồn cuối ngày của HKD Nguyễn Đức Vũ, HKD Hoàng My và Tiền mặt.'],
+  account:['📚 Danh mục tài khoản','Lưu tài khoản trích tiền và tài khoản thụ hưởng; có thể tra cứu tên chủ tài khoản theo số tài khoản.'],
+  unc:['🧾 Ủy nhiệm chi','Nhập bảng kê thanh toán theo mẫu Excel đang dùng, tự đánh số và tạo phiếu UNC để in.']};
 function bPageUi(){  // mỗi mục Thủ quỹ là một trang riêng: tiêu đề, menu bên trái và thanh chọn trang trên điện thoại
   const P=BPAGE[blSub]||BPAGE.bank; $('bTitle').textContent=P[0]; $('bDesc').textContent=P[1];
   document.querySelectorAll('#bSubBar [data-bsub]').forEach(b=>b.setAttribute('aria-selected',b.dataset.bsub===blSub));
@@ -2964,11 +3427,11 @@ function bPageUi(){  // mỗi mục Thủ quỹ là một trang riêng: tiêu đ
 function renderBank(){
   const tab=$('tab-tien'); if(!tab||tab.hidden) return;
   bPageUi();
-  $('bBank').hidden=blSub!=='bank'; $('bPos').hidden=blSub!=='pos'; $('bQuy').hidden=blSub!=='quy'; $('bPhieu').hidden=blSub!=='phieu'; $('bCash').hidden=blSub!=='cash';
+  $('bBank').hidden=blSub!=='bank'; $('bPos').hidden=blSub!=='pos'; $('bQuy').hidden=blSub!=='quy'; $('bPhieu').hidden=blSub!=='phieu'; $('bCash').hidden=blSub!=='cash'; $('bAccounts').hidden=blSub!=='account'; $('bUnc').hidden=blSub!=='unc';
   const ledgerView=blSub==='bank'||blSub==='pos';
   ['bOpen','bAcc','bMonth'].forEach(id=>$(id).parentElement.hidden=!ledgerView); ['bVin','bExport','bWipe','bPicBtn'].forEach(id=>$(id).hidden=!ledgerView);
   $('bKpi').hidden=!ledgerView; $('bStatus').hidden=!ledgerView; if(!ledgerView) $('bPic').hidden=true;
-  if(blSub==='quy') quyRender(); if(blSub==='phieu') vRender(); if(blSub==='cash') ctRender();
+  if(blSub==='quy') quyRender(); if(blSub==='phieu') vRender(); if(blSub==='cash') ctRender(); if(blSub==='account') uaRender(); if(blSub==='unc') ucRender();
   const ro=!canBankEdit(); ['bAddRow','bAddBill','bImport','bVin','bPicBtn'].forEach(id=>$(id).disabled=ro); $('bOpen').disabled=ro;
   if(!bl){ $('bKpi').innerHTML=''; $('bTable').innerHTML=''; $('bBills').innerHTML=''; $('bLots').innerHTML=''; $('bPosSum').innerHTML=''; return; }
   if(document.activeElement!==$('bOpen')) $('bOpen').value=fmtN(bl.open);
