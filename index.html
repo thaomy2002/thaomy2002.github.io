@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('hkd_theme_v2')||'peach'}catch(e){document.documentElement.dataset.theme='peach'}</script>
 <script>try{var st=localStorage.getItem('hkd_style');if(st===null)st='tuoi';if(st)document.documentElement.dataset.style=st}catch(e){}</script>
+<script>try{var bg=localStorage.getItem('hkd_bg');if(bg){var r=document.documentElement.style;r.setProperty('--bgimg','url('+bg+')');r.setProperty('--bgblur','14px');r.setProperty('--bgveil','.35')}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Plus+Jakarta+Sans:wght@400..700&family=Nunito:wght@400..800&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
 <title>THẢO MY</title>
@@ -488,8 +489,22 @@
     [data-style="tuoi"] #tabs .tab:nth-child(7) .tico{color:#2C8C9C}
     [data-style="tuoi"] #tabs .tab[aria-selected="true"]{background:var(--acc)!important;color:var(--acctx)!important;border-radius:14px!important}}
 </style>
+<style>
+  /* Ảnh nền mờ (kiểu Pastel): ảnh mặc định hoặc ảnh chị tự chọn, lưu trên máy này */
+  #bgPhoto{display:none}
+  [data-style="tuoi"] #bgPhoto{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+  [data-style="tuoi"] #bgPhoto::before{content:"";position:absolute;inset:-40px;background:var(--bgimg,url("icons/nen-pastel.jpg")) center/cover no-repeat;filter:blur(var(--bgblur,0px)) saturate(1.05)}
+  [data-style="tuoi"] #bgPhoto::after{content:"";position:absolute;inset:0;background:rgba(255,251,246,var(--bgveil,.25))}
+  [data-style="tuoi"] body{background:transparent!important}
+  [data-style="tuoi"] main .card{background:rgba(255,255,255,.86)!important}
+  [data-style="tuoi"] #side{background:rgba(255,250,245,.72)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  [data-style="tuoi"] .tblwrap{background:rgba(255,255,255,.92)!important}
+  [data-style="tuoi"] #authGate{background:transparent!important}
+  [data-style="tuoi"] #authGate .card,[data-style="tuoi"] #loginForm{background:rgba(255,255,255,.88)!important;box-shadow:var(--soft)!important;border-radius:22px!important}
+</style>
 </head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
+<div id="bgPhoto" aria-hidden="true"></div>
 <script>try{if(localStorage.getItem('hkd_side_mini')==='1')document.body.classList.add('side-mini')}catch(e){}</script>
 <div id="sideOverlay" aria-hidden="true"></div>
 <aside id="side" class="hidden md:flex flex-col fixed inset-y-0 left-0 z-40 overflow-y-auto" aria-label="Menu chính">
@@ -1472,6 +1487,7 @@
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div><label class="lbl" for="uiTheme">Màu chủ đạo</label><div class="flex gap-2"><select id="uiTheme" class="inp"><option value="peach">🍑 Hồng đào</option><option value="mint">🌿 Bạc hà</option><option value="butter">🧈 Vàng bơ</option><option value="custom">🎨 Tự chọn màu</option></select><input id="uiColor" type="color" class="h-10 w-12 rounded-lg border" title="Chọn màu"></div></div>
           <div><label class="lbl" for="uiStyle">Kiểu bố cục</label><select id="uiStyle" class="inp"><option value="tuoi">Pastel (mặc định)</option><option value="sango">Sang trọng (menu xanh navy)</option><option value="">Thanh lịch (nền sáng)</option></select></div>
+          <div><label class="lbl" for="uiBgFile">Ảnh nền (kiểu Pastel)</label><div class="flex flex-wrap gap-2 items-center"><label class="btn-s cursor-pointer">Chọn ảnh của tôi<input id="uiBgFile" type="file" accept="image/*" class="hidden"></label><button type="button" id="uiBgReset" class="btn-s">Dùng ảnh mặc định</button></div><p class="text-xs text-slate-500 mt-1">Ảnh được làm mờ và chỉ lưu trên máy này.</p></div>
           <div><label class="lbl" for="uiFamily">Font chữ</label><select id="uiFamily" class="inp"></select></div>
           <div><label class="lbl" for="uiFont">Cỡ chữ</label><select id="uiFont" class="inp"><option value="90">Nhỏ (90%)</option><option value="100">Vừa (100%)</option><option value="110">Lớn (110%)</option><option value="125">Rất lớn (125%)</option></select></div>
           <div><label class="lbl" for="uiBrandName">Tên hiện góc trái</label><input id="uiBrandName" class="inp" maxlength="30" placeholder="THẢO MY"></div>
@@ -7158,6 +7174,17 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
   const pick=t=>{ t=t.toLowerCase(); for(const [re,n] of RU){ if(new RegExp(re).test(t)) return n; } return 'sparkles'; };
   const deco=root=>{ (root.querySelectorAll?root:document).querySelectorAll('.h2').forEach(h=>{ if(h.firstElementChild&&h.firstElementChild.classList.contains('h2ic')) return; const n=pick(h.textContent||''); const sp=document.createElement('span'); sp.className='h2ic'; sp.setAttribute('aria-hidden','true'); sp.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>'; h.prepend(sp); }); };
   deco(document); let t=0; new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(()=>deco(document),60); }).observe(document.querySelector('main')||document.body,{childList:true,subtree:true});
+})();
+</script>
+<script>
+/* Ảnh nền tự chọn: thu nhỏ còn tối đa 1600px rồi lưu trên máy này */
+(function(){ const f=document.getElementById('uiBgFile'), rs=document.getElementById('uiBgReset'), R=document.documentElement.style;
+  const apply=u=>{ if(u){ R.setProperty('--bgimg','url('+u+')'); R.setProperty('--bgblur','14px'); R.setProperty('--bgveil','.35'); } else { ['--bgimg','--bgblur','--bgveil'].forEach(n=>R.removeProperty(n)); } };
+  if(f) f.addEventListener('change',()=>{ const file=f.files&&f.files[0]; if(!file) return; const img=new Image(), url=URL.createObjectURL(file);
+    img.onload=()=>{ const k=Math.min(1,1600/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+      const data=c.toDataURL('image/jpeg',.8); try{ localStorage.setItem('hkd_bg',data); }catch(_){ alert('Ảnh quá lớn, chị chọn ảnh khác nhé.'); return; } apply(data); f.value=''; };
+    img.src=url; });
+  if(rs) rs.addEventListener('click',()=>{ try{ localStorage.removeItem('hkd_bg'); }catch(_){} apply(''); });
 })();
 </script>
 </body>
