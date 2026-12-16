@@ -2311,7 +2311,7 @@ $('btnClearSample').addEventListener('click',async()=>{
    Mỗi tháng lưu 1 tài liệu Firestore: bankLedgers/{YYYY-MM}. */
 const CARD_TYPES=['VISA','MASTER','JCB','AMEX','NAPAS','UNIONPAY'];
 let blAcc='main', blOpenAcc='', bCfg=null, bCfgUnsub=null;
-const BCFG_DEF=()=>({accounts:[{id:'main',name:'VIETCOM HỘ PL'},{id:'vcba',name:'VIETCOM A'},{id:'vcbb',name:'VIETCOM B'}],sources:['HỘ CẬU VŨ','HỘ HOÀNG MY','TIỀN MẶT']});
+const BCFG_DEF=()=>({accounts:[{id:'main',name:'Vietcombank – Hộ kinh doanh'},{id:'vcba',name:'Vietcombank – Châu Thông A'},{id:'vcbb',name:'Vietcombank – Châu Thông B'}],sources:['HỘ CẬU VŨ','HỘ HOÀNG MY','TIỀN MẶT']});
 const ledId=(acc,m)=>acc==='main'?m:acc+'_'+m;
 const accName=id=>(bCfg||BCFG_DEF()).accounts.find(a=>a.id===id)?.name||id;
 let bl=null, blMonth='', blRev=0, blExpect=-1, blUnsub=null, blTimer=null, blDirty=false, blChain=Promise.resolve(), blSub='bank';
@@ -2455,8 +2455,11 @@ function bCfgWatch(){
   if(bCfgUnsub||!fbStore) return;
   bCfgUnsub=fbStore.collection('bankLedgers').doc('_config').onSnapshot(s=>{
     const d=s.exists?s.data():null, def=BCFG_DEF();
-    bCfg={accounts:Array.isArray(d?.accounts)&&d.accounts.length?d.accounts.map(a=>({id:S(a.id),name:S(a.name)})).filter(a=>a.id&&a.name):def.accounts,
-      sources:Array.isArray(d?.sources)?d.sources.map(S).filter(Boolean):def.sources};
+    const stored=Array.isArray(d?.accounts)&&d.accounts.length?d.accounts.map(a=>({id:S(a.id),name:S(a.name)})).filter(a=>a.id&&a.name):def.accounts;
+    const labelById={main:'Vietcombank – Hộ kinh doanh',vcba:'Vietcombank – Châu Thông A',vcbb:'Vietcombank – Châu Thông B'};
+    const oldById={main:['VIETCOM HỘ PL','VIETCOM HO PL'],vcba:['VIETCOM A'],vcbb:['VIETCOM B']};
+    const accounts=stored.map(a=>{const old=S(a.name).trim().toUpperCase();return {...a,name:(oldById[a.id]||[]).includes(old)?(labelById[a.id]||a.name):a.name};});
+    bCfg={accounts,sources:Array.isArray(d?.sources)?d.sources.map(S).filter(Boolean):def.sources};
     if(!bCfg.accounts.some(a=>a.id==='main')) bCfg.accounts.unshift({id:'main',name:'Tài khoản chính'});
     bAccFill(); if(blSub==='quy') quyRender(); vSourceFill();
   },e=>console.warn('Không tải được danh sách tài khoản:',e));
@@ -2915,7 +2918,7 @@ $('bAllRes').addEventListener('click',e=>{
   $('bAllRes').hidden=true; if(!$('bQ').value&&!$('bQDate').value) $('bQMiss').checked=true;
   blAcc=b.dataset.gacc||'main'; $('bAcc').value=blAcc; $('bMonth').value=b.dataset.gom; blSub='bank'; blOpen(b.dataset.gom); $('bTable').scrollIntoView({behavior:'smooth',block:'start'});
 });
-const BPAGE={bank:['🏦 Sổ tiền về','Tiền vào / ra từng tài khoản ngân hàng, đối soát theo mã giao dịch và số hóa đơn.'],
+const BPAGE={bank:['🏦 Sổ tiền về','Mỗi tài khoản có sổ riêng; chọn đúng tài khoản trước khi nhập sao kê. Tab Tồn quỹ cuối ngày tự tổng hợp số dư các tài khoản đã cấu hình.'],
   pos:['💳 Quẹt thẻ POS','Bill quẹt thẻ theo lô, đối chiếu với tiền về ngân hàng.'],
   quy:['💵 Tồn quỹ cuối ngày','Tài khoản ngân hàng tự tính từ Sổ tiền về (số dư đầu kỳ + tiền về đến hết ngày). Các khoản khác nhập tay.'],
   phieu:['🧾 Phiếu thu / chi','Lập, tìm, in và hủy phiếu thu – phiếu chi.'],
