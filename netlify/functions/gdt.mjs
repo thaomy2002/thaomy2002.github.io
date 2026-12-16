@@ -23,6 +23,13 @@ const cookieOf = (res) => {
 };
 const str = (v, max = 200) => (typeof v === "string" ? v.slice(0, max) : "");
 const isDate = (v) => /^\d{2}\/\d{2}\/\d{4}$/.test(v || "");
+const upstreamStatus = (r) => r.status === 429 ? 429 : (r.status === 401 || r.status === 403 ? 401 : 502);
+const upstreamFailure = async (r, fallback, origin) => {
+  const error = (await errorText(r)) || fallback;
+  const body = { error };
+  if (r.status === 429) body.retryAfterSeconds = Math.max(60, Math.min(1800, Number(r.headers.get("retry-after")) || 600));
+  return json(upstreamStatus(r), body, origin);
+};
 
 async function call(url, init) {
   const ctl = new AbortController();
@@ -55,7 +62,7 @@ export default async (req) => {
   try {
     if (b.action === "captcha") {
       const r = await call(BASE + "/api/captcha", { headers: baseHeaders("/") });
-      if (!r.ok) return json(502, { error: "Cổng thuế không trả mã captcha (" + r.status + ")" }, okOrigin);
+      if (!r.ok) return upstreamFailure(r, "Cổng thuế không trả mã captcha (" + r.status + ")", okOrigin);
       const j = await r.json();
       return json(200, { key: j.key, svg: j.content, cookie: cookieOf(r) }, okOrigin);
     }
@@ -70,7 +77,9 @@ export default async (req) => {
       let j = {};
       try { j = JSON.parse(text); } catch (_) {}
       if (r.ok && j.token) return json(200, { token: j.token }, okOrigin);
-      return json(401, { error: String(j.message || j.error || text || "Đăng nhập không thành công").slice(0, 300) }, okOrigin);
+      const loginError = String(j.message || j.error || text || "Đăng nhập không thành công").slice(0, 300);
+      if (r.status === 429) return json(429, { error: loginError, retryAfterSeconds: Math.max(60, Math.min(1800, Number(r.headers.get("retry-after")) || 600)) }, okOrigin);
+      return json(401, { error: loginError }, okOrigin);
     }
 
     // Tra tình trạng một hóa đơn bất kỳ (trang tra cứu công khai của cổng, không cần đăng nhập; người dùng tự gõ captcha)
@@ -81,7 +90,11 @@ export default async (req) => {
       const text = await r.text();
       let j = null;
       try { j = JSON.parse(text); } catch (_) {}
-      if (!r.ok) return json(r.status === 404 ? 404 : 502, { error: String((j && (j.message || j.error)) || text || "Cổng thuế báo lỗi " + r.status).slice(0, 300) }, okOrigin);
+      if (!r.ok) {
+        const message = String((j && (j.message || j.error)) || text || "Cổng thuế báo lỗi " + r.status).slice(0, 300);
+        if (r.status === 429) return json(429, { error: message, retryAfterSeconds: Math.max(60, Math.min(1800, Number(r.headers.get("retry-after")) || 600)) }, okOrigin);
+        return json(r.status === 404 ? 404 : 502, { error: message }, okOrigin);
+      }
       return json(200, { result: j }, okOrigin);
     }
 
@@ -100,7 +113,7 @@ export default async (req) => {
         if (b.cookie) headers.cookie = str(b.cookie, 4000);
       }
       const r = await call(`${BASE}/api/${src}/invoices/purchase?${q}`, { headers });
-      if (!r.ok) return json(r.status === 401 || r.status === 403 ? 401 : 502, { error: (await errorText(r)) || "Cổng thuế báo lỗi " + r.status }, okOrigin);
+      if (!r.ok) return upstreamFailure(r, "Cổng thuế báo lỗi " + r.status, okOrigin);
       const j = await r.json();
       return json(200, { datas: Array.isArray(j.datas) ? j.datas : [], total: j.total || 0, state: j.state || "" }, okOrigin);
     }
@@ -108,7 +121,7 @@ export default async (req) => {
     if (b.action === "xml") {
       const q = new URLSearchParams({ nbmst: str(b.nbmst, 20), khmshdon: str(String(b.khmshdon ?? ""), 5), khhdon: str(b.khhdon, 20), shdon: str(String(b.shdon ?? ""), 20) });
       const r = await call(`${BASE}/api/${src}/invoices/export-xml?${q}`, { headers: { ...auth, accept: "application/zip,application/xml,text/xml,*/*" } });
-      if (!r.ok) return json(r.status === 401 || r.status === 403 ? 401 : 502, { error: (await errorText(r)) || "Cổng thuế báo lỗi " + r.status }, okOrigin);
+      if (!r.ok) return upstreamFailure(r, "Cổng thuế báo lỗi " + r.status, okOrigin);
       const buf = Buffer.from(await r.arrayBuffer());
       if (buf.length > 5e6) return json(502, { error: "File XML quá lớn" }, okOrigin);
       return json(200, { type: r.headers.get("content-type") || "", b64: buf.toString("base64") }, okOrigin);
@@ -117,7 +130,7 @@ export default async (req) => {
     if (b.action === "detail") {
       const q = new URLSearchParams({ nbmst: str(b.nbmst, 20), khmshdon: str(String(b.khmshdon ?? ""), 5), khhdon: str(b.khhdon, 20), shdon: str(String(b.shdon ?? ""), 20) });
       const r = await call(`${BASE}/api/${src}/invoices/detail?${q}`, { headers: auth });
-      if (!r.ok) return json(r.status === 401 || r.status === 403 ? 401 : 502, { error: (await errorText(r)) || "Cổng thuế báo lỗi " + r.status }, okOrigin);
+      if (!r.ok) return upstreamFailure(r, "Cổng thuế báo lỗi " + r.status, okOrigin);
       const text = await r.text();
       if (text.length > 3e6) return json(502, { error: "Dữ liệu hóa đơn quá lớn" }, okOrigin);
       let d;
