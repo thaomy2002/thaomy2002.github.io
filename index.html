@@ -430,6 +430,7 @@
         <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-sxv="bom" aria-pressed="true">📋 Bảng định mức sản phẩm</button>
         <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-sxv="need" aria-pressed="false">✍️ Nhập số lượng theo đợt</button>
         <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-sxv="mat" aria-pressed="false">🧮 Tổng quy đổi nguyên liệu (ml · kg)</button>
+        <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-sxv="stock" aria-pressed="false">📦 Tồn nguyên liệu</button>
       </div>
       <div id="sxBomView">
         <p class="text-sm text-slate-600 mb-2">Mỗi dòng là 1 sản phẩm, mỗi cột là lượng nguyên liệu cho <b>1 sản phẩm</b> (giống sheet “Định mức nước hoa” / “Dự tính SX - CT”). Chọn nhóm để xem riêng. Bấm tên sản phẩm để sửa.</p>
@@ -459,6 +460,25 @@
         <div class="flex flex-wrap gap-2 items-end mb-3"><div><label class="lbl" for="sxYear">Năm</label><select id="sxYear" class="inp !w-auto"></select></div><div><label class="lbl" for="sxSumMonth">Tháng</label><select id="sxSumMonth" class="inp !w-auto"></select></div><div><label class="lbl" for="sxSumGroup">Nhóm sản phẩm</label><select id="sxSumGroup" class="inp !w-auto"></select></div><div class="flex-1 min-w-[200px]"><label class="lbl" for="sxSumQ">Tìm theo tên nguyên liệu</label><input id="sxSumQ" class="inp" placeholder="VD: cồn, trầm, galaxolide…"></div><button type="button" class="btn-s" id="sxSumExport">⬇ Xuất Excel</button></div>
         <p class="text-sm text-slate-600 mb-2">Tự tính = <b>Số lượng sản xuất tháng</b> × <b>định mức 1 sản phẩm</b>, cộng theo từng nguyên liệu, ra <b>ml</b> và <b>kg</b> (= ml / 1000). Chai lọ, nhãn, hộp tính theo <b>cái</b>.</p>
         <div class="tblwrap" style="max-height:75vh;overflow:auto"><table class="tbl" id="sxSumTable" data-stick="0"></table></div>
+      </div>
+      <div id="sxStockView" hidden>
+        <p class="text-sm text-slate-600 mb-2">Tồn kho nguyên liệu dùng chung cho <b>nước hoa</b> và <b>tinh dầu</b> (giống sheet “Nguyên liệu tinh dầu”). Tồn = <b>số chốt gần nhất</b> + nhập − xuất. Phần <b>xuất</b> tự trừ theo các đợt sản xuất đã lưu (ml → kg/lít tự chia 1000).</p>
+        <div class="flex flex-wrap gap-2 items-center mb-3"><button type="button" class="btn-s" id="stImport">📥 Nhập tồn từ file Excel</button><input type="file" id="stImportFile" accept=".xlsx,.xlsm,.xls" hidden><button type="button" class="btn-p" id="stNewIn">＋ Phiếu nhập NL</button><button type="button" class="btn-s" id="stNewOut">－ Phiếu xuất NL</button><button type="button" class="btn-s" id="stNewChk">✔ Chốt kiểm kê</button><button type="button" class="btn-s ml-auto" id="stExport">⬇ Xuất Excel</button></div>
+        <div id="stEdit" class="rounded-2xl p-3 sm:p-4 mb-4" style="background:var(--bg);border:2px solid var(--acc)" hidden>
+          <div class="flex flex-wrap items-end gap-3 mb-3"><h3 class="font-bold text-base w-full sm:w-auto sm:mr-auto" id="stEditTitle">Phiếu</h3><div><label class="lbl" for="stEDate">Ngày *</label><input id="stEDate" type="date" class="inp !w-auto"></div><div class="flex-1 min-w-[180px]"><label class="lbl" for="stELabel">Tên cột / ghi chú</label><input id="stELabel" class="inp" placeholder="VD: Nhập 20.12"></div></div>
+          <div class="flex flex-wrap gap-2 items-center mb-2"><input id="stEQ" class="inp !w-auto flex-1 min-w-[180px]" placeholder="Tìm nguyên liệu…"><label class="text-sm flex items-center gap-2"><input type="checkbox" id="stEOnly"> Chỉ hiện món đã nhập</label><span id="stETotal" class="text-sm font-bold ml-auto"></span></div>
+          <div class="tblwrap" style="max-height:55vh;overflow:auto"><table class="tbl" id="stETable"></table></div>
+          <div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn-p" id="stESave">💾 Lưu phiếu</button><button type="button" class="btn-s" id="stECancel">Hủy</button><button type="button" class="del ml-auto" id="stEDelete" hidden>Xóa phiếu này</button></div>
+          <p class="text-xs text-slate-500 mt-2" id="stEHelp"></p>
+        </div>
+        <div id="stSum" class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3"></div>
+        <div id="stManual" class="flex flex-wrap gap-2 mb-3"></div>
+        <div class="flex flex-wrap gap-2 items-center mb-2"><input id="stQ" class="inp !w-auto flex-1 min-w-[200px]" placeholder="Tìm theo mã hoặc tên nguyên liệu…"><label class="text-sm flex items-center gap-2"><input type="checkbox" id="stNeg"> Chỉ hiện âm kho</label><label class="text-sm flex items-center gap-2"><input type="checkbox" id="stFull"> Xem đầy đủ các kỳ (như Excel)</label></div>
+        <div class="tblwrap mb-4" style="max-height:75vh;overflow:auto"><table class="tbl" id="stTable" data-stick="2"></table></div>
+        <details class="mt-2" id="stMapBox"><summary class="cursor-pointer font-semibold text-sm">🔗 Ghép nguyên liệu định mức ↔ mã vật tư trong kho (để tự trừ khi sản xuất)</summary>
+          <p class="text-xs text-slate-500 mt-2">Mỗi nguyên liệu trong định mức trừ vào 1 mã vật tư. Định mức tính bằng ml/cái; kho tính kg/lít thì chọn “÷ 1000”, kho tính ml/cái thì chọn “× 1”.</p>
+          <div class="tblwrap mt-2"><table class="tbl" id="stMapTable"></table></div>
+        </details>
       </div>
     </div>
     <div id="sxEdit" class="fixed inset-0 z-[60] p-3 sm:p-6 overflow-auto" style="background:rgba(67,56,74,.45)" hidden>
@@ -4304,7 +4324,7 @@ function normSx(x){
   if(x.months&&typeof x.months==='object') for(const [k,v] of Object.entries(x.months)) if(/^\d{4}-\d{2}$/.test(k)){ const it=cleanItems(v); if(Object.keys(it).length) batches.push({id:'mig-'+k,date:k+(k==='2026-09'?'-19':'-01'),group:'',note:'Số lượng nhập từ file / nhập 1 lần cho cả tháng',items:it,by:'',at:''}); }
   batches.sort((a,b)=>a.date.localeCompare(b.date)||a.at.localeCompare(b.at));
   const colOrder={}; if(x.colOrder&&typeof x.colOrder==='object') for(const [g,arr] of Object.entries(x.colOrder)) if(Array.isArray(arr)) colOrder[sxGrpName(g)]=arr.map(S).filter(id=>ids.has(id));
-  return {materials,boms,batches,colOrder};
+  return {materials,boms,batches,colOrder,stock:normStock(x.stock,ids)};
 }
 const sxData=()=>{ const d=db.settings.sx||(db.settings.sx={materials:[],boms:[],batches:[]}); if(!Array.isArray(d.batches)) d.batches=[]; return d; };
 /* số lượng của 1 tháng = cộng tất cả các đợt trong tháng */
@@ -4324,11 +4344,11 @@ function renderSx(){
   const D=sxData(), canE=sxCan();
   ['sxImport','sxAdd','sxMatAdd'].forEach(id=>$(id).hidden=!canE);
   document.querySelectorAll('[data-sxv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sxv===sxView));
-  $('sxBomView').hidden=sxView!=='bom'; $('sxNeedView').hidden=sxView!=='need'; $('sxMatView').hidden=sxView!=='mat';
+  $('sxBomView').hidden=sxView!=='bom'; $('sxNeedView').hidden=sxView!=='need'; $('sxMatView').hidden=sxView!=='mat'; $('sxStockView').hidden=sxView!=='stock';
   const gs=sxGroups(), gsel=$('sxGroup'), cur=gsel.value;
   gsel.innerHTML='<option value="">Tất cả nhóm</option>'+gs.map(g=>'<option>'+esc(g)+'</option>').join(''); if(gs.includes(cur)||(cur===''&&gsel.dataset.set)) gsel.value=cur; else if(gs.length) gsel.value=gs.includes('Nước hoa')?'Nước hoa':gs[0];
   $('sxGroups').innerHTML=gs.map(g=>'<option value="'+esc(g)+'">').join('');
-  if(sxView==='bom') sxRenderBom(); else if(sxView==='need') sxRenderNeed(); else sxRenderMat();
+  if(sxView==='bom') sxRenderBom(); else if(sxView==='need') sxRenderNeed(); else if(sxView==='stock') stRender(); else sxRenderMat();
 }
 function sxFilterBoms(){
   const D=sxData(), q=sxKey($('sxQ').value), g=$('sxGroup').value, nm=$('sxNoMatch').checked;
@@ -4421,6 +4441,106 @@ function sxRenderMatEdit(){
   const rows=D.materials.slice().sort((a,b)=>a.name.localeCompare(b.name,'vi')).map(m=>'<tr><td><input class="inp !py-1 min-w-[240px]" data-sxm="'+esc(m.id)+'" data-f="name" value="'+esc(m.name)+'" '+(canE?'':'disabled')+'></td><td><select class="inp !py-1 !w-auto" data-sxm="'+esc(m.id)+'" data-f="unit" '+(canE?'':'disabled')+'>'+['ml','gr','cái'].map(u=>'<option'+(u===m.unit?' selected':'')+'>'+u+'</option>').join('')+'</select></td><td class="num">'+(used.get(m.id)||0)+'</td><td>'+(canE&&!used.get(m.id)?'<button type="button" class="del" data-sxmdel="'+esc(m.id)+'">Xóa</button>':'')+'</td></tr>').join('');
   $('sxMatTable').innerHTML=table([['Nguyên vật liệu'],['ĐVT'],['Dùng trong (SP)',1],['']],rows,'Chưa có nguyên vật liệu.');
 }
+
+/* ===== 4) Tồn nguyên liệu (sheet “Nguyên liệu tinh dầu”) ===== */
+function normStock(x,matIds){
+  x=x&&typeof x==='object'?x:{};
+  const items=(Array.isArray(x.items)?x.items:[]).map(i=>({id:validId(i.id),key:S(i.key),code:S(i.code).trim(),name:S(i.name).trim(),unit:S(i.unit).trim()})).filter(i=>i.name);
+  const iid=new Set(items.map(i=>i.id));
+  const cols=(Array.isArray(x.cols)?x.cols:[]).map(c=>{ const v={}; if(c.v&&typeof c.v==='object') for(const [k,q] of Object.entries(c.v)) if(iid.has(S(k))&&Number.isFinite(+q)) v[S(k)]=+q;
+    return {id:validId(c.id),label:S(c.label),kind:['in','out','close'].includes(c.kind)?c.kind:'in',date:/^\d{4}-\d{2}-\d{2}$/.test(S(c.date))?S(c.date):'',src:c.src==='excel'?'excel':'manual',by:S(c.by),at:S(c.at),v}; });
+  const map={}; if(x.map&&typeof x.map==='object') for(const [m,o] of Object.entries(x.map)) if((!matIds||matIds.has(S(m)))&&o&&typeof o==='object') map[S(m)]={s:iid.has(S(o.s))?S(o.s):'',f:N(o.f)||1};
+  return {items,cols,map,autoFrom:/^\d{4}-\d{2}-\d{2}$/.test(S(x.autoFrom))?S(x.autoFrom):''};
+}
+const stData=()=>{ const D=sxData(); if(!D.stock) D.stock=normStock(null); return D.stock; };
+const stNz=v=>S(v).toLowerCase().split(/\s+/).filter(Boolean).join(' ');
+/* ghép mặc định (lấy theo cột “Xuất 01.10–31.10” của file): tên NL định mức → mã vật tư kho, hệ số */
+const ST_HINTS=new Map([["xá xị ( acqua)","c:huong acqua",0.001],["hương cà phê","c:huong caphe",0.001],["hương eugenyl acetate ( tên thay thế cho chất musk keton và iso e supper)","n:hương eugenyl acetate|kg|1",0.001],["hương vintage flower frg","n:hương vintage flower frg|kg|1",0.001],["hương gio fr-19132 (acqua di gio)","n:hương gio fr-19132 (acqua di gio)|kg|1",0.001],["hương hey johnny frg","n:hương hey johnny frg|kg|1",0.001],["hương chanel coco","n:hương chanel coco|kg|1",0.001],["lyche& turkish rose","n:hương no.126: lychee & turkish rose|lít|1",0.001],["tuberose","n:hương no.44: tuberose|lít|1",0.001],["marine","n:hương không gian marine|kg|1",0.001],["linh lan","n:hương linh lan|kg|1",0.001],["ambroxan","n:ambroxan-300ml|ml|1",1],["white tea neb","n:white tea neb. f/06456|kg|1",0.001],["white tea fig","n:white tea & fig f/01844/8|kg|1",0.001],["tobaco, amber &vanilla","n:tobaco, amber & vanilla air f/08972/2|kg|1",0.001],["pamplamerv","n:pamplamer|kg|1",0.001],["black tea","n:black tea-100ml|ml|1",1],["galaxolide 10% in dpg","n:raw material - galaxolide 10% in dpg|kg|1",0.001],["oud natural","n:oud natural 10%|kg|1",0.001],["oud extral ( hương trầm hương)","n:oud extral|kg|1",0.001],["benzoin","n:benzoin-100ml|ml|1",1],["linalool","n:linalool|kg|1",0.001],["dipropylene glycol","n:sản phẩm hóa chất - dipropylene glycol|kg|1",0.001],["hỗn hợp các chất thơm sử dụng trong công nghiệp sản xuất mỹ phẩm (2035864 wood oud u","n:hỗn hợp các chất thơm sử dụng trong công nghiệp sản xuất mỹ phẩm (2035864 wood oud u|kg|1",0.001],["lv rose vp","n:hỗn hợp các chất thơm dùng trong công nghiệp sản xuất hoá mỹ phẩm (2023600 lv rose vp200217)|kg|1",0.001],["verte kilian","n:hỗn hợp các chất thơm sử dụng trong công nghiệp sản xuất hoá mỹ phẩm (2048870 verte kilian)|kg|1",0.001],["californian sueno","n:hỗn hợp các chất thơm sử dụng trong công nghiệp sản xuất hoá mỹ phẩm (2056156 californian sueno)|kg|1",0.001],["dipty papiery","n:hỗn hợp các chất thơm sử dụng trong công nghiệp sản xuất hoá mỹ phẩm (2073569 dipty papiery)||1",0.001],["musk noir rosa","n:hỗn hợp các chất thơm sử dụng trong công nghiệp sản xuất hóa mỹ phẩm (2058786 musk noir rosa)||1",0.001],["beyond sunset u","n:hỗn hợp các chất thơm sử dụng trong công nghiệp sản xuất hóa mỹ phẩm (2062358 beyond sunset)||1",0.001],["tinh dầu cam","c:atdca",0.001],["tinh dầu hoa cam","n:tinh dầu hoa cam|kg|1",0.001],["tinh dầu gừng","c:atdgu",0.001],["tinh dầu sả java","c:atdjav",0.001],["tinh dầu bạc hà","c:atdbh l2",0.001],["tinh dầu bưởi","c:atdbu l2",0.001],["tinh dầu vỏ bưởi","c:atdvbu",0.001],["tinh dầu chanh","c:atdc",0.001],["tinh dầu chanh sần","c:atdcs",0.001],["tinh dầu đinh hương","c:atddh",0.001],["tinh dầu hoa hồng","c:atdhh",0.001],["tinh dầu hương thảo","c:atdht",0.001],["tinh dầu khuynh diệp","c:atdkd l2",0.001],["tinh dầu lài","c:atdl",0.001],["tinh dầu ngọc lan tây","c:atdnlt",0.001],["tinh dầu oải hương","c:atdlv",0.001],["tinh dầu sả chanh","c:atdsc",0.001],["tinh dầu tràm gió","c:atdtg",0.001],["tinh dầu tràm trà","c:atdtt",0.001],["tinh dầu quế","n:tinh dầu quế|kg|1",0.001],["tinh dầu trầm","n:tinh dầu trầm|kg|1",0.001],["tinh dầu tuyết tùng","n:tinh dầu tuyết tùng|kg|1",0.001],["tinh dầu tiêu","n:tinh dầu tiêu|kg|1",0.001],["tinh dầu cỏ hương bài","n:tinh dầu cỏ hương bài|kg|1",0.001],["tinh dầu đàn hương","n:tinh dầu gỗ đàn hương 4144|kg|1",0.001],["patchouli","n:tinh dầu hoắc hương (patchouli oil)|kg|1",0.001],["cồn","n:cồn nước hoa|lít|1",0.001],["dầu paraffin( paraffin oil)","c:llp",0.001],["sáp ong","n:sáp ong tinh luyện|kg|1",0.001],["dầu dừa 1000ml","n:dầu dừa|lít|1",0.001],["3-methoxy -3-methyl -1 butanol","n:dung môi mmb (3-methoxy-3- methyl-1-butanol)|ml|1",0.001],["hương trà xanh","c:huong tra xanh",0.001],["hương hoa sen","n:hương hoa sen|kg|1",0.001],["tinh dầu chùm ngây","c:atdcn",0.001]].map(([n,k,f])=>[n,{k,f}]));
+function stMapOf(m){ const T=stData(); if(T.map[m.id]) return T.map[m.id]; const h=ST_HINTS.get(stNz(m.name)); if(h){ const it=T.items.find(i=>i.key===h.k); if(it) return {s:it.id,f:h.f}; } return {s:'',f:sxIsPiece(m)?1:0.001}; }
+/* cột tự tính: xuất theo đợt sản xuất (từ ngày autoFrom), gom theo tháng */
+function stAutoCols(){
+  const D=sxData(), T=stData(), from=T.autoFrom||'0000', bm=new Map(D.boms.map(b=>[b.id,b])), mm=new Map(D.materials.map(m=>[m.id,stMapOf(m)])), byM=new Map();
+  for(const t of D.batches){ if(t.date<from) continue; const k=t.date.slice(0,7); if(!byM.has(k)) byM.set(k,{v:{},last:t.date,n:0}); const o=byM.get(k); o.n++; if(t.date>o.last) o.last=t.date;
+    for(const [bid,q] of Object.entries(t.items)){ const b=bm.get(bid); if(!b) continue; for(const i of b.items){ const mp=mm.get(i.m); if(!mp||!mp.s) continue; o.v[mp.s]=(o.v[mp.s]||0)+N(q)*i.q*mp.f; } } }
+  return [...byM.entries()].sort().map(([k,o])=>({id:'auto-'+k,label:'Xuất SX T'+(+k.slice(5))+'/'+k.slice(0,4)+' (tự tính · '+o.n+' đợt)',kind:'out',date:o.last,src:'auto',v:o.v}));
+}
+function stAllCols(){ const T=stData(), ex=T.cols.filter(c=>c.src==='excel'), rest=[...T.cols.filter(c=>c.src!=='excel'),...stAutoCols()].sort((a,b)=>a.date.localeCompare(b.date)||(a.src==='auto')-(b.src==='auto')); return [...ex,...rest]; }
+function stBalances(cols){ const T=stData(), bal={}, lastClose={}; T.items.forEach(i=>{ bal[i.id]=0; });
+  cols.forEach((c,k)=>{ T.items.forEach(i=>{ const has=Object.prototype.hasOwnProperty.call(c.v,i.id), q=has?c.v[i.id]:0;
+    if(c.kind==='close'){ if(c.src==='excel'||has){ bal[i.id]=q; lastClose[i.id]=k; } } else if(c.kind==='in') bal[i.id]+=q; else bal[i.id]-=q; }); });
+  return {bal,lastClose}; }
+const stF=v=>v?sxFmt(Math.round(v*1e6)/1e6,6):'';
+let stEditCol=null;
+function stRender(){
+  const T=stData(), cols=stAllCols(), {bal,lastClose}=stBalances(cols), canE=sxCan(), full=$('stFull').checked, q=$('stQ').value;
+  ['stImport','stNewIn','stNewOut','stNewChk'].forEach(id=>$(id).hidden=!canE);
+  const gClose=cols.reduce((a,c,k)=>c.kind==='close'?k:a,-1);
+  const neg=T.items.filter(i=>bal[i.id]<-1e-9).length, autoN=cols.filter(c=>c.src==='auto').length;
+  const tile=(t,v,sub,bg)=>'<div class="rounded-2xl p-3" style="background:'+bg+'"><p class="text-xs font-semibold text-slate-500">'+t+'</p><p class="text-xl font-bold tabular-nums">'+v+'</p>'+(sub?'<p class="text-xs text-slate-500">'+sub+'</p>':'')+'</div>';
+  $('stSum').innerHTML=tile('Số nguyên liệu',T.items.length,'','var(--peach)')+tile('Chốt gần nhất',gClose>=0?esc(cols[gClose].label.replace(/\s+/g,' ')):'—','','var(--lilac)')+tile('Đang âm kho',neg,neg?'cần kiểm tra':'','var(--butter)')+tile('Tự trừ theo đợt SX',T.autoFrom?'từ '+dmy(T.autoFrom):'—',autoN?autoN+' tháng đã trừ':'chưa có đợt nào','var(--mint)');
+  const man=T.cols.filter(c=>c.src!=='excel');
+  $('stManual').innerHTML=man.length?'<span class="text-xs text-slate-500 self-center">Phiếu đã lập:</span>'+man.map(c=>'<button type="button" class="btn-s !py-1 !px-3 text-xs" data-stopen="'+esc(c.id)+'">'+({in:'＋',out:'－',close:'✔'}[c.kind])+' '+esc(c.label)+' · '+dmy(c.date)+'</button>').join(''):'';
+  const list=T.items.filter(i=>(sxNameHit(i.name,q)||sxNameHit(i.code,q))&&(!$('stNeg').checked||bal[i.id]<-1e-9));
+  const negSt=v=>v<-1e-9?' style="color:#DC2626;font-weight:700"':'';
+  if(!T.items.length){ $('stTable').innerHTML='<tbody><tr><td class="text-slate-500 py-5">Chưa có dữ liệu. Bấm “📥 Nhập tồn từ file Excel” và chọn file có sheet “Nguyên liệu tinh dầu”.</td></tr></tbody>'; stRenderMap(); return; }
+  if(full){
+    const kc={in:'#EEF9F1',out:'#FFF1F1',close:'#FFF7D6'};
+    $('stTable').innerHTML='<thead><tr><th>STT</th><th>Mã VT</th><th>Tên VT</th><th>ĐVT</th>'+cols.map(c=>'<th class="text-right !whitespace-normal min-w-[78px] text-xs" style="background:'+kc[c.kind]+'">'+esc(c.label)+(c.src==='auto'?' ⚙':'')+'</th>').join('')+'<th class="text-right" style="background:#FFF200">Tồn hiện tại</th></tr></thead><tbody>'+
+      list.map((i,k)=>'<tr><td>'+(k+1)+'</td><td class="text-xs">'+esc(i.code)+'</td><td class="!whitespace-normal min-w-[200px] font-medium">'+esc(i.name)+'</td><td class="text-xs">'+esc(i.unit)+'</td>'+cols.map(c=>{ const v=c.v[i.id]; return '<td class="num text-xs"'+(c.kind==='close'?' style="background:#FFFBEA"':'')+'>'+(v===undefined?'':stF(v)||'0')+'</td>'; }).join('')+'<td class="num font-bold"'+negSt(bal[i.id])+'>'+stF(bal[i.id])+'</td></tr>').join('')+'</tbody>';
+  }else{
+    $('stTable').innerHTML='<thead><tr><th>STT</th><th>Mã VT</th><th>Tên VT</th><th>ĐVT</th><th class="text-right">Số chốt</th><th>Chốt</th><th class="text-right">Nhập sau chốt</th><th class="text-right">Xuất sau chốt</th><th class="text-right" style="background:#FFF200">Tồn hiện tại</th></tr></thead><tbody>'+
+      list.map((i,k)=>{ const lc=lastClose[i.id]; let inn=0,out=0; cols.forEach((c,j)=>{ if(lc!==undefined&&j<=lc) return; const v=N(c.v[i.id]); if(c.kind==='in') inn+=v; else if(c.kind==='out') out+=v; });
+        return '<tr><td>'+(k+1)+'</td><td class="text-xs">'+esc(i.code)+'</td><td class="!whitespace-normal min-w-[220px] font-medium">'+esc(i.name)+'</td><td class="text-xs">'+esc(i.unit)+'</td><td class="num">'+(lc!==undefined?stF(cols[lc].v[i.id]||0)||'0':'')+'</td><td class="text-xs text-slate-500">'+(lc!==undefined?esc(cols[lc].label.replace(/\s+/g,' ')):'')+'</td><td class="num">'+stF(inn)+'</td><td class="num">'+stF(out)+'</td><td class="num font-bold" style="background:#FFFBEB'+(bal[i.id]<-1e-9?';color:#DC2626':'')+'">'+(stF(bal[i.id])||'0')+'</td></tr>'; }).join('')+'</tbody>';
+  }
+  stRenderMap(); if(stEditCol) stEditRender();
+}
+function stRenderMap(){
+  const D=sxData(), T=stData(), canE=sxCan(), used=new Set(D.boms.flatMap(b=>b.items.map(i=>i.m)));
+  const mats=sxMatsOrdered('').filter(m=>used.has(m.id)), opts=T.items.map(i=>[i.id,(i.code?i.code+' · ':'')+i.name+' ('+(i.unit||'?')+')']);
+  const miss=mats.filter(m=>!stMapOf(m).s).length;
+  $('stMapBox').querySelector('summary').innerHTML='🔗 Ghép nguyên liệu định mức ↔ mã vật tư trong kho (để tự trừ khi sản xuất)'+(miss?' · <span style="color:#B42343">'+miss+' chưa ghép</span>':'');
+  $('stMapTable').innerHTML='<thead><tr><th>Nguyên liệu trong định mức</th><th>ĐVT</th><th>Trừ vào mã vật tư kho</th><th>Quy đổi</th></tr></thead><tbody>'+mats.map(m=>{ const mp=stMapOf(m);
+    return '<tr><td class="!whitespace-normal min-w-[200px]">'+esc(m.name)+'</td><td class="text-xs">'+esc(m.unit)+'</td><td><select class="inp !py-1 text-sm max-w-[420px]" data-stmap="'+esc(m.id)+'" data-f="s" '+(canE?'':'disabled')+'><option value="">— Không trừ kho —</option>'+opts.map(([id,t])=>'<option value="'+esc(id)+'"'+(id===mp.s?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></td><td><select class="inp !py-1 text-sm" data-stmap="'+esc(m.id)+'" data-f="f" '+(canE?'':'disabled')+'><option value="0.001"'+(mp.f===0.001?' selected':'')+'>÷ 1000 (ml → kg/lít)</option><option value="1"'+(mp.f===1?' selected':'')+'>× 1 (cùng đơn vị)</option></select></td></tr>'; }).join('')+'</tbody>';
+}
+function stEditOpen(col,kind){
+  const T=stData(); const d=today();
+  stEditCol=col?JSON.parse(JSON.stringify(col)):{id:'',label:'',kind,date:d,src:'manual',v:{}};
+  const k=stEditCol.kind; $('stEditTitle').textContent=(col?'Sửa ':'')+({in:'Phiếu nhập nguyên liệu',out:'Phiếu xuất nguyên liệu',close:'Chốt kiểm kê (số tồn thực tế)'}[k]);
+  $('stEDate').value=stEditCol.date; $('stELabel').value=stEditCol.label; $('stEQ').value=''; $('stEOnly').checked=!!col;
+  $('stEHelp').innerHTML=k==='close'?'Gõ <b>số tồn thực tế</b> đếm được của các món muốn chốt. Món nào bỏ trống thì giữ nguyên số đang tính.':'Gõ số lượng theo <b>đơn vị của kho</b> (kg, lít, ml…) rồi bấm 💾 Lưu phiếu.';
+  const ro=!sxCan(); ['stEDate','stELabel','stESave','stEDelete'].forEach(id=>$(id).disabled=ro); $('stEDelete').hidden=!col||ro; $('stEdit').hidden=false; stEditRender(); $('stEdit').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function stEditRender(){
+  if(!stEditCol) return; const T=stData(), {bal}=stBalances(stAllCols().filter(c=>c.id!==stEditCol.id)), only=$('stEOnly').checked, ro=!sxCan();
+  const list=T.items.filter(i=>(sxNameHit(i.name,$('stEQ').value)||sxNameHit(i.code,$('stEQ').value))&&(!only||stEditCol.v[i.id]!==undefined));
+  $('stETable').innerHTML='<thead><tr><th>STT</th><th>Mã VT</th><th>Tên VT</th><th>ĐVT</th><th class="text-right">Đang tồn</th><th class="text-right" style="background:#FFF4CC">'+({in:'SL nhập',out:'SL xuất',close:'Tồn thực tế'}[stEditCol.kind])+'</th></tr></thead><tbody>'+
+    (list.map((i,k)=>'<tr><td>'+(k+1)+'</td><td class="text-xs">'+esc(i.code)+'</td><td class="!whitespace-normal min-w-[200px] font-medium">'+esc(i.name)+'</td><td class="text-xs">'+esc(i.unit)+'</td><td class="num text-xs">'+(stF(bal[i.id])||'0')+'</td><td style="background:#FFFBEB"><input class="inp !py-1 text-right tabular-nums w-28" data-stq="'+esc(i.id)+'" inputmode="decimal" value="'+(stEditCol.v[i.id]!==undefined?sxFmt(stEditCol.v[i.id],6):'')+'" '+(ro?'disabled':'')+'></td></tr>').join('')||'<tr><td colspan="6" class="text-slate-500 py-3">Không có nguyên liệu.</td></tr>')+'</tbody>';
+  const n=Object.keys(stEditCol.v).length; $('stETotal').textContent=n?n+' món':'Chưa nhập món nào';
+}
+function stEditClose(){ stEditCol=null; $('stEdit').hidden=true; stRender(); }
+const stNum=v=>{ v=S(v).trim(); if(!v) return null; v=v.replace(/\s/g,''); if(/,\d+$/.test(v)||/\.\d{3}(,|$)/.test(v)) v=v.replace(/\./g,'').replace(',','.'); const n=+v; return Number.isFinite(n)?n:null; };
+/* đọc sheet “Nguyên liệu tinh dầu” */
+function stParseSheet(ws){
+  const A=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null}); if(!A.length) throw new Error('Sheet trống');
+  const H=A[0].map(x=>S(x).replace(/\s+/g,' ').trim()), cName=H.findIndex(h=>/^tên vt/i.test(h)), cCode=H.findIndex(h=>/^mã vt/i.test(h)), cUnit=H.findIndex(h=>/^đvt/i.test(h));
+  if(cName<0) throw new Error('Không thấy cột “Tên VT”');
+  const first=Math.max(cName,cUnit,cCode)+1; let last=H.length-1; while(last>=first&&!H[last]) last--;
+  const raw=[]; let prevDM=null; for(let c=first;c<=last;c++){ const h=H[c]; if(!h) continue; const kind=/^(chốt|sl đến)/i.test(h)?'close':/^xuất/i.test(h)?'out':'in';
+    const ds=[...h.matchAll(/(\d{1,2})\s*[.\/]\s*(\d{1,2})(?!\d)/g)]; const dm=ds.length?[+ds[ds.length-1][1],+ds[ds.length-1][2]]:prevDM; prevDM=dm; raw.push({c,label:h,kind,dm}); }
+  // gán năm: mỗi lần tháng lùi mạnh (12 → 1) là sang năm mới; năm cuối = năm hiện tại (hoặc năm trước nếu ngày cuối chưa tới)
+  let wraps=0, pm=null; raw.forEach(r=>{ r.w=wraps; if(!r.dm) return; const m=r.dm[1]; if(pm!==null&&m<pm-6){ wraps++; r.w=wraps; pm=m; } else if(pm!==null&&m>pm+6) r.w=wraps-1; else pm=m; });
+  const lastDM=raw.filter(r=>r.dm).pop()?.dm||[1,1], ty=+today().slice(0,4), endY=(lastDM[1]*100+lastDM[0])>(+today().slice(5,7)*100+ +today().slice(8,10))?ty-1:ty, y0=endY-wraps;
+  const pad=n=>String(n).padStart(2,'0');
+  const cols=raw.map(r=>({id:'x'+r.c,label:r.label,kind:r.kind,date:r.dm?(()=>{ const y=y0+r.w, m=Math.min(12,Math.max(1,r.dm[1])), dd=Math.min(new Date(Date.UTC(y,m,0)).getUTCDate(),Math.max(1,r.dm[0])); return y+'-'+pad(m)+'-'+pad(dd); })():'',src:'excel',v:{},c:r.c}));
+  const items=[], occ={};
+  for(let r=1;r<A.length;r++){ const row=A[r]||[]; const name=S(row[cName]).replace(/\s+/g,' ').trim(); if(!name) continue;
+    const code=cCode>=0?S(row[cCode]).trim():'', unit=cUnit>=0?S(row[cUnit]).trim():''; let key;
+    if(code) key='c:'+stNz(code); else { const b=stNz(name)+'|'+stNz(unit); occ[b]=(occ[b]||0)+1; key='n:'+b+'|'+occ[b]; }
+    const it={id:uid(),key,code,name,unit}; items.push(it);
+    cols.forEach(c=>{ const v=row[c.c]; const n=typeof v==='number'?v:stNum(v); if(n!==null&&n!==undefined) c.v[it.id]=n; }); }
+  cols.forEach(c=>delete c.c);
+  return {items,cols};
+}
 /* ---- sự kiện ---- */
 document.querySelectorAll('[data-sxv]').forEach(b=>b.addEventListener('click',()=>{ sxView=b.dataset.sxv; renderSx(); }));
 ['sxQ','sxGroup','sxNoMatch'].forEach(id=>$(id).addEventListener('input',()=>{ if(id==='sxGroup') $('sxGroup').dataset.set='1'; sxRenderBom(); }));
@@ -4445,6 +4565,53 @@ $('sxBDelete').addEventListener('click',()=>{ if(!sxBatch?.id||!sxCan()) return;
 $('sxNeedQ').addEventListener('input',()=>sxRenderNeed());
 ['sxYear','sxSumMonth','sxSumGroup'].forEach(id=>$(id).addEventListener('change',()=>{ if(id==='sxSumGroup') $('sxSumGroup').dataset.set='1'; sxRenderMat(); }));
 $('sxSumQ').addEventListener('input',()=>sxRenderMat());
+/* ---- tồn nguyên liệu: sự kiện ---- */
+['stQ','stNeg','stFull'].forEach(id=>$(id).addEventListener('input',()=>stRender()));
+$('stNewIn').addEventListener('click',()=>stEditOpen(null,'in'));
+$('stNewOut').addEventListener('click',()=>stEditOpen(null,'out'));
+$('stNewChk').addEventListener('click',()=>stEditOpen(null,'close'));
+$('stManual').addEventListener('click',e=>{ const b=e.target.closest('[data-stopen]'); if(!b) return; stEditOpen(stData().cols.find(c=>c.id===b.dataset.stopen)); });
+['stEQ','stEOnly'].forEach(id=>$(id).addEventListener('input',()=>stEditRender()));
+$('stETable').addEventListener('input',e=>{ const el=e.target.closest('[data-stq]'); if(!el||!stEditCol) return; const n=stNum(el.value); if(n===null) delete stEditCol.v[el.dataset.stq]; else stEditCol.v[el.dataset.stq]=n; const k=Object.keys(stEditCol.v).length; $('stETotal').textContent=k?k+' món':'Chưa nhập món nào'; });
+$('stETable').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); const ins=[...$('stETable').querySelectorAll('[data-stq]')], k=ins.indexOf(e.target); if(k>=0&&ins[k+1]) ins[k+1].focus(); } });
+$('stECancel').addEventListener('click',()=>{ if(stEditCol&&!stEditCol.id&&Object.keys(stEditCol.v).length&&!confirm('Bỏ phiếu đang nhập (chưa lưu)?')) return; stEditClose(); });
+$('stESave').addEventListener('click',()=>{
+  if(!stEditCol||!sxCan()) return; const date=$('stEDate').value; if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return toast('Chọn ngày.',true);
+  if(!Object.keys(stEditCol.v).length) return toast('Chưa nhập món nào.',true);
+  const kn={in:'Nhập',out:'Xuất',close:'Chốt'}[stEditCol.kind], c={...stEditCol,id:stEditCol.id||uid(),date,label:$('stELabel').value.trim()||kn+' '+date.slice(8,10)+'.'+date.slice(5,7),by:signedProfile?.uid||'',at:stEditCol.at||new Date().toISOString()}, isNew=!stEditCol.id;
+  if(commit(()=>{ const T=stData(); const k=T.cols.findIndex(x=>x.id===c.id); if(k>=0) T.cols[k]=c; else T.cols.push(c); },(isNew?'Lập':'Sửa')+' phiếu '+kn.toLowerCase()+' nguyên liệu '+dmy(date)+' · '+Object.keys(c.v).length+' món')){ toast('Đã lưu phiếu '+c.label); stEditClose(); }
+});
+$('stEDelete').addEventListener('click',()=>{ if(!stEditCol?.id||!sxCan()) return; const c=stEditCol; if(!confirm('Xóa phiếu “'+c.label+'” ('+Object.keys(c.v).length+' món)?')) return; if(commit(()=>{ const T=stData(); T.cols=T.cols.filter(x=>x.id!==c.id); },'Xóa phiếu nguyên liệu '+c.label)){ toast('Đã xóa phiếu'); stEditClose(); } });
+$('stMapTable').addEventListener('change',e=>{ const el=e.target.closest('[data-stmap]'); if(!el||!sxCan()) return; const m=sxMat(el.dataset.stmap); if(!m) return; const cur={...stMapOf(m)};
+  if(el.dataset.f==='s') cur.s=el.value; else cur.f=+el.value; commit(()=>{ stData().map[m.id]=cur; },'Ghép nguyên liệu '+m.name); setTimeout(stRender,0); });
+$('stImport').addEventListener('click',()=>$('stImportFile').click());
+$('stImportFile').addEventListener('change',async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f||!sxCan()) return;
+  try{
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}); const sn=wb.SheetNames.find(n=>/^nguyên liệu tinh dầu$/i.test(n.trim()));
+    if(!sn) return toast('Không thấy sheet “Nguyên liệu tinh dầu” trong file.',true);
+    const P=stParseSheet(wb.Sheets[sn]); const T=stData();
+    const lastDate=P.cols.reduce((a,c)=>c.date>a?c.date:a,''); const nd=lastDate?new Date(Date.UTC(+lastDate.slice(0,4),+lastDate.slice(5,7)-1,+lastDate.slice(8,10)+1)).toISOString().slice(0,10):today();
+    if(!confirm('Nhập tồn nguyên liệu từ sheet “'+sn.trim()+'”: '+P.items.length+' nguyên liệu, '+P.cols.length+' cột nhập/xuất/chốt (đến '+dmy(lastDate)+').\n\n'+(T.items.length?'Thay toàn bộ số liệu kho đã nhập từ file trước (phiếu lập tay vẫn giữ). ':'')+'Các đợt sản xuất từ ngày '+dmy(nd)+' sẽ tự trừ kho.\n\nTiếp tục?')) return;
+    commit(()=>{ const X=stData(); const old=new Map(X.items.map(i=>[i.key,i]));
+      // giữ id cũ theo mã/tên để phiếu tay và ghép không mất
+      const remap={}; P.items.forEach(i=>{ const o=old.get(i.key); if(o){ remap[i.id]=o.id; i.id=o.id; } });
+      P.cols.forEach(c=>{ const v={}; for(const [k,q] of Object.entries(c.v)) v[remap[k]||k]=q; c.v=v; });
+      const ids=new Set(P.items.map(i=>i.id));
+      X.items=[...P.items,...X.items.filter(i=>!ids.has(i.id)&&X.cols.some(c=>c.src!=='excel'&&c.v[i.id]!==undefined))];
+      X.cols=[...P.cols,...X.cols.filter(c=>c.src!=='excel')]; X.autoFrom=nd;
+      const D=sxData(); D.materials.forEach(m=>{ if(!X.map[m.id]){ const mp=stMapOf(m); if(mp.s) X.map[m.id]=mp; } });
+    },'Nhập tồn nguyên liệu từ '+f.name+' · '+P.items.length+' NL');
+    toast('Đã nhập tồn nguyên liệu: '+P.items.length+' NL, '+P.cols.length+' cột'); stRender();
+  }catch(err){ console.error(err); toast('Không đọc được file: '+err.message,true); }
+});
+$('stExport').addEventListener('click',()=>{
+  const T=stData(), cols=stAllCols(), {bal}=stBalances(cols); if(!T.items.length) return toast('Chưa có dữ liệu tồn nguyên liệu.',true);
+  const a=[['STT','Mã VT','Tên VT','ĐVT',...cols.map(c=>c.label),'Tồn hiện tại']];
+  T.items.forEach((i,k)=>a.push([k+1,i.code,i.name,i.unit,...cols.map(c=>c.v[i.id]===undefined?'':Math.round(c.v[i.id]*1e6)/1e6),Math.round(bal[i.id]*1e6)/1e6]));
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'Nguyên liệu tinh dầu'); XLSX.writeFile(wb,'Ton nguyen lieu '+today()+'.xlsx');
+});
+
 $('sxSumExport').addEventListener('click',()=>{
   const D=sxData(), y=$('sxYear').value, g=$('sxSumGroup').value, months=$('sxSumMonth').value?[$('sxSumMonth').value]:sxMonthList().filter(m=>m.startsWith(y+'-')); if(!months.length) return toast('Chưa có số liệu năm '+y,true);
   const T=months.map(m=>sxTotals(m,g)), used=sxMatsOrdered(g).filter(m=>T.some(t=>t.get(m.id))&&sxNameHit(m.name,$('sxSumQ').value));
