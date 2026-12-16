@@ -3010,7 +3010,7 @@ function ufPreview(){
  clearTimeout(ufPrevTimer);
  ufPrevTimer=setTimeout(()=>{
   const r=ufRow(), cash=r.payerId==='cash', p=ucPayer(r.payerId);
-  $('ufTpl').textContent=cash?'Chi tiền mặt':ucIsAgri(p)?'Mẫu Agribank DP004':'Mẫu Vietcombank';
+  $('ufTpl').textContent=cash?'Chi tiền mặt':'Mẫu Vietcombank';
   if(cash||!p){ $('ufPrev').srcdoc='<body style="font:14px sans-serif;color:#64748b;display:grid;place-items:center;height:90vh;margin:0">'+(cash?'Khoản chi tiền mặt chỉ ghi vào bảng kê, không in UNC.':'Chọn tài khoản trích tiền để xem mẫu.')+'</body>'; }
   else $('ufPrev').srcdoc=ucPrintRows([{...r,code:r.code||'UNC'}],{html:true});
   const w=$('ufPrevWrap').clientWidth||780, k=Math.min(1,w/780); $('ufPrev').style.transform='scale('+k+')'; $('ufPrevWrap').style.height=Math.round(540*k)+'px';
@@ -3115,8 +3115,7 @@ function ucPrintAll(){
 const ucIsAgri=p=>/AGRI/i.test(bNorm(S(p?.bank)));
 /* ===== Mẫu in UNC: dựng lại đúng mẫu trong file Excel (nền SVG xuất từ chính file), khổ A5 ngang = nửa tờ A4 dọc ===== */
 const UC_TPL={
- vcb:{img:'unc/vcb.svg',x:12,y:12,w:566,h:416},
- agri:{img:'unc/agribank.svg',x:5,y:2,w:563,h:418}
+ vcb:{img:'unc/vcb.svg',x:12,y:12,w:566,h:416}
 };
 const UC_PRINT_CSS=[
  '@page{size:A4 portrait;margin:0}',
@@ -3137,7 +3136,7 @@ function ucFit(text,maxPt,minPt,boxW,lines){ // thu nhỏ chữ khi tên/nội d
  const len=S(text).length||1; let f=maxPt; while(f>minPt&&len*f*0.52>boxW*lines) f-=0.5; return f;
 }
 function ucPageHtml(r,payer){
- const agri=ucIsAgri(payer), T=agri?UC_TPL.agri:UC_TPL.vcb, base=new URL(T.img,location.href).href;
+ const agri=false, T=UC_TPL.vcb, base=new URL(T.img,location.href).href;
  const amount=Math.round(moneyIn(r.amount)||0), words=moneyWords(amount), feeIn=(r.fee||ucFee)==='inside';
  const dd=(r.date||'').split('-');
  // vùng chữ theo toạ độ điểm (pt) của trang Excel gốc
@@ -3155,19 +3154,6 @@ function ucPageHtml(r,payer){
   f+=F(112,223,283,259,r.name,'c',ucFit(r.name,12,8,171,2));
   f+=F(112,266,283,283,r.bank,'c',11);
   f+=F(296,199,551,241,r.detail,'l n',ucFit(r.detail,10.5,8,255,3));
- }else{
-  f+=F(414,4,456,18,r.code,'l w',10);
-  if(dd.length===3) f+=F(256,41.5,324,55,dd[2]+'/'+dd[1]+'/'+dd[0],'l w',10.5);
-  f+=F(122,61,404,77,payer.name,'l',ucFit(payer.name,12,8.5,282,1));
-  f+=F(108,86.5,214,102,payer.number,'l',11.5);
-  f+=F(278,86.5,404,102,payer.branch||'','l',10.5);
-  f+=F(120,109.5,404,125.5,r.name,'l',ucFit(r.name,12,8,284,1));
-  f+=F(110,155.5,212,171,r.number,'l',11.5);
-  f+=F(286,155.5,404,171,r.bank,'l',11);
-  f+=F(105,181,400,213,words,'c',ucFit(words,11.5,8.5,295,2));
-  f+=F(458,200,523,216,ucFmtNum(amount),'r w',11.5);
-  f+=F(443.5,217,454,230,feeIn?'✓':'','c',11)+F(443.5,246,454,259,feeIn?'':'✓','c',11);
-  f+=F(82,229,400,245,r.detail,'c',ucFit(r.detail,11.5,8,318,1));
  }
  const k=Math.min(200/(T.w*0.35278),138/(T.h*0.35278));
  return '<section class="unc-page"><div class="unc-sheet" style="width:'+T.w+'pt;height:'+T.h+'pt;transform:scale('+k.toFixed(4)+')"><img src="'+base+'" alt="" style="position:absolute;left:0;top:0;width:'+T.w+'pt;height:'+T.h+'pt">'+f+'</div></section>';
