@@ -1874,6 +1874,7 @@ function normalize(d){
   };
   const ids=new Set(out.products.map(p=>p.id));
   if(out.invoices.some(i=>!/^\d{4}-\d{2}-\d{2}$/.test(i.date))) throw new Error('Có hóa đơn sai ngày');
+  if(out.archives.some(a=>!/^\d{4}-\d{2}-\d{2}$/.test(a.date))) throw new Error('Có hóa đơn lưu trữ sai ngày');
   if(out.invoices.some(i=>i.items.some(l=>l.pid && !ids.has(l.pid)))) throw new Error('Có dòng hàng trỏ tới mặt hàng không tồn tại');
   return out;
 }
@@ -4792,10 +4793,20 @@ function gdtState(g){
     ||(!g.serial?null:db.invoices.find(i=>i.type==='vao'&&noKey(i.no)===noKey(g.no)&&cleanId(i.mst)===cleanId(g.mst)&&norm(i.serial).endsWith(norm(g.serial).slice(-6))));
   return {inv,s:!inv?'none':isListOnly(inv)?'list':'full'};
 }
+function gdtArchiveKey(h,g){ return [h,noKey(g.no),norm(g.serial),cleanId(g.mst)].join('|'); }
+function gdtArchiveFind(g,h=gdtHo){ return (db.archives||[]).find(a=>gdtArchiveKey(a.household,a)===gdtArchiveKey(h,g)); }
 function renderGdt(){
   if(!$('gdtResult')) return;
   gdtHoRender(); [...$('gdtFilter').options].forEach(o=>{ o.hidden=!gdtBook()&&['none','list','full'].includes(o.value); });
-  $('gdtResult').hidden=!gdtList.length; if(!gdtList.length) return;
+  const archiveCount=!gdtBook()?(db.archives||[]).filter(a=>a.household===gdtHo).length:0;
+  $('gdtResult').hidden=!gdtList.length&&!archiveCount;
+  $('gdtViewArchive').hidden=gdtBook();
+  if(!gdtList.length){
+    $('gdtHead').textContent=GDT_HO.find(x=>x.k===gdtHo).name+': chưa lấy danh sách hóa đơn từ cổng thuế.';
+    $('gdtKinds').innerHTML=''; $('gdtSum').innerHTML='';
+    $('gdtTable').innerHTML=table([['Ngày lập'],['Ký hiệu'],['Số HĐ'],['Người bán'],['Tiền hàng',1],['Thuế',1],['Tổng thanh toán',1],['Trạng thái'],['Trong sổ'],['Hóa đơn']],[],'Chưa có danh sách hóa đơn. Bấm “Lấy danh sách” để tải từ cổng thuế.');
+    $('gdtAdd').hidden=true; $('gdtExtra').hidden=true; gdtUi(); gdtArchiveRender(); return;
+  }
   const All=gdtList.map((g,idx)=>({g,idx,kind:gdtKind(g),...gdtState(g)})), f=$('gdtFilter').value;
   $('gdtKinds').innerHTML=[['','Tất cả'],['coma','Có mã'],['khongma','Không mã'],['mtt','Máy tính tiền']].map(([k,t],i)=>`<button type="button" data-gk="${k}" class="px-3 py-1.5 text-sm font-semibold ${i?'border-l border-slate-300':''}" style="${gdtKindSel===k?'background:var(--pri,#1e3a8a);color:#fff':''}">${t} (${k?All.filter(x=>x.kind===k).length:All.length})</button>`).join('');
   const L=All.filter(x=>!gdtKindSel||x.kind===gdtKindSel);
@@ -4897,9 +4908,12 @@ $('gdtCap').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefaul
 $('gdtCapCancel').addEventListener('click',()=>gdtCapWait?.cancel());
 $('gdtCapNew').addEventListener('click',()=>gdtCapWait?.reload());
 function gdtHoRender(){
-  $('gdtHos').innerHTML=GDT_HO.map((h,i)=>{ const on=h.k===gdtHo, n=on?gdtList.length:gdtReadList(h.k).length;
-    return `<button type="button" role="tab" aria-selected="${on}" data-gho="${h.k}" class="px-3 py-1.5 text-sm font-semibold ${i?'border-l border-slate-300':''}" style="${on?'background:var(--pri,#1e3a8a);color:#fff':''}">${esc(h.name)}${n?` <span class="text-xs opacity-75">(${n})</span>`:''}</button>`; }).join('');
-  $('gdtHoNote').textContent=gdtBook()?'Đối chiếu với sổ của app.':'Danh sách riêng của hộ này, không đối chiếu với sổ.';
+  $('gdtHos').innerHTML=GDT_HO.map((h,i)=>{
+    const active=h.k===gdtHo, n=active?gdtList.length:gdtReadList(h.k).length;
+    const archived=(db.archives||[]).filter(x=>x.household===h.k).length;
+    return '<button type="button" role="tab" aria-selected="'+active+'" data-gho="'+h.k+'" class="px-3 py-1.5 text-sm font-semibold '+(i?'border-l border-slate-300':'')+'" style="'+(active?'background:var(--pri,#1e3a8a);color:#fff':'')+'">'+esc(h.name)+(n?' <span class="text-xs opacity-75">('+n+')</span>':'')+(archived?' <span class="text-xs text-green-700">· Lưu '+archived+'</span>':'')+'</button>';
+  }).join('');
+  $('gdtHoNote').textContent=gdtBook()?'Đối chiếu với sổ của app.':'Hóa đơn của hộ này được lưu riêng trong kho hồ sơ; không nhập vào sổ hay tồn kho Phúc Linh.';
 }
 function gdtSwitchHo(k){
   if(k===gdtHo||gdtBusy) return;
