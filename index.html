@@ -331,6 +331,12 @@
   #tabs .tab[aria-selected="true"]::after{content:"";position:absolute;left:30%;right:30%;bottom:3px;height:2px;border-radius:2px;background:var(--sideontx)}
   @media(max-width:767px){#tabs{border-radius:0!important;box-shadow:0 -1px 0 var(--line)!important;border-left:0!important;border-right:0!important}#pageTitle{font-size:26px!important}}
   #alertBox,#lawBar{border-radius:10px!important}
+  /* Bé mèo ở góc dưới bên phải (chỉ để trang trí, không chặn bấm) */
+  #mascot{position:fixed;right:18px;bottom:12px;width:104px;height:auto;z-index:20;pointer-events:none;user-select:none;filter:drop-shadow(0 6px 10px rgba(80,50,30,.18));transform-origin:50% 100%;animation:mascotBob 4.5s ease-in-out infinite}
+  @keyframes mascotBob{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(2deg) translateY(-3px)}}
+  @media(max-width:767px){#mascot{display:none}}
+  @media (prefers-reduced-motion:reduce){#mascot{animation:none}}
+  @media print{#mascot{display:none}}
   /* Màn đăng nhập */
   #loginForm h1{font-family:var(--serif)!important;font-size:30px!important;font-weight:500!important;letter-spacing:.01em}
 </style>
@@ -6991,5 +6997,6 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
 })();
 
 </script>
+<img id="mascot" src="icons/meo-vi-tien.png" alt="" aria-hidden="true" width="104" height="120" decoding="async">
 </body>
 </html>
