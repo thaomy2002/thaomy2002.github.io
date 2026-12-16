@@ -1368,7 +1368,7 @@ const $=id=>document.getElementById(id);
 // Firebase authentication, employee administration and audit trail
 const firebaseConfig={apiKey:"AIzaSyC9l1s1l8G7HRMH-nWp72019HHMpxJojXE",authDomain:"thao-my-1208.firebaseapp.com",projectId:"thao-my-1208",storageBucket:"thao-my-1208.firebasestorage.app",messagingSenderId:"655876824136",appId:"1:655876824136:web:01a7c27fd8399834334c7d",measurementId:"G-B52ZLPCC87"};
 let fbAuth=null, fbStore=null, signedProfile=null, creatorApp=null, creatorAuth=null;
-let cloudReady=false, cloudApplying=false, cloudCache=null, cloudRevision=0, cloudMetaUnsub=null, cloudSyncQueue=Promise.resolve();
+let cloudReady=false, cloudApplying=false, cloudCache=null, cloudRevision=0, cloudMetaUnsub=null, cloudSyncQueue=Promise.resolve(), pendingCloudSaves=0;
 // Ảnh chứng từ lưu riêng ở collection accountingImages (mỗi ảnh 1 tài liệu), sổ chỉ giữ mã ảnh (imgId)
 const pendingImages=new Map(), imageCache=new Map();
 async function getImage(id){
@@ -1497,7 +1497,13 @@ $('btnForgot').addEventListener('click',async()=>{
   finally{ b.disabled=false; }
 });
 try{const last=localStorage.getItem('hkd_last_login');if(last)$('loginEmail').value=last;}catch(_){}
-$('btnLogout').addEventListener('click',()=>fbAuth&&fbAuth.signOut());
+$('btnLogout').addEventListener('click',()=>{
+  if(NET.unsynced||NET.saving>0||pendingCloudSaves>0||blDirty){
+    toast('Còn thay đổi đang chờ lưu hoặc chưa đồng bộ. Đợi trạng thái đám mây báo “Đã đồng bộ” rồi hãy đăng xuất nhé.',true);
+    return;
+  }
+  if(confirm('Đăng xuất khỏi hệ thống?')) fbAuth&&fbAuth.signOut();
+});
 /* ===== Trạng thái đồng bộ: xanh = đã lưu đám mây, vàng = đang lưu, đỏ nhấp nháy = mất mạng ===== */
 const NET={saving:0,loading:false,offline:!navigator.onLine,err:'',unsynced:false,flash:''};
 let netFlashTimer=null;
@@ -1587,7 +1593,7 @@ async function syncCloudDataInner(next){
       if(!m.exists) throw new Error('Dữ liệu chung chưa được khởi tạo.');
       const md=m.data();
       if((md.revision||0)!==cloudRevision) throw new Error('Dữ liệu trên máy chủ vừa thay đổi ở thiết bị khác. Hãy tải lại trang trước khi sửa tiếp.');
-      if(md.lockUid && md.lockUid!==signedProfile.uid){
+      if(md.lockUid){
         const lockTime=md.lockAt&&md.lockAt.toDate?md.lockAt.toDate().getTime():Date.now();
         if(Date.now()-lockTime<120000) throw new Error('Một nhân viên khác đang lưu dữ liệu. Vui lòng chờ một chút rồi thử lại.');
       }
@@ -1597,12 +1603,19 @@ async function syncCloudDataInner(next){
     const prev=cloudCache||{settings:null,products:[],invoices:[],archives:[]};
     const tasks=[];
     if(!sameData(prev.settings,snapshot.settings)) tasks.push({col:'accountingSettings',id:'main',data:snapshot.settings,old:prev.settings,mod:'settings'});
-    for(const item of snapshot.products){const old=prev.products.find(x=>x.id===item.id);if(!old||!sameData(old,item))tasks.push({col:'accountingProducts',id:item.id,data:item,old,mod:'inventory'});}
-    for(const item of prev.products.filter(x=>!snapshot.products.some(y=>y.id===x.id)))tasks.push({col:'accountingProducts',id:item.id,remove:true,old:item,mod:'inventory'});
-    for(const item of snapshot.invoices){const old=prev.invoices.find(x=>x.id===item.id);if(!old||!sameData(old,item))tasks.push({col:'accountingInvoices',id:item.id,data:item,old,mod:'invoices'});}
-    for(const item of prev.invoices.filter(x=>!snapshot.invoices.some(y=>y.id===x.id)))tasks.push({col:'accountingInvoices',id:item.id,remove:true,old:item,mod:'invoices'});
-    for(const item of (snapshot.archives||[])){const old=(prev.archives||[]).find(x=>x.id===item.id);const data={...item,archiveOnly:true,type:'vao',post:false};if(!old||!sameData(old,item))tasks.push({col:'accountingInvoices',id:item.id,data,old,mod:'invoices'});}
-    for(const item of (prev.archives||[]).filter(x=>!(snapshot.archives||[]).some(y=>y.id===x.id)))tasks.push({col:'accountingInvoices',id:item.id,remove:true,old:item,mod:'invoices'});
+    const prevProducts=new Map(prev.products.map(x=>[x.id,x]));
+    const nextProductIds=new Set(snapshot.products.map(x=>x.id));
+    for(const item of snapshot.products){const old=prevProducts.get(item.id);if(!old||!sameData(old,item))tasks.push({col:'accountingProducts',id:item.id,data:item,old,mod:'inventory'});}
+    for(const item of prev.products)if(!nextProductIds.has(item.id))tasks.push({col:'accountingProducts',id:item.id,remove:true,old:item,mod:'inventory'});
+    const prevInvoices=new Map(prev.invoices.map(x=>[x.id,x]));
+    const nextInvoiceIds=new Set(snapshot.invoices.map(x=>x.id));
+    for(const item of snapshot.invoices){const old=prevInvoices.get(item.id);if(!old||!sameData(old,item))tasks.push({col:'accountingInvoices',id:item.id,data:item,old,mod:'invoices'});}
+    for(const item of prev.invoices)if(!nextInvoiceIds.has(item.id))tasks.push({col:'accountingInvoices',id:item.id,remove:true,old:item,mod:'invoices'});
+    const oldArchives=prev.archives||[], newArchives=snapshot.archives||[];
+    const prevArchives=new Map(oldArchives.map(x=>[x.id,x]));
+    const nextArchiveIds=new Set(newArchives.map(x=>x.id));
+    for(const item of newArchives){const old=prevArchives.get(item.id);const data={...item,archiveOnly:true,type:'vao',post:false};if(!old||!sameData(old,item))tasks.push({col:'accountingInvoices',id:item.id,data,old,mod:'invoices'});}
+    for(const item of oldArchives)if(!nextArchiveIds.has(item.id))tasks.push({col:'accountingInvoices',id:item.id,remove:true,old:item,mod:'invoices'});
     for(const t of tasks){
       const action=t.remove?'delete':(t.old?'edit':'create');
       if(!can(t.mod,action)) throw new Error('Bạn chưa được cấp quyền '+({create:'thêm',edit:'sửa',delete:'xóa'}[action])+' dữ liệu '+t.mod+'.');
@@ -1948,6 +1961,7 @@ function commit(mutate,okMsg){
     if(beforeObj.invoices.length!==db.invoices.length)detail+='; số hóa đơn: '+beforeObj.invoices.length+' → '+db.invoices.length;
     const snap=x=>({settings:{name:x.settings?.name||'',mst:x.settings?.mst||''},products:{count:x.products?.length||0},invoices:{count:x.invoices?.length||0}});
     const afterObj=cloneData(db);
+    pendingCloudSaves++;
     cloudSyncQueue=cloudSyncQueue.then(async()=>{
       await syncCloudData(afterObj);
       await writeAudit('Lưu thay đổi',detail,snap(beforeObj),snap(afterObj));
@@ -1957,7 +1971,7 @@ function commit(mutate,okMsg){
       if(isNetErr(err)){ NET.unsynced=true; NET.offline=!navigator.onLine||NET.offline; netPaint(); toast('Mất mạng: thay đổi đang được giữ trên máy này và sẽ tự lưu khi có mạng lại. Vui lòng KHÔNG đóng trình duyệt.',true); return; }
       toast('Chưa lưu được lên máy chủ: '+viErr(err)+' Dữ liệu chưa được xác nhận trên máy chủ.',true);
       try{const latest=await readCloudData();db=latest;cloudCache=cloneData(latest);const m=await fbStore.collection('accountingMeta').doc('current').get();cloudRevision=m.data()?.revision||cloudRevision;cacheLocal(db);render();resetAll();}catch(_){ }
-    });
+    }).finally(()=>{pendingCloudSaves=Math.max(0,pendingCloudSaves-1);});
   }else if(okMsg)toast(okMsg);
   render();return true;
 }
@@ -5349,9 +5363,9 @@ function gdtChecks(){
   return out;
 }
 function renderGdtCheck(){
+  if(gdtPane!=='check'){ $('gdtViewCheck').textContent='🔍 Kiểm tra sai sót'; return; }
   const All=gdtChecks(), open=All.filter(c=>!gdtDone.has(c.key));
   $('gdtViewCheck').textContent=`🔍 Kiểm tra sai sót${open.length?` (${open.length})`:''}`;
-  if(gdtPane!=='check') return;
   const vis=All.filter(c=>gdtShowDone||!gdtDone.has(c.key)), list=vis.filter(c=>!gdtCat||c.cat===gdtCat);
   const cat=(k,t,ic)=>`<button type="button" data-gcat="${k}" class="w-full flex items-center gap-3 rounded-xl border p-3 text-left ${gdtCat===k?'border-blue-600 ring-1 ring-blue-600':'border-slate-200'} bg-white"><span class="text-lg">${ic}</span><span class="flex-1 font-semibold text-sm">${t}</span><b>${k?vis.filter(c=>c.cat===k).length:vis.length}</b></button>`;
   const btn={so:c=>c.inv?`<button type="button" class="btn-s !px-2 !py-1" data-gopen="${esc(c.inv.id)}">Xem trong sổ</button>`:'',cong:c=>c.g&&gdtRaw(c.g)?`<button type="button" class="btn-s !px-2 !py-1" data-gv="${gdtList.indexOf(c.g)}">Xem hóa đơn</button>`:'',
