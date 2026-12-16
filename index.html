@@ -1117,11 +1117,13 @@
         <h3 class="font-bold mb-3">Màu sắc, cỡ chữ, logo</h3>
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div><label class="lbl" for="uiTheme">Màu chủ đạo</label><div class="flex gap-2"><select id="uiTheme" class="inp"><option value="peach">🍑 Hồng đào</option><option value="mint">🌿 Bạc hà</option><option value="butter">🧈 Vàng bơ</option><option value="custom">🎨 Tự chọn màu</option></select><input id="uiColor" type="color" class="h-10 w-12 rounded-lg border" title="Chọn màu"></div></div>
+          <div><label class="lbl" for="uiFamily">Font chữ</label><select id="uiFamily" class="inp"></select></div>
           <div><label class="lbl" for="uiFont">Cỡ chữ</label><select id="uiFont" class="inp"><option value="90">Nhỏ (90%)</option><option value="100">Vừa (100%)</option><option value="110">Lớn (110%)</option><option value="125">Rất lớn (125%)</option></select></div>
           <div><label class="lbl" for="uiBrandName">Tên hiện góc trái</label><input id="uiBrandName" class="inp" maxlength="30" placeholder="THẢO MY"></div>
           <div><label class="lbl" for="uiBrandMark">Chữ trong ô logo</label><input id="uiBrandMark" class="inp" maxlength="3" placeholder="TM"></div>
         </div>
-        <div class="flex flex-wrap items-center gap-3 mt-3"><span class="brandmark w-12 h-12 rounded-xl grid place-items-center font-bold overflow-hidden" id="uiLogoPrev">TM</span><button type="button" class="btn-s" id="uiLogoBtn">🖼 Tải logo (ảnh)</button><input type="file" id="uiLogoFile" accept="image/*" hidden><button type="button" class="btn-s" id="uiLogoDel">Bỏ logo ảnh</button><span class="text-xs text-slate-500">Ảnh vuông, app tự thu nhỏ còn 96×96.</span></div>
+        <div class="flex flex-wrap items-center gap-3 mt-3"><span class="brandmark w-12 h-12 rounded-xl grid place-items-center font-bold overflow-hidden" id="uiLogoPrev">TM</span><button type="button" class="btn-s" id="uiLogoBtn">🖼 Tải logo (ảnh)</button><input type="file" id="uiLogoFile" accept="image/*" hidden><button type="button" class="btn-s" id="uiLogoDel">Bỏ logo ảnh</button><span class="text-xs text-slate-500">Ảnh vuông, app tự thu nhỏ còn 96×96.</span><label class="text-sm flex items-center gap-2 ml-auto"><input type="checkbox" id="uiShowShop"> Hiện tên hộ &amp; MST dưới logo</label></div>
+        <p class="text-sm mt-3 p-3 rounded-xl" id="uiFontPrev" style="background:#fff;border:1px solid var(--line)">Xem thử: Hộ kinh doanh — Tinh dầu oải hương 10ml · 1.234.567 đ · ĂÂĐÊÔƠƯ ăâđêôơư</p>
       </div>
       <div class="rounded-2xl p-3 sm:p-4" style="background:var(--bg);border:1px solid var(--line)">
         <div class="flex flex-wrap items-center gap-2 mb-2"><h3 class="font-bold mr-auto">Menu bên trái (cho tất cả mọi người)</h3><button type="button" class="btn-s !py-1.5" id="uiMenuReset">↺ Khôi phục mặc định</button></div>
@@ -5558,6 +5560,7 @@ $('bgExport').addEventListener('click',()=>{
 });
 window.__bgReady=true;
 /* ================= GIAO DIỆN & MENU (Admin chỉnh, áp dụng cho mọi người) ================= */
+function uiFonts(){ return [['Google Sans','Google Sans (mặc định)'],['Be Vietnam Pro','Be Vietnam Pro'],['Nunito','Nunito (tròn mềm)'],['Quicksand','Quicksand (dễ thương)'],['Plus Jakarta Sans','Plus Jakarta Sans'],['Inter','Inter'],['Roboto','Roboto'],['Montserrat','Montserrat'],['Lexend','Lexend (dễ đọc)'],['Mulish','Mulish'],['Lora','Lora (có chân)'],['Noto Serif','Noto Serif (có chân)']]; }
 function normUi(x){
   x=x&&typeof x==='object'?x:{}; const strMap=o=>{ const r={}; if(o&&typeof o==='object') for(const [k,v] of Object.entries(o)) if(S(v).trim()) r[S(k)]=S(v).trim().slice(0,60); return r; };
   const arr=a=>Array.isArray(a)?a.map(S).filter(Boolean):[];
@@ -5566,6 +5569,7 @@ function normUi(x){
   const logo=S(x.logo); 
   return {labels:strMap(x.labels),icons:strMap(x.icons),groupOrder:arr(x.groupOrder),subOrder:subs,hidden:arr(x.hidden),perUser:per,
     theme:['peach','mint','butter','custom'].includes(x.theme)?x.theme:'',color:/^#[0-9a-f]{6}$/i.test(S(x.color))?S(x.color):'',font:[90,100,110,125].includes(+x.font)?+x.font:100,
+    family:uiFonts().some(f=>f[0]===x.family)?x.family:'',showShop:!!x.showShop,
     brandName:S(x.brandName).slice(0,30),brandMark:S(x.brandMark).slice(0,3),logo:/^data:image\/(png|jpeg|webp);base64,/.test(logo)&&logo.length<120000?logo:''};
 }
 const uiData=()=>{ if(!db.settings.ui) db.settings.ui=normUi(null); return db.settings.ui; };
@@ -5590,6 +5594,11 @@ function applyUi(){
   else { vars.forEach(n=>root.style.removeProperty(n)); if(U.theme){ root.dataset.theme=U.theme; try{ localStorage.setItem('hkd_theme_v2',U.theme); }catch(_){} } }
   if($('themeSel')){ $('themeSel').hidden=true; }
   root.style.zoom=U.font&&U.font!==100?(U.font/100):'';
+  // font chữ
+  const fam=U.family||'Google Sans';
+  if(fam!=='Google Sans'&&!document.getElementById('uiFontLink-'+fam.replace(/\s+/g,''))){ const l=document.createElement('link'); l.rel='stylesheet'; l.id='uiFontLink-'+fam.replace(/\s+/g,''); l.href='https://fonts.googleapis.com/css2?family='+fam.replace(/\s+/g,'+')+':wght@400;500;600;700&display=swap'; document.head.appendChild(l); }
+  document.body.style.fontFamily=fam==='Google Sans'?'':'"'+fam+'","Google Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  const shop=document.querySelector('#side .shop'); if(shop) shop.hidden=!U.showShop;
   // thương hiệu
   const bm=document.querySelector('#side .brandmark'), bn=bm&&bm.nextElementSibling;
   if(bm){ if(U.logo) bm.innerHTML='<img src="'+U.logo+'" alt="logo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">'; else bm.textContent=U.brandMark||UI_DEF.mark; }
@@ -5601,6 +5610,7 @@ async function uiLoadUsers(){ try{ const snap=await fbStore.collection('users').
 function uiRender(){
   if(!isAdmin()) return; const U=uiData();
   const set=(id,v)=>{ if(document.activeElement!==$(id)) $(id).value=v; };
+  if(!$('uiFamily').options.length) $('uiFamily').innerHTML=uiFonts().map(([v,t])=>'<option value="'+esc(v)+'" style="font-family:\''+esc(v)+'\'">'+esc(t)+'</option>').join(''); set('uiFamily',U.family||'Google Sans'); $('uiShowShop').checked=!!U.showShop;
   set('uiTheme',U.theme||'peach'); set('uiColor',U.color||'#FFC6B3'); $('uiColor').hidden=(U.theme||'peach')!=='custom'; set('uiFont',String(U.font||100)); set('uiBrandName',U.brandName); set('uiBrandMark',U.brandMark);
   $('uiLogoPrev').innerHTML=U.logo?'<img src="'+U.logo+'" alt="" style="width:100%;height:100%;object-fit:cover">':esc(U.brandMark||UI_DEF.mark); $('uiLogoDel').hidden=!U.logo;
   const gOrder=[...U.groupOrder.filter(k=>UI_DEF.groups.some(g=>g.key===k)),...UI_DEF.groups.map(g=>g.key).filter(k=>!U.groupOrder.includes(k))], hid=new Set(U.hidden);
@@ -5618,7 +5628,8 @@ function uiRender(){
   $('uiUserMenu').innerHTML=uid?gOrder.map(k=>{ const g=UI_DEF.groups.find(x=>x.key===k); return '<div class="rounded-xl p-2" style="background:#fff;border:1px solid var(--line)"><label class="font-semibold text-sm flex items-center gap-2"><input type="checkbox" data-uiu="'+esc(k)+'" '+(uh.has(k)?'':'checked')+'> '+esc((U.icons[k]||g.icon)+' '+(U.labels[k]||g.label))+'</label>'+g.subs.filter(s=>s.key!=='s:cai|page:giaodien').map(s=>'<label class="text-sm flex items-center gap-2 pl-6 mt-1"><input type="checkbox" data-uiu="'+esc(s.key)+'" '+(uh.has(s.key)?'':'checked')+'> '+esc(U.labels[s.key]||s.label)+'</label>').join('')+'</div>'; }).join(''):'';
 }
 function uiSave(fn,msg){ if(!isAdmin()) return toast('Chỉ Admin được chỉnh giao diện.',true); commit(()=>fn(uiData()),msg); }
-['uiTheme','uiColor','uiFont'].forEach(id=>$(id).addEventListener('change',()=>uiSave(U=>{ U.theme=$('uiTheme').value; U.color=$('uiColor').value; U.font=+$('uiFont').value; },'Đổi màu / cỡ chữ giao diện')));
+['uiTheme','uiColor','uiFont','uiFamily'].forEach(id=>$(id).addEventListener('change',()=>uiSave(U=>{ U.theme=$('uiTheme').value; U.color=$('uiColor').value; U.font=+$('uiFont').value; U.family=$('uiFamily').value==='Google Sans'?'':$('uiFamily').value; },'Đổi màu / font / cỡ chữ giao diện')));
+$('uiShowShop').addEventListener('change',()=>uiSave(U=>{ U.showShop=$('uiShowShop').checked; },($('uiShowShop').checked?'Hiện':'Ẩn')+' tên hộ & MST trên menu'));
 $('uiBrandName').addEventListener('change',()=>uiSave(U=>{ U.brandName=$('uiBrandName').value.trim(); },'Đổi tên hiện góc trái'));
 $('uiBrandMark').addEventListener('change',()=>uiSave(U=>{ U.brandMark=$('uiBrandMark').value.trim(); },'Đổi chữ trong ô logo'));
 $('uiLogoBtn').addEventListener('click',()=>$('uiLogoFile').click());
