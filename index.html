@@ -2745,6 +2745,144 @@ $('uaList').addEventListener('click',async e=>{
  }
 });
 
+
+/* ---------- Bảng kê và in Ủy nhiệm chi ---------- */
+const UC_DOC='unc_workbench_v1';
+let ucRows=[],ucPayerId='',ucDate=today(),ucFee='outside',ucUnsub=null,ucReady=false,ucDirty=false;
+function ucStatus(t,bad=false){const el=$('ucStatus');if(el){el.textContent=t;el.style.color=bad?'#b91c1c':'';}}
+function ucWatch(){
+ if(ucUnsub||!fbStore)return;
+ ucUnsub=fbStore.collection('bankLedgers').doc(UC_DOC).onSnapshot(s=>{
+  if(ucDirty){ucStatus('Bảng kê đã thay đổi ở nơi khác. Hãy lưu hoặc tải lại để tránh ghi đè.',true);return;}
+  const d=s.exists?s.data():{};
+  ucRows=Array.isArray(d.list)?d.list.map(x=>({...x})):[];ucPayerId=S(d.payerId||'');ucDate=S(d.date||today());ucFee=S(d.fee||'outside');ucReady=true;ucRender();
+  ucStatus(s.exists?'Đã tải bảng kê đã lưu.':'Chưa có bảng kê được lưu.');
+ },e=>{ucReady=true;ucStatus('Không tải được bảng kê: '+viErr(e),true);});
+}
+function ucPayerFill(){
+ const sel=$('ucPayer'),pay=uaRows.filter(a=>a.type==='payer');
+ const current=ucPayerId||sel.value;
+ sel.innerHTML='<option value="">— Chọn tài khoản trích tiền —</option>'+pay.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' · '+esc(a.number)+' · '+esc(a.bank)+'</option>').join('');
+ if(pay.some(a=>a.id===current))sel.value=current;
+}
+function ucPayeeHints(){
+ $('ucPayeeHints').innerHTML=uaRows.filter(a=>a.type==='payee').map(a=>'<option value="'+esc(a.name)+'"></option>').join('');
+}
+function ucNextCode(){
+ const nums=ucRows.map(r=>{const m=/^UNC\\s*(\\d+)$/i.exec(S(r.code));return m?+m[1]:0;});
+ return 'UNC '+String(Math.max(0,...nums)+1).padStart(2,'0');
+}
+function ucRender(){
+ if(blSub!=='unc'||$('bUnc').hidden||!fbStore)return;
+ uaWatch();ucWatch();ucPayerFill();ucPayeeHints();
+ if(!$('ucDate').value)$('ucDate').value=ucDate||today();
+ else ucDate=$('ucDate').value;
+ $('ucPayer').value=ucPayerId;$('ucFee').value=ucFee;
+ const rows=ucRows.map(r=>{
+  const id=esc(r.id),code=esc(r.code||''),name=esc(r.name||''),number=esc(r.number||''),bank=esc(r.bank||''),amount=esc(r.amount===undefined?'':r.amount),detail=esc(r.detail||'');
+  return '<tr data-uc-id="'+id+'">'+
+   '<td><input class="inp uc-field" data-field="code" value="'+code+'" style="min-width:78px"></td>'+
+   '<td><input class="inp uc-field" data-field="name" list="ucPayeeHints" value="'+name+'" placeholder="Tên người nhận" style="min-width:190px"></td>'+
+   '<td><input class="inp uc-field" data-field="number" value="'+number+'" placeholder="Số tài khoản" style="min-width:145px"></td>'+
+   '<td><input class="inp uc-field" data-field="bank" value="'+bank+'" placeholder="Ngân hàng" style="min-width:130px"></td>'+
+   '<td><input class="inp uc-field text-right" data-field="amount" value="'+amount+'" inputmode="decimal" placeholder="0" style="min-width:125px"></td>'+
+   '<td><input class="inp uc-field" data-field="detail" value="'+detail+'" placeholder="Nội dung chuyển khoản" style="min-width:220px"></td>'+
+   '<td><button type="button" class="del" data-uc-delete="'+id+'">Xóa</button></td></tr>';
+ }).join('');
+ $('ucBody').innerHTML=rows||'<tr><td colspan="7" class="text-center text-slate-500 py-5">Chưa có khoản thanh toán. Bấm “Thêm dòng thanh toán” để bắt đầu.</td></tr>';
+ ucTotalRender();
+}
+function ucTotalRender(){
+ const total=ucRows.reduce((n,r)=>n+(moneyIn(r.amount)||0),0);
+ $('ucTotal').textContent='Tổng thanh toán: '+Math.round(total).toLocaleString('vi-VN')+' đ';
+}
+$('ucAdd').addEventListener('click',()=>{
+ if(!isAdmin()&&!canBankEdit())return toast('Bạn chưa có quyền lập Ủy nhiệm chi.',true);
+ ucRows.push({id:uid(),code:ucNextCode(),name:'',number:'',bank:'',amount:'',detail:''});ucDirty=true;ucRender();
+ const inputs=$('ucBody').querySelectorAll('tr:last-child input');inputs[1]?.focus();
+});
+$('ucBody').addEventListener('input',e=>{
+ const input=e.target.closest('.uc-field');if(!input)return;
+ const tr=input.closest('tr[data-uc-id]'),row=ucRows.find(r=>r.id===tr?.dataset.ucId);if(!row)return;
+ row[input.dataset.field]=input.value;ucDirty=true;
+ if(input.dataset.field==='amount')ucTotalRender();
+});
+$('ucBody').addEventListener('change',e=>{
+ const input=e.target.closest('.uc-field[data-field="name"]');if(!input)return;
+ const tr=input.closest('tr[data-uc-id]'),row=ucRows.find(r=>r.id===tr?.dataset.ucId);if(!row)return;
+ const match=uaRows.find(a=>a.type==='payee'&&uaSameName(a.name,input.value));
+ if(match){row.payeeId=match.id;row.number=match.number;row.bank=match.bank;ucDirty=true;ucRender();}
+});
+$('ucBody').addEventListener('click',e=>{
+ const b=e.target.closest('[data-uc-delete]');if(!b)return;
+ ucRows=ucRows.filter(r=>r.id!==b.dataset.ucDelete);ucDirty=true;ucRender();
+});
+$('ucPayer').addEventListener('change',e=>{ucPayerId=e.target.value;ucDirty=true;});
+$('ucDate').addEventListener('change',e=>{ucDate=e.target.value;ucDirty=true;});
+$('ucFee').addEventListener('change',e=>{ucFee=e.target.value;ucDirty=true;});
+$('ucSave').addEventListener('click',async()=>{
+ if(!isAdmin()&&!canBankEdit())return toast('Bạn chưa có quyền lưu bảng kê UNC.',true);
+ if(!ucRows.length)return toast('Chưa có dòng thanh toán nào.',true);
+ if(!ucPayerId)return toast('Chọn tài khoản đề nghị ghi nợ.',true);
+ const blanks=ucRows.filter(r=>!r.name||!r.number||!r.bank||!(moneyIn(r.amount)>0));
+ if(blanks.length)return toast('Còn '+blanks.length+' dòng thiếu người nhận, số tài khoản, ngân hàng hoặc số tiền.',true);
+ $('ucSave').disabled=true;ucStatus('Đang lưu bảng kê…');
+ try{
+  await fbStore.collection('bankLedgers').doc(UC_DOC).set({
+   list:ucRows,payerId:ucPayerId,date:ucDate||today(),fee:ucFee||'outside',
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid
+  });
+  ucDirty=false;ucReady=true;ucStatus('Đã lưu '+ucRows.length+' dòng thanh toán.');toast('Đã lưu bảng kê UNC.');
+ }catch(err){console.error(err);ucStatus('Không lưu được bảng kê: '+viErr(err),true);toast('Không lưu được bảng kê: '+viErr(err),true);}
+ finally{$('ucSave').disabled=false;}
+});
+function ucPrintAll(){
+ if(!ucRows.length)return toast('Chưa có khoản thanh toán để in.',true);
+ const payer=uaRows.find(a=>a.type==='payer'&&a.id===ucPayerId);
+ if(!payer)return toast('Chọn và lưu tài khoản trích tiền trong Danh mục tài khoản trước.',true);
+ const invalid=ucRows.filter(r=>!r.name||!r.number||!r.bank||!(moneyIn(r.amount)>0));
+ if(invalid.length)return toast('Còn '+invalid.length+' dòng chưa đủ thông tin hoặc số tiền.',true);
+ const dateText=dmy(ucDate||today());
+ const pages=ucRows.map(r=>{
+  const amount=Math.round(moneyIn(r.amount)||0),digits=amount.toLocaleString('vi-VN'),words=moneyWords(amount);
+  const feeInside=ucFee==='inside';
+  return '<section class="page">'+
+   '<div class="topline"><span>FORM NHBL 04-06/99 · Liên 1: Lưu · Liên 2: Khách hàng</span><span>Vietcombank</span></div>'+
+   '<div class="head"><div class="branch"><b>VIETCOMBANK</b><br>'+esc(payer.branch||'CHI NHÁNH ĐÀ NẴNG')+'<br>'+esc(payer.address||'')+'</div><div class="heading"><small>CHỨNG TỪ GIAO DỊCH</small><h1>ỦY NHIỆM CHI</h1><div class="en">PAYMENT ORDER</div><div class="date">Ngày '+esc(dateText)+'</div></div></div>'+
+   '<div class="body">'+
+    '<div class="left">'+
+     '<div class="section-title">ĐỀ NGHỊ GHI NỢ TÀI KHOẢN <i>(Please Debit account)</i></div>'+
+     '<div class="field"><b>Số TK <i>(A/c No.)</i></b><strong>'+esc(payer.number)+'</strong></div>'+
+     '<div class="field"><b>Tên TK <i>(A/c Name)</i></b><strong>'+esc(payer.name)+'</strong></div>'+
+     '<div class="field"><b>Địa chỉ <i>(Address)</i></b><strong>'+esc(payer.address||'')+'</strong></div>'+
+     '<div class="field"><b>Tại NH <i>(with bank)</i></b><strong>'+esc(payer.bank||'VIETCOMBANK')+'</strong></div>'+
+     '<div class="section-title credit-title">&amp; GHI CÓ TÀI KHOẢN <i>(&amp; Credit account)</i></div>'+
+     '<div class="field"><b>Số TK <i>(A/c No.)</i></b><strong>'+esc(r.number)+'</strong></div>'+
+     '<div class="field"><b>Tên TK <i>(A/c Name)</i></b><strong>'+esc(r.name)+'</strong></div>'+
+     '<div class="field"><b>Địa chỉ <i>(Address)</i></b><strong></strong></div>'+
+     '<div class="field"><b>Tại NH <i>(with bank)</i></b><strong>'+esc(r.bank)+'</strong></div>'+
+    '</div>'+
+    '<div class="right">'+
+     '<div class="amount-block"><div><b>SỐ TIỀN <i>(with amount)</i></b><div class="amount-number">Bằng số <i>(In figures)</i>: <strong>'+esc(digits)+'</strong> VND</div><div class="amount-words">Bằng chữ <i>(In words)</i>:<br><strong>'+esc(words)+'</strong></div></div>'+
+      '<div class="charges"><b>PHÍ NH <i>(Bank charges)</i></b><p><span class="tick">'+(feeInside?'✓':'')+'</span> Phí trong<br><small>(including)</small></p><p><span class="tick">'+(!feeInside?'✓':'')+'</span> Phí ngoài<br><small>(excluding)</small></p></div></div>'+
+     '<div class="details"><b>NỘI DUNG <i>(Details of payment)</i></b><p>'+esc(r.detail||'')+'</p></div>'+
+     '<div class="signatures"><div><b>Kế toán trưởng</b><small>Chief Accountant</small></div><div><b>Chủ tài khoản ký và đóng dấu</b><small>Acc. holder &amp; stamp</small></div></div>'+
+    '</div>'+
+   '</div>'+
+   '<div class="bank-only"><b>DÀNH CHO NGÂN HÀNG <i>(For Bank’s Use only)</i> · MÃ VAT:</b><div class="bank-sign"><span>Thanh toán viên</span><span>Kiểm soát</span><span>Giám đốc</span></div></div>'+
+   '<div class="foot">'+esc(r.code||'')+' · '+esc(payer.name)+' · '+esc(dateText)+'</div>'+
+  '</section>';
+ }).join('');
+ const win=window.open('','_blank');
+ if(!win)return toast('Trình duyệt đang chặn cửa sổ in. Cho phép mở pop-up rồi bấm in lại.',true);
+ win.document.open();
+ win.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Ủy nhiệm chi</title><style>'+
+ '@page{size:A4 landscape;margin:7mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#111;font-size:12px}.page{width:283mm;min-height:196mm;border:1px solid #555;padding:5mm;position:relative;page-break-after:always;break-after:page;display:flex;flex-direction:column}.page:last-child{page-break-after:auto;break-after:auto}.topline{font-size:9px;display:flex;justify-content:space-between;border-bottom:1px solid #777;padding-bottom:3px}.head{display:grid;grid-template-columns:36% 64%;align-items:center;min-height:22mm;border-bottom:1px solid #555}.branch{font-weight:bold;color:#087443;line-height:1.6;text-align:center}.branch b{font-size:16px}.heading{text-align:center}.heading small{font-weight:bold;letter-spacing:1px}.heading h1{font-family:Georgia,serif;font-size:22px;font-style:italic;margin:3px 0}.en{font-style:italic;font-family:Georgia,serif}.date{margin-top:4px;font-size:11px}.body{display:grid;grid-template-columns:53% 47%;flex:1;min-height:0}.left{border-right:1px solid #555;padding-right:5mm}.right{padding-left:5mm;display:flex;flex-direction:column}.section-title{font-weight:bold;font-size:12px;padding:6px 4px;border-bottom:1px solid #777}.section-title i,.field i,.amount-block i,.details i{font-weight:normal;font-size:10px}.field{display:grid;grid-template-columns:35% 65%;min-height:12mm;align-items:center;border-bottom:1px solid #999;padding:3px 5px}.field strong{font-size:12px;text-align:center;overflow-wrap:anywhere}.credit-title{margin-top:4px}.amount-block{display:grid;grid-template-columns:72% 28%;border:1px solid #777;min-height:38mm}.amount-block>div:first-child{padding:5px}.amount-number{padding:6px 0;border-bottom:1px dashed #777;margin-top:5px}.amount-number strong{font-size:16px;margin-left:10px}.amount-words{padding-top:6px}.amount-words strong{display:block;margin-top:7px;font-size:13px;line-height:1.45}.charges{border-left:1px solid #777;text-align:center;padding:5px 2px;font-size:11px}.charges p{margin:7px 0}.charges small{font-size:9px}.tick{display:inline-flex;border:1px solid #333;width:10px;height:10px;align-items:center;justify-content:center;font-size:9px;font-weight:bold}.details{margin-top:6px;flex:1;min-height:25mm}.details p{border-bottom:1px dotted #777;padding:10px 3px;min-height:17mm;font-size:12px;overflow-wrap:anywhere}.signatures{display:grid;grid-template-columns:1fr 1fr;text-align:center;min-height:27mm}.signatures>div{border:1px solid #999;padding-top:5px}.signatures small{display:block;font-style:italic;margin-top:3px}.bank-only{border-top:1px solid #555;min-height:28mm;margin-top:4px;padding-top:5px}.bank-sign{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding-top:15mm;font-weight:bold}.foot{font-size:8px;color:#666;text-align:right;margin-top:2px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.page{margin:0}}'+
+ '</style></head><body>'+pages+'<script>window.onload=()=>setTimeout(()=>{window.focus();window.print()},300)<\\/script></body></html>');
+ win.document.close();
+}
+$('ucPrint').addEventListener('click',ucPrintAll);
+
 /* ---------- Theo dõi tiền mặt: tổng hợp Phiếu thu / chi ---------- */
 const CT_SOURCES=['HKD Nguyễn Đức Vũ','HKD Hoàng My','Tiền mặt'];
 const CT_ALIASES={
