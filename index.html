@@ -274,8 +274,12 @@
       <div class="subs"><button type="button" class="sub" data-tab="kiem">Kiểm kho trước khi xuất</button><button type="button" class="sub" data-tab="nhap">Nhập hóa đơn</button><button type="button" class="sub" data-tab="vao">Hóa đơn vào / ra</button></div>
     </div>
     <div class="grp" data-grp="kho">
-      <button type="button" class="grph" aria-expanded="true" title="Tồn kho"><span class="sic">📦</span><span class="slabel">Tồn kho</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:canchuy">Cần chú ý</button><button type="button" class="sub" data-tab="kho" data-go="page:goiy">Gợi ý nhập hàng</button><button type="button" class="sub" data-tab="kho" data-go="page:danhmuc">Danh mục hàng hóa</button><button type="button" class="sub" data-tab="kho" data-go="page:nxt">Nhập – Xuất – Tồn</button><button type="button" class="sub" data-tab="kho" data-go="page:dinhmuc">Định mức sản xuất</button></div>
+      <button type="button" class="grph" aria-expanded="true" title="Tồn kho Hộ Phúc Linh"><span class="sic">📦</span><span class="slabel">Tồn kho Hộ Phúc Linh</span><span class="chev" aria-hidden="true">›</span></button>
+      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:canchuy">Cần chú ý</button><button type="button" class="sub" data-tab="kho" data-go="page:goiy">Gợi ý nhập hàng</button><button type="button" class="sub" data-tab="kho" data-go="page:danhmuc">Danh mục hàng hóa</button><button type="button" class="sub" data-tab="kho" data-go="page:nxt">Nhập – Xuất – Tồn</button></div>
+    </div>
+    <div class="grp" data-grp="khoct">
+      <button type="button" class="grph" aria-expanded="true" title="Tồn kho Châu Thông"><span class="sic">🏭</span><span class="slabel">Tồn kho Châu Thông</span><span class="chev" aria-hidden="true">›</span></button>
+      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:sx_bom">Định mức sản xuất</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_need">Nhập số lượng theo đợt</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_mat">Tổng quy đổi nguyên liệu</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_stock">Tồn nguyên liệu</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_map">Ghép nguyên liệu trừ tồn</button></div>
     </div>
     <div class="grp" data-grp="tien">
       <button type="button" class="grph" aria-expanded="true" title="Thủ quỹ"><span class="sic">💰</span><span class="slabel">Thủ quỹ</span><span class="chev" aria-hidden="true">›</span></button>
@@ -350,7 +354,7 @@
   <!-- 2. TỒN KHO -->
   <section id="tab-kho" class="space-y-4" hidden>
     <div class="pgbar md:hidden" role="tablist" aria-label="Các trang tồn kho">
-      <button type="button" class="pgb" data-pg="canchuy">👀 Cần chú ý</button><button type="button" class="pgb" data-pg="goiy">📈 Gợi ý nhập</button><button type="button" class="pgb" data-pg="danhmuc">🗂 Danh mục</button><button type="button" class="pgb" data-pg="nxt">📊 Nhập–Xuất–Tồn</button>
+      <button type="button" class="pgb" data-pg="canchuy">👀 Cần chú ý</button><button type="button" class="pgb" data-pg="goiy">📈 Gợi ý nhập</button><button type="button" class="pgb" data-pg="danhmuc">🗂 Danh mục</button><button type="button" class="pgb" data-pg="nxt">📊 Nhập–Xuất–Tồn</button><button type="button" class="pgb" data-pg="sx_bom">🏭 Định mức</button><button type="button" class="pgb" data-pg="sx_need">✍️ Nhập đợt</button><button type="button" class="pgb" data-pg="sx_mat">🧮 Quy đổi</button><button type="button" class="pgb" data-pg="sx_stock">📦 Tồn NL</button><button type="button" class="pgb" data-pg="sx_map">🔗 Ghép NL</button>
     </div>
     <div class="card" id="watchCard" data-page="canchuy">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
@@ -421,12 +425,12 @@
       <div id="nxtCards" class="md:hidden space-y-2"></div>
       <p class="text-xs text-slate-500 mt-2">Tô đỏ: tồn dưới 5. Giá trị tồn theo giá bình quân gia quyền; giá nhập gồm cả thuế trên hóa đơn đầu vào. “Tồn đầu kỳ” là số tồn trước hóa đơn đầu tiên trong sổ.</p>
     </div>
-    <div class="card" id="sxCard" data-page="dinhmuc">
+    <div class="card" id="sxCard" data-page="sx_bom sx_need sx_mat sx_stock sx_map">
       <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
-        <div><h2 class="h2 mb-1">🏭 Định mức sản xuất</h2><p class="text-[13px] text-slate-500">Mỗi sản phẩm tự làm cần bao nhiêu chai lọ, nhãn, tinh dầu, cồn… cho 1 đơn vị. Cuối tháng nhập số lượng đã làm ra, app tự cộng lượng nguyên liệu tiêu hao (ml, kg, cái).</p></div>
-        <div class="flex flex-wrap gap-2"><button type="button" class="btn-s" id="sxImport" title="Đọc sheet “Định mức nước hoa” và “Dự tính SX - CT”">📥 Nhập định mức từ file Excel</button><input type="file" id="sxImportFile" accept=".xlsx,.xlsm,.xls" hidden><button type="button" class="btn-p" id="sxAdd">＋ Thêm định mức mới</button><button type="button" class="btn-s" id="sxExport">⬇ Xuất Excel</button></div>
+        <div><h2 class="h2 mb-1" id="sxTitle">🏭 Định mức sản xuất</h2><p class="text-[13px] text-slate-500" id="sxDesc">Mỗi sản phẩm tự làm cần bao nhiêu chai lọ, nhãn, tinh dầu, cồn… cho 1 đơn vị. Cuối tháng nhập số lượng đã làm ra, app tự cộng lượng nguyên liệu tiêu hao (ml, kg, cái).</p></div>
+        <div class="flex flex-wrap gap-2" id="sxHeadBtns"><button type="button" class="btn-s" id="sxImport" title="Đọc sheet “Định mức nước hoa” và “Dự tính SX - CT”">📥 Nhập định mức từ file Excel</button><input type="file" id="sxImportFile" accept=".xlsx,.xlsm,.xls" hidden><button type="button" class="btn-p" id="sxAdd">＋ Thêm định mức mới</button><button type="button" class="btn-s" id="sxExport">⬇ Xuất Excel</button></div>
       </div>
-      <div class="flex flex-wrap gap-2 mb-3" role="tablist">
+      <div class="flex flex-wrap gap-2 mb-3" role="tablist" hidden>
         <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-sxv="bom" aria-pressed="true">📋 Bảng định mức sản phẩm</button>
         <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-sxv="need" aria-pressed="false">✍️ Nhập số lượng theo đợt</button>
         <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-sxv="mat" aria-pressed="false">🧮 Tổng quy đổi nguyên liệu (ml · kg)</button>
@@ -461,9 +465,14 @@
         <p class="text-sm text-slate-600 mb-2">Tự tính = <b>Số lượng sản xuất tháng</b> × <b>định mức 1 sản phẩm</b>, cộng theo từng nguyên liệu, ra <b>ml</b> và <b>kg</b> (= ml / 1000). Chai lọ, nhãn, hộp tính theo <b>cái</b>.</p>
         <div class="tblwrap" style="max-height:75vh;overflow:auto"><table class="tbl" id="sxSumTable" data-stick="0"></table></div>
       </div>
+      <div id="sxMapView" hidden>
+        <p class="text-sm text-slate-600 mb-2">Mỗi nguyên liệu trong định mức trừ vào 1 mã vật tư trong kho “Tồn nguyên liệu”. Định mức tính bằng ml/cái; kho tính kg/lít thì chọn “÷ 1000”, kho tính ml/cái thì chọn “× 1”. Sản phẩm rắc rối thì tự chọn mã kho cần trừ ở đây — chọn xong là lưu.</p>
+        <div class="flex flex-wrap gap-2 items-center mb-2"><input id="stMapQ" class="inp !w-auto flex-1 min-w-[200px]" placeholder="Tìm nguyên liệu…"><label class="text-sm flex items-center gap-2"><input type="checkbox" id="stMapMiss"> Chỉ hiện món chưa ghép</label><span id="stMapCount" class="text-sm font-semibold ml-auto"></span></div>
+        <div class="tblwrap"><table class="tbl" id="stMapTable"></table></div>
+      </div>
       <div id="sxStockView" hidden>
         <p class="text-sm text-slate-600 mb-2">Tồn kho nguyên liệu dùng chung cho <b>nước hoa</b> và <b>tinh dầu</b> (giống sheet “Nguyên liệu tinh dầu”). Tồn = <b>số chốt gần nhất</b> + nhập − xuất. Phần <b>xuất</b> tự trừ theo <b>từng đợt sản xuất</b> đã lưu (ml → kg/lít tự chia 1000; 1 lít = 1 kg). Nguyên liệu trùng tên (các lô L2, L3…) đã gộp thành 1 mã.</p>
-        <div class="flex flex-wrap gap-2 items-center mb-3"><button type="button" class="btn-s" id="stImport">📥 Nhập tồn từ file Excel</button><input type="file" id="stImportFile" accept=".xlsx,.xlsm,.xls" hidden><button type="button" class="btn-p" id="stNewIn">＋ Phiếu nhập NL</button><button type="button" class="btn-s" id="stNewOut">－ Phiếu xuất NL</button><button type="button" class="btn-s" id="stNewChk">✔ Chốt kiểm kê</button><button type="button" class="btn-s ml-auto" id="stExport">⬇ Xuất Excel</button></div>
+        <div class="flex flex-wrap gap-2 items-center mb-3"><button type="button" class="btn-s" id="stImport">📥 Nhập tồn từ file Excel</button><input type="file" id="stImportFile" accept=".xlsx,.xlsm,.xls" hidden><button type="button" class="btn-p" id="stNewIn">＋ Phiếu nhập NL</button><button type="button" class="btn-s" id="stNewOut">－ Phiếu xuất NL</button><button type="button" class="btn-s" id="stNewChk">✔ Chốt kiểm kê</button><button type="button" class="btn-s" id="stMapGo">🔗 Ghép nguyên liệu trừ tồn</button><button type="button" class="btn-s ml-auto" id="stExport">⬇ Xuất Excel</button></div>
         <div id="stEdit" class="rounded-2xl p-3 sm:p-4 mb-4" style="background:var(--bg);border:2px solid var(--acc)" hidden>
           <div class="flex flex-wrap items-end gap-3 mb-3"><h3 class="font-bold text-base w-full sm:w-auto sm:mr-auto" id="stEditTitle">Phiếu</h3><div><label class="lbl" for="stEDate">Ngày *</label><input id="stEDate" type="date" class="inp !w-auto"></div><div class="flex-1 min-w-[180px]"><label class="lbl" for="stELabel">Tên cột / ghi chú</label><input id="stELabel" class="inp" placeholder="VD: Nhập 20.12"></div></div>
           <div class="flex flex-wrap gap-2 items-center mb-2"><input id="stEQ" class="inp !w-auto flex-1 min-w-[180px]" placeholder="Tìm nguyên liệu…"><label class="text-sm flex items-center gap-2"><input type="checkbox" id="stEOnly"> Chỉ hiện món đã nhập</label><span id="stETotal" class="text-sm font-bold ml-auto"></span></div>
@@ -475,10 +484,6 @@
         <div id="stManual" class="flex flex-wrap gap-2 mb-3"></div>
         <div class="flex flex-wrap gap-2 items-end mb-2"><div><label class="lbl" for="stMonth">Xem theo tháng</label><select id="stMonth" class="inp !w-auto"></select></div><div><label class="lbl" for="stDay">Ngày phiếu</label><input id="stDay" type="date" class="inp !w-auto"></div><div class="flex-1 min-w-[200px]"><label class="lbl" for="stQ">Tìm nguyên liệu</label><input id="stQ" class="inp" placeholder="Tìm theo mã hoặc tên nguyên liệu…"></div><label class="text-sm flex items-center gap-2"><input type="checkbox" id="stNeg"> Chỉ hiện âm kho</label><label class="text-sm flex items-center gap-2 mb-2"><input type="checkbox" id="stFull"> Xem đầy đủ các phiếu (như Excel)</label></div>
         <div class="tblwrap mb-4" style="max-height:75vh;overflow:auto"><table class="tbl" id="stTable" data-stick="2"></table></div>
-        <details class="mt-2" id="stMapBox"><summary class="cursor-pointer font-semibold text-sm">🔗 Ghép nguyên liệu định mức ↔ mã vật tư trong kho (để tự trừ khi sản xuất)</summary>
-          <p class="text-xs text-slate-500 mt-2">Mỗi nguyên liệu trong định mức trừ vào 1 mã vật tư. Định mức tính bằng ml/cái; kho tính kg/lít thì chọn “÷ 1000”, kho tính ml/cái thì chọn “× 1”.</p>
-          <div class="tblwrap mt-2"><table class="tbl" id="stMapTable"></table></div>
-        </details>
       </div>
     </div>
     <div id="sxEdit" class="fixed inset-0 z-[60] p-3 sm:p-6 overflow-auto" style="background:rgba(67,56,74,.45)" hidden>
@@ -4111,17 +4116,18 @@ function showTab(name){
 }
 $('tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b) showTab(b.dataset.tab); });
 /* ===== Trang con trong một mục (Tồn kho): mỗi khoản là một trang riêng ===== */
-const PAGES={kho:{canchuy:'Cần chú ý',goiy:'Gợi ý nhập hàng',danhmuc:'Danh mục hàng hóa',nxt:'Nhập – Xuất – Tồn',dinhmuc:'Định mức sản xuất'},
+const PAGES={kho:{canchuy:'Cần chú ý',goiy:'Gợi ý nhập hàng',danhmuc:'Danh mục hàng hóa',nxt:'Nhập – Xuất – Tồn',sx_bom:'Định mức sản xuất',sx_need:'Nhập số lượng theo đợt',sx_mat:'Tổng quy đổi nguyên liệu',sx_stock:'Tồn nguyên liệu',sx_map:'Ghép nguyên liệu trừ tồn'},
   cai:{thongtin:'Thông tin & Thuế',taikhoan:'Tài khoản nội bộ',dulieu:'Dữ liệu & Nhật ký'}};
 const curPage={kho:'canchuy',cai:'thongtin'};
 /* Trang con có dùng được không: trang bọc (.pgwrap) chỉ dùng được khi còn phần bên trong không bị ẩn (VD phần chỉ Admin thấy) */
-const pageUsable=(tab,pg)=>[...$('tab-'+tab).querySelectorAll(`[data-page="${pg}"]`)].some(el=>!el.classList.contains('pgwrap')||[...el.children].some(c=>!c.hidden));
+const pageUsable=(tab,pg)=>[...$('tab-'+tab).querySelectorAll(`[data-page~="${pg}"]`)].some(el=>!el.classList.contains('pgwrap')||[...el.children].some(c=>!c.hidden));
 function setPage(tab,pg){
   if(!PAGES[tab]||!PAGES[tab][pg]) return;
   if(!pageUsable(tab,pg)) pg=Object.keys(PAGES[tab]).find(k=>pageUsable(tab,k))||pg;
   curPage[tab]=pg;
   const sec=$('tab-'+tab);
-  sec.querySelectorAll('[data-page]').forEach(el=>el.hidden=el.dataset.page!==pg);
+  sec.querySelectorAll('[data-page]').forEach(el=>el.hidden=!el.dataset.page.split(' ').includes(pg));
+  if(pg.startsWith('sx_')&&window.__sxReady){ sxView=pg.slice(3); renderSx(); }
   sec.querySelectorAll('.pgb').forEach(b=>{ b.setAttribute('aria-selected',b.dataset.pg===pg); b.hidden=!pageUsable(tab,b.dataset.pg); });
   if(!sec.hidden){
     $('pageTitle').textContent=PAGES[tab][pg]; sideMark(tab,'page:'+pg);
@@ -4344,11 +4350,13 @@ function renderSx(){
   const D=sxData(), canE=sxCan();
   ['sxImport','sxAdd','sxMatAdd'].forEach(id=>$(id).hidden=!canE);
   document.querySelectorAll('[data-sxv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sxv===sxView));
-  $('sxBomView').hidden=sxView!=='bom'; $('sxNeedView').hidden=sxView!=='need'; $('sxMatView').hidden=sxView!=='mat'; $('sxStockView').hidden=sxView!=='stock';
+  $('sxBomView').hidden=sxView!=='bom'; $('sxNeedView').hidden=sxView!=='need'; $('sxMatView').hidden=sxView!=='mat'; $('sxStockView').hidden=sxView!=='stock'; $('sxMapView').hidden=sxView!=='map';
+  const SXT={bom:['🏭 Định mức sản xuất','Mỗi sản phẩm tự làm cần bao nhiêu chai lọ, nhãn, tinh dầu, cồn… cho 1 đơn vị. Nhập định mức từ file Excel hoặc tự thêm mới.'],need:['✍️ Nhập số lượng theo đợt','Mỗi đợt sản xuất nhập số lượng đã làm ra; tháng tự cộng các đợt.'],mat:['🧮 Tổng quy đổi nguyên liệu','Số lượng đã sản xuất × định mức → lượng nguyên liệu tiêu hao (ml, kg).'],stock:['📦 Tồn nguyên liệu','Tồn kho nguyên liệu Châu Thông (sheet “Nguyên liệu tinh dầu”).'],map:['🔗 Ghép nguyên liệu trừ tồn','']}[sxView]||[];
+  $('sxTitle').textContent=SXT[0]||''; $('sxDesc').textContent=SXT[1]||''; $('sxHeadBtns').hidden=sxView!=='bom';
   const gs=sxGroups(), gsel=$('sxGroup'), cur=gsel.value;
   gsel.innerHTML='<option value="">Tất cả nhóm</option>'+gs.map(g=>'<option>'+esc(g)+'</option>').join(''); if(gs.includes(cur)||(cur===''&&gsel.dataset.set)) gsel.value=cur; else if(gs.length) gsel.value=gs.includes('Nước hoa')?'Nước hoa':gs[0];
   $('sxGroups').innerHTML=gs.map(g=>'<option value="'+esc(g)+'">').join('');
-  if(sxView==='bom') sxRenderBom(); else if(sxView==='need') sxRenderNeed(); else if(sxView==='stock') stRender(); else sxRenderMat();
+  if(sxView==='bom') sxRenderBom(); else if(sxView==='need') sxRenderNeed(); else if(sxView==='stock') stRender(); else if(sxView==='map') stRenderMap(); else sxRenderMat();
 }
 function sxFilterBoms(){
   const D=sxData(), q=sxKey($('sxQ').value), g=$('sxGroup').value, nm=$('sxNoMatch').checked;
@@ -4485,7 +4493,7 @@ function stRender(){
   $('stManual').innerHTML=(man.length?'<span class="text-xs text-slate-500 self-center">'+(filt?'Phiếu '+(day?'ngày '+dmy(day):'tháng '+(+mcur.slice(5))+'/'+mcur.slice(0,4))+' ('+man.length+'):':'Phiếu đã lập / đợt SX đã trừ:')+'</span>'+man.map(c=>c.src==='manual'?'<button type="button" class="btn-s !py-1 !px-3 text-xs" data-stopen="'+esc(c.id)+'">'+({in:'＋',out:'－',close:'✔'}[c.kind])+' '+esc(c.label)+' · '+dmy(c.date)+'</button>':'<span class="rounded-full px-3 py-1 text-xs" style="background:'+({in:'#EEF9F1',out:'#FFF1F1',close:'#FFF7D6'}[c.kind])+'">'+(c.src==='auto'?'⚙ ':'')+esc(c.label.replace(/\s+/g,' '))+' · '+dmy(c.date)+'</span>').join(''):(filt?'<span class="text-xs text-slate-500">Không có phiếu nào trong '+(day?'ngày này':'tháng này')+'.</span>':''));
   const list=T.items.filter(i=>(sxNameHit(i.name,q)||sxNameHit(i.code,q))&&(!$('stNeg').checked||bal[i.id]<-1e-9));
   const negSt=v=>v<-1e-9?' style="color:#DC2626;font-weight:700"':'';
-  if(!T.items.length){ $('stTable').innerHTML='<tbody><tr><td class="text-slate-500 py-5">Chưa có dữ liệu. Bấm “📥 Nhập tồn từ file Excel” và chọn file có sheet “Nguyên liệu tinh dầu”.</td></tr></tbody>'; stRenderMap(); return; }
+  if(!T.items.length){ $('stTable').innerHTML='<tbody><tr><td class="text-slate-500 py-5">Chưa có dữ liệu. Bấm “📥 Nhập tồn từ file Excel” và chọn file có sheet “Nguyên liệu tinh dầu”.</td></tr></tbody>'; return; }
   if(full){
     const kc={in:'#EEF9F1',out:'#FFF1F1',close:'#FFF7D6'}, vc=filt?cols.filter(inView):cols;
     $('stTable').innerHTML='<thead><tr><th>STT</th><th>Mã VT</th><th>Tên VT</th><th>ĐVT</th>'+vc.map(c=>'<th class="text-right !whitespace-normal min-w-[78px] text-xs" style="background:'+kc[c.kind]+'">'+esc(c.label)+(c.src==='auto'?' ⚙':'')+'</th>').join('')+'<th class="text-right" style="background:#FFF200">Tồn hiện tại</th></tr></thead><tbody>'+
@@ -4502,15 +4510,17 @@ function stRender(){
       list.map((i,k)=>{ const lc=lastClose[i.id]; let inn=0,out=0; cols.forEach((c,j)=>{ if(lc!==undefined&&j<=lc) return; const v=N(c.v[i.id]); if(c.kind==='in') inn+=v; else if(c.kind==='out') out+=v; });
         return '<tr><td>'+(k+1)+'</td><td class="text-xs">'+esc(i.code)+'</td><td class="!whitespace-normal min-w-[220px] font-medium">'+esc(i.name)+(i.merged?'<br><span class="text-[11px] font-normal text-slate-500">gộp: '+esc(i.merged)+'</span>':'')+'</td><td class="text-xs">'+esc(i.unit)+'</td><td class="num">'+(lc!==undefined?stF(cols[lc].v[i.id]||0)||'0':'')+'</td><td class="text-xs text-slate-500">'+(lc!==undefined?esc(cols[lc].label.replace(/\s+/g,' ')):'')+'</td><td class="num">'+stF(inn)+'</td><td class="num">'+stF(out)+'</td><td class="num font-bold" style="background:#FFFBEB'+(bal[i.id]<-1e-9?';color:#DC2626':'')+'">'+(stF(bal[i.id])||'0')+'</td></tr>'; }).join('')+'</tbody>';
   }
-  stRenderMap(); if(stEditCol) stEditRender();
+  if(stEditCol) stEditRender();
 }
 function stRenderMap(){
   const D=sxData(), T=stData(), canE=sxCan(), used=new Set(D.boms.flatMap(b=>b.items.map(i=>i.m)));
   const mats=sxMatsOrdered('').filter(m=>used.has(m.id)), opts=T.items.map(i=>[i.id,(i.code?i.code+' · ':'')+i.name+' ('+(i.unit||'?')+')']);
   const miss=mats.filter(m=>!stMapOf(m).s).length;
-  $('stMapBox').querySelector('summary').innerHTML='🔗 Ghép nguyên liệu định mức ↔ mã vật tư trong kho (để tự trừ khi sản xuất)'+(miss?' · <span style="color:#B42343">'+miss+' chưa ghép</span>':'');
-  $('stMapTable').innerHTML='<thead><tr><th>Nguyên liệu trong định mức</th><th>ĐVT</th><th>Trừ vào mã vật tư kho</th><th>Quy đổi</th></tr></thead><tbody>'+mats.map(m=>{ const mp=stMapOf(m);
-    return '<tr><td class="!whitespace-normal min-w-[200px]">'+esc(m.name)+'</td><td class="text-xs">'+esc(m.unit)+'</td><td><select class="inp !py-1 text-sm max-w-[420px]" data-stmap="'+esc(m.id)+'" data-f="s" '+(canE?'':'disabled')+'><option value="">— Không trừ kho —</option>'+opts.map(([id,t])=>'<option value="'+esc(id)+'"'+(id===mp.s?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></td><td><select class="inp !py-1 text-sm" data-stmap="'+esc(m.id)+'" data-f="f" '+(canE?'':'disabled')+'><option value="0.001"'+(mp.f===0.001?' selected':'')+'>÷ 1000 (ml → kg/lít)</option><option value="1"'+(mp.f===1?' selected':'')+'>× 1 (cùng đơn vị)</option></select></td></tr>'; }).join('')+'</tbody>';
+  $('stMapCount').innerHTML=mats.length+' nguyên liệu'+(miss?' · <span style="color:#B42343">'+miss+' chưa ghép</span>':' · đã ghép hết');
+  const show=mats.filter(m=>sxNameHit(m.name,$('stMapQ').value)&&(!$('stMapMiss').checked||!stMapOf(m).s));
+  if(!T.items.length){ $('stMapTable').innerHTML='<tbody><tr><td class="text-slate-500 py-5">Chưa có mã vật tư kho. Vào “Tồn nguyên liệu” → “📥 Nhập tồn từ file Excel” trước.</td></tr></tbody>'; return; }
+  $('stMapTable').innerHTML='<thead><tr><th>Nguyên liệu trong định mức</th><th>Dùng cho</th><th>ĐVT</th><th>Trừ vào mã vật tư kho</th><th>Quy đổi</th></tr></thead><tbody>'+show.map(m=>{ const gs=[...new Set(D.boms.filter(b=>b.items.some(i=>i.m===m.id)).map(b=>b.group))].join(', '); const mp=stMapOf(m);
+    return '<tr'+(mp.s?'':' style="background:#FFF1F1"')+'><td class="!whitespace-normal min-w-[200px]">'+esc(m.name)+'</td><td class="text-xs">'+esc(gs)+'</td><td class="text-xs">'+esc(m.unit)+'</td><td><select class="inp !py-1 text-sm max-w-[420px]" data-stmap="'+esc(m.id)+'" data-f="s" '+(canE?'':'disabled')+'><option value="">— Không trừ kho —</option>'+opts.map(([id,t])=>'<option value="'+esc(id)+'"'+(id===mp.s?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></td><td><select class="inp !py-1 text-sm min-w-[190px]" data-stmap="'+esc(m.id)+'" data-f="f" '+(canE?'':'disabled')+'><option value="0.001"'+(mp.f===0.001?' selected':'')+'>÷ 1000 (ml → kg/lít)</option><option value="1"'+(mp.f===1?' selected':'')+'>× 1 (cùng đơn vị)</option></select></td></tr>'; }).join('')+'</tbody>';
 }
 function stEditOpen(col,kind){
   const T=stData(); const d=today();
@@ -4595,8 +4605,10 @@ $('stESave').addEventListener('click',()=>{
 });
 $('stEDelete').addEventListener('click',()=>{ if(!stEditCol?.id||!sxCan()) return; const c=stEditCol; if(!confirm('Xóa phiếu “'+c.label+'” ('+Object.keys(c.v).length+' món)?')) return; if(commit(()=>{ const T=stData(); T.cols=T.cols.filter(x=>x.id!==c.id); },'Xóa phiếu nguyên liệu '+c.label)){ toast('Đã xóa phiếu'); stEditClose(); } });
 $('stMapTable').addEventListener('change',e=>{ const el=e.target.closest('[data-stmap]'); if(!el||!sxCan()) return; const m=sxMat(el.dataset.stmap); if(!m) return; const cur={...stMapOf(m)};
-  if(el.dataset.f==='s') cur.s=el.value; else cur.f=+el.value; commit(()=>{ stData().map[m.id]=cur; },'Ghép nguyên liệu '+m.name); setTimeout(stRender,0); });
+  if(el.dataset.f==='s') cur.s=el.value; else cur.f=+el.value; commit(()=>{ stData().map[m.id]=cur; },'Ghép nguyên liệu '+m.name); setTimeout(stRenderMap,0); });
 $('stImport').addEventListener('click',()=>$('stImportFile').click());
+$('stMapGo').addEventListener('click',()=>setPage('kho','sx_map'));
+['stMapQ','stMapMiss'].forEach(id=>$(id).addEventListener('input',()=>stRenderMap()));
 $('stImportFile').addEventListener('change',async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f||!sxCan()) return;
   try{
