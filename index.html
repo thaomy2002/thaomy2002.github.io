@@ -796,6 +796,10 @@
 
   <!-- HÓA ĐƠN ĐẦU VÀO TỪ CỔNG THUẾ: nhập file Excel danh sách + XML/ZIP tải từ hoadondientu.gdt.gov.vn -->
   <section id="tab-gdt" class="space-y-4" hidden>
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="inline-flex flex-wrap rounded-lg border border-slate-300 overflow-hidden bg-white" role="tablist" aria-label="Chọn hộ" id="gdtHos"></div>
+      <span class="text-xs text-slate-500" id="gdtHoNote"></span>
+    </div>
     <div class="card space-y-3" id="gdtAuto">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-lg font-bold text-blue-950">🔐 Lấy hóa đơn mua vào từ cổng thuế</h2>
@@ -4540,7 +4544,7 @@ function showTab(name){
   if(name==='tong'){setDashPage(curDashPage,false);sideMark('tong','dashpage:'+curDashPage);}
   else sideMark(name,'');
   if(name==='tien') bPageUi();
-  if(name==='gdt'){ if(!$('gdtUser').value&&db.settings?.mst) $('gdtUser').value=S(db.settings.mst).replace(/\s/g,''); renderGdt(); gdtUi(); gdtSetPane(gdtPane); }
+  if(name==='gdt'){ if(!$('gdtUser').value) $('gdtUser').value=gdtHoMst(gdtHo); gdtHoRender(); renderGdt(); gdtUi(); gdtSetPane(gdtPane); }
   if(name==='doitac'&&typeof renderDt==='function') renderDt();
   if(name==='ktct'&&typeof kcSet==='function') kcSet(kcTab);
   if(PAGES[name]) setPage(name,curPage[name]);
@@ -4697,8 +4701,15 @@ $('hVinFile').addEventListener('change',async e=>{
    Người dùng tự tải file trên cổng (Excel danh sách, XML/ZIP từng hóa đơn) rồi nạp vào đây.
    App không giữ mật khẩu cổng và không tự đăng nhập cổng. */
 let gdtList=[], gdtKindSel='';
-try{ gdtList=JSON.parse(localStorage.getItem('hkd_gdt_list')||'[]'); if(!Array.isArray(gdtList)) gdtList=[]; }catch(_){ gdtList=[]; }
-const gdtSave=()=>{ try{ localStorage.setItem('hkd_gdt_list',JSON.stringify(gdtList)); }catch(_){} };
+/* Mỗi hộ một danh sách riêng, không đụng nhau. Chỉ Hộ Phúc Linh gắn với sổ của app. */
+const GDT_HO=[{k:'pl',name:'Hộ Phúc Linh',book:true},{k:'hm',name:'Hộ Hoàng My'},{k:'ndv',name:'Hộ Nguyễn Đức Vũ'}];
+let gdtHo='pl'; try{ const h=localStorage.getItem('hkd_gdt_ho'); if(GDT_HO.some(x=>x.k===h)) gdtHo=h; }catch(_){}
+const gdtSfx=h=>h==='pl'?'':'_'+h, gdtBook=()=>gdtHo==='pl', gdtTokens={};
+const gdtHoMst=h=>{ let v=''; try{ v=localStorage.getItem('hkd_gdt_mst_'+h)||''; }catch(_){} return v||(h==='pl'?S(db.settings?.mst).replace(/\s/g,''):''); };
+const gdtMine=()=>cleanId(gdtBook()?db.settings?.mst:gdtHoMst(gdtHo));
+const gdtReadList=h=>{ try{ const a=JSON.parse(localStorage.getItem('hkd_gdt_list'+gdtSfx(h))||'[]'); return Array.isArray(a)?a:[]; }catch(_){ return []; } };
+gdtList=gdtReadList(gdtHo);
+const gdtSave=()=>{ try{ localStorage.setItem('hkd_gdt_list'+gdtSfx(gdtHo),JSON.stringify(gdtList)); }catch(_){} };
 /* Đọc file "Xuất Excel" danh sách hóa đơn mua vào của cổng thuế. Tiêu đề có thể gộp 2 dòng (VD "Thông tin người bán" / "MST người bán"). */
 function parseGdtList(rows){
   const keys=r=>r.map(excelKey);
@@ -4758,6 +4769,7 @@ async function unzipXml(buf){
 const bytesText=b=>new TextDecoder(b[0]===0xff&&b[1]===0xfe?'utf-16le':b[0]===0xfe&&b[1]===0xff?'utf-16be':'utf-8').decode(b);
 /* Tình trạng trong sổ của 1 dòng danh sách */
 function gdtState(g){
+  if(!gdtBook()) return {inv:null,s:'nobook'};
   const key=dupKey(g.no,g.serial,cleanId(g.mst)||('#'+norm(g.name)));
   const inv=db.invoices.find(i=>i.type==='vao'&&dupKey(i.no,i.serial,invSellerKey(i))===key)
     ||(!g.serial?null:db.invoices.find(i=>i.type==='vao'&&noKey(i.no)===noKey(g.no)&&cleanId(i.mst)===cleanId(g.mst)&&norm(i.serial).endsWith(norm(g.serial).slice(-6))));
@@ -4765,26 +4777,30 @@ function gdtState(g){
 }
 function renderGdt(){
   if(!$('gdtResult')) return;
+  gdtHoRender(); [...$('gdtFilter').options].forEach(o=>{ o.hidden=!gdtBook()&&['none','list','full'].includes(o.value); });
   $('gdtResult').hidden=!gdtList.length; if(!gdtList.length) return;
   const All=gdtList.map((g,idx)=>({g,idx,kind:gdtKind(g),...gdtState(g)})), f=$('gdtFilter').value;
   $('gdtKinds').innerHTML=[['','Tất cả'],['coma','Có mã'],['khongma','Không mã'],['mtt','Máy tính tiền']].map(([k,t],i)=>`<button type="button" data-gk="${k}" class="px-3 py-1.5 text-sm font-semibold ${i?'border-l border-slate-300':''}" style="${gdtKindSel===k?'background:var(--pri,#1e3a8a);color:#fff':''}">${t} (${k?All.filter(x=>x.kind===k).length:All.length})</button>`).join('');
   const L=All.filter(x=>!gdtKindSel||x.kind===gdtKindSel);
   const ds=gdtList.map(g=>g.date).sort(), from=ds[0], to=ds[ds.length-1];
   const ok=L.filter(x=>!x.g.bad), cnt=s=>ok.filter(x=>x.s===s).length;
-  $('gdtHead').textContent=`Đối chiếu ${gdtList.length} hóa đơn trên cổng (${dmy(from)} – ${dmy(to)}) với sổ`;
+  const hoName=GDT_HO.find(x=>x.k===gdtHo).name;
+  $('gdtHead').textContent=gdtBook()?`Đối chiếu ${gdtList.length} hóa đơn trên cổng (${dmy(from)} – ${dmy(to)}) với sổ`:`${hoName}: ${gdtList.length} hóa đơn trên cổng (${dmy(from)} – ${dmy(to)})`;
   const tile=(t,v,c)=>`<div class="rounded-xl border border-slate-200 p-3"><p class="text-xs text-slate-500">${t}</p><p class="text-lg font-bold" style="color:${c}">${v}</p></div>`;
-  $('gdtSum').innerHTML=tile('Chưa có trong sổ',cnt('none'),'#B42343')+tile('Thiếu chi tiết hàng',cnt('list'),'#7A5B00')+tile('Đã đủ',cnt('full'),'#15803d')
-    +tile('Tổng tiền (hóa đơn hợp lệ)',fmtN(ok.reduce((a,x)=>a+x.g.total,0))+' đ','#172554');
-  const badge={none:'<span class="badge b-cancel">Chưa có</span>',list:'<span class="badge b-new">Thiếu chi tiết</span>',full:'<span class="badge b-in">Đã đủ</span>'};
+  const sumOf=f=>fmtN(ok.reduce((a,x)=>a+(+x.g[f]||0),0))+' đ';
+  $('gdtSum').innerHTML=gdtBook()?tile('Chưa có trong sổ',cnt('none'),'#B42343')+tile('Thiếu chi tiết hàng',cnt('list'),'#7A5B00')+tile('Đã đủ',cnt('full'),'#15803d')
+    +tile('Tổng tiền (hóa đơn hợp lệ)',sumOf('total'),'#172554')
+    :tile('Hóa đơn hợp lệ',ok.length,'#15803d')+tile('Tiền hàng',sumOf('net'),'#172554')+tile('Tiền thuế',sumOf('vat'),'#172554')+tile('Tổng thanh toán',sumOf('total'),'#172554');
+  const badge={none:'<span class="badge b-cancel">Chưa có</span>',list:'<span class="badge b-new">Thiếu chi tiết</span>',full:'<span class="badge b-in">Đã đủ</span>',nobook:'<span class="text-slate-400">—</span>'};
   const rows=L.filter(x=>!f||(f==='bad'?x.g.bad:!x.g.bad&&x.s===f)).sort((a,b)=>a.g.date.localeCompare(b.g.date)||a.g.no.localeCompare(b.g.no,undefined,{numeric:true})).map(x=>{ const g=x.g;
     return `<tr style="${g.bad?'opacity:.55':''}"><td>${dmy(g.date)}</td><td>${esc(g.serial)}<div class="text-xs text-slate-500">${GDT_KIND[x.kind]}</div></td><td class="font-semibold">${esc(g.no)}</td><td class="!whitespace-normal min-w-[180px]">${esc(g.name)}<div class="text-xs text-slate-500">${esc(g.mst)}</div></td>
       <td class="num">${fmtN(g.net)}</td><td class="num">${fmtN(g.vat)}</td><td class="num font-semibold">${fmtN(g.total)}${g.cur&&g.cur!=='VND'?' '+esc(g.cur):''}</td><td class="text-xs">${esc(g.st||'')}${g.chk?`<div class="text-slate-500">${esc(g.chk)}</div>`:''}</td><td>${g.bad?'<span class="text-xs text-slate-400">Không cần nhập</span>':badge[x.s]}</td><td class="whitespace-nowrap">${gdtRaw(g)?`<button type="button" class="btn-s !px-2 !py-1" data-gv="${x.idx}" title="Xem tờ hóa đơn">👁 Xem</button> <button type="button" class="btn-s !px-2 !py-1" data-gd="${x.idx}" title="Tải file XML gốc">⬇</button>`:''}</td></tr>`; }).join('');
   $('gdtTable').innerHTML=table([['Ngày lập'],['Ký hiệu'],['Số HĐ'],['Người bán'],['Tiền hàng',1],['Thuế',1],['Tổng thanh toán',1],['Trạng thái trên cổng'],['Trong sổ'],['Hóa đơn']],rows,'Không có hóa đơn nào');
-  $('gdtAdd').hidden=!cnt('none');
+  $('gdtAdd').hidden=!gdtBook()||!cnt('none');
   if(typeof gdtUi==='function') gdtUi();
   // Có trong sổ (đầu vào, cùng khoảng ngày) nhưng không có trên cổng
   const seen=new Set(All.filter(x=>x.inv).map(x=>x.inv.id));
-  const extra=db.invoices.filter(i=>i.type==='vao'&&i.date>=from&&i.date<=to&&!seen.has(i.id)&&!(i.st==='huy'||i.st==='bithaythe'));
+  const extra=!gdtBook()?[]:db.invoices.filter(i=>i.type==='vao'&&i.date>=from&&i.date<=to&&!seen.has(i.id)&&!(i.st==='huy'||i.st==='bithaythe'));
   $('gdtExtra').innerHTML=extra.length?`<div class="rounded-xl border p-3" style="background:#fffbeb;border-color:#fcd34d;color:#78350f"><b>⚠️ ${extra.length} hóa đơn đầu vào trong sổ không thấy trong file của cổng</b> (cùng khoảng ngày). Có thể do nhập sai số / ký hiệu / MST, là phiếu nhập không có hóa đơn, hoặc nằm ở tab hóa đơn máy tính tiền chưa xuất:<ul class="list-disc ml-5 mt-1">${extra.slice(0,30).map(i=>`<li>${dmy(i.date)} · ${esc(i.serial||'–')} · số ${esc(i.no||'–')} · ${esc(i.partner)} · ${fmtN(i.total)} đ</li>`).join('')}${extra.length>30?'<li>…</li>':''}</ul></div>`:'';
   if(typeof renderGdtCheck==='function') renderGdtCheck();
 }
@@ -4810,7 +4826,8 @@ async function gdtFiles(files){
   }
   $('gdtErr').innerHTML=errs.join('<br>');
   if(lists){ gdtSave(); renderGdt(); toast(`Đã đọc ${listRows} hóa đơn trong danh sách của cổng`); }
-  if(xmls.length){
+  if(xmls.length&&!gdtBook()) toast(`Sổ trong app là của Hộ Phúc Linh nên không nhập file XML của ${GDT_HO.find(x=>x.k===gdtHo).name} vào sổ. Muốn kiểm tra file XML, dùng mục Kiểm tra hóa đơn, chứng từ.`,true);
+  else if(xmls.length){
     showTab('nhap'); $('xmlErrors').innerHTML=''; $('dupBox').hidden=true;
     const fresh=filterDuplicates(xmls,'file XML vừa chọn');
     if(!fresh.length) return toast('Tất cả hóa đơn trong file XML đều đã có trong sổ',true);
@@ -4846,7 +4863,7 @@ async function gdtCall(body){
 const gdtSt=t=>{ $('gdtStatus').innerHTML=t; };
 const vnDate=d=>d.split('-').reverse().join('/');
 function gdtUi(){ $('gdtLogged').hidden=!gdtToken; $('gdtLoginBox').style.display=gdtToken?'none':'contents'; $('gdtRun').disabled=gdtBusy; $('gdtXml').disabled=gdtBusy;
-  $('gdtDlAll').hidden=!gdtToken||!gdtList.length; $('gdtDlAll').disabled=gdtBusy; $('gdtXml').hidden=!gdtToken||!gdtList.some(g=>gdtRaw(g)&&!g.bad&&gdtState(g).s!=='full'); }
+  $('gdtDlAll').hidden=!gdtToken||!gdtList.length; $('gdtDlAll').disabled=gdtBusy; $('gdtXml').hidden=!gdtToken||!gdtBook()||!gdtList.some(g=>gdtRaw(g)&&!g.bad&&gdtState(g).s!=='full'); }
 /* Hiện captcha và chờ người dùng gõ. Trả {key,cookie,cvalue} hoặc null nếu bấm Dừng */
 async function gdtAskCaptcha(msg){
   $('gdtCapMsg').textContent=msg; $('gdtCapBox').hidden=false; $('gdtCap').value='';
@@ -4862,6 +4879,19 @@ $('gdtCapOk').addEventListener('click',()=>gdtCapWait?.ok());
 $('gdtCap').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); gdtCapWait?.ok(); } });
 $('gdtCapCancel').addEventListener('click',()=>gdtCapWait?.cancel());
 $('gdtCapNew').addEventListener('click',()=>gdtCapWait?.reload());
+function gdtHoRender(){
+  $('gdtHos').innerHTML=GDT_HO.map((h,i)=>{ const on=h.k===gdtHo, n=on?gdtList.length:gdtReadList(h.k).length;
+    return `<button type="button" role="tab" aria-selected="${on}" data-gho="${h.k}" class="px-3 py-1.5 text-sm font-semibold ${i?'border-l border-slate-300':''}" style="${on?'background:var(--pri,#1e3a8a);color:#fff':''}">${esc(h.name)}${n?` <span class="text-xs opacity-75">(${n})</span>`:''}</button>`; }).join('');
+  $('gdtHoNote').textContent=gdtBook()?'Đối chiếu với sổ của app.':'Danh sách riêng của hộ này, không đối chiếu với sổ.';
+}
+function gdtSwitchHo(k){
+  if(k===gdtHo||gdtBusy) return;
+  gdtTokens[gdtHo]=gdtToken; gdtHo=k; try{ localStorage.setItem('hkd_gdt_ho',k); }catch(_){}
+  gdtToken=gdtTokens[k]||''; gdtList=gdtReadList(k); gdtDoneLoad(); gdtSel.clear(); gdtKindSel=''; $('gdtFilter').value='';
+  $('gdtUser').value=gdtHoMst(k); $('gdtPass').value=''; gdtSt(''); $('gdtErr').innerHTML='';
+  gdtHoRender(); renderGdt(); gdtUi(); gdtSetPane(gdtPane);
+}
+$('gdtHos').addEventListener('click',e=>{ const b=e.target.closest('[data-gho]'); if(b) gdtSwitchHo(b.dataset.gho); });
 $('gdtLogout').addEventListener('click',()=>{ gdtToken=''; gdtUi(); gdtSt('Đã đăng xuất cổng thuế.'); });
 /* Chia khoảng ngày thành từng đoạn tối đa 30 ngày (cổng giới hạn) */
 function gdtWindows(from,to){ const out=[]; let a=from; while(a<=to){ let b=addDays(a,29); if(b>to) b=to; out.push([a,b]); a=addDays(b,1); } return out; }
@@ -4879,7 +4909,7 @@ async function gdtLogin(){
   if(!user||!pass) throw new Error('Nhập mã số thuế và mật khẩu cổng thuế trước.');
   for(;;){
     const c=await gdtAskCaptcha('Gõ mã trong hình để đăng nhập cổng thuế'); if(!c) return false;
-    try{ const r=await gdtCall({action:'login',username:user,password:pass,ckey:c.key,cvalue:c.cvalue,cookie:c.cookie}); gdtToken=r.token; $('gdtPass').value=''; gdtUi(); return true; }
+    try{ const r=await gdtCall({action:'login',username:user,password:pass,ckey:c.key,cvalue:c.cvalue,cookie:c.cookie}); gdtToken=r.token; $('gdtPass').value=''; try{ localStorage.setItem('hkd_gdt_mst_'+gdtHo,user); }catch(_){} gdtUi(); return true; }
     catch(e){ if(/captcha|mã xác thực|ma xac thuc/i.test(e.message)){ toast('Sai mã captcha, gõ lại nhé',true); continue; } throw e; }
   }
 }
@@ -5090,8 +5120,10 @@ $('gdtDlAll').addEventListener('click',async()=>{
 });
 /* ----- Kiểm tra sai sót hóa đơn ("Cần xử lý") ----- */
 let gdtPane='list', gdtCat='', gdtShowDone=false, gdtSel=new Set(), gdtDeep=new Map();
-let gdtDone=new Set(); try{ gdtDone=new Set(JSON.parse(localStorage.getItem('hkd_gdt_done')||'[]')); }catch(_){}
-const gdtDoneSave=()=>{ try{ localStorage.setItem('hkd_gdt_done',JSON.stringify([...gdtDone].slice(-3000))); }catch(_){} };
+let gdtDone=new Set();
+const gdtDoneLoad=()=>{ try{ gdtDone=new Set(JSON.parse(localStorage.getItem('hkd_gdt_done'+gdtSfx(gdtHo))||'[]')); }catch(_){ gdtDone=new Set(); } };
+gdtDoneLoad();
+const gdtDoneSave=()=>{ try{ localStorage.setItem('hkd_gdt_done'+gdtSfx(gdtHo),JSON.stringify([...gdtDone].slice(-3000))); }catch(_){} };
 const GDT_CATS=[['thue','Tiền thuế không khớp','🧮'],['lech','Sổ lệch với cổng thuế','⚖️'],['thieu','Có thể thiếu hóa đơn','🗂️'],['dc','Hủy / điều chỉnh / thay thế','📑'],['khac','Trùng hoặc sai MST','⚠️']];
 const gKey=g=>[noKey(g.no),norm(g.serial),cleanId(g.mst)].join('|');
 /* Cộng lại từng dòng hàng của hóa đơn rồi so với tổng trên hóa đơn */
@@ -5115,14 +5147,14 @@ function gdtTaxCheck(f){
   return out;
 }
 function gdtChecks(){
-  const mine=cleanId(db.settings?.mst), out=[];
+  const mine=gdtMine(), out=[];
   const add=(cat,key,g,inv,text,act)=>out.push({cat,key:cat+':'+key,g,inv,text,act});
   const L=gdtList.map(g=>({g,...gdtState(g)}));
   for(const {g,inv,s} of L){
     const k=gKey(g);
     if(g.bad){ if(inv&&inv.post) add('dc','bad|'+k,g,inv,`Trên cổng: ${g.st||'đã hủy / bị thay thế'} nhưng trong sổ vẫn ghi sổ (tính vào kho, chi phí).`,'so'); continue; }
     if(g.st&&/thay thế|điều chỉnh/i.test(g.st)&&!/bị/i.test(g.st)) add('dc','tt|'+k,g,inv,`${g.st}: kiểm tra hóa đơn gốc đã được đánh dấu bị thay thế / điều chỉnh trong sổ chưa, tránh ghi sổ hai lần.`,'cong');
-    if(g.buyerMst&&mine&&cleanId(g.buyerMst)!==mine) add('khac','mst|'+k,g,inv,`MST người mua trên hóa đơn ${g.buyerMst} khác MST của bạn ${db.settings.mst}.`,'cong');
+    if(g.buyerMst&&mine&&cleanId(g.buyerMst)!==mine) add('khac','mst|'+k,g,inv,`MST người mua trên hóa đơn ${g.buyerMst} khác MST của ${GDT_HO.find(x=>x.k===gdtHo).name} (${mine}).`,'cong');
     if(s==='none') add('thieu','none|'+k,g,null,'Hóa đơn có trên cổng thuế nhưng chưa có trong sổ.','them');
     else if(s==='list') add('thieu','list|'+k,g,inv,'Có trong sổ nhưng chưa có chi tiết hàng nên chưa cộng vào tồn kho.','nhap');
     if(inv){
@@ -5133,6 +5165,7 @@ function gdtChecks(){
     }
     for(const t of gdtDeep.get(k)||[]) add('thue','deep|'+k+'|'+t.slice(0,12),g,inv,t,'cong');
   }
+  if(!gdtBook()) return out;  // hộ không có sổ trong app: chỉ kiểm tra theo dữ liệu cổng
   const from=$('gdtFrom').value||today().slice(0,8)+'01', to=$('gdtTo').value||today();
   if(gdtList.length){
     const ds=gdtList.map(g=>g.date).sort(), a=ds[0], b=ds[ds.length-1], seen=new Set(L.filter(x=>x.inv).map(x=>x.inv.id));
