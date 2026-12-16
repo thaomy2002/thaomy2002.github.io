@@ -4460,9 +4460,16 @@ $('sxImportFile').addEventListener('change',async e=>{
     const pn=new Map(db.products.map(p=>[sxKey(p.name),p.id])); boms.forEach(b=>{ b.pid=pn.get(sxKey(b.name))||''; });
     const matched=boms.filter(b=>b.pid).length, D=sxData();
     if(!confirm('Đọc được '+boms.length+' sản phẩm, '+mats.size+' nguyên vật liệu ('+notes.join(' · ')+').\nKhớp được mã hàng: '+matched+' sản phẩm.'+(D.boms.length?'\n\nĐịnh mức hiện có ('+D.boms.length+' SP) sẽ được THAY bằng dữ liệu trong file.':'')+'\n\nNhập vào app?')) return;
-    const month=today().slice(0,7);
-    commit(()=>{ const old=sxData(); db.settings.sx={materials:[...mats.values()],boms:boms.map(({plan,...b})=>b),months:old.months||{}}; const M=db.settings.sx.months; boms.forEach(b=>{ if(b.plan>0){ M[month]=M[month]||{}; M[month][b.id]=b.plan; } }); },'Nhập định mức sản xuất từ '+f.name);
-    toast('Đã nhập định mức: '+boms.length+' sản phẩm, '+mats.size+' nguyên vật liệu');
+    let month='';
+    if(boms.some(b=>b.plan>0)){
+      const fm=/(\d{1,2})[._ -](\d{1,2})[._ -](\d{4})/.exec(f.name), guess=fm?fm[3]+'-'+String(fm[2]).padStart(2,'0'):today().slice(0,7);
+      const ans=prompt('File có cột “SL dự tính SX” ('+boms.filter(b=>b.plan>0).length+' sản phẩm có số lượng).\nĐưa số lượng này vào bảng tiêu hao của tháng nào? (dạng NĂM-THÁNG, VD '+guess+')\nĐể trống nếu không muốn đưa số lượng vào.',guess);
+      if(ans===null) return;
+      month=/^\d{4}-\d{2}$/.test(ans.trim())?ans.trim():'';
+    }
+    commit(()=>{ const old=sxData(); db.settings.sx={materials:[...mats.values()],boms:boms.map(({plan,...b})=>b),months:old.months||{}}; const M=db.settings.sx.months; if(month){ M[month]={}; boms.forEach(b=>{ if(b.plan>0) M[month][b.id]=b.plan; }); } },'Nhập định mức sản xuất từ '+f.name);
+    toast('Đã nhập định mức: '+boms.length+' sản phẩm, '+mats.size+' nguyên vật liệu'+(month?' · số lượng vào tháng '+month.split('-').reverse().join('/'):''));
+    if(month&&$('sxMonth')) $('sxMonth').value=month;
   }catch(err){ console.error(err); toast('Không đọc được file: '+viErr(err),true); }
 });
 $('sxExport').addEventListener('click',()=>{
