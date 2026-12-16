@@ -1,0 +1,156 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function profilePath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function hasProfile() {
+      return signedIn() && exists(profilePath());
+    }
+
+    function activeUser() {
+      return hasProfile() && get(profilePath()).data.active == true;
+    }
+
+    function isAdmin() {
+      return activeUser() && get(profilePath()).data.role == 'admin';
+    }
+
+    // Phân quyền dùng đúng cấu trúc users/{uid}.permissions của ứng dụng.
+    function hasPermission(module, action) {
+      return isAdmin() || (
+        activeUser() &&
+        get(profilePath()).data.permissions is map &&
+        module in get(profilePath()).data.permissions &&
+        get(profilePath()).data.permissions[module] is map &&
+        action in get(profilePath()).data.permissions[module] &&
+        get(profilePath()).data.permissions[module][action] == true
+      );
+    }
+
+    function canWriteBook() {
+      return isAdmin() ||
+        hasPermission('invoices', 'create') ||
+        hasPermission('invoices', 'edit') ||
+        hasPermission('invoices', 'delete') ||
+        hasPermission('inventory', 'create') ||
+        hasPermission('inventory', 'edit') ||
+        hasPermission('inventory', 'delete') ||
+        hasPermission('settings', 'edit');
+    }
+
+    // App giữ khóa sổ kế toán trong tối đa 120 giây rồi mới cho thiết bị khác lấy khóa.
+    function canAcquireBookLock() {
+      return resource.data.get('lockUid', '') == '' ||
+        (
+          resource.data.keys().hasAny(['lockAt']) &&
+          request.time > resource.data.lockAt + duration.value(120, 's')
+        );
+    }
+
+    function validBookMetaUpdate() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let oldRevision = resource.data.get('revision', 0);
+      let newRevision = request.resource.data.get('revision', 0);
+
+      return activeUser() &&
+        canWriteBook() &&
+        changed.hasOnly(['lockUid', 'lockAt', 'revision', 'updatedAt', 'updatedBy']) &&
+        (
+          // Nhận khóa trước khi ghi dữ liệu.
+          (
+            request.resource.data.get('lockUid', '') == request.auth.uid &&
+            newRevision == oldRevision &&
+            request.resource.data.get('lockAt', null) == request.time &&
+            canAcquireBookLock()
+          ) ||
+          // Nhả khóa và tăng revision sau khi ghi thành công.
+          (
+            resource.data.get('lockUid', '') == request.auth.uid &&
+            request.resource.data.get('lockUid', '') == '' &&
+            newRevision == oldRevision + 1 &&
+            request.resource.data.get('updatedBy', '') == request.auth.uid &&
+            request.resource.data.get('updatedAt', null) == request.time &&
+            !request.resource.data.keys().hasAny(['lockAt'])
+          )
+        );
+    }
+
+    match /users/{uid} {
+      // Nhân viên được đọc hồ sơ của chính mình để kiểm tra trạng thái kích hoạt.
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Sổ kế toán dùng chung. App hiện tải snapshot chung sau khi đăng nhập;
+    // quyền ghi vẫn được giới hạn riêng theo từng phân hệ.
+    match /accountingSettings/{docId} {
+      allow read: if activeUser();
+      allow create, update: if docId == 'main' && hasPermission('settings', 'edit');
+      allow delete: if isAdmin();
+    }
+
+    match /accountingProducts/{productId} {
+      allow read: if activeUser();
+      allow create: if hasPermission('inventory', 'create');
+      allow update: if hasPermission('inventory', 'edit');
+      allow delete: if hasPermission('inventory', 'delete');
+    }
+
+    match /accountingInvoices/{invoiceId} {
+      allow read: if activeUser();
+      allow create: if hasPermission('invoices', 'create');
+      allow update: if hasPermission('invoices', 'edit');
+      allow delete: if hasPermission('invoices', 'delete');
+    }
+
+    match /accountingImages/{imageId} {
+      allow read: if hasPermission('invoices', 'view');
+      allow create: if hasPermission('invoices', 'create') || hasPermission('invoices', 'edit');
+      allow update: if hasPermission('invoices', 'edit');
+      // Đổi hoặc xóa ảnh khi sửa hóa đơn; xóa hóa đơn cần quyền xóa hóa đơn.
+      allow delete: if hasPermission('invoices', 'edit') || hasPermission('invoices', 'delete');
+    }
+
+    match /accountingMeta/{metaId} {
+      allow read: if activeUser();
+      allow create: if metaId == 'current' && isAdmin();
+      allow update: if metaId == 'current' && validBookMetaUpdate();
+      allow delete: if isAdmin();
+    }
+
+    match /bankLedgers/{ledgerId} {
+      // Bảng tiền về/phiếu thu-chi chỉ dành cho người có quyền xem Thủ quỹ.
+      allow read: if hasPermission('bank', 'view');
+      allow create: if ledgerId == '_config'
+        ? isAdmin()
+        : hasPermission('bank', 'create');
+      allow update: if ledgerId == '_config'
+        ? isAdmin()
+        : hasPermission('bank', 'edit');
+      allow delete: if ledgerId == '_config'
+        ? isAdmin()
+        : hasPermission('bank', 'delete');
+    }
+
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if activeUser() &&
+        request.resource.data.actorUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Mọi collection chưa khai báo ở trên đều mặc định bị từ chối.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
