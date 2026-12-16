@@ -12,9 +12,9 @@
 <meta name="apple-mobile-web-app-title" content="THẢO MY">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('hkd_theme_v2')||'peach'}catch(e){document.documentElement.dataset.theme='peach'}</script>
-<script>try{var st=localStorage.getItem('hkd_style');if(st)document.documentElement.dataset.style=st}catch(e){}</script>
+<script>try{var st=localStorage.getItem('hkd_style');if(st===null)st='tuoi';if(st)document.documentElement.dataset.style=st}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Plus+Jakarta+Sans:wght@400..700&family=Nunito:wght@400..800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Plus+Jakarta+Sans:wght@400..700&family=Nunito:wght@400..800&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
 <title>THẢO MY</title>
 <meta name="description" content="Sổ sách hóa đơn, tồn kho, tiền về và thuế – Hộ kinh doanh Phúc Linh">
 <meta property="og:type" content="website">
@@ -271,7 +271,7 @@
 <style>
   /* Phong cách sang trọng (lấy cảm hứng từ trang nhà hàng cao cấp): giữ nguyên bảng màu.
      Chữ có chân cho tiêu đề, nhãn in hoa giãn cách, đường kẻ mảnh, biểu tượng nét mảnh, chuyển trang mượt. */
-  :root{--serif:"Cormorant Garamond","Playfair Display",Georgia,"Times New Roman",serif;--shadow:none;--r-card:14px;--hair:1px solid var(--line)}
+  :root{--serif:"Be Vietnam Pro","Google Sans",system-ui,sans-serif;--shadow:none;--r-card:14px;--hair:1px solid var(--line)}
   .ico{width:18px;height:18px;stroke-width:1.5;flex-shrink:0;display:inline-block;vertical-align:-3px}
   .ico-in{width:16px;height:16px;margin-right:4px;vertical-align:-3px}
   /* Chuyển trang mượt: nội dung hiện dần khi bấm qua lại */
@@ -388,6 +388,40 @@
   [data-style="tuoi"] .tbl tbody tr:nth-child(even) td{background:var(--bg)}
   [data-style="tuoi"] .btn-p{box-shadow:0 6px 14px -8px var(--accshadow)!important}
   @media(max-width:767px){[data-style="tuoi"] #tabs{background:var(--accsoft)!important}[data-style="tuoi"] #tabs .tab[aria-selected="true"]{background:#fff!important;border-radius:12px!important}[data-style="tuoi"] #tabs .tab[aria-selected="true"]::after{display:none}}
+</style>
+<style>
+  /* Font chắc nét (Be Vietnam Pro) cho tiêu đề và con số */
+  #pageTitle{font-size:26px!important;font-weight:800!important;letter-spacing:-.02em!important}
+  .h2{font-size:17px!important;font-weight:700!important;letter-spacing:-.01em!important;display:flex;align-items:center;gap:10px}
+  .appbrand h1,#side .slabel.font-bold{font-weight:800!important;letter-spacing:.14em!important;font-size:18px!important}
+  #side .brandmark{font-weight:800!important;font-size:13px!important}
+  .kpi>p:nth-child(2){font-weight:800!important;font-size:26px!important;letter-spacing:-.02em!important}
+  #dashRevenueValue{font-weight:800!important;font-size:32px!important;letter-spacing:-.02em}
+  #loginForm h1{font-weight:800!important;font-size:24px!important;letter-spacing:-.01em!important}
+  @media(max-width:767px){#pageTitle{font-size:22px!important}}
+  /* Biểu tượng trước tiêu đề khung */
+  .h2ic{width:32px;height:32px;flex-shrink:0;display:grid;place-items:center;border-radius:10px;background:var(--accsoft);color:var(--acctx);border:1.5px solid var(--acc)}
+  .h2ic svg{width:17px;height:17px}
+  /* Kiểu Pastel: khung viền rõ, đổ bóng khối pastel */
+  [data-style="tuoi"] .card>.h2:first-child::before,[data-style="tuoi"] .card>div:first-child>.h2::before,[data-style="tuoi"] .card>div:first-child>div>.h2::before{display:none!important}
+  [data-style="tuoi"] .card>.h2:first-child,[data-style="tuoi"] .card>div:first-child>.h2,[data-style="tuoi"] .card>div:first-child>div>.h2{padding-left:0!important}
+  [data-style="tuoi"] main .card{border:1.5px solid var(--line2)!important;box-shadow:4px 4px 0 var(--accsoft)!important;border-radius:16px!important}
+  [data-style="tuoi"] main .card:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--accsoft)!important}
+  [data-style="tuoi"] #stats .kpi{border:1.5px solid rgba(0,0,0,.06)!important;box-shadow:4px 4px 0 rgba(0,0,0,.05)!important;border-radius:16px!important}
+  [data-style="tuoi"] #stats .kpi:nth-child(3n+1){border-color:var(--peach2)!important}
+  [data-style="tuoi"] #stats .kpi:nth-child(3n+2){border-color:var(--mint2)!important}
+  [data-style="tuoi"] #stats .kpi:nth-child(3n){border-color:var(--butter2)!important}
+  [data-style="tuoi"] .kpi-ic{border:1.5px solid currentColor!important;color:var(--ink)}
+  [data-style="tuoi"] .tblwrap{border:1.5px solid var(--line2)!important}
+  [data-style="tuoi"] .inp{border-width:1.5px!important}
+  [data-style="tuoi"] .btn-p{border:1.5px solid var(--acctx)!important;box-shadow:3px 3px 0 var(--acctx)!important;font-weight:700}
+  [data-style="tuoi"] .btn-p:hover:not(:disabled){transform:translate(-1px,-1px)!important;box-shadow:4px 4px 0 var(--acctx)!important}
+  [data-style="tuoi"] .btn-p:active:not(:disabled){transform:translate(2px,2px)!important;box-shadow:1px 1px 0 var(--acctx)!important}
+  [data-style="tuoi"] .btn-s{border-width:1.5px!important;background:#fff!important}
+  [data-style="tuoi"] #side{border-right:1.5px solid var(--line2)!important}
+  [data-style="tuoi"] #side :is(.grph,.tab)[aria-selected="true"]{border:1.5px solid var(--acc)!important}
+  [data-style="tuoi"] header.appbar{border-bottom:1.5px solid var(--line2)!important}
+  [data-style="tuoi"] #alertBox,[data-style="tuoi"] #lawBar{border-width:1.5px!important}
 </style>
 </head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
@@ -1372,7 +1406,7 @@
         <h3 class="font-bold mb-3">Màu sắc, cỡ chữ, logo</h3>
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div><label class="lbl" for="uiTheme">Màu chủ đạo</label><div class="flex gap-2"><select id="uiTheme" class="inp"><option value="peach">🍑 Hồng đào</option><option value="mint">🌿 Bạc hà</option><option value="butter">🧈 Vàng bơ</option><option value="custom">🎨 Tự chọn màu</option></select><input id="uiColor" type="color" class="h-10 w-12 rounded-lg border" title="Chọn màu"></div></div>
-          <div><label class="lbl" for="uiStyle">Kiểu bố cục</label><select id="uiStyle" class="inp"><option value="">Thanh lịch (nền sáng)</option><option value="sango">Sang trọng (menu xanh navy)</option><option value="tuoi">Tươi tắn (khối màu pastel)</option></select></div>
+          <div><label class="lbl" for="uiStyle">Kiểu bố cục</label><select id="uiStyle" class="inp"><option value="tuoi">Pastel (mặc định)</option><option value="sango">Sang trọng (menu xanh navy)</option><option value="">Thanh lịch (nền sáng)</option></select></div>
           <div><label class="lbl" for="uiFamily">Font chữ</label><select id="uiFamily" class="inp"></select></div>
           <div><label class="lbl" for="uiFont">Cỡ chữ</label><select id="uiFont" class="inp"><option value="90">Nhỏ (90%)</option><option value="100">Vừa (100%)</option><option value="110">Lớn (110%)</option><option value="125">Rất lớn (125%)</option></select></div>
           <div><label class="lbl" for="uiBrandName">Tên hiện góc trái</label><input id="uiBrandName" class="inp" maxlength="30" placeholder="THẢO MY"></div>
@@ -7052,6 +7086,14 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
 /* Kiểu bố cục: lưu trên máy này */
 (function(){ const sel=document.getElementById('uiStyle'); if(!sel) return; sel.value=document.documentElement.dataset.style||'';
   sel.addEventListener('change',()=>{ const v=sel.value; if(v) document.documentElement.dataset.style=v; else delete document.documentElement.dataset.style; try{ localStorage.setItem('hkd_style',v); }catch(_){} }); })();
+</script>
+<script>
+/* Tự gắn biểu tượng nét mảnh trước tiêu đề mỗi khung */
+(function(){ const IC={"scale": "<path d=\"M12 3v18\"/><path d=\"m19 8 3 8a5 5 0 0 1-6 0zV7\"/><path d=\"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1\"/><path d=\"m5 8 3 8a5 5 0 0 1-6 0zV7\"/><path d=\"M7 21h10\"/>", "trending-up": "<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>", "landmark": "<path d=\"M10 18v-7\"/><path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\"/><path d=\"M14 18v-7\"/><path d=\"M18 18v-7\"/><path d=\"M3 22h18\"/><path d=\"M6 18v-7\"/>", "wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>", "building-2": "<path d=\"M10 12h4\"/><path d=\"M10 8h4\"/><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2\"/><path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\"/>", "credit-card": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\"/><path d=\"M6 14h2\"/>", "banknote": "<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>", "list-checks": "<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>", "clipboard-check": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"m9 14 2 2 4-4\"/>", "factory": "<path d=\"M12 16h.01\"/><path d=\"M16 16h.01\"/><path d=\"M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z\"/><path d=\"M8 16h.01\"/>", "boxes": "<path d=\"M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3z\"/><path d=\"m7 16.5-4.74-2.85\"/><path d=\"m7 16.5 5-3\"/><path d=\"M7 16.5v5.17\"/><path d=\"M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5z\"/><path d=\"m17 16.5-5-3\"/><path d=\"m17 16.5 4.74-2.85\"/><path d=\"M17 16.5v5.17\"/><path d=\"M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0z\"/><path d=\"M12 8 7.26 5.15\"/><path d=\"m12 8 4.74-2.85\"/><path d=\"M12 13.5V8\"/>", "package": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><path d=\"m7.5 4.27 9 5.15\"/>", "receipt-text": "<path d=\"M13 16H8\"/><path d=\"M14 8H8\"/><path d=\"M16 12H8\"/><path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\"/>", "file-input": "<path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M4 11V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1\"/><path d=\"M4 15h8\"/><path d=\"m9 18 3-3-3-3\"/>", "file-output": "<path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M4 9.344V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2H6a2 2 0 0 1-1.821-1.172\"/><path d=\"m7 12-3 3\"/><path d=\"m7 18-3-3h8\"/>", "tag": "<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>", "palette": "<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\"/><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>", "database": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M3 5v14a9 3 0 0 0 18 0V5\"/><path d=\"M3 12a9 3 0 0 0 18 0\"/>", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>", "user-round": "<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>", "calendar-days": "<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M8 13h.01\"/><path d=\"M12 13h.01\"/><path d=\"M16 13h.01\"/><path d=\"M8 17h.01\"/><path d=\"M12 17h.01\"/><path d=\"M16 17h.01\"/>", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "search": "<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>", "sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>"}, RU=[["thuế suất|thông tư", "scale"], ["doanh thu", "trending-up"], ["thuế", "landmark"], ["quỹ", "wallet"], ["ngân hàng|tiền về", "building-2"], ["pos|quẹt thẻ", "credit-card"], ["ủy nhiệm|unc|chi ", "banknote"], ["cảnh báo|kế hoạch|gợi ý", "list-checks"], ["kiểm", "clipboard-check"], ["nguyên liệu|workshop|sản xuất|định mức", "factory"], ["danh mục|hàng hóa", "boxes"], ["tồn kho|kho", "package"], ["hóa đơn", "receipt-text"], ["nhập", "file-input"], ["xuất", "file-output"], ["bảng giá|giá", "tag"], ["giao diện|menu", "palette"], ["tài khoản|nhân viên", "users"], ["sao lưu|dữ liệu", "database"], ["nhật ký", "history"], ["thông tin", "user-round"], ["tháng|năm|quý|kỳ", "calendar-days"], ["cài đặt", "settings"], ["tìm|tra cứu", "search"]];
+  const pick=t=>{ t=t.toLowerCase(); for(const [re,n] of RU){ if(new RegExp(re).test(t)) return n; } return 'sparkles'; };
+  const deco=root=>{ (root.querySelectorAll?root:document).querySelectorAll('.h2').forEach(h=>{ if(h.firstElementChild&&h.firstElementChild.classList.contains('h2ic')) return; const n=pick(h.textContent||''); const sp=document.createElement('span'); sp.className='h2ic'; sp.setAttribute('aria-hidden','true'); sp.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>'; h.prepend(sp); }); };
+  deco(document); let t=0; new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(()=>deco(document),60); }).observe(document.querySelector('main')||document.body,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>
