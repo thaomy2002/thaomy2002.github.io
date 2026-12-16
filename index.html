@@ -343,6 +343,12 @@
   <section id="tab-tong" class="space-y-4">
     <div id="lawBar" class="card warn text-sm"></div>
     <div id="alertBox" class="rounded-xl border p-4 text-sm"></div>
+    <div class="card" id="dashRevenueCard">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div><h2 class="h2 mb-1">🧾 Doanh thu hóa đơn thuế – Hộ Phúc Linh</h2><p id="dashRevenuePeriod" class="text-xs text-slate-500">Hóa đơn đầu ra đã ghi sổ theo kỳ đang chọn.</p></div>
+        <p id="dashRevenueValue" class="text-2xl sm:text-3xl font-bold tabular-nums" style="color:#15803d">0 đ</p>
+      </div>
+    </div>
     <div class="card" id="dashFundsCard">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div><h2 class="h2 mb-1">💰 Tổng quỹ đầu ngày / cuối ngày</h2><p class="text-xs text-slate-500">Tổng hợp 3 tài khoản Vietcombank và các nguồn tiền nhập tay trong sổ Tồn quỹ cuối ngày.</p></div>
@@ -351,25 +357,64 @@
       <div id="dashFundsStats" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3"></div>
       <p id="dashFundNote" class="text-xs text-slate-500 mt-2" aria-live="polite"></p>
     </div>
-    <div id="stats" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    <div id="stats" class="grid grid-cols-2 lg:grid-cols-3 gap-3"></div>
     <div class="card" id="watchCard">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div><h2 class="h2 mb-1">🔎 Cần chú ý tồn kho</h2><p class="text-[13px] text-slate-500">Tách riêng hàng hóa Hộ Phúc Linh và nguyên liệu Châu Thông; món âm kho và món còn ít được báo riêng.</p></div>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div><h2 class="h2 mb-1">📦 Tồn kho & kế hoạch nhập hàng</h2><p class="text-[13px] text-slate-500">Theo dõi hàng âm / còn ít và xem tốc độ xuất để ước tính lượng cần bổ sung.</p></div>
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Tồn kho và gợi ý nhập">
+          <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-watch-tab="alerts" aria-pressed="true">⚠️ Cảnh báo tồn kho</button>
+          <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-watch-tab="suggest" aria-pressed="false">📊 Trung bình xuất & gợi ý nhập</button>
+        </div>
       </div>
-      <div class="grid gap-3 xl:grid-cols-2">
+      <div id="watchAlertsPane">
+        <div class="grid gap-3 xl:grid-cols-2">
+          <section class="rounded-2xl p-3" style="background:#FFF9F6;border:1px solid var(--line)">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-bold">📦 Tồn kho Hộ Phúc Linh</h3><label class="lbl !mb-0 flex items-center gap-2">Báo còn ít dưới<input id="lowLim" type="number" min="1" class="inp !w-20 !py-1.5" value="5"></label></div>
+            <div class="grid gap-3 md:grid-cols-2">
+              <div class="rounded-xl p-3" style="background:#FFF5F7;border:1px solid #F8D5DD"><div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm" style="color:#B42343">⛔ Đang âm kho</h4><span id="wNegN" class="chip chip-bad"></span></div><ul id="wNeg" class="watch text-sm max-h-80 overflow-auto"></ul></div>
+              <div class="rounded-xl p-3" style="background:var(--butter);border:1px solid var(--butter2)"><div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm" style="color:var(--buttertx)">⚠️ Còn ít – cần nhập</h4><span id="wLowN" class="chip chip-new" style="background:#fff"></span></div><ul id="wLow" class="watch text-sm max-h-80 overflow-auto"></ul></div>
+            </div>
+          </section>
+          <section class="rounded-2xl p-3" style="background:#F7FAFF;border:1px solid #DCE7F7">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-bold">🏭 Tồn kho nguyên liệu Châu Thông</h3><label class="lbl !mb-0 flex items-center gap-2">Báo còn ít dưới<input id="lowLimCt" type="number" min="0" step="any" class="inp !w-20 !py-1.5" value="1"></label></div>
+            <div class="grid gap-3 md:grid-cols-2">
+              <div class="rounded-xl p-3" style="background:#FFF5F7;border:1px solid #F8D5DD"><div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm" style="color:#B42343">⛔ Đang âm kho</h4><span id="wCtNegN" class="chip chip-bad"></span></div><ul id="wCtNeg" class="watch text-sm max-h-80 overflow-auto"></ul></div>
+              <div class="rounded-xl p-3" style="background:var(--butter);border:1px solid var(--butter2)"><div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm" style="color:var(--buttertx)">⚠️ Còn ít – cần nhập</h4><span id="wCtLowN" class="chip chip-new" style="background:#fff"></span></div><ul id="wCtLow" class="watch text-sm max-h-80 overflow-auto"></ul></div>
+            </div>
+          </section>
+        </div>
+   
+      </div>
+      <div id="watchSuggestPane" class="space-y-3" hidden>
+        <div class="rounded-2xl p-3" style="background:#F8FAFC;border:1px solid var(--line)">
+          <h3 class="font-bold mb-1">Cách đọc bảng gợi ý</h3>
+          <p class="text-xs text-slate-500">Số lượng đề xuất là ước tính theo tốc độ bán / xuất gần đây và số ngày muốn dự trữ. Kế toán có thể điều chỉnh khoảng ngày và mức dự trữ trước khi lập đề nghị mua hàng.</p>
+        </div>
         <section class="rounded-2xl p-3" style="background:#FFF9F6;border:1px solid var(--line)">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-bold">📦 Tồn kho Hộ Phúc Linh</h3><label class="lbl !mb-0 flex items-center gap-2">Báo còn ít dưới<input id="lowLim" type="number" min="1" class="inp !w-20 !py-1.5" value="5"></label></div>
-          <div class="grid gap-3 md:grid-cols-2">
-            <div class="rounded-xl p-3" style="background:#FFF5F7;border:1px solid #F8D5DD"><div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm" style="color:#B42343">⛔ Đang âm kho</h4><span id="wNegN" class="chip chip-bad"></span></div><ul id="wNeg" class="watch text-sm max-h-80 overflow-auto"></ul></div>
-            <div class="rounded-xl p-3" style="background:var(--butter);border:1px solid var(--butter2)"><div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm" style="color:var(--buttertx)">⚠️ Còn ít – cần nhập</h4><span id="wLowN" class="chip chip-new" style="background:#fff"></span></div><ul id="wLow" class="watch text-sm max-h-80 overflow-auto"></ul></div>
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+            <div><h3 class="font-bold">📦 Hộ Phúc Linh – hàng hóa bán ra</h3><p class="text-xs text-slate-500">Lấy lượng bán từ hóa đơn đầu ra đã ghi sổ và trừ tồn hiện tại.</p></div>
+            <div class="flex flex-wrap items-end gap-2">
+              <label class="lbl !mb-0">Trung bình bán trong<select id="dashPoWin" class="inp !w-auto !py-1.5 mt-1"><option value="7">7 ngày</option><option value="14">14 ngày</option><option value="30" selected>30 ngày</option></select></label>
+              <label class="lbl !mb-0">Muốn đủ hàng (ngày)<input id="dashPoCover" type="number" min="1" class="inp !w-24 !py-1.5 mt-1" value="14"></label>
+              <label class="flex items-center gap-2 text-sm text-slate-600 pb-2"><input type="checkbox" id="dashPoOnly" checked> Chỉ hiện món cần nhập</label>
+            </div>
           </div>
+          <p id="dashPoSummary" class="text-sm mb-2"></p>
+          <div class="tblwrap"><table class="tbl" id="dashPoTable" data-stick="0"></table></div>
+          <p id="dashPoNote" class="text-xs text-slate-500 mt-2"></p>
         </section>
         <section class="rounded-2xl p-3" style="background:#F7FAFF;border:1px solid #DCE7F7">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-bold">🏭 Tồn kho nguyên liệu Châu Thông</h3><label class="lbl !mb-0 flex items-center gap-2">Báo còn ít dưới<input id="lowLimCt" type="number" min="0" step="any" class="inp !w-20 !py-1.5" value="1"></label></div>
-          <div class="grid gap-3 md:grid-cols-2">
-            <div class="rounded-xl p-3" style="background:#FFF5F7;border:1px solid #F8D5DD"><div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm" style="color:#B42343">⛔ Đang âm kho</h4><span id="wCtNegN" class="chip chip-bad"></span></div><ul id="wCtNeg" class="watch text-sm max-h-80 overflow-auto"></ul></div>
-            <div class="rounded-xl p-3" style="background:var(--butter);border:1px solid var(--butter2)"><div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm" style="color:var(--buttertx)">⚠️ Còn ít – cần nhập</h4><span id="wCtLowN" class="chip chip-new" style="background:#fff"></span></div><ul id="wCtLow" class="watch text-sm max-h-80 overflow-auto"></ul></div>
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+            <div><h3 class="font-bold">🏭 Châu Thông – nguyên liệu sản xuất</h3><p class="text-xs text-slate-500">Tính từ các phiếu xuất, cột xuất trong Excel và lượng tự trừ theo đợt sản xuất đã ghép định mức.</p></div>
+            <div class="flex flex-wrap items-end gap-2">
+              <label class="lbl !mb-0">Trung bình xuất trong<select id="dashCtWin" class="inp !w-auto !py-1.5 mt-1"><option value="30">30 ngày</option><option value="60">60 ngày</option><option value="90" selected>90 ngày</option></select></label>
+              <label class="lbl !mb-0">Muốn đủ dùng (ngày)<input id="dashCtCover" type="number" min="1" class="inp !w-24 !py-1.5 mt-1" value="30"></label>
+              <label class="flex items-center gap-2 text-sm text-slate-600 pb-2"><input type="checkbox" id="dashCtOnly" checked> Chỉ hiện món cần nhập</label>
+            </div>
           </div>
+          <p id="dashCtSummary" class="text-sm mb-2"></p>
+          <div class="tblwrap"><table class="tbl" id="dashCtTable" data-stick="0"></table></div>
+          <p id="dashCtNote" class="text-xs text-slate-500 mt-2"></p>
         </section>
       </div>
     </div>
@@ -1683,7 +1728,7 @@ function render(){
   $('shopName').textContent=s.name||'Chưa đặt tên hộ kinh doanh'; $('sideShop').textContent=s.name||'Chưa đặt tên hộ kinh doanh'; $('sideMst').textContent=s.mst?'MST '+s.mst:'Chưa có mã số thuế';
   { const ns=[...db.products,...db.invoices].filter(x=>x.sample).length; $('sampleBar').hidden=!ns;
     $('btnClearSample').disabled=!ns; $('sampleState').textContent=ns?`Đang có ${ns} mục mẫu (hóa đơn, hàng hóa đi kèm khi mới cài).`:'Không còn dữ liệu mẫu nào.'; }
-  renderOverview(); renderStock(); renderList(); if(typeof renderQc==='function') renderQc(); if(typeof renderPo==='function') renderPo(); if(window.__sxReady) renderSx(); if(typeof renderWatch==='function'&&window.__stockWatchReady){ renderWatch(); renderDay(); }
+  renderOverview(); renderStock(); renderList(); if(typeof renderQc==='function') renderQc(); if(typeof renderPo==='function') renderPo(); if(window.__sxReady) renderSx(); if(typeof renderWatch==='function'&&window.__stockWatchReady){ renderWatch(); renderDay(); renderDashSuggestions(); }
   const opts=s.industries.map(x=>`<option value="${x.id}">${esc(x.name)} (GTGT ${qnum(x.vat)}% + TNCN ${qnum(x.pit)}%)</option>`).join('');
   const keep=$('iInd').value; $('iInd').innerHTML=opts; $('iInd').value=s.industries.some(x=>x.id===keep)?keep:s.defInd;
   renderLines();
@@ -1694,8 +1739,9 @@ function renderOverview(){
   $('basis').textContent='Căn cứ áp dụng: '+s.law;
   const sel=q?[tax.rows[q-1]]:tax.rows, sum=k=>sel.reduce((a,r)=>a+r[k],0);
   const value=stockReport(y,q).reduce((a,r)=>a+r.value,0);
+  $('dashRevenueValue').textContent=money(sum('rev'));
+  $('dashRevenuePeriod').textContent='Hóa đơn đầu ra đã ghi sổ · '+label;
   const kpis=[
-    {icon:'💰',label:'Doanh thu hóa đơn thuế – Hộ Phúc Linh',value:sum('rev'),sub:'Hóa đơn đầu ra đã ghi sổ · '+label,color:'#16a34a',bg:'#dcfce7'},
     {icon:'🧾',label:'Chi phí',value:sum('buy'),sub:'Hóa đơn đầu vào · '+label,color:'#2563eb',bg:'#dbeafe'},
     {icon:'📦',label:'Giá trị tồn',value:value,sub:'Cuối '+label,color:'#d97706',bg:'#fef3c7'},
     {icon:'🏛',label:'Thuế tạm tính',value:sum('total'),sub:`GTGT ${money(sum('vat'))} · TNCN ${money(sum('pit'))}`,dark:true}];
@@ -4013,8 +4059,8 @@ $('bVinFile').addEventListener('change',async e=>{
 
 /* ================= GỢI Ý NHẬP HÀNG ================= */
 try{ const s0=JSON.parse(localStorage.getItem('hkd_po2')||'{}'); if(s0.win) $('poWin').value=s0.win; if(s0.cover) $('poCover').value=s0.cover; }catch(_){}
-function poCalc(){
-  const win=+$('poWin').value||7, lead=0, cover=Math.max(1,+$('poCover').value||14), from=addDays(today(),-win+1);
+function poCalc(winOverride,coverOverride){
+  const win=+(winOverride??$('poWin').value)||7, lead=0, cover=Math.max(1,+(coverOverride??$('poCover').value)||14), from=addDays(today(),-win+1);
   const sold=new Map();
   for(const i of db.invoices) if(i.type==='ra'&&i.post&&i.date>=from&&i.date<=today()) for(const l of i.items) if(l.pid&&l.kind!=='ck') sold.set(l.pid,(sold.get(l.pid)||0)+l.qty*l.factor);
   const st=new Map(stockReport(9999,0).map(r=>[r.p.id,r]));
@@ -4575,9 +4621,68 @@ function stBalances(cols){ const T=stData(), bal={}, lastClose={}; T.items.forEa
   cols.forEach((c,k)=>{ T.items.forEach(i=>{ const has=Object.prototype.hasOwnProperty.call(c.v,i.id), q=has?c.v[i.id]:0;
     if(c.kind==='close'){ if(c.src==='excel'||has){ bal[i.id]=q; lastClose[i.id]=k; } } else if(c.kind==='in') bal[i.id]+=q; else bal[i.id]-=q; }); });
   return {bal,lastClose}; }
-// Chỉ chạy cảnh báo tồn kho sau khi các helper của sổ nguyên liệu đã khởi tạo xong.
+
+function renderDashSuggestions(){
+  if(!$('dashPoTable')||!window.__stockWatchReady) return;
+
+  // Hộ Phúc Linh: dùng cùng công thức gợi ý nhập đang có ở trang Tồn kho.
+  const poWin=+$('dashPoWin').value||30, poCover=Math.max(1,+$('dashPoCover').value||14);
+  const poOnly=$('dashPoOnly').checked;
+  const po=poCalc(poWin,poCover), poNeeds=po.rows.filter(r=>r.need>0), poShow=poOnly?poNeeds:po.rows;
+  const poLabel={out:['Hết hàng','b-cancel'],urgent:['Sắp hết','b-cancel'],soon:['Nên nhập','b-new'],ok:['Đủ hàng','b-out'],idle:['Chưa bán','b-muted'],out0:['Hết, chưa bán','b-muted']};
+  const poRows=poShow.map(r=>{
+    const [status,klass]=poLabel[r.status]||['—','b-muted'];
+    return `<tr><td class="!whitespace-normal min-w-[170px]"><p class="font-medium">${esc(r.p.name)}</p><p class="text-xs text-slate-500">${esc(r.p.code)} · ${esc(r.p.unit)}</p></td>
+      <td><span class="badge ${klass}">${status}</span></td><td class="num">${qnum(r.have)}</td><td class="num">${qnum(r.q)}</td>
+      <td class="num">${r.daily?qnum(Math.round(r.daily*30*10)/10):'–'}</td><td class="num">${r.days===Infinity?'–':Math.max(0,Math.floor(r.days))+' ngày'}</td>
+      <td class="num font-bold text-blue-900">${r.need?qnum(r.need):'–'}</td></tr>`;
+  }).join('');
+  $('dashPoTable').innerHTML=table([['Hàng hóa'],['Tình trạng'],['Tồn hiện tại',1],[`Đã bán ${poWin} ngày`,1],['TB bán / 30 ngày',1],['Còn đủ bán',1],['Nên nhập thêm',1]],poRows,poOnly?'Chưa có món nào cần nhập thêm 👍':'Chưa có dữ liệu hàng hóa.');
+  const poCost=poNeeds.reduce((a,r)=>a+r.need*r.cost,0);
+  $('dashPoSummary').innerHTML=poNeeds.length?`<b class="text-amber-700">${poNeeds.length} mặt hàng cần bổ sung</b> · giá trị ước tính <b>${money(poCost)}</b> theo giá nhập bình quân.`:`<b class="text-green-700">✓ Chưa có mặt hàng cần bổ sung</b> theo tốc độ bán hiện tại.`;
+  $('dashPoNote').textContent=`Gợi ý nhập = trung bình bán/ngày trong ${poWin} ngày gần nhất × ${poCover} ngày muốn dự trữ − tồn hiện tại. Chỉ tính hóa đơn đầu ra đã ghi sổ.`+(po.listOnly?` Có ${po.listOnly} hóa đơn bán ra dạng danh sách chưa có chi tiết hàng nên chưa được tính.`:'');
+
+  // Châu Thông: lấy các lượng xuất thực tế và lượng tự trừ theo định mức sản xuất.
+  const ctWin=+$('dashCtWin').value||90, ctCover=Math.max(1,+$('dashCtCover').value||30), ctOnly=$('dashCtOnly').checked;
+  const from=addDays(today(),-ctWin+1), cols=stAllCols(), T=stData(), balances=stBalances(cols).bal;
+  const outCols=cols.filter(c=>c.kind==='out'&&c.date&&c.date>=from&&c.date<=today());
+  const tracked=T.items.filter(i=>cols.some(c=>Object.prototype.hasOwnProperty.call(c.v,i.id)));
+  const ctRows=tracked.map(i=>{
+    const total=outCols.reduce((a,c)=>a+Math.max(0,N(c.v[i.id])),0);
+    const daily=total/ctWin, have=balances[i.id]||0, days=daily>0?Math.max(0,have/daily):Infinity;
+    const step=/^(cái|cai|chiếc|bộ|tờ|hộp)$/i.test(S(i.unit).trim())?1:0.001;
+    const need=daily>0?Math.max(0,Math.ceil((daily*ctCover-have)/step-1e-9)*step):0;
+    const status=daily<=0?'Chưa đủ dữ liệu xuất':have<=0?'Hết / âm kho':days<7?'Sắp hết':need>0?'Nên nhập':'Đủ dùng';
+    return {i,total,daily,monthly:daily*30,have,days,need,status};
+  });
+  const ctNeeds=ctRows.filter(r=>r.need>0), ctShow=ctOnly?ctNeeds:ctRows;
+  const ctRowsHtml=ctShow.map(r=>{
+    const klass=r.daily<=0?'b-muted':r.have<=0?'b-cancel':r.need>0?'b-new':'b-out';
+    return `<tr><td class="!whitespace-normal min-w-[190px]"><p class="font-medium">${esc(r.i.name)}</p><p class="text-xs text-slate-500">${esc(r.i.code||'')} · ${esc(r.i.unit||'')}</p></td>
+      <td><span class="badge ${klass}">${r.status}</span></td><td class="num">${sxFmt(r.have,4)}</td><td class="num">${sxFmt(r.total,4)}</td>
+      <td class="num">${sxFmt(r.monthly,4)}</td><td class="num">${r.days===Infinity?'–':Math.floor(r.days)+' ngày'}</td><td class="num font-bold text-blue-900">${r.need?sxFmt(r.need,4):'–'}</td></tr>`;
+  }).join('');
+  $('dashCtTable').innerHTML=table([['Nguyên liệu'],['Tình trạng'],['Tồn hiện tại',1],[`Đã xuất ${ctWin} ngày`,1],['TB xuất / 30 ngày',1],['Còn đủ dùng',1],['Nên lấy thêm',1]],ctRowsHtml,ctOnly?'Chưa có nguyên liệu nào cần bổ sung theo dữ liệu xuất trong kỳ.':'Chưa có dữ liệu tồn nguyên liệu Châu Thông.');
+  $('dashCtSummary').innerHTML=ctNeeds.length?`<b class="text-amber-700">${ctNeeds.length} nguyên liệu cần bổ sung</b> · tính theo tốc độ xuất trong ${ctWin} ngày gần nhất.`:`<b class="text-green-700">✓ Chưa có nguyên liệu cần bổ sung</b> theo tốc độ xuất trong kỳ.`;
+  $('dashCtNote').textContent=outCols.length?`Đã tính từ ${outCols.length} cột / phiếu xuất có ngày trong khoảng ${dmy(from)} – ${dmy(today())}; gồm dữ liệu Excel, phiếu xuất lập tay và lượng tự trừ theo đợt sản xuất. Mức đề xuất = TB xuất/ngày × ${ctCover} ngày muốn dự trữ − tồn hiện tại. Nguyên liệu chưa có dòng theo dõi trong sổ không tự xem là tồn bằng 0.`:'Không có dòng xuất có ngày trong khoảng ${dmy(from)} – ${dmy(today())}, nên chưa thể tính trung bình xuất hoặc gợi ý lượng nhập.';
+}
+
+function setWatchTab(view){
+  const suggest=view==='suggest';
+  $('watchAlertsPane').hidden=suggest;
+  $('watchSuggestPane').hidden=!suggest;
+  document.querySelectorAll('[data-watch-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.watchTab===view)));
+  if(suggest) renderDashSuggestions();
+}
+document.querySelectorAll('[data-watch-tab]').forEach(b=>b.addEventListener('click',()=>setWatchTab(b.dataset.watchTab)));
+['dashPoWin','dashPoCover','dashPoOnly','dashCtWin','dashCtCover','dashCtOnly'].forEach(id=>{
+  const el=$(id); if(!el) return;
+  el.addEventListener(el.type==='checkbox'?'change':'input',renderDashSuggestions);
+});
+
+ // Chỉ chạy cảnh báo
 window.__stockWatchReady=true;
-if(signedProfile&&cloudReady){ renderWatch(); renderDay(); }
+if(signedProfile&&cloudReady){ renderWatch(); renderDay(); renderDashSuggestions(); }
 const stF=v=>v?sxFmt(Math.round(v*1e6)/1e6,6):'';
 let stEditCol=null;
 function stRender(){
