@@ -1515,13 +1515,13 @@ async function readCloudData(){
   if(!ss.exists) throw new Error('Thiếu cấu hình kế toán trên Firebase.');
   const allInvoices=is.docs.map(d=>d.data());
   return normalize({version:2,settings:ss.data(),products:ps.docs.map(d=>d.data()),
-    invoices:allInvoices.filter(x=>x.archiveOnly!==true),
-    archives:allInvoices.filter(x=>x.archiveOnly===true).map(({archiveOnly,...x})=>x)});
+    invoices:allInvoices.filter(x=>x.archiveOnly!==true&&!String(x.id||'').startsWith('arc-')),
+    archives:allInvoices.filter(x=>x.archiveOnly===true||String(x.id||'').startsWith('arc-')).map(({archiveOnly,...x})=>x)});
 }
 async function seedCloudFromCurrent(){
   if(!isAdmin()) throw new Error('Chỉ Admin được khởi tạo dữ liệu kế toán chung.');
   const initial=normalize(cloneData(db));
-  const docs=[['accountingSettings','main',initial.settings],...initial.products.map(x=>['accountingProducts',x.id,x]),...initial.invoices.map(x=>['accountingInvoices',x.id,x]),...initial.archives.map(x=>['accountingInvoices',x.id,{...x,archiveOnly:true}])];
+  const docs=[['accountingSettings','main',initial.settings],...initial.products.map(x=>['accountingProducts',x.id,x]),...initial.invoices.map(x=>['accountingInvoices',x.id,x]),...initial.archives.map(x=>['accountingInvoices',x.id,{...x,archiveOnly:true,type:'vao',post:false}])];
   for(let i=0;i<docs.length;i+=400){const batch=fbStore.batch();docs.slice(i,i+400).forEach(([c,id,data])=>batch.set(fbStore.collection(c).doc(id),data));await batch.commit();}
   await fbStore.collection('accountingMeta').doc('current').set({revision:1,lockUid:'',updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid,organization:'Hộ Kinh Doanh Phúc Linh'});
   cloudRevision=1;cloudCache=initial;
@@ -1558,7 +1558,7 @@ async function syncCloudDataInner(next){
     for(const item of prev.products.filter(x=>!snapshot.products.some(y=>y.id===x.id)))tasks.push({col:'accountingProducts',id:item.id,remove:true,old:item,mod:'inventory'});
     for(const item of snapshot.invoices){const old=prev.invoices.find(x=>x.id===item.id);if(!old||!sameData(old,item))tasks.push({col:'accountingInvoices',id:item.id,data:item,old,mod:'invoices'});}
     for(const item of prev.invoices.filter(x=>!snapshot.invoices.some(y=>y.id===x.id)))tasks.push({col:'accountingInvoices',id:item.id,remove:true,old:item,mod:'invoices'});
-    for(const item of (snapshot.archives||[])){const old=(prev.archives||[]).find(x=>x.id===item.id);const data={...item,archiveOnly:true};if(!old||!sameData(old,item))tasks.push({col:'accountingInvoices',id:item.id,data,old,mod:'invoices'});}
+    for(const item of (snapshot.archives||[])){const old=(prev.archives||[]).find(x=>x.id===item.id);const data={...item,archiveOnly:true,type:'vao',post:false};if(!old||!sameData(old,item))tasks.push({col:'accountingInvoices',id:item.id,data,old,mod:'invoices'});}
     for(const item of (prev.archives||[]).filter(x=>!(snapshot.archives||[]).some(y=>y.id===x.id)))tasks.push({col:'accountingInvoices',id:item.id,remove:true,old:item,mod:'invoices'});
     for(const t of tasks){
       const action=t.remove?'delete':(t.old?'edit':'create');
@@ -2020,7 +2020,7 @@ function render(){
   $('shopName').textContent=s.name||'Chưa đặt tên hộ kinh doanh'; $('sideShop').textContent=s.name||'Chưa đặt tên hộ kinh doanh'; $('sideMst').textContent=s.mst?'MST '+s.mst:'Chưa có mã số thuế';
   { const ns=[...db.products,...db.invoices].filter(x=>x.sample).length; $('sampleBar').hidden=!ns;
     $('btnClearSample').disabled=!ns; $('sampleState').textContent=ns?`Đang có ${ns} mục mẫu (hóa đơn, hàng hóa đi kèm khi mới cài).`:'Không còn dữ liệu mẫu nào.'; }
-  renderOverview(); renderStock(); renderList(); if(typeof renderQc==='function') renderQc(); if(typeof renderPo==='function') renderPo(); if(window.__sxReady) renderSx(); if(window.__workshopReady) renderWorkshop(); if(window.__bgReady) renderBg(); if(window.__uiReady) applyUi(); if(typeof renderWatch==='function'&&window.__stockWatchReady){ renderWatch(); renderDay(); renderDashSuggestions(); }
+  renderOverview(); renderStock(); renderList(); if(typeof renderGdt==='function'&&!$('tab-gdt').hidden){renderGdt();if(typeof gdtArchiveRender==='function'&&gdtPane==='archive')gdtArchiveRender();} if(typeof renderQc==='function') renderQc(); if(typeof renderPo==='function') renderPo(); if(window.__sxReady) renderSx(); if(window.__workshopReady) renderWorkshop(); if(window.__bgReady) renderBg(); if(window.__uiReady) applyUi(); if(typeof renderWatch==='function'&&window.__stockWatchReady){ renderWatch(); renderDay(); renderDashSuggestions(); }
   const opts=s.industries.map(x=>`<option value="${x.id}">${esc(x.name)} (GTGT ${qnum(x.vat)}% + TNCN ${qnum(x.pit)}%)</option>`).join('');
   const keep=$('iInd').value; $('iInd').innerHTML=opts; $('iInd').value=s.industries.some(x=>x.id===keep)?keep:s.defInd;
   renderLines();
@@ -5149,7 +5149,7 @@ async function gdtArchiveSaveOne(g,btn){
     const f=await gdtGetFile(g), parsed=gdtParsed(f);
     if(!parsed.length) throw new Error('Cổng thuế không trả về chi tiết hóa đơn.');
     const x=parsed[0], seller=x.seller||{name:g.name,mst:g.mst}, buyer=x.buyer||{};
-    const record={id:uid(),household,archiveOnly:true,source:'gdt',no:x.no||g.no,serial:x.serial||g.serial,date:x.date||g.date,
+    const record={id:'arc-'+uid(),household,archiveOnly:true,type:'vao',post:false,source:'gdt',no:x.no||g.no,serial:x.serial||g.serial,date:x.date||g.date,
       partner:seller.name||g.name,mst:seller.mst||g.mst,total:x.total??g.total,net:x.net??g.net,vat:x.vat??g.vat,
       st:g.st||x.stc||'goc',storedAt:today(),seller,buyer,items:x.items||[],xml:f.xml||'',detail:f.detail||null,
       filename:f.xml?String(f.name||'').replace(/\.zip$/i,'.xml'):String(f.name||'').replace(/\.html$/i,'.json')};
