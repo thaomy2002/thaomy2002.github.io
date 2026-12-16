@@ -1927,7 +1927,7 @@ function normalize(d){
       id:validId(a.id),household:['hm','ndv'].includes(a.household)?a.household:'hm',
       no:S(a.no),serial:S(a.serial),date:S(a.date),partner:S(a.partner),mst:S(a.mst),
       total:N(a.total),net:a.net==null?null:N(a.net),vat:a.vat==null?null:N(a.vat),
-      st:S(a.st),storedAt:S(a.storedAt),source:'gdt',
+      st:S(a.st),storedAt:S(a.storedAt),source:a.source==='file'?'file':'gdt',
       seller:{name:S(a.seller?.name),mst:S(a.seller?.mst)},buyer:{name:S(a.buyer?.name),mst:S(a.buyer?.mst)},
       items:(Array.isArray(a.items)?a.items:[]).map(l=>({code:S(l.code),name:S(l.name),unit:S(l.unit),qty:N(l.qty),price:N(l.price),amount:N(l.amount),factor:N(l.factor)||1,kind:['km','ck'].includes(l.kind)?l.kind:'hh'})),
       xml:S(a.xml).slice(0,800000),detail:a.detail&&typeof a.detail==='object'?a.detail:null,filename:S(a.filename)
@@ -4966,7 +4966,7 @@ function renderGdt(){
 }
 async function gdtFiles(files){
   if(!can('invoices','create')) return toast('Bạn chưa có quyền thêm hóa đơn.',true);
-  const errs=[], xmls=[]; let lists=0, listRows=0;
+  const errs=[], xmls=[], raws=[]; let lists=0, listRows=0;
   for(const f of files){
     try{
       if(f.size>20e6) throw new Error('File quá lớn');
@@ -4979,14 +4979,14 @@ async function gdtFiles(files){
         got.forEach(g=>m.set(k(g),g)); gdtList=[...m.values()]; lists++; listRows+=got.length;
       } else if(/\.zip$/i.test(f.name)){
         const ents=await unzipXml(await f.arrayBuffer()); if(!ents.length) throw new Error('Trong file .zip không có file XML');
-        for(const e of ents){ try{ xmls.push(...parseXml(bytesText(e.bytes))); }catch(err){ errs.push(`❌ ${esc(f.name)} / ${esc(e.name)}: ${esc(viErr(err))}`); } }
-      } else if(/\.xml$/i.test(f.name)) xmls.push(...parseXml(await readText(f)));
+        for(const e of ents){ try{ const t=bytesText(e.bytes), got=parseXml(t); xmls.push(...got); raws.push({name:e.name.split('/').pop(),text:t,got}); }catch(err){ errs.push(`❌ ${esc(f.name)} / ${esc(e.name)}: ${esc(viErr(err))}`); } }
+      } else if(/\.xml$/i.test(f.name)){ const t=await readText(f), got=parseXml(t); xmls.push(...got); raws.push({name:f.name,text:t,got}); }
       else throw new Error('Chỉ nhận file Excel, .zip hoặc .xml');
     }catch(err){ console.error(err); errs.push(`❌ ${esc(f.name)}: ${esc(viErr(err))}`); }
   }
   $('gdtErr').innerHTML=errs.join('<br>');
   if(lists){ gdtSave(); renderGdt(); toast(`Đã đọc ${listRows} hóa đơn trong danh sách của cổng`); }
-  if(xmls.length&&!gdtBook()) toast(`Sổ trong app là của Hộ Phúc Linh nên không nhập file XML của ${GDT_HO.find(x=>x.k===gdtHo).name} vào sổ. Muốn kiểm tra file XML, dùng mục Kiểm tra hóa đơn, chứng từ.`,true);
+  if(xmls.length&&!gdtBook()) gdtArchiveFromFiles(raws);
   else if(xmls.length){
     showTab('nhap'); $('xmlErrors').innerHTML=''; $('dupBox').hidden=true;
     const fresh=filterDuplicates(xmls,'file XML vừa chọn');
@@ -5292,6 +5292,27 @@ function gdtArchiveView(id){
   $('gdtArchiveDl').addEventListener('click',()=>gdtArchiveDownload(a));
   $('ivEdit').hidden=true; $('ivDel').hidden=true; $('ivPrint').hidden=false; viewing=null;
   $('invView').hidden=false; document.body.style.overflow='hidden';
+}
+/* Hộ Hoàng My / Nguyễn Đức Vũ: lưu file XML gốc (hoặc .zip) vào kho hồ sơ của hộ, không vào sổ */
+function gdtArchiveFromFiles(raws){
+  const household=gdtHo, name=GDT_HO.find(x=>x.k===household).name, mine=cleanId(gdtHoMst(household));
+  if(!can('invoices','create')&&!can('invoices','edit')) return toast('Bạn chưa có quyền lưu trữ hóa đơn.',true);
+  const recs=[], skip=[], warn=[];
+  for(const r of raws) for(const x of r.got){
+    const seller=x.seller||{}, buyer=x.buyer||{}, g={no:x.no,serial:x.serial,mst:seller.mst};
+    if(gdtArchiveFind(g,household)||recs.some(a=>gdtArchiveKey(household,a)===gdtArchiveKey(household,g))){ skip.push(x.no); continue; }
+    if(mine&&cleanId(buyer.mst)&&cleanId(buyer.mst)!==mine) warn.push(`số ${x.no} (MST người mua ${buyer.mst})`);
+    const xml=r.text;
+    const rec={id:'arc-'+uid(),household,archiveOnly:true,type:'vao',post:false,source:'file',no:x.no,serial:x.serial,date:x.date,
+      partner:seller.name||'',mst:seller.mst||'',total:x.total,net:x.net,vat:x.vat,st:x.related?(/thay/i.test(x.related)?'thaythe':'dieuchinh'):'goc',storedAt:today(),
+      seller:{name:seller.name||'',mst:seller.mst||''},buyer:{name:buyer.name||'',mst:buyer.mst||''},items:x.items||[],xml,detail:null,filename:r.name.replace(/\.zip$/i,'.xml')};
+    if(JSON.stringify(rec).length>800000){ rec.xml=''; warn.push(`số ${x.no} (file quá lớn, chỉ lưu nội dung, không lưu XML gốc)`); }
+    recs.push(rec);
+  }
+  if(!recs.length) return toast(skip.length?'Các hóa đơn trong file đã có trong kho hồ sơ rồi.':'Không có hóa đơn nào để lưu.',!skip.length);
+  if(!commit(()=>{db.archives=[...(db.archives||[]),...recs];},`Đã lưu ${recs.length} hóa đơn từ file vào kho ${name}${skip.length?`, bỏ qua ${skip.length} hóa đơn đã có`:''}. Không ảnh hưởng sổ và tồn kho.`)) return;
+  if(warn.length) toast('Lưu ý: '+warn.slice(0,3).join('; ')+(warn.length>3?'…':'')+' không đứng tên hộ này.',true);
+  gdtSetPane('archive'); renderGdt(); gdtArchiveRender();
 }
 async function gdtArchiveSaveOne(g,btn){
   const household=gdtHo;
