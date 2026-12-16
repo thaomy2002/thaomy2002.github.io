@@ -4291,7 +4291,7 @@ netPaint();
 /* ===================== ĐỊNH MỨC SẢN XUẤT =====================
    Lưu trong db.settings.sx = {materials:[{id,name,unit}], boms:[{id,name,unit,group,pid,items:[{m,q}]}], batches:[{id,date,group,note,items:{bomId:SL}}]}
    Đơn giá NVL tính theo 1 ml / 1 gr (tinh dầu, hương, cồn…) hoặc 1 cái (chai lọ, nhãn, hộp). */
-const sxGrpName=g=>{ g=S(g).trim(); return g==='Châu Thông'?'Tinh dầu':g; }; // nhóm “Châu Thông” đổi tên thành “Tinh dầu”
+function sxGrpName(g){ g=S(g).trim(); return g==='Châu Thông'?'Tinh dầu':g; } // nhóm “Châu Thông” đổi tên thành “Tinh dầu”
 function normSx(x){
   x=x&&typeof x==='object'?x:{};
   const materials=(Array.isArray(x.materials)?x.materials:[]).map(m=>({id:validId(m.id),name:S(m.name).trim(),unit:S(m.unit)||'ml',price:N(m.price)})).filter(m=>m.name);
