@@ -264,7 +264,7 @@
     </div>
     <div class="grp" data-grp="tien">
       <button type="button" class="grph" aria-expanded="true" title="Thủ quỹ"><span class="sic">💰</span><span class="slabel">Thủ quỹ</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="tien" data-go="bsub:bank">Sổ tiền về</button><button type="button" class="sub" data-tab="tien" data-go="bsub:pos">Quẹt thẻ POS</button><button type="button" class="sub" data-tab="tien" data-go="bsub:quy">Tồn quỹ cuối ngày</button><button type="button" class="sub" data-tab="tien" data-go="bsub:phieu">Phiếu thu / chi</button><button type="button" class="sub" data-tab="tien" data-go="bsub:cash">Theo dõi tiền mặt</button></div>
+      <div class="subs"><button type="button" class="sub" data-tab="tien" data-go="bsub:bank">Sổ tiền về</button><button type="button" class="sub" data-tab="tien" data-go="bsub:pos">Quẹt thẻ POS</button><button type="button" class="sub" data-tab="tien" data-go="bsub:quy">Tồn quỹ cuối ngày</button><button type="button" class="sub" data-tab="tien" data-go="bsub:phieu">Phiếu thu / chi</button><button type="button" class="sub" data-tab="tien" data-go="bsub:cash">Theo dõi tiền mặt</button><button type="button" class="sub" data-tab="tien" data-go="bsub:unc">Tài khoản &amp; UNC</button></div>
     </div>
     <div class="grp" data-grp="cai">
       <button type="button" class="grph" aria-expanded="true" title="Cài đặt"><span class="sic">⚙️</span><span class="slabel">Cài đặt</span><span class="chev" aria-hidden="true">›</span></button>
@@ -531,7 +531,7 @@
   <!-- THỦ QUỸ: Sổ tiền về · Quẹt thẻ POS · Tồn quỹ · Phiếu thu/chi (mỗi mục một trang) -->
   <section id="tab-tien" class="space-y-4" hidden>
     <div class="pgbar md:hidden" role="tablist" aria-label="Các trang thủ quỹ" id="bSubBar">
-      <button type="button" class="pgb" data-bsub="bank">🏦 Sổ tiền về</button><button type="button" class="pgb" data-bsub="pos">💳 Quẹt thẻ POS</button><button type="button" class="pgb" data-bsub="quy">💵 Tồn quỹ</button><button type="button" class="pgb" data-bsub="phieu">🧾 Phiếu thu / chi</button><button type="button" class="pgb" data-bsub="cash">💵 Theo dõi tiền mặt</button>
+      <button type="button" class="pgb" data-bsub="bank">🏦 Sổ tiền về</button><button type="button" class="pgb" data-bsub="pos">💳 Quẹt thẻ POS</button><button type="button" class="pgb" data-bsub="quy">💵 Tồn quỹ</button><button type="button" class="pgb" data-bsub="phieu">🧾 Phiếu thu / chi</button><button type="button" class="pgb" data-bsub="cash">💵 Theo dõi tiền mặt</button><button type="button" class="pgb" data-bsub="unc">🏦 Tài khoản &amp; UNC</button>
     </div>
     <div class="card">
       <div class="flex flex-wrap items-end justify-between gap-3">
@@ -587,6 +587,61 @@
         <div class="flex flex-wrap items-end justify-between gap-3 mb-3"><div><h3 class="font-bold">Theo dõi tiền mặt hằng ngày</h3><p class="text-xs text-slate-500">Tự tổng hợp Phiếu thu / chi theo nguồn tiền. Phiếu đã hủy không được tính.</p></div><div><label class="lbl" for="ctDay">Ngày theo dõi</label><input id="ctDay" type="date" class="inp"></div></div>
         <div id="ctSetup" class="rounded-xl p-3 mb-3" style="background:var(--bg);border:1px solid var(--line)" hidden><p class="font-semibold text-sm mb-1">Thiết lập số dư đầu kỳ</p><p class="text-xs text-slate-500 mb-3">Nhập số dư ban đầu cho ngày bắt đầu theo dõi. Các ngày sau tự chuyển tồn cuối ngày hôm trước thành tồn đầu ngày.</p><div class="grid sm:grid-cols-3 gap-3"><div><label class="lbl" for="ctOpenVu">HKD Nguyễn Đức Vũ</label><input id="ctOpenVu" class="inp text-right" inputmode="decimal" placeholder="0"></div><div><label class="lbl" for="ctOpenMy">HKD Hoàng My</label><input id="ctOpenMy" class="inp text-right" inputmode="decimal" placeholder="0"></div><div><label class="lbl" for="ctOpenCash">Tiền mặt</label><input id="ctOpenCash" class="inp text-right" inputmode="decimal" placeholder="0"></div></div><button type="button" class="btn-p mt-3" id="ctSetupSave">Lưu số dư đầu kỳ</button></div>
         <div class="tblwrap"><table class="tbl" id="ctTable"></table></div><p id="ctNote" class="text-xs text-slate-500 mt-2" aria-live="polite"></p>
+      </div>
+
+      <div id="bUnc" class="pt-3" hidden>
+        <div class="rounded-xl p-3 sm:p-4 mb-3" style="background:var(--bg);border:1px solid var(--line)">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+            <div><h3 class="font-bold">Danh mục tài khoản dùng cho Ủy nhiệm chi</h3><p class="text-xs text-slate-500 mt-1">Lưu sẵn tài khoản bên trích tiền và bên thụ hưởng. Khi lập UNC, chọn tài khoản thay vì nhập lại.</p></div>
+            <span class="badge b-muted">Lưu riêng · Không ảnh hưởng Sổ tiền về</span>
+          </div>
+          <div id="uaAdminOnly" class="text-sm text-slate-500 mb-2" hidden>Chỉ quản trị viên mới được thêm, sửa hoặc xóa danh mục tài khoản.</div>
+          <form id="uaForm" class="grid md:grid-cols-2 gap-3" novalidate>
+            <div>
+              <label class="lbl" for="uaType">Loại tài khoản</label>
+              <select id="uaType" class="inp">
+                <option value="payer">Tài khoản trích tiền (bên ghi nợ)</option>
+                <option value="payee">Tài khoản thụ hưởng (bên ghi có)</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl" for="uaOwner">Tên chủ tài khoản</label>
+              <input id="uaOwner" class="inp" maxlength="160" placeholder="Tên công ty / hộ kinh doanh / người nhận" required>
+            </div>
+            <div>
+              <label class="lbl" for="uaNumber">Số tài khoản</label>
+              <input id="uaNumber" class="inp" inputmode="text" autocomplete="off" maxlength="40" placeholder="Nhập chính xác số tài khoản" required>
+            </div>
+            <div>
+              <label class="lbl" for="uaBank">Ngân hàng</label>
+              <input id="uaBank" class="inp" maxlength="100" placeholder="VD: VIETCOMBANK, BIDV, ACB..." required>
+            </div>
+            <div>
+              <label class="lbl" for="uaBranch">Chi nhánh</label>
+              <input id="uaBranch" class="inp" maxlength="160" placeholder="Không bắt buộc">
+            </div>
+            <div>
+              <label class="lbl" for="uaAddress">Địa chỉ chủ tài khoản</label>
+              <input id="uaAddress" class="inp" maxlength="220" placeholder="Không bắt buộc">
+            </div>
+            <div class="md:col-span-2">
+              <label class="lbl" for="uaNote">Ghi chú</label>
+              <input id="uaNote" class="inp" maxlength="220" placeholder="VD: Tài khoản công ty Châu Thông A / nhà cung cấp thường xuyên">
+            </div>
+            <div class="md:col-span-2 flex flex-wrap gap-2 items-center">
+              <button type="submit" id="uaSave" class="btn-p">＋ Lưu tài khoản</button>
+              <button type="button" id="uaCancel" class="btn-s" hidden>Hủy chỉnh sửa</button>
+              <span id="uaStatus" class="text-xs text-slate-500" aria-live="polite">Đang tải danh mục…</span>
+            </div>
+          </form>
+        </div>
+        <div class="rounded-xl p-3 sm:p-4" style="border:1px solid var(--line)">
+          <div class="flex flex-wrap items-end justify-between gap-2 mb-3">
+            <div><h3 class="font-bold">Tài khoản đã lưu</h3><p class="text-xs text-slate-500">Tài khoản trích tiền và tài khoản thụ hưởng được quản lý riêng.</p></div>
+            <input id="uaSearch" class="inp" style="max-width:20rem" type="search" placeholder="Tìm tên, số tài khoản, ngân hàng…">
+          </div>
+          <div id="uaList" class="space-y-2"><p class="text-sm text-slate-500">Đang tải…</p></div>
+        </div>
       </div>
       <div id="bPhieu" class="pt-3" hidden>
         <form id="vForm" class="rounded-2xl p-3 sm:p-4" style="background:var(--bg);border:1px solid var(--line)" novalidate>
@@ -2555,7 +2610,79 @@ $('cfgSave').addEventListener('click',async()=>{
   try{ await fbStore.collection('bankLedgers').doc('_config').set({accounts,sources,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}); toast('Đã lưu danh sách tài khoản / nguồn tiền'); $('qCfgWrap').open=false; }
   catch(e){ console.error(e); toast('Không lưu được: '+viErr(e),true); }
 });
-/* ---------- Theo dõi tiền mặt: tổng hợp Phiếu thu / chi ---------- */
+
+/* ---------- Danh mục tài khoản phục vụ lập UNC ---------- 
+   Lưu riêng tại bankLedgers/unc_accounts_v1; không ghi đè _config, sổ tiền về hay Phiếu thu/chi. */
+const UA_DOC='unc_accounts_v1';
+let uaRows=[],uaUnsub=null,uaReady=false,uaEditing='';
+function uaStatus(t,bad=false){const el=$('uaStatus');if(el){el.textContent=t;el.style.color=bad?'#b91c1c':'';}}
+function uaWatch(){
+ if(uaUnsub||!fbStore)return;
+ uaUnsub=fbStore.collection('bankLedgers').doc(UA_DOC).onSnapshot(s=>{
+  uaRows=s.exists&&Array.isArray(s.data()?.list)?s.data().list.filter(a=>a&&a.id&&a.type&&a.name&&a.number):[];
+  uaReady=true;uaRender();
+ },e=>{uaReady=true;uaStatus('Không tải được danh mục: '+viErr(e),true);uaRender();});
+}
+function uaReset(){
+ uaEditing='';$('uaForm').reset();$('uaType').value='payer';$('uaSave').textContent='＋ Lưu tài khoản';$('uaCancel').hidden=true;
+}
+function uaRender(){
+ if(blSub!=='unc'||$('bUnc').hidden||!fbStore)return;
+ uaWatch();
+ const admin=isAdmin();$('uaForm').hidden=!admin;$('uaAdminOnly').hidden=admin;
+ $('uaSave').disabled=!admin||!uaReady;
+ const q=($('uaSearch').value||'').trim().toLocaleLowerCase('vi');
+ const items=uaRows.filter(a=>[a.name,a.number,a.bank,a.branch,a.address,a.note].join(' ').toLocaleLowerCase('vi').includes(q));
+ const payer=items.filter(a=>a.type==='payer'),payee=items.filter(a=>a.type==='payee');
+ const card=a=>`<div class="rounded-xl p-3" style="background:var(--bg);border:1px solid var(--line)">
+   <div class="flex flex-wrap items-start justify-between gap-2"><div class="min-w-0">
+    <div class="flex flex-wrap items-center gap-2"><b class="text-sm">${esc(a.name)}</b><span class="badge ${a.type==='payer'?'b-out':'b-muted'}">${a.type==='payer'?'Trích tiền':'Thụ hưởng'}</span></div>
+    <p class="text-sm font-semibold mt-1 tabular-nums">${esc(a.number)}</p>
+    <p class="text-xs text-slate-600 mt-1">${esc(a.bank)}${a.branch?' · '+esc(a.branch):''}</p>
+    ${a.address?'<p class="text-xs text-slate-500 mt-1">'+esc(a.address)+'</p>':''}
+    ${a.note?'<p class="text-xs text-slate-500 mt-1">'+esc(a.note)+'</p>':''}
+   </div>${admin?`<div class="flex gap-3 shrink-0"><button type="button" class="lnk" data-ua-act="edit" data-id="${esc(a.id)}">Sửa</button><button type="button" class="del" data-ua-act="delete" data-id="${esc(a.id)}">Xóa</button></div>`:''}</div>
+  </div>`;
+ $('uaList').innerHTML=!uaReady?'<p class="text-sm text-slate-500">Đang tải danh mục…</p>':!items.length?'<p class="text-sm text-slate-500">Chưa có tài khoản nào. Thêm tài khoản ở khung phía trên.</p>':
+  '<div class="mb-3"><p class="text-sm font-semibold mb-2">Tài khoản trích tiền ('+payer.length+')</p>'+(payer.length?payer.map(card).join(''):'<p class="text-xs text-slate-500">Chưa có tài khoản trích tiền.</p>')+'</div>'+
+  '<div><p class="text-sm font-semibold mb-2">Tài khoản thụ hưởng ('+payee.length+')</p>'+(payee.length?payee.map(card).join(''):'<p class="text-xs text-slate-500">Chưa có tài khoản thụ hưởng.</p>')+'</div>';
+}
+async function uaWrite(rows){
+ await fbStore.collection('bankLedgers').doc(UA_DOC).set({list:rows,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});
+}
+$('uaForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!isAdmin())return toast('Chỉ quản trị viên được sửa danh mục tài khoản.',true);
+ if(!uaReady)return toast('Danh mục đang tải, thử lại sau ít giây.',true);
+ const type=$('uaType').value,name=$('uaOwner').value.trim(),number=$('uaNumber').value.trim(),bank=$('uaBank').value.trim();
+ const branch=$('uaBranch').value.trim(),address=$('uaAddress').value.trim(),note=$('uaNote').value.trim();
+ if(!name||!number||!bank)return toast('Nhập đủ tên chủ tài khoản, số tài khoản và ngân hàng.',true);
+ const duplicate=uaRows.find(a=>a.id!==uaEditing&&a.type===type&&a.number.toLocaleLowerCase()===number.toLocaleLowerCase());
+ if(duplicate)return toast('Số tài khoản này đã có trong cùng nhóm.',true);
+ const id=uaEditing||uid(),record={id,type,name,number,bank,branch,address,note};
+ const next=uaRows.filter(a=>a.id!==id);next.push(record);
+ $('uaSave').disabled=true;uaStatus('Đang lưu…');
+ try{await uaWrite(next);uaRows=next;uaReset();uaRender();uaStatus('Đã lưu tài khoản.');toast('Đã lưu tài khoản UNC.');}
+ catch(err){console.error(err);uaStatus('Không lưu được: '+viErr(err),true);toast('Không lưu được tài khoản: '+viErr(err),true);}
+ finally{$('uaSave').disabled=false;}
+});
+$('uaCancel').addEventListener('click',uaReset);
+$('uaSearch').addEventListener('input',uaRender);
+$('uaList').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-ua-act]');if(!b)return;
+ if(!isAdmin())return toast('Chỉ quản trị viên được sửa danh mục tài khoản.',true);
+ const row=uaRows.find(a=>a.id===b.dataset.id);if(!row)return;
+ if(b.dataset.uaAct==='edit'){
+  uaEditing=row.id;$('uaType').value=row.type;$('uaOwner').value=row.name;$('uaNumber').value=row.number;$('uaBank').value=row.bank;$('uaBranch').value=row.branch||'';$('uaAddress').value=row.address||'';$('uaNote').value=row.note||'';
+  $('uaSave').textContent='Lưu thay đổi';$('uaCancel').hidden=false;$('uaOwner').focus();$('uaForm').scrollIntoView({behavior:'smooth',block:'nearest'});return;
+ }
+ if(b.dataset.uaAct==='delete'){
+  if(!confirm('Xóa tài khoản “'+row.name+'” khỏi danh mục UNC?'))return;
+  const next=uaRows.filter(a=>a.id!==row.id);b.disabled=true;
+  try{await uaWrite(next);uaRows=next;if(uaEditing===row.id)uaReset();uaRender();uaStatus('Đã xóa tài khoản.');toast('Đã xóa khỏi danh mục UNC.');}
+  catch(err){console.error(err);toast('Không xóa được: '+viErr(err),true);}
+ }
+});
+\n/* ---------- Theo dõi tiền mặt: tổng hợp Phiếu thu / chi ---------- */
 const CT_SOURCES=['HKD Nguyễn Đức Vũ','HKD Hoàng My','Tiền mặt'];
 const CT_ALIASES={
  'HKD Nguyễn Đức Vũ':['HKD NGUYEN DUC VU','HỘ CẬU VŨ','HO CAU VU'],
@@ -2919,7 +3046,7 @@ const BPAGE={bank:['🏦 Sổ tiền về','Tiền vào / ra từng tài khoản
   pos:['💳 Quẹt thẻ POS','Bill quẹt thẻ theo lô, đối chiếu với tiền về ngân hàng.'],
   quy:['💵 Tồn quỹ cuối ngày','Tài khoản ngân hàng tự tính từ Sổ tiền về (số dư đầu kỳ + tiền về đến hết ngày). Các khoản khác nhập tay.'],
   phieu:['🧾 Phiếu thu / chi','Lập, tìm, in và hủy phiếu thu – phiếu chi.'],
-  cash:['💵 Theo dõi tiền mặt','Theo dõi tồn đầu ngày, tổng thu, tổng chi và tồn cuối ngày của HKD Nguyễn Đức Vũ, HKD Hoàng My và Tiền mặt.']};
+  cash:['💵 Theo dõi tiền mặt','Theo dõi tồn đầu ngày, tổng thu, tổng chi và tồn cuối ngày của HKD Nguyễn Đức Vũ, HKD Hoàng My và Tiền mặt.'],\n  unc:['🏦 Tài khoản & UNC','Quản lý tài khoản trích tiền và tài khoản thụ hưởng để dùng khi lập Ủy nhiệm chi.']};
 function bPageUi(){  // mỗi mục Thủ quỹ là một trang riêng: tiêu đề, menu bên trái và thanh chọn trang trên điện thoại
   const P=BPAGE[blSub]||BPAGE.bank; $('bTitle').textContent=P[0]; $('bDesc').textContent=P[1];
   document.querySelectorAll('#bSubBar [data-bsub]').forEach(b=>b.setAttribute('aria-selected',b.dataset.bsub===blSub));
@@ -2928,11 +3055,11 @@ function bPageUi(){  // mỗi mục Thủ quỹ là một trang riêng: tiêu đ
 function renderBank(){
   const tab=$('tab-tien'); if(!tab||tab.hidden) return;
   bPageUi();
-  $('bBank').hidden=blSub!=='bank'; $('bPos').hidden=blSub!=='pos'; $('bQuy').hidden=blSub!=='quy'; $('bPhieu').hidden=blSub!=='phieu'; $('bCash').hidden=blSub!=='cash';
+  $('bBank').hidden=blSub!=='bank'; $('bPos').hidden=blSub!=='pos'; $('bQuy').hidden=blSub!=='quy'; $('bPhieu').hidden=blSub!=='phieu'; $('bCash').hidden=blSub!=='cash'; $('bUnc').hidden=blSub!=='unc';
   const ledgerView=blSub==='bank'||blSub==='pos';
   ['bOpen','bAcc','bMonth'].forEach(id=>$(id).parentElement.hidden=!ledgerView); ['bVin','bExport','bWipe','bPicBtn'].forEach(id=>$(id).hidden=!ledgerView);
   $('bKpi').hidden=!ledgerView; $('bStatus').hidden=!ledgerView; if(!ledgerView) $('bPic').hidden=true;
-  if(blSub==='quy') quyRender(); if(blSub==='phieu') vRender(); if(blSub==='cash') ctRender();
+  if(blSub==='quy') quyRender(); if(blSub==='phieu') vRender(); if(blSub==='cash') ctRender(); if(blSub==='unc') uaRender();
   const ro=!canBankEdit(); ['bAddRow','bAddBill','bImport','bVin','bPicBtn'].forEach(id=>$(id).disabled=ro); $('bOpen').disabled=ro;
   if(!bl){ $('bKpi').innerHTML=''; $('bTable').innerHTML=''; $('bBills').innerHTML=''; $('bLots').innerHTML=''; $('bPosSum').innerHTML=''; return; }
   if(document.activeElement!==$('bOpen')) $('bOpen').value=fmtN(bl.open);
