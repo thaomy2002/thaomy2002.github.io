@@ -85,7 +85,7 @@ service cloud.firestore {
 
     match /users/{uid} {
       // Nhân viên được đọc hồ sơ của chính mình để kiểm tra trạng thái kích hoạt.
-      allow get: if signedIn() && request.auth.uid == uid;
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();
       allow create, update, delete: if isAdmin();
     }
