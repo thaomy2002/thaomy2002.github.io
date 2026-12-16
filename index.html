@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="THẢO MY">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('hkd_theme_v2')||'peach'}catch(e){document.documentElement.dataset.theme='peach'}</script>
+<script>try{var st=localStorage.getItem('hkd_style');if(st)document.documentElement.dataset.style=st}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Plus+Jakarta+Sans:wght@400..700&family=Nunito:wght@400..800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
 <title>THẢO MY</title>
@@ -338,6 +339,55 @@
   @media (prefers-reduced-motion:reduce){#mascot{animation:none}}
   /* Màn đăng nhập */
   #loginForm h1{font-family:var(--serif)!important;font-size:30px!important;font-weight:500!important;letter-spacing:.01em}
+</style>
+<style>
+  /* ===== Kiểu "Sango": menu và đầu trang xanh navy đậm, chữ kem; nội dung sáng ===== */
+  [data-style="sango"]{--navy:#0E1A2B;--navy2:#15253A;--cream:#F4EEE4}
+  [data-style="sango"] #side{background:var(--navy)!important;color:var(--cream)!important;border-right:0!important}
+  [data-style="sango"] #side :is(.grph,.tab,.sub,.slabel){color:rgba(244,238,228,.82)!important}
+  [data-style="sango"] #side .grph .sic,[data-style="sango"] #side .tab .sic{color:rgba(244,238,228,.6)!important}
+  [data-style="sango"] #side .grph:hover,[data-style="sango"] #side .tab:hover,[data-style="sango"] #side .sub:hover{background:rgba(255,255,255,.06)!important}
+  [data-style="sango"] #side .grph.on,[data-style="sango"] #side .grph.on .sic{color:#fff!important}
+  [data-style="sango"] #side :is(.grph,.tab)[aria-selected="true"]{background:rgba(255,255,255,.08)!important}
+  [data-style="sango"] #side .sub[aria-current="true"]{color:#fff!important;text-decoration-color:var(--acc)!important}
+  [data-style="sango"] #side .subs{border-left-color:rgba(244,238,228,.18)!important}
+  [data-style="sango"] #side .brandmark{border-color:var(--cream)!important;color:var(--cream)!important}
+  [data-style="sango"] #side .slabel.font-bold{color:var(--cream)!important}
+  [data-style="sango"] #side .shop{border-color:rgba(244,238,228,.15)!important}
+  [data-style="sango"] #side #sideShop{color:var(--cream)}
+  [data-style="sango"] header.appbar{background:var(--navy)!important;color:var(--cream)!important;border-bottom:0!important;padding-bottom:26px;position:relative}
+  [data-style="sango"] header.appbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(244,238,228,.25),transparent)}
+  [data-style="sango"] #pageTitle{color:var(--cream)!important;font-size:38px!important}
+  [data-style="sango"] .appbar :is(.btn-s,#menuBtn){color:var(--cream)!important;border-color:rgba(244,238,228,.35)!important;background:transparent!important}
+  [data-style="sango"] .appbar .btn-s:hover:not(:disabled){background:var(--cream)!important;color:var(--navy)!important}
+  [data-style="sango"] .appbar h1,[data-style="sango"] .appbar #shopName{color:var(--cream)!important}
+  [data-style="sango"] #cloudStatus{background:rgba(255,255,255,.08)!important;color:var(--cream)!important;border-color:rgba(244,238,228,.25)!important}
+  [data-style="sango"] main{padding-top:24px!important}
+  [data-style="sango"] .btn-p{background:var(--cream)!important;color:var(--navy)!important;border:1px solid var(--navy)}
+  [data-style="sango"] .btn-p:hover:not(:disabled){background:var(--navy)!important;color:var(--cream)!important}
+  [data-style="sango"] .kpi.kpi-hi{background:var(--navy)!important;border-color:var(--navy)!important}
+  [data-style="sango"] .kpi.kpi-hi *{color:var(--cream)!important}
+  [data-style="sango"] .kpi.kpi-hi .kpi-ic{border-color:rgba(244,238,228,.3)}
+  @media(max-width:767px){[data-style="sango"] #tabs{background:var(--navy)!important}[data-style="sango"] #tabs .tab{color:rgba(244,238,228,.7)!important}[data-style="sango"] #tabs .tab[aria-selected="true"]{color:#fff!important}[data-style="sango"] #tabs .tab[aria-selected="true"]::after{background:var(--cream)}}
+
+  /* ===== Kiểu "Tươi tắn": khối màu pastel, đầu trang có dải màu, thẻ nhấc nhẹ khi rê chuột ===== */
+  [data-style="tuoi"] #side{background:var(--accsoft)!important;border-right:0!important}
+  [data-style="tuoi"] #side .shop{background:#fff!important}
+  [data-style="tuoi"] #side :is(.grph,.tab)[aria-selected="true"]{background:#fff!important;box-shadow:0 2px 8px -4px var(--accshadow)}
+  [data-style="tuoi"] #side .grph:hover,[data-style="tuoi"] #side .tab:hover{background:rgba(255,255,255,.6)!important}
+  [data-style="tuoi"] header.appbar{background:linear-gradient(120deg,var(--accsoft),var(--mint) 55%,var(--butter))!important;border-bottom:0!important;padding-bottom:18px}
+  [data-style="tuoi"] main .card{border:0!important;box-shadow:0 1px 2px rgba(120,80,100,.05),0 10px 28px -18px rgba(150,100,120,.35)!important;transition:transform .25s ease,box-shadow .25s ease}
+  [data-style="tuoi"] main .card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(120,80,100,.05),0 16px 34px -18px rgba(150,100,120,.45)!important}
+  [data-style="tuoi"] .card>.h2:first-child,[data-style="tuoi"] .card>div:first-child>.h2,[data-style="tuoi"] .card>div:first-child>div>.h2{position:relative;padding-left:14px}
+  [data-style="tuoi"] .card>.h2:first-child::before,[data-style="tuoi"] .card>div:first-child>.h2::before,[data-style="tuoi"] .card>div:first-child>div>.h2::before{content:"";position:absolute;left:0;top:15%;bottom:15%;width:4px;border-radius:4px;background:var(--acc)}
+  [data-style="tuoi"] #stats .kpi{border:0!important}
+  [data-style="tuoi"] #stats .kpi:nth-child(3n+1){background:var(--peach)!important}
+  [data-style="tuoi"] #stats .kpi:nth-child(3n+2){background:var(--mint)!important}
+  [data-style="tuoi"] #stats .kpi:nth-child(3n){background:var(--butter)!important}
+  [data-style="tuoi"] .kpi-ic{background:#fff;border:0!important}
+  [data-style="tuoi"] .tbl tbody tr:nth-child(even) td{background:var(--bg)}
+  [data-style="tuoi"] .btn-p{box-shadow:0 6px 14px -8px var(--accshadow)!important}
+  @media(max-width:767px){[data-style="tuoi"] #tabs{background:var(--accsoft)!important}[data-style="tuoi"] #tabs .tab[aria-selected="true"]{background:#fff!important;border-radius:12px!important}[data-style="tuoi"] #tabs .tab[aria-selected="true"]::after{display:none}}
 </style>
 </head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
@@ -1322,6 +1372,7 @@
         <h3 class="font-bold mb-3">Màu sắc, cỡ chữ, logo</h3>
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div><label class="lbl" for="uiTheme">Màu chủ đạo</label><div class="flex gap-2"><select id="uiTheme" class="inp"><option value="peach">🍑 Hồng đào</option><option value="mint">🌿 Bạc hà</option><option value="butter">🧈 Vàng bơ</option><option value="custom">🎨 Tự chọn màu</option></select><input id="uiColor" type="color" class="h-10 w-12 rounded-lg border" title="Chọn màu"></div></div>
+          <div><label class="lbl" for="uiStyle">Kiểu bố cục</label><select id="uiStyle" class="inp"><option value="">Thanh lịch (nền sáng)</option><option value="sango">Sang trọng (menu xanh navy)</option><option value="tuoi">Tươi tắn (khối màu pastel)</option></select></div>
           <div><label class="lbl" for="uiFamily">Font chữ</label><select id="uiFamily" class="inp"></select></div>
           <div><label class="lbl" for="uiFont">Cỡ chữ</label><select id="uiFont" class="inp"><option value="90">Nhỏ (90%)</option><option value="100">Vừa (100%)</option><option value="110">Lớn (110%)</option><option value="125">Rất lớn (125%)</option></select></div>
           <div><label class="lbl" for="uiBrandName">Tên hiện góc trái</label><input id="uiBrandName" class="inp" maxlength="30" placeholder="THẢO MY"></div>
@@ -6996,6 +7047,11 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
   });
 })();
 
+</script>
+<script>
+/* Kiểu bố cục: lưu trên máy này */
+(function(){ const sel=document.getElementById('uiStyle'); if(!sel) return; sel.value=document.documentElement.dataset.style||'';
+  sel.addEventListener('change',()=>{ const v=sel.value; if(v) document.documentElement.dataset.style=v; else delete document.documentElement.dataset.style; try{ localStorage.setItem('hkd_style',v); }catch(_){} }); })();
 </script>
 </body>
 </html>
