@@ -880,7 +880,7 @@
       </div>
       <div id="dtSum" class="grid grid-cols-2 lg:grid-cols-4 gap-2"></div>
       <div class="tblwrap"><table class="tbl" id="dtTable"></table></div>
-      <p class="text-xs text-slate-500">Lấy từ hóa đơn trong sổ, không tính hóa đơn đã hủy / bị thay thế. Bấm “Xem hóa đơn” để mở danh sách hóa đơn của đối tác đó.</p>
+      <p class="text-xs text-slate-500">Danh sách đối tác được tách riêng theo hộ kinh doanh. Hóa đơn đã hủy / bị thay thế không được tính. Bấm “Xem hóa đơn” để mở chứng từ của đối tác đó.</p>
     </div>
   </section>
 
@@ -5384,7 +5384,7 @@ function renderDt(){
   $('dtTypes').querySelectorAll('[data-dt]').forEach(b=>{ const on=b.dataset.dt===dtType; b.style.background=on?'var(--pri,#1e3a8a)':''; b.style.color=on?'#fff':''; });
   const householdName=({pl:'Hộ Phúc Linh',hm:'Hộ Hoàng My',ndv:'Hộ Cậu Vũ'})[dtHousehold];
   const archiveCount=dtHousehold==='pl'?db.invoices.filter(i=>!dtIsArchive(i)).length:(db.archives||[]).filter(a=>a.household===dtHousehold).length;
-  $('dtHouseholdNote').textContent=dtHousehold==='pl'?'Dữ liệu lấy từ sổ kế toán Phúc Linh.':'Dữ liệu lấy từ '+archiveCount+' hóa đơn đã lưu trữ của '+householdName+'; không dùng chung đối tác với hai hộ còn lại.';
+  $('dtHouseholdNote').textContent=dtHousehold==='pl'?'Dữ liệu lấy từ sổ kế toán Phúc Linh.':(dtType==='vao'?'Dữ liệu nhà cung cấp lấy từ '+archiveCount+' hóa đơn đầu vào đã lưu của '+householdName+'.':'Kho hiện chỉ lưu hóa đơn đầu vào của '+householdName+'; danh sách khách hàng sẽ có khi lưu được hóa đơn đầu ra.')+' Không dùng chung đối tác giữa các hộ.';
   const G=dtGroups(), who=dtType==='vao'?'nhà cung cấp':'khách hàng';
   const tile=(t,v)=>`<div class="rounded-xl border border-slate-200 p-3"><p class="text-xs text-slate-500">${t}</p><p class="text-lg font-bold text-blue-950">${v}</p></div>`;
   $('dtSum').innerHTML=tile('Số '+who,G.length)+tile('Số hóa đơn',G.reduce((a,g)=>a+g.inv.length,0))+tile('Tiền chưa thuế',fmtN(G.reduce((a,g)=>a+g.net,0))+' đ')+tile('Tiền thuế',fmtN(G.reduce((a,g)=>a+g.vat,0))+' đ');
