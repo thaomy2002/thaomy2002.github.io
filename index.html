@@ -2029,7 +2029,7 @@ function render(){
   $('shopName').textContent=s.name||'Chưa đặt tên hộ kinh doanh'; $('sideShop').textContent=s.name||'Chưa đặt tên hộ kinh doanh'; $('sideMst').textContent=s.mst?'MST '+s.mst:'Chưa có mã số thuế';
   { const ns=[...db.products,...db.invoices].filter(x=>x.sample).length; $('sampleBar').hidden=!ns;
     $('btnClearSample').disabled=!ns; $('sampleState').textContent=ns?`Đang có ${ns} mục mẫu (hóa đơn, hàng hóa đi kèm khi mới cài).`:'Không còn dữ liệu mẫu nào.'; }
-  renderOverview(); renderStock(); renderList(); if(typeof renderGdt==='function'&&!$('tab-gdt').hidden){renderGdt();if(typeof gdtArchiveRender==='function'&&gdtPane==='archive')gdtArchiveRender();} if(typeof renderQc==='function') renderQc(); if(typeof renderPo==='function') renderPo(); if(window.__sxReady) renderSx(); if(window.__workshopReady) renderWorkshop(); if(window.__bgReady) renderBg(); if(window.__uiReady) applyUi(); if(typeof renderWatch==='function'&&window.__stockWatchReady){ renderWatch(); renderDay(); renderDashSuggestions(); }
+  renderOverview(); renderStock(); renderList(); if(typeof renderGdt==='function'&&!$('tab-gdt').hidden){renderGdt();if(typeof gdtArchiveRender==='function'&&gdtPane==='archive')gdtArchiveRender();} if(typeof renderDt==='function'&&!$('tab-doitac').hidden)renderDt(); if(typeof renderQc==='function') renderQc(); if(typeof renderPo==='function') renderPo(); if(window.__sxReady) renderSx(); if(window.__workshopReady) renderWorkshop(); if(window.__bgReady) renderBg(); if(window.__uiReady) applyUi(); if(typeof renderWatch==='function'&&window.__stockWatchReady){ renderWatch(); renderDay(); renderDashSuggestions(); }
   const opts=s.industries.map(x=>`<option value="${x.id}">${esc(x.name)} (GTGT ${qnum(x.vat)}% + TNCN ${qnum(x.pit)}%)</option>`).join('');
   const keep=$('iInd').value; $('iInd').innerHTML=opts; $('iInd').value=s.industries.some(x=>x.id===keep)?keep:s.defInd;
   renderLines();
@@ -5398,11 +5398,12 @@ function renderDt(){
   $('dtTable').innerHTML=table([['MST'],['Tên '+who],['Số hóa đơn'],['Tiền chưa thuế / Thuế',1],['Tổng thanh toán',1],['']],rows,'Không có '+who+' nào trong khoảng này');
 }
 function dtQuick(k){ const r=dtRange(k); $('dtFrom').value=r[0]; $('dtTo').value=r[1]; $('dtQuick').querySelectorAll('[data-dq]').forEach(b=>b.style.outline=b.dataset.dq===k?'2px solid #2563eb':''); dtOpen=''; renderDt(); }
+$('dtHouseholds').addEventListener('click',e=>{ const b=e.target.closest('[data-dh]'); if(b){ dtHousehold=b.dataset.dh; dtOpen=''; renderDt(); } });
 $('dtTypes').addEventListener('click',e=>{ const b=e.target.closest('[data-dt]'); if(b){ dtType=b.dataset.dt; dtOpen=''; renderDt(); } });
 $('dtQuick').addEventListener('click',e=>{ const b=e.target.closest('[data-dq]'); if(b) dtQuick(b.dataset.dq); });
 ['dtFrom','dtTo'].forEach(id=>$(id).addEventListener('change',()=>{ $('dtQuick').querySelectorAll('[data-dq]').forEach(b=>b.style.outline=''); renderDt(); }));
 $('dtQ').addEventListener('input',renderDt);
-$('dtTable').addEventListener('click',e=>{ const o=e.target.closest('[data-dto]'); if(o){ dtOpen=dtOpen===o.dataset.dto?'':o.dataset.dto; return renderDt(); } const v=e.target.closest('[data-dtv]'); if(v) viewInvoice(v.dataset.dtv); });
+$('dtTable').addEventListener('click',e=>{ const o=e.target.closest('[data-dto]'); if(o){ dtOpen=dtOpen===o.dataset.dto?'':o.dataset.dto; return renderDt(); } const v=e.target.closest('[data-dtv]'); if(v){ if(dtHousehold!=='pl') return gdtArchiveView(v.dataset.dtv); return viewInvoice(v.dataset.dtv); } });
 { const r=dtRange('nn'); $('dtFrom').value=r[0]; $('dtTo').value=r[1]; }
 
 /* ===== Kiểm tra hóa đơn, chứng từ ===== */
