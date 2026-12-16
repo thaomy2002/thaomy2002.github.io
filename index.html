@@ -6752,14 +6752,23 @@ window.__uiReady=true; try{ applyUi(); }catch(_){}
 window.__sxReady=true; try{ renderSx(); }catch(_){}
 </script>
 <script type="module">
-// Đọc ảnh hóa đơn bằng Gemini qua Firebase AI Logic (Gemini Developer API)
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
-import { getAI, getGenerativeModel, GoogleAIBackend } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-ai.js';
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js';
-const aiApp=initializeApp(firebaseConfig,'ai-reader');
-// App Check (Fraud Defense / reCAPTCHA Enterprise): Firebase bắt buộc để dùng AI Logic. Site key là khóa công khai.
-initializeAppCheck(aiApp,{provider:new ReCaptchaEnterpriseProvider('6Lfj9EcuAAAAACehh4_nQzbMzs_DKJDo6KaNyAfC'),isTokenAutoRefreshEnabled:true});
-const ai=getAI(aiApp,{backend:new GoogleAIBackend()});
+// Chỉ tải Firebase AI/App Check khi người dùng thực sự đọc ảnh chứng từ.
+let aiClientPromise=null;
+async function getAiClient(){
+  if(!aiClientPromise){
+    aiClientPromise=(async()=>{
+      const [appSdk,aiSdk,checkSdk]=await Promise.all([
+        import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/13.5.1/firebase-ai.js'),
+        import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js')
+      ]);
+      const aiApp=appSdk.initializeApp(firebaseConfig,'ai-reader');
+      checkSdk.initializeAppCheck(aiApp,{provider:new checkSdk.ReCaptchaEnterpriseProvider('6Lfj9EcuAAAAACehh4_nQzbMzs_DKJDo6KaNyAfC'),isTokenAutoRefreshEnabled:true});
+      return {client:aiSdk.getAI(aiApp,{backend:new aiSdk.GoogleAIBackend()}),getModel:aiSdk.getGenerativeModel};
+    })().catch(err=>{aiClientPromise=null;throw err;});
+  }
+  return aiClientPromise;
+}
 const MODELS=['gemini-3.6-flash','gemini-3.5-flash-lite'];
 const PROMPT=`Bạn là kế toán Việt Nam. Đọc ảnh hóa đơn (hóa đơn GTGT, hóa đơn bán hàng, phiếu xuất/bán lẻ) và trả về DUY NHẤT một đối tượng JSON theo đúng mẫu:
 {"isInvoice":true,"form":"mẫu số, ví dụ 1","serial":"ký hiệu, ví dụ C26TTH","no":"số hóa đơn","date":"YYYY-MM-DD",
@@ -6796,6 +6805,7 @@ let thinkOk=true;
 const withTimeout=(pr,ms)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('AI phản hồi quá lâu'),{code:'deadline-exceeded'})),ms))]);
 async function aiJson(prompt,dataUrl,models=MODELS){
   const comma=dataUrl.indexOf(','), mimeType=dataUrl.slice(5,dataUrl.indexOf(';')), data=dataUrl.slice(comma+1);
+  const {client:ai,getModel:getGenerativeModel}=await getAiClient();
   let lastErr;
   for(const m of models){
     for(const think of thinkOk?[true,false]:[false]){
