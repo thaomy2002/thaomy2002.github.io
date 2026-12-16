@@ -2832,7 +2832,7 @@ function ucWatch(){
 function ucPayerFill(){
  const sel=$('ucPayer'),pay=uaRows.filter(a=>a.type==='payer');
  const current=ucPayerId||sel.value;
- sel.innerHTML='<option value="">— Chọn tài khoản trích tiền —</option>'+pay.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' · '+esc(a.number)+' · '+esc(a.bank)+'</option>').join('');
+ sel.innerHTML='<option value="">— Chọn tài khoản trích tiền —</option>'+pay.map(a=>'<option value="'+esc(a.id)+'">'+(a.note?esc(a.note)+' · ':'')+esc(a.name)+' · '+esc(a.number)+' · '+esc(a.bank)+'</option>').join('');
  if(pay.some(a=>a.id===current))sel.value=current;
 }
 function ucPayeeHints(){
