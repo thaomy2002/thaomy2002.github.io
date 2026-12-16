@@ -2651,8 +2651,8 @@ function uaWatch(){
  if(uaUnsub||!fbStore)return;
  uaUnsub=fbStore.collection('bankLedgers').doc(UA_DOC).onSnapshot(s=>{
   uaRows=s.exists&&Array.isArray(s.data()?.list)?s.data().list.filter(a=>a&&a.id&&a.type&&a.name&&a.number):[];
-  uaReady=true;uaRender();
- },e=>{uaReady=true;uaStatus('Không tải được danh mục: '+viErr(e),true);uaRender();});
+  uaReady=true;uaRender();if(blSub==='unc')ucRender();
+ },e=>{uaReady=true;uaStatus('Không tải được danh mục: '+viErr(e),true);uaRender();if(blSub==='unc')ucRender();});
 }
 function uaReset(){
  uaEditing='';$('uaForm').reset();$('uaType').value='payer';$('uaSave').textContent='＋ Lưu tài khoản';$('uaCancel').hidden=true;$('uaLookupStatus').textContent='';
