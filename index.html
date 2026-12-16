@@ -264,7 +264,7 @@
     </div>
     <div class="grp" data-grp="tien">
       <button type="button" class="grph" aria-expanded="true" title="Thủ quỹ"><span class="sic">💰</span><span class="slabel">Thủ quỹ</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="tien" data-go="bsub:bank">Sổ tiền về</button><button type="button" class="sub" data-tab="tien" data-go="bsub:pos">Quẹt thẻ POS</button><button type="button" class="sub" data-tab="tien" data-go="bsub:quy">Tồn quỹ cuối ngày</button><button type="button" class="sub" data-tab="tien" data-go="bsub:phieu">Phiếu thu / chi</button><button type="button" class="sub" data-tab="tien" data-go="bsub:cash">Theo dõi tiền mặt</button><button type="button" class="sub" data-tab="tien" data-go="bsub:account">Danh mục tài khoản</button><button type="button" class="sub" data-tab="tien" data-go="bsub:unc">Ủy nhiệm chi</button></div>
+      <div class="subs"><button type="button" class="sub" data-tab="tien" data-go="bsub:bank">Sổ tiền về</button><button type="button" class="sub" data-tab="tien" data-go="bsub:pos">Quẹt thẻ POS</button><button type="button" class="sub" data-tab="tien" data-go="bsub:quy">Tồn quỹ cuối ngày</button><button type="button" class="sub" data-tab="tien" data-go="bsub:phieu">Phiếu thu / chi</button><button type="button" class="sub" data-tab="tien" data-go="bsub:cash">Theo dõi tiền mặt</button><button type="button" class="sub" data-tab="tien" data-go="bsub:account">Danh mục tài khoản</button><button type="button" class="sub" data-tab="tien" data-go="bsub:uncform">Mẫu UNC</button><button type="button" class="sub" data-tab="tien" data-go="bsub:unc">Bảng kê UNC</button></div>
     </div>
     <div class="grp" data-grp="cai">
       <button type="button" class="grph" aria-expanded="true" title="Cài đặt"><span class="sic">⚙️</span><span class="slabel">Cài đặt</span><span class="chev" aria-hidden="true">›</span></button>
@@ -531,7 +531,7 @@
   <!-- THỦ QUỸ: Sổ tiền về · Quẹt thẻ POS · Tồn quỹ · Phiếu thu/chi (mỗi mục một trang) -->
   <section id="tab-tien" class="space-y-4" hidden>
     <div class="pgbar md:hidden" role="tablist" aria-label="Các trang thủ quỹ" id="bSubBar">
-      <button type="button" class="pgb" data-bsub="bank">🏦 Sổ tiền về</button><button type="button" class="pgb" data-bsub="pos">💳 Quẹt thẻ POS</button><button type="button" class="pgb" data-bsub="quy">💵 Tồn quỹ</button><button type="button" class="pgb" data-bsub="phieu">🧾 Phiếu thu / chi</button><button type="button" class="pgb" data-bsub="cash">💵 Theo dõi tiền mặt</button><button type="button" class="pgb" data-bsub="account">📚 Danh mục tài khoản</button><button type="button" class="pgb" data-bsub="unc">🧾 Ủy nhiệm chi</button>
+      <button type="button" class="pgb" data-bsub="bank">🏦 Sổ tiền về</button><button type="button" class="pgb" data-bsub="pos">💳 Quẹt thẻ POS</button><button type="button" class="pgb" data-bsub="quy">💵 Tồn quỹ</button><button type="button" class="pgb" data-bsub="phieu">🧾 Phiếu thu / chi</button><button type="button" class="pgb" data-bsub="cash">💵 Theo dõi tiền mặt</button><button type="button" class="pgb" data-bsub="account">📚 Danh mục tài khoản</button><button type="button" class="pgb" data-bsub="uncform">✍️ Mẫu UNC</button><button type="button" class="pgb" data-bsub="unc">📋 Bảng kê UNC</button>
     </div>
     <div class="card">
       <div class="flex flex-wrap items-end justify-between gap-3">
@@ -656,30 +656,49 @@
         </div>
       </div>
 
+      <div id="bUncForm" class="pt-3" hidden>
+        <div class="grid xl:grid-cols-2 gap-4 items-start">
+          <form id="ufForm" class="rounded-2xl p-3 sm:p-4" style="background:var(--bg);border:1px solid var(--line)" novalidate>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-bold" id="ufTitle">Lập Ủy nhiệm chi</h3><span class="text-xs text-slate-500">Lưu vào bảng kê tháng <b id="ufMonthLbl"></b></span></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="col-span-2"><label class="lbl" for="ufPayer">Trích từ tài khoản *</label><select id="ufPayer" class="inp"></select></div>
+              <div><label class="lbl" for="ufDate">Ngày lập *</label><input id="ufDate" type="date" class="inp"></div>
+              <div><label class="lbl" for="ufCode">Mã UNC (tự đánh số)</label><input id="ufCode" class="inp font-semibold"></div>
+              <div class="col-span-2 uf-bank"><label class="lbl" for="ufName">Người thụ hưởng *</label><input id="ufName" class="inp" list="ufNames" autocomplete="off" placeholder="Gõ tên – chọn từ danh sách tài khoản"><datalist id="ufNames"></datalist><p id="ufNameHint" class="text-xs mt-1"></p></div>
+              <div class="uf-bank"><label class="lbl" for="ufNumber">Số tài khoản *</label><input id="ufNumber" class="inp tabular-nums" inputmode="numeric"></div>
+              <div class="uf-bank"><label class="lbl" for="ufBank">Ngân hàng thụ hưởng *</label><input id="ufBank" class="inp" list="ufBanks"><datalist id="ufBanks"></datalist></div>
+              <div class="col-span-2 uf-cash" hidden><label class="lbl" for="ufCashTo">Chi cho ai / khoản gì</label><input id="ufCashTo" class="inp" placeholder="VD: CÔ BÔNG, VP ỨNG T12…"></div>
+              <div class="col-span-2"><label class="lbl" for="ufAmount">Số tiền (đồng) *</label><input id="ufAmount" class="inp !text-lg font-bold text-right tabular-nums" inputmode="decimal" placeholder="0"><p id="ufWords" class="text-xs italic text-slate-600 mt-1"></p></div>
+              <div class="col-span-2"><label class="lbl" for="ufDetail">Nội dung</label><input id="ufDetail" class="inp" placeholder="THANH TOAN CHO …"></div>
+              <div class="col-span-2 uf-bank flex flex-wrap gap-4 text-sm"><label class="flex items-center gap-2"><input type="radio" name="ufFee" value="outside" checked> Phí ngoài (người nhận chịu)</label><label class="flex items-center gap-2"><input type="radio" name="ufFee" value="inside"> Phí trong (người chuyển chịu)</label></div>
+              <label class="col-span-2 uf-bank flex items-center gap-2 text-sm" id="ufSavePayeeWrap" hidden><input type="checkbox" id="ufSavePayee" checked> Lưu người thụ hưởng mới vào Danh mục tài khoản</label>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-4">
+              <button type="submit" class="btn-p" id="ufSave">💾 Lưu vào bảng kê</button>
+              <button type="button" class="btn-s" id="ufSavePrint">🖨 Lưu &amp; in</button>
+              <button type="button" class="btn-s" id="ufNew">Làm mới</button>
+            </div>
+            <p id="ufStatus" class="text-xs text-slate-500 mt-2" aria-live="polite"></p>
+          </form>
+          <div class="rounded-2xl p-3" style="background:#fff;border:1px solid var(--line)">
+            <div class="flex items-center justify-between mb-2"><b class="text-sm">Xem trước mẫu in</b><span id="ufTpl" class="badge b-muted"></span></div>
+            <div id="ufPrevWrap" style="overflow:hidden;border-radius:10px;background:#f8fafc"><iframe id="ufPrev" title="Xem trước Ủy nhiệm chi" style="border:0;width:800px;height:640px;transform-origin:0 0;background:#fff"></iframe></div>
+            <p id="ufPrevNote" class="text-xs text-slate-500 mt-2"></p>
+          </div>
+        </div>
+      </div>
       <div id="bUnc" class="pt-3" hidden>
-        <div class="rounded-xl p-3 sm:p-4 mb-3" style="background:var(--bg);border:1px solid var(--line)">
-          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
-            <div><h3 class="font-bold">Bảng kê Ủy nhiệm chi theo tháng</h3><p class="text-xs text-slate-500 mt-1">Giống sheet “BẢNG KÊ T12”: mã đầu dòng cho biết trích từ đâu – <b>UNC</b> (công ty Châu Thông A/B), <b>HM</b> (Hộ Hoàng My – Agribank), <b>NĐV</b> (Hộ Nguyễn Đức Vũ), <b>PLS</b> (Hộ PLS), <b>TM</b> (chi tiền mặt, không in UNC).</p></div>
-            <span class="badge b-muted">In mẫu Vietcombank / Agribank</span>
-          </div>
-          <div class="grid sm:grid-cols-3 gap-3">
-            <div><label class="lbl" for="ucMonth">Bảng kê tháng</label><input id="ucMonth" type="month" class="inp"></div>
-            <div><label class="lbl" for="ucDate">Ngày in trên UNC</label><input id="ucDate" type="date" class="inp"></div>
-            <div><label class="lbl" for="ucFee">Phí ngân hàng</label><select id="ucFee" class="inp"><option value="outside">Phí ngoài (người nhận chịu)</option><option value="inside">Phí trong (người chuyển chịu)</option></select></div>
-          </div>
-        </div>
-        <div class="flex flex-wrap gap-2 mb-2 items-center">
-          <select id="ucPrefix" class="inp !w-auto !py-1.5" aria-label="Loại dòng"><option value="UNC">UNC – Công ty</option><option value="HM">HM – Hộ Hoàng My</option><option value="NĐV">NĐV – Hộ Nguyễn Đức Vũ</option><option value="PLS">PLS – Hộ PLS</option><option value="TM">TM – Tiền mặt</option></select>
-          <button type="button" class="btn-p" id="ucAdd">＋ Thêm dòng</button>
-          <button type="button" class="btn-s" id="ucImport">📥 Nhập từ file Excel</button><input type="file" id="ucImportFile" accept=".xlsx,.xlsm,.xls" hidden>
-          <button type="button" class="btn-s" id="ucSave">☁ Lưu bảng kê</button>
-          <select id="ucPrintGroup" class="inp !w-auto !py-1.5" aria-label="Nhóm cần in"></select>
+        <div class="flex flex-wrap gap-2 mb-3 items-end">
+          <div><label class="lbl" for="ucMonth">Bảng kê tháng</label><input id="ucMonth" type="month" class="inp !w-auto"></div>
+          <button type="button" class="btn-p" id="ucNewUnc">＋ Lập UNC mới</button>
+          <select id="ucPrintGroup" class="inp !w-auto" aria-label="Nhóm cần in"></select>
           <button type="button" class="btn-s" id="ucPrint">🖨 In UNC</button>
+          <button type="button" class="btn-s" id="ucExport">⬇ Xuất Excel bảng kê</button>
+          <button type="button" class="btn-s" id="ucImport">📥 Nhập từ file Excel cũ</button><input type="file" id="ucImportFile" accept=".xlsx,.xlsm,.xls" hidden>
         </div>
-        <datalist id="ucPayeeHints"></datalist>
         <div class="tblwrap">
-          <table class="tbl" id="ucTable" style="min-width:1250px">
-            <thead><tr><th style="width:92px">Mã</th><th style="min-width:170px">Trích từ tài khoản</th><th style="min-width:200px">Người thụ hưởng</th><th style="min-width:145px">Số tài khoản</th><th style="min-width:120px">NH thụ hưởng</th><th style="width:135px;text-align:right">Số tiền</th><th style="min-width:220px">Nội dung</th><th style="width:90px"></th></tr></thead>
+          <table class="tbl" id="ucTable" style="min-width:1100px">
+            <thead><tr><th>Ngày</th><th>Mã</th><th>Trích từ</th><th>Người thụ hưởng</th><th>Số tài khoản</th><th>NH thụ hưởng</th><th class="text-right">Số tiền</th><th>Nội dung</th><th></th></tr></thead>
             <tbody id="ucBody"></tbody>
           </table>
         </div>
@@ -2693,7 +2712,7 @@ function uaSeedDefaultPayers(rows){
   list:next,payerDefaultsSeeded:true,payerDefaultsV2:true,
   updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid
  },{merge:true}).then(()=>{
-  uaRows=next;uaRender();if(blSub==='unc')ucRender();
+  uaRows=next;uaRender();if(blSub==='unc')ucRender();if(blSub==='uncform')ufRender();
   if(added)uaStatus('Đã nạp '+added+' tài khoản trích tiền từ file Excel.');
  }).catch(e=>{
   console.error(e);uaStatus('Không tự nạp được tài khoản mẫu: '+viErr(e),true);
@@ -2707,7 +2726,7 @@ function uaWatch(){
   uaReady=true;
   uaSeededV1=d.payerDefaultsSeeded===true;
   if(d.payerDefaultsV2!==true&&isAdmin())uaSeedDefaultPayers(uaRows);
-  uaRender();if(blSub==='unc')ucRender();
+  uaRender();if(blSub==='unc')ucRender();if(blSub==='uncform')ufRender();
  },e=>{uaReady=true;uaStatus('Không tải được danh mục: '+viErr(e),true);uaRender();if(blSub==='unc')ucRender();});
 }
 function uaReset(){
@@ -2832,15 +2851,25 @@ $('uaList').addEventListener('click',async e=>{
 /* ---------- Bảng kê và in Ủy nhiệm chi ---------- */
 const UC_DOC='unc_workbench_v1';   // bảng kê cũ (một bảng chung) – chỉ đọc để chuyển sang bảng theo tháng
 const UC_PREFIX_PAYER={HM:'payer-agri-hoang-my','NĐV':'payer-vcb-nguyen-duc-vu',PLS:'payer-vcb-pls'};
-let ucRows=[],ucPayerId='',ucDate=today(),ucFee='outside',ucUnsub=null,ucReady=false,ucDirty=false,ucMonth=today().slice(0,7),ucLegacy=null,ucLegacyUnsub=null;
+const UC_GROUP_NAME={UNC:'UNC – Công ty',HM:'HM – Hộ Hoàng My','NĐV':'NĐV – Hộ Nguyễn Đức Vũ',PLS:'PLS – Hộ PLS',TM:'TM – Tiền mặt'};
+let ucRows=[],ucPayerId='',ucDate=today(),ucFee='outside',ucUnsub=null,ucReady=false,ucMonth=today().slice(0,7),ucLegacy=null,ucLegacyUnsub=null,ucFromLegacy=false;
 function ucStatus(t,bad=false){const el=$('ucStatus');if(el){el.textContent=t;el.style.color=bad?'#b91c1c':'';}}
-const ucPrefixOf=code=>{const m=/^\s*([A-Za-zĐđ]+)/.exec(S(code));return m?m[1].toUpperCase().replace('Đ','Đ'):'';};
-const ucIsCash=r=>ucPrefixOf(r.code)==='TM'||r.payerId==='cash';
+const ucPrefixOf=code=>{const m=/^\s*([A-Za-zĐđ]+)/.exec(S(code));return m?m[1].toUpperCase():'';};
+const ucIsCash=r=>r.payerId==='cash'||(!r.payerId&&ucPrefixOf(r.code)==='TM');
+const ucMonthLbl=m=>m.split('-').reverse().join('/');
+const ucPayer=id=>uaRows.find(a=>a.type==='payer'&&a.id===id);
+const ucPayerLabel=id=>id==='cash'?'💵 Tiền mặt':(ucPayer(id)?.note||ucPayer(id)?.name||'—');
+function ucPrefixForPayer(id){ if(id==='cash')return 'TM'; const a=ucPayer(id); if(a?.prefix)return S(a.prefix).toUpperCase(); for(const [k,v] of Object.entries(UC_PREFIX_PAYER)) if(v===id) return k; return 'UNC'; }
 function ucDefaultPayer(prefix){
  if(prefix==='TM')return 'cash';
- const id=UC_PREFIX_PAYER[prefix]; if(id&&uaRows.some(a=>a.id===id))return id;
- if(prefix==='UNC'){ if(ucPayerId&&uaRows.some(a=>a.id===ucPayerId))return ucPayerId; return uaRows.find(a=>a.type==='payer'&&/CHAU THONG/i.test(bNorm(a.name)))?.id||''; }
- return '';
+ const id=UC_PREFIX_PAYER[prefix]; if(id&&ucPayer(id))return id;
+ if(ucPayerId&&ucPayer(ucPayerId))return ucPayerId;
+ return uaRows.find(a=>a.type==='payer'&&/CHAU THONG/i.test(bNorm(a.name)))?.id||'';
+}
+function ucNextCode(prefix,rows=ucRows,exceptId=''){
+ prefix=prefix||'UNC';
+ const nums=rows.filter(r=>r.id!==exceptId).map(r=>{const m=new RegExp('^'+prefix+'\\s*(\\d+)$','i').exec(S(r.code).trim());return m?+m[1]:0;});
+ return prefix+' '+String(Math.max(0,...nums)+1).padStart(2,'0');
 }
 function ucWatch(){
  if(!fbStore)return;
@@ -2849,125 +2878,201 @@ function ucWatch(){
  const m=ucMonth;
  ucUnsub=fbStore.collection('bankLedgers').doc('unc_'+m).onSnapshot(async s=>{
   if(ucMonth!==m)return;
-  if(ucDirty){ucStatus('Bảng kê đã thay đổi ở máy khác. Hãy lưu hoặc tải lại trang để tránh ghi đè.',true);return;}
-  let d=s.exists?s.data():null, fromLegacy=false;
-  if(!d){ // chưa có bảng kê tháng này: lấy bảng kê cũ nếu đúng tháng
+  let d=s.exists?s.data():null; ucFromLegacy=false;
+  if(!d){
    for(let k=0;k<20&&ucLegacy===null;k++) await new Promise(r=>setTimeout(r,100));
-   if(ucLegacy&&Array.isArray(ucLegacy.list)&&ucLegacy.list.length&&S(ucLegacy.date||'').slice(0,7)===m){ d=ucLegacy; fromLegacy=true; }
+   if(ucLegacy&&Array.isArray(ucLegacy.list)&&ucLegacy.list.length&&S(ucLegacy.date||'').slice(0,7)===m){ d=ucLegacy; ucFromLegacy=true; }
   }
   d=d||{};
-  ucPayerId=S(d.payerId||ucPayerId||'');
-  ucRows=Array.isArray(d.list)?d.list.map(x=>({...x,payerId:x.payerId||(ucPrefixOf(x.code)==='TM'?'cash':(ucPrefixOf(x.code)==='UNC'&&d.payerId)?d.payerId:'')})):[];
-  ucDate=S(d.date||today());ucFee=S(d.fee||'outside');ucReady=true;ucRender();
-  ucStatus(fromLegacy?'Đã chuyển bảng kê cũ sang tháng '+m.split('-').reverse().join('/')+'. Bấm “Lưu bảng kê” để lưu theo tháng.':s.exists?'Đã tải bảng kê tháng '+m.split('-').reverse().join('/')+'.':'Tháng này chưa có bảng kê.');
-  if(fromLegacy)ucDirty=true;
+  if(d.payerId) ucPayerId=S(d.payerId);
+  ucRows=Array.isArray(d.list)?d.list.map(x=>({...x,date:x.date||d.date||'',fee:x.fee||d.fee||'outside',payerId:x.payerId||(ucPrefixOf(x.code)==='TM'?'cash':(ucPrefixOf(x.code)==='UNC'&&d.payerId)?d.payerId:UC_PREFIX_PAYER[ucPrefixOf(x.code)]||'')})):[];
+  ucReady=true; ucRender(); if(blSub==='uncform') ufRender();
+  ucStatus(ucFromLegacy?'Đang hiện bảng kê cũ. Lập hoặc sửa một UNC là bảng kê được lưu sang tháng '+ucMonthLbl(m)+'.':s.exists?'Bảng kê tháng '+ucMonthLbl(m)+' · '+ucRows.length+' dòng.':'Tháng '+ucMonthLbl(m)+' chưa có UNC nào.');
  },e=>{ucReady=true;ucStatus('Không tải được bảng kê: '+viErr(e),true);});
 }
 function ucSwitchMonth(m){
  if(!m||m===ucMonth)return;
- if(ucDirty&&!confirm('Bảng kê tháng đang mở chưa lưu. Chuyển tháng sẽ bỏ các thay đổi đó?')){ $('ucMonth').value=ucMonth; return; }
- if(ucUnsub){ucUnsub();ucUnsub=null;} ucMonth=m; ucRows=[]; ucDirty=false; ucReady=false; ucStatus('Đang tải bảng kê…'); ucRender();
+ if(ucUnsub){ucUnsub();ucUnsub=null;} ucMonth=m; ucRows=[]; ucReady=false; ucStatus('Đang tải bảng kê…'); ucRender();
 }
-function ucPayerOptions(sel){
- const pay=uaRows.filter(a=>a.type==='payer');
- return '<option value="">— Chọn —</option>'+pay.map(a=>'<option value="'+esc(a.id)+'"'+(a.id===sel?' selected':'')+'>'+esc(a.note||a.name)+' · '+esc(a.bank)+'</option>').join('')+'<option value="cash"'+(sel==='cash'?' selected':'')+'>💵 Tiền mặt (không in UNC)</option>';
-}
-function ucPayeeHints(){
- const seen=new Set(), names=[...uaRows.filter(a=>a.type==='payee').map(a=>a.name),...ucRows.filter(r=>!ucIsCash(r)).map(r=>r.name)].filter(n=>n&&!seen.has(n)&&seen.add(n));
- $('ucPayeeHints').innerHTML=names.map(n=>'<option value="'+esc(n)+'"></option>').join('');
-}
-function ucNextCode(prefix){
- prefix=prefix||'UNC';
- const nums=ucRows.map(r=>{const m=new RegExp('^'+prefix+'\\s*(\\d+)$','i').exec(S(r.code).trim());return m?+m[1]:0;});
- return prefix+' '+String(Math.max(0,...nums)+1).padStart(2,'0');
+/* Ghi bảng kê tháng: đọc bản mới nhất trên máy chủ rồi sửa, tránh hai máy ghi đè nhau */
+async function ucCommit(month,mutate,auditText){
+ if(!isAdmin()&&!canBankEdit()) throw new Error('Bạn chưa có quyền lập Ủy nhiệm chi.');
+ const ref=fbStore.collection('bankLedgers').doc('unc_'+month);
+ const legacy=(ucFromLegacy&&month===ucMonth)?ucRows.map(x=>({...x})):[];
+ await fbStore.runTransaction(async tx=>{
+  const snap=await tx.get(ref);
+  const list=snap.exists&&Array.isArray(snap.data().list)?snap.data().list.map(x=>({...x})):legacy;
+  const next=mutate(list)||list;
+  tx.set(ref,{month,list:next,payerId:ucPayerId||'',updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});
+ });
+ if(auditText) writeAudit('Ủy nhiệm chi',auditText).catch(()=>{});
 }
 function ucGroups(){
  const g=new Map();
- for(const r of ucRows){ const k=ucPrefixOf(r.code)||'Khác'; const a=g.get(k)||{n:0,sum:0}; a.n++; a.sum+=moneyIn(r.amount)||0; g.set(k,a); }
+ for(const r of ucRows){ const k=ucIsCash(r)?'TM':(ucPrefixOf(r.code)||'Khác'); const a=g.get(k)||{n:0,sum:0}; a.n++; a.sum+=moneyIn(r.amount)||0; g.set(k,a); }
  return g;
 }
 function ucRender(){
  if(blSub!=='unc'||$('bUnc').hidden||!fbStore)return;
  if(!$('ucMonth').value)$('ucMonth').value=ucMonth;
- uaWatch();ucWatch();ucPayeeHints();
- $('ucDate').value=ucDate||today(); $('ucFee').value=ucFee;
+ uaWatch();ucWatch();
  const codeCount=new Map(); ucRows.forEach(r=>{const k=S(r.code).trim().toUpperCase(); codeCount.set(k,(codeCount.get(k)||0)+1);});
- const rows=ucRows.map(r=>{
+ const canEdit=isAdmin()||canBankEdit();
+ $('ucBody').innerHTML=ucRows.map(r=>{
   const id=esc(r.id),cash=ucIsCash(r),dup=codeCount.get(S(r.code).trim().toUpperCase())>1;
-  const f=(k,ph,w,extra='')=>'<input class="inp uc-field'+(k==='amount'?' text-right tabular-nums':'')+'" data-field="'+k+'" value="'+esc(r[k]===undefined?'':r[k])+'" placeholder="'+ph+'" style="min-width:'+w+'px" '+extra+'>';
-  return '<tr data-uc-id="'+id+'"'+(cash?' style="background:#FFFBEB"':'')+'>'+
-   '<td>'+f('code','Mã',78)+(dup?'<div class="text-[11px] font-semibold mt-0.5" style="color:#B42343" title="Có dòng khác cùng mã trong tháng">⚠ Trùng mã</div>':'')+'</td>'+
-   '<td><select class="inp uc-field" data-field="payerId" style="min-width:160px">'+ucPayerOptions(r.payerId)+'</select></td>'+
-   '<td>'+f('name',cash?'Người nhận (nếu có)':'Tên người nhận',190,'list="ucPayeeHints"')+'</td>'+
-   '<td>'+(cash?'<span class="text-xs text-slate-500">—</span>':f('number','Số tài khoản',140,'inputmode="numeric"'))+'</td>'+
-   '<td>'+(cash?'<span class="text-xs text-slate-500">—</span>':f('bank','Ngân hàng',115))+'</td>'+
-   '<td>'+f('amount','0',125,'inputmode="decimal"')+'</td>'+
-   '<td>'+f('detail',cash?'Nội dung chi':'Nội dung chuyển khoản',210)+'</td>'+
-   '<td class="whitespace-nowrap">'+(cash?'':'<button type="button" class="lnk" data-uc-print1="'+id+'" title="In UNC dòng này">🖨</button>')+'<button type="button" class="del" data-uc-delete="'+id+'">Xóa</button></td></tr>';
- }).join('');
- $('ucBody').innerHTML=rows||'<tr><td colspan="8" class="text-center text-slate-500 py-5">'+(ucReady?'Chưa có dòng nào. Chọn loại rồi bấm “Thêm dòng”, hoặc “Nhập từ file Excel”.':'Đang tải…')+'</td></tr>';
+  return '<tr'+(cash?' style="background:#FFFBEB"':'')+'><td>'+(r.date?dmy(r.date):'')+'</td><td class="font-semibold">'+esc(r.code)+(dup?'<div class="text-[11px]" style="color:#B42343">⚠ Trùng mã</div>':'')+'</td><td>'+esc(ucPayerLabel(r.payerId))+'</td>'+
+   '<td class="!whitespace-normal min-w-[180px]">'+esc(r.name||'')+'</td><td class="tabular-nums">'+(cash?'—':esc(r.number||''))+'</td><td>'+(cash?'—':esc(r.bank||''))+'</td>'+
+   '<td class="num font-bold">'+Math.round(moneyIn(r.amount)||0).toLocaleString('vi-VN')+'</td><td class="!whitespace-normal min-w-[200px] text-xs">'+esc(r.detail||'')+'</td>'+
+   '<td class="whitespace-nowrap">'+(cash?'':'<button type="button" class="lnk" data-uc-print1="'+id+'" title="In UNC này">🖨 In</button>')+(canEdit?'<button type="button" class="lnk" data-uc-edit="'+id+'">✏️ Sửa</button><button type="button" class="del" data-uc-delete="'+id+'">Xóa</button>':'')+'</td></tr>';
+ }).join('')||'<tr><td colspan="9" class="text-center text-slate-500 py-5">'+(ucReady?'Tháng này chưa có UNC nào. Bấm “＋ Lập UNC mới”.':'Đang tải…')+'</td></tr>';
  const pg=$('ucPrintGroup'), cur=pg.value, groups=ucGroups();
- pg.innerHTML='<option value="">In tất cả (trừ TM)</option>'+[...groups.keys()].filter(k=>k!=='TM').map(k=>'<option value="'+esc(k)+'">Chỉ in nhóm '+esc(k)+'</option>').join('');
+ pg.innerHTML='<option value="">In tất cả UNC (trừ TM)</option>'+[...groups.keys()].filter(k=>k!=='TM').map(k=>'<option value="'+esc(k)+'">Chỉ in nhóm '+esc(UC_GROUP_NAME[k]||k)+'</option>').join('');
  if([...pg.options].some(o=>o.value===cur))pg.value=cur;
+ ['ucNewUnc','ucImport'].forEach(id=>$(id).hidden=!canEdit);
  ucTotalRender();
 }
 function ucTotalRender(){
  const g=ucGroups(), total=ucRows.reduce((n,r)=>n+(moneyIn(r.amount)||0),0);
- const NAME={UNC:'UNC – Công ty',HM:'HM – Hộ Hoàng My','NĐV':'NĐV – Hộ Nguyễn Đức Vũ',PLS:'PLS – Hộ PLS',TM:'TM – Tiền mặt'};
- $('ucGroups').innerHTML=[...g.entries()].map(([k,a])=>'<div class="rounded-xl p-3" style="background:'+(k==='TM'?'var(--butter)':'var(--mint)')+'"><p class="text-xs font-semibold text-slate-600">'+esc(NAME[k]||k)+' · '+a.n+' dòng</p><p class="text-lg font-bold tabular-nums">'+Math.round(a.sum).toLocaleString('vi-VN')+' đ</p></div>').join('')+
+ $('ucGroups').innerHTML=[...g.entries()].map(([k,a])=>'<div class="rounded-xl p-3" style="background:'+(k==='TM'?'var(--butter)':'var(--mint)')+'"><p class="text-xs font-semibold text-slate-600">'+esc(UC_GROUP_NAME[k]||k)+' · '+a.n+' dòng</p><p class="text-lg font-bold tabular-nums">'+Math.round(a.sum).toLocaleString('vi-VN')+' đ</p></div>').join('')+
   (ucRows.length?'<div class="rounded-xl p-3" style="background:var(--peach)"><p class="text-xs font-semibold text-slate-600">TỔNG CỘNG · '+ucRows.length+' dòng</p><p class="text-lg font-bold tabular-nums">'+Math.round(total).toLocaleString('vi-VN')+' đ</p></div>':'');
 }
 $('ucMonth').addEventListener('change',e=>ucSwitchMonth(e.target.value));
-$('ucAdd').addEventListener('click',()=>{
- if(!isAdmin()&&!canBankEdit())return toast('Bạn chưa có quyền lập Ủy nhiệm chi.',true);
- const prefix=$('ucPrefix').value||'UNC';
- ucRows.push({id:uid(),code:ucNextCode(prefix),payerId:ucDefaultPayer(prefix),name:'',number:'',bank:'',amount:'',detail:''});ucDirty=true;ucRender();
- const inputs=$('ucBody').querySelectorAll('tr:last-child input');inputs[1]?.focus();
-});
-$('ucBody').addEventListener('input',e=>{
- const input=e.target.closest('.uc-field');if(!input||input.tagName==='SELECT')return;
- const tr=input.closest('tr[data-uc-id]'),row=ucRows.find(r=>r.id===tr?.dataset.ucId);if(!row)return;
- row[input.dataset.field]=input.value;ucDirty=true;
- if(input.dataset.field==='amount')ucTotalRender();
-});
-$('ucBody').addEventListener('change',e=>{
- const input=e.target.closest('.uc-field');if(!input)return;
- const tr=input.closest('tr[data-uc-id]'),row=ucRows.find(r=>r.id===tr?.dataset.ucId);if(!row)return;
- const k=input.dataset.field;
- if(k==='payerId'){ row.payerId=input.value; if(input.value==='UNC')0; if(row.payerId&&row.payerId!=='cash'&&ucPrefixOf(row.code)==='UNC')ucPayerId=row.payerId; ucDirty=true; return ucRender(); }
- if(k==='code'){ const p=ucPrefixOf(input.value); if(p==='TM')row.payerId='cash'; else if(row.payerId==='cash'||!row.payerId)row.payerId=ucDefaultPayer(p); ucDirty=true; return ucRender(); }
- if(k==='name'){
-  const match=uaRows.find(a=>a.type==='payee'&&uaSameName(a.name,input.value))||ucRows.find(x=>x!==row&&!ucIsCash(x)&&x.number&&uaSameName(x.name,input.value));
-  if(match&&!row.number){row.payeeId=match.type==='payee'?match.id:'';row.number=match.number;row.bank=match.bank;}
-  if(!row.detail&&!ucIsCash(row)&&input.value.trim())row.detail='THANH TOAN CHO '+bNorm(input.value.trim()).toUpperCase();
-  ucDirty=true;ucRender();
- }
-});
-$('ucBody').addEventListener('click',e=>{
+$('ucNewUnc').addEventListener('click',()=>{ ufLoad(null); blSub='uncform'; renderBank(); });
+$('ucBody').addEventListener('click',async e=>{
  const p=e.target.closest('[data-uc-print1]'); if(p){ const r=ucRows.find(x=>x.id===p.dataset.ucPrint1); if(r) ucPrintRows([r]); return; }
+ const ed=e.target.closest('[data-uc-edit]'); if(ed){ const r=ucRows.find(x=>x.id===ed.dataset.ucEdit); if(r){ ufLoad(r); blSub='uncform'; renderBank(); } return; }
  const b=e.target.closest('[data-uc-delete]');if(!b)return;
- ucRows=ucRows.filter(r=>r.id!==b.dataset.ucDelete);ucDirty=true;ucRender();
+ const r=ucRows.find(x=>x.id===b.dataset.ucDelete); if(!r)return;
+ if(!confirm('Xóa '+r.code+' – '+(r.name||r.detail||'')+' – '+Math.round(moneyIn(r.amount)||0).toLocaleString('vi-VN')+' đ khỏi bảng kê?'))return;
+ try{ await ucCommit(ucMonth,list=>list.filter(x=>x.id!==r.id),'Xóa '+r.code+' tháng '+ucMonth); toast('Đã xóa '+r.code); }catch(err){ toast('Không xóa được: '+viErr(err),true); }
 });
-$('ucDate').addEventListener('change',e=>{ucDate=e.target.value;ucDirty=true;});
-$('ucFee').addEventListener('change',e=>{ucFee=e.target.value;ucDirty=true;});
-function ucInvalid(rows){ return rows.filter(r=>!(moneyIn(r.amount)>0)||(!ucIsCash(r)&&(!r.name||!r.number||!r.bank||!r.payerId))||(ucIsCash(r)&&!r.name&&!r.detail)); }
-$('ucSave').addEventListener('click',async()=>{
- if(!isAdmin()&&!canBankEdit())return toast('Bạn chưa có quyền lưu bảng kê UNC.',true);
- if(!ucRows.length)return toast('Chưa có dòng thanh toán nào.',true);
- const blanks=ucInvalid(ucRows);
- if(blanks.length)return toast('Còn '+blanks.length+' dòng thiếu thông tin ('+blanks.slice(0,4).map(r=>r.code||'?').join(', ')+'): cần số tiền; dòng chuyển khoản cần tài khoản trích, người nhận, số TK, ngân hàng.',true);
- $('ucSave').disabled=true;ucStatus('Đang lưu bảng kê…');
+$('ucExport').addEventListener('click',()=>{
+ if(!ucRows.length)return toast('Bảng kê tháng này chưa có dòng nào.',true);
+ const aoa=[['STT','NGƯỜI THỤ HƯỞNG','SỐ TÀI KHOẢN','NH THỤ HƯỞNG','SỐ TIỀN','NỘI DUNG','TRÍCH TỪ','NGÀY']];
+ const g=new Map(); for(const r of ucRows){ const k=ucIsCash(r)?'TM':ucPrefixOf(r.code); if(!g.has(k))g.set(k,[]); g.get(k).push(r); }
+ for(const [k,rows] of g){ rows.forEach(r=>aoa.push([r.code,r.name||'',ucIsCash(r)?'':S(r.number),ucIsCash(r)?'':r.bank||'',Math.round(moneyIn(r.amount)||0),r.detail||'',ucPayerLabel(r.payerId).replace('💵 ',''),r.date?dmy(r.date):''])); aoa.push(['','Cộng '+(UC_GROUP_NAME[k]||k),'','',rows.reduce((n,r)=>n+Math.round(moneyIn(r.amount)||0),0),'','','']); }
+ aoa.push(['','TỔNG CỘNG','','',ucRows.reduce((n,r)=>n+Math.round(moneyIn(r.amount)||0),0),'','','']);
+ const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[{wch:9},{wch:42},{wch:18},{wch:14},{wch:14},{wch:48},{wch:22},{wch:11}];
+ const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'BẢNG KÊ T'+(+ucMonth.slice(5)));
+ XLSX.writeFile(wb,'Bang ke UNC '+ucMonth+'.xlsx');
+});
+
+/* ===== Mẫu UNC: lập từng ủy nhiệm chi, xem trước đúng mẫu in ===== */
+let ufEditId='', ufPrevTimer=null, ufPayerTouched=false;
+const ufFee=()=>document.querySelector('input[name="ufFee"]:checked')?.value||'outside';
+function ufRow(){
+ const cash=$('ufPayer').value==='cash';
+ return {id:ufEditId||'',code:$('ufCode').value.trim(),payerId:$('ufPayer').value,date:$('ufDate').value||today(),
+  name:cash?$('ufCashTo').value.trim():$('ufName').value.trim(),number:cash?'':$('ufNumber').value.replace(/\s+/g,''),bank:cash?'':$('ufBank').value.trim(),
+  amount:String(Math.round(moneyIn($('ufAmount').value)||0)),detail:$('ufDetail').value.trim(),fee:ufFee()};
+}
+function ufFillPayers(){
+ const sel=$('ufPayer'), cur=sel.value||ucPayerId;
+ sel.innerHTML=uaRows.filter(a=>a.type==='payer').map(a=>'<option value="'+esc(a.id)+'">'+esc(a.note||a.name)+' · '+esc(a.number)+' · '+esc(a.bank)+'</option>').join('')+'<option value="cash">💵 Chi tiền mặt (TM – không in UNC)</option>';
+ if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+ if(!ufPayerTouched&&!ufEditId){ const d=ucDefaultPayer('UNC'); if(d) sel.value=d; }
+}
+function ufFillHints(){
+ const seen=new Set(), names=[...uaRows.filter(a=>a.type==='payee').map(a=>a.name),...ucRows.filter(r=>!ucIsCash(r)).map(r=>r.name)].filter(n=>n&&!seen.has(n.toUpperCase())&&seen.add(n.toUpperCase()));
+ $('ufNames').innerHTML=names.map(n=>'<option value="'+esc(n)+'"></option>').join('');
+ const banks=new Set(['VIETCOMBANK','AGRIBANK','BIDV','VIETINBANK','ACB','MB BANK','TECHCOMBANK','TP BANK','SACOMBANK','VIB','VPBANK','HDBANK','SHB','MSB','OCB','EXIMBANK',...uaRows.map(a=>a.bank).filter(Boolean)]);
+ $('ufBanks').innerHTML=[...banks].map(b=>'<option value="'+esc(b)+'"></option>').join('');
+}
+function ufAutoCode(){ if(ufEditId)return; $('ufCode').value=ucNextCode(ucPrefixForPayer($('ufPayer').value)); }
+function ufModeUi(){
+ const cash=$('ufPayer').value==='cash';
+ document.querySelectorAll('#ufForm .uf-bank').forEach(el=>el.hidden=cash); document.querySelectorAll('#ufForm .uf-cash').forEach(el=>el.hidden=!cash);
+ if(cash) $('ufSavePayeeWrap').hidden=true;
+ $('ufSavePrint').hidden=cash;
+}
+function ufLoad(r){
+ ufEditId=r?.id||''; if(!r) ufPayerTouched=false;
+ ufFillPayers(); ufFillHints();
+ $('ufTitle').textContent=r?'Sửa '+r.code:'Lập Ủy nhiệm chi';
+ if(r) $('ufPayer').value=r.payerId;
+ $('ufDate').value=r?.date||today();
+ $('ufName').value=r&&!ucIsCash(r)?r.name||'':''; $('ufCashTo').value=r&&ucIsCash(r)?r.name||'':'';
+ $('ufNumber').value=r?.number||''; $('ufBank').value=r?.bank||'';
+ $('ufAmount').value=r?Math.round(moneyIn(r.amount)||0).toLocaleString('vi-VN'):''; $('ufDetail').value=r?.detail||'';
+ document.querySelectorAll('input[name="ufFee"]').forEach(x=>x.checked=x.value===(r?.fee||'outside'));
+ if(r) $('ufCode').value=r.code; else ufAutoCode();
+ ufModeUi(); ufNameHint(); ufWords(); ufPreview(); $('ufStatus').textContent='';
+}
+function ufNameHint(){
+ const n=$('ufName').value.trim(), hit=n&&uaRows.find(a=>a.type==='payee'&&uaSameName(a.name,n));
+ const used=n&&!hit&&ucRows.find(r=>!ucIsCash(r)&&uaSameName(r.name,n));
+ $('ufNameHint').innerHTML=!n?'':hit?'<span style="color:#1F6B53">✓ Có trong Danh mục tài khoản</span>':used?'<span class="text-slate-500">Đã chuyển trước đây (chưa lưu vào Danh mục)</span>':'<span style="color:#7A5B00">✨ Người nhận mới</span>';
+ $('ufSavePayeeWrap').hidden=!(n&&!hit&&isAdmin()&&$('ufPayer').value!=='cash');
+}
+function ufWords(){ const n=Math.round(moneyIn($('ufAmount').value)||0); $('ufWords').textContent=n?moneyWords(n):''; }
+function ufPreview(){
+ clearTimeout(ufPrevTimer);
+ ufPrevTimer=setTimeout(()=>{
+  const r=ufRow(), cash=r.payerId==='cash', p=ucPayer(r.payerId);
+  $('ufTpl').textContent=cash?'Chi tiền mặt':ucIsAgri(p)?'Mẫu Agribank DP004':'Mẫu Vietcombank';
+  if(cash||!p){ $('ufPrev').srcdoc='<body style="font:14px sans-serif;color:#64748b;display:grid;place-items:center;height:90vh;margin:0">'+(cash?'Khoản chi tiền mặt chỉ ghi vào bảng kê, không in UNC.':'Chọn tài khoản trích tiền để xem mẫu.')+'</body>'; }
+  else $('ufPrev').srcdoc=ucPrintRows([{...r,code:r.code||'UNC'}],{html:true});
+  const w=$('ufPrevWrap').clientWidth||800, k=Math.min(1,w/800); $('ufPrev').style.transform='scale('+k+')'; $('ufPrevWrap').style.height=Math.round(640*k)+'px';
+  $('ufPrevNote').textContent=cash?'':'Bản xem trước thu nhỏ; khi in sẽ ra khổ A4 đúng mẫu ngân hàng.';
+ },150);
+}
+function ufRender(){
+ if(blSub!=='uncform'||$('bUncForm').hidden||!fbStore)return;
+ uaWatch();ucWatch();
+ const first=!$('ufPayer').options.length;
+ if(first) ufLoad(null); else { ufFillPayers(); ufFillHints(); if(!ufEditId) ufAutoCode(); ufModeUi(); }
+ $('ufMonthLbl').textContent=ucMonthLbl(($('ufDate').value||today()).slice(0,7));
+ const canEdit=isAdmin()||canBankEdit(); $('ufSave').disabled=!canEdit; $('ufSavePrint').disabled=!canEdit;
+ ufPreview();
+}
+$('ufPayer').addEventListener('change',()=>{ ufPayerTouched=true; const v=$('ufPayer').value; if(v!=='cash'&&ucPrefixForPayer(v)==='UNC') ucPayerId=v; if(!ufEditId) ufAutoCode(); else { const want=ucPrefixForPayer(v); if(ucPrefixOf($('ufCode').value)!==want) $('ufCode').value=ucNextCode(want,ucRows,ufEditId); } ufModeUi(); ufNameHint(); ufPreview(); });
+$('ufName').addEventListener('change',()=>{
+ const n=$('ufName').value.trim(); if(!n)return;
+ const hit=uaRows.find(a=>a.type==='payee'&&uaSameName(a.name,n))||[...ucRows].reverse().find(r=>!ucIsCash(r)&&r.number&&uaSameName(r.name,n));
+ if(hit){ if(!$('ufNumber').value)$('ufNumber').value=S(hit.number); if(!$('ufBank').value)$('ufBank').value=S(hit.bank); }
+ if(!$('ufDetail').value) $('ufDetail').value='THANH TOAN CHO '+bNorm(n).toUpperCase();
+ ufNameHint(); ufPreview();
+});
+$('ufAmount').addEventListener('input',()=>{ ufWords(); ufPreview(); });
+$('ufAmount').addEventListener('blur',()=>{ const n=Math.round(moneyIn($('ufAmount').value)||0); if(n) $('ufAmount').value=n.toLocaleString('vi-VN'); });
+$('ufDate').addEventListener('change',()=>{ $('ufMonthLbl').textContent=ucMonthLbl(($('ufDate').value||today()).slice(0,7)); ufPreview(); });
+['ufName','ufNumber','ufBank','ufDetail','ufCode','ufCashTo'].forEach(id=>$(id).addEventListener('input',()=>{ if(id==='ufName')ufNameHint(); ufPreview(); }));
+$('ufForm').addEventListener('change',e=>{ if(e.target.name==='ufFee') ufPreview(); });
+$('ufNew').addEventListener('click',()=>ufLoad(null));
+async function ufSubmit(print){
+ const r=ufRow(), cash=r.payerId==='cash';
+ if(!r.payerId)return toast('Chọn tài khoản trích tiền.',true);
+ if(!(+r.amount>0))return toast('Nhập số tiền.',true);
+ if(!cash&&(!r.name||!r.number||!r.bank))return toast('Nhập đủ người thụ hưởng, số tài khoản và ngân hàng.',true);
+ if(cash&&!r.name&&!r.detail)return toast('Ghi chi cho ai hoặc nội dung khoản chi.',true);
+ const month=r.date.slice(0,7), prefix=ucPrefixForPayer(r.payerId);
+ if(!r.code||ucPrefixOf(r.code)!==prefix&&!ufEditId) r.code=ucNextCode(prefix);
+ const isNew=!ufEditId; if(isNew) r.id=uid();
+ r.createdAt=r.createdAt||new Date().toISOString();
+ const oldMonth=ufEditId?ucMonth:month;
  try{
-  await fbStore.collection('bankLedgers').doc('unc_'+ucMonth).set({
-   month:ucMonth,list:ucRows,payerId:ucPayerId,date:ucDate||today(),fee:ucFee||'outside',
-   updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid
-  });
-  ucDirty=false;ucReady=true;ucStatus('Đã lưu '+ucRows.length+' dòng – bảng kê tháng '+ucMonth.split('-').reverse().join('/')+'.');toast('Đã lưu bảng kê UNC.');
-  writeAudit('Lưu bảng kê UNC','Tháng '+ucMonth+' · '+ucRows.length+' dòng').catch(()=>{});
- }catch(err){console.error(err);ucStatus('Không lưu được bảng kê: '+viErr(err),true);toast('Không lưu được bảng kê: '+viErr(err),true);}
- finally{$('ucSave').disabled=false;}
-});
-/* Nhập sheet "BẢNG KÊ Tx" từ file Excel đang làm tay */
+  $('ufSave').disabled=$('ufSavePrint').disabled=true;
+  if(!isNew&&oldMonth!==month) await ucCommit(oldMonth,list=>list.filter(x=>x.id!==r.id));
+  await ucCommit(month,list=>{
+   if(isNew&&list.some(x=>S(x.code).trim().toUpperCase()===r.code.toUpperCase())) r.code=ucNextCode(prefix,list);   // máy khác vừa dùng mã này
+   const k=list.findIndex(x=>x.id===r.id); if(k>=0) list[k]={...list[k],...r}; else list.push(r); return list;
+  },(isNew?'Lập ':'Sửa ')+r.code+' · '+Math.round(+r.amount).toLocaleString('vi-VN')+' đ');
+  if(!cash&&isAdmin()&&$('ufSavePayee').checked&&!$('ufSavePayeeWrap').hidden&&!uaRows.some(a=>a.type==='payee'&&(a.number===r.number||uaSameName(a.name,r.name)))){
+   try{ const bin=UA_BANK_BINS[uaBankKey(r.bank)]||''; await uaWrite([...uaRows,{id:uid(),type:'payee',name:r.name,number:r.number,bank:r.bank,bin,branch:'',address:'',note:''}]); }catch(err){ console.warn(err); }
+  }
+  toast((isNew?'Đã lập ':'Đã sửa ')+r.code+' và lưu vào bảng kê tháng '+ucMonthLbl(month));
+  if(month!==ucMonth){ $('ucMonth').value=month; ucSwitchMonth(month); }
+  if(print&&!cash) ucPrintRows([r]);
+  const keepPayer=r.payerId; ufLoad(null); $('ufPayer').value=keepPayer; ufPayerTouched=true; ufAutoCode(); ufModeUi(); ufPreview();
+  $('ufStatus').textContent='Đã lưu '+r.code+'. Có thể lập UNC tiếp theo.';
+ }catch(err){ console.error(err); toast('Không lưu được: '+viErr(err),true); }
+ finally{ $('ufSave').disabled=$('ufSavePrint').disabled=false; }
+}
+$('ufForm').addEventListener('submit',e=>{ e.preventDefault(); ufSubmit(false); });
+$('ufSavePrint').addEventListener('click',()=>ufSubmit(true));
+window.addEventListener('resize',()=>{ if(blSub==='uncform') ufPreview(); });
+
+/* Nhập sheet "BẢNG KÊ Tx" từ file Excel cũ */
 $('ucImport').addEventListener('click',()=>{ if(!isAdmin()&&!canBankEdit())return toast('Bạn chưa có quyền lập Ủy nhiệm chi.',true); $('ucImportFile').click(); });
 $('ucImportFile').addEventListener('change',async e=>{
  const f=e.target.files[0]; e.target.value=''; if(!f)return;
@@ -2979,25 +3084,25 @@ $('ucImportFile').addEventListener('change',async e=>{
   if(h<0)throw new Error('Không thấy dòng tiêu đề (STT · NGƯỜI THỤ HƯỞNG · SỐ TÀI KHOẢN · NH THỤ HƯỞNG · SỐ TIỀN · NỘI DUNG).');
   const hd=grid[h].map(c=>bNorm(S(c)).toUpperCase()), col=re=>hd.findIndex(x=>re.test(x));
   const cCode=Math.max(0,col(/^STT|^MA/)),cName=col(/THU HUONG/),cNo=col(/SO TAI KHOAN|STK/),cBank=col(/NH THU HUONG|NGAN HANG/),cAmt=col(/SO TIEN/),cDet=col(/NOI DUNG/);
-  const out=[]; let noCode=0;
+  const out=[]; let noCode=0; const day=ucMonth===today().slice(0,7)?today():ucMonth+'-01';
   for(const r of grid.slice(h+1)){
    let code=S(r[cCode]).trim();
    const amount=typeof r[cAmt]==='number'?r[cAmt]:moneyIn(S(r[cAmt])); if(!(amount>0))continue;
    if(!/^[A-Za-zĐđ]+\s*\d+$/.test(code)){
-    // dòng không có mã: bỏ dòng tổng cộng (không tên, không nội dung); dòng chi có nội dung mà không có số TK → coi là chi tiền mặt
-    if(!S(r[cName]).trim()&&!S(r[cDet]).trim())continue;
+    if(!S(r[cName]).trim()&&!S(r[cDet]).trim())continue;   // dòng tổng cộng
     if(S(r[cNo]).trim())continue;
     code='TM ?'; noCode++;
    }
    const prefix=ucPrefixOf(code), cash=prefix==='TM';
-   out.push({id:uid(),code:code.replace(/\s+/,' ').toUpperCase(),payerId:ucDefaultPayer(prefix),name:S(r[cName]).trim(),number:cash?'':S(r[cNo]).trim(),bank:cash?'':S(r[cBank]).trim(),amount:String(Math.round(amount)),detail:S(r[cDet]).trim()});
+   out.push({id:uid(),code:code.replace(/\s+/,' ').toUpperCase(),payerId:ucDefaultPayer(prefix),date:day,fee:'outside',name:S(r[cName]).trim(),number:cash?'':S(r[cNo]).trim(),bank:cash?'':S(r[cBank]).trim(),amount:String(Math.round(amount)),detail:S(r[cDet]).trim()});
   }
   if(!out.length)throw new Error('Sheet “'+name+'” không có dòng nào có mã (UNC 01, TM 01…) và số tiền.');
   out.filter(r=>r.code==='TM ?').forEach(r=>{ const nums=out.map(x=>{const m=/^TM\s*(\d+)$/.exec(x.code);return m?+m[1]:0;}); r.code='TM '+String(Math.max(0,...nums)+1).padStart(2,'0'); });
   const g={}; out.forEach(r=>{const k=ucPrefixOf(r.code);g[k]=(g[k]||0)+1;});
   const msg='Sheet “'+name+'”: '+out.length+' dòng ('+Object.entries(g).map(([k,n])=>k+' '+n).join(', ')+').'+(noCode?' Có '+noCode+' dòng chi không có mã, đã tự đặt mã TM.':'');
-  if(ucRows.length&&!confirm(msg+'\n\nBảng kê tháng '+ucMonth.split('-').reverse().join('/')+' đang có '+ucRows.length+' dòng.\nOK = THAY bằng dữ liệu trong file · Hủy = không nhập.'))return;
-  ucRows=out; ucDirty=true; ucRender(); ucStatus(msg+' Kiểm tra rồi bấm “Lưu bảng kê”.'); toast('Đã đọc '+out.length+' dòng từ file. Nhớ bấm “Lưu bảng kê”.');
+  if(!confirm(msg+'\n\nNhập vào bảng kê tháng '+ucMonthLbl(ucMonth)+(ucRows.length?' (đang có '+ucRows.length+' dòng – sẽ bị THAY)':'')+'?'))return;
+  await ucCommit(ucMonth,()=>out,'Nhập '+out.length+' dòng từ file '+f.name);
+  toast('Đã nhập '+out.length+' dòng vào bảng kê tháng '+ucMonthLbl(ucMonth)); ucStatus(msg);
  }catch(err){ console.error(err); toast('Không đọc được file: '+viErr(err),true); }
 });
 function ucPrintAll(){
@@ -3026,19 +3131,21 @@ function ucAgriPage(r,payer,dateLine,feeInside){
   '<div class="agr-foot">Mẫu số DP004 kèm theo Quyết định 599/QĐ-NHNo-TCKT ngày 19/04/2017 · Khách hàng kiểm tra và chịu trách nhiệm thông tin trước khi ký</div>'+
  '</div></section>';
 }
-function ucPrintRows(list){
- const bad=ucInvalid(list); if(bad.length)return toast('Còn '+bad.length+' dòng chưa đủ thông tin: '+bad.slice(0,4).map(r=>r.code).join(', '),true);
- const noPayer=list.filter(r=>!uaRows.some(a=>a.type==='payer'&&a.id===r.payerId)); if(noPayer.length)return toast('Chưa chọn tài khoản trích tiền cho: '+noPayer.slice(0,4).map(r=>r.code).join(', '),true);
+function ucPrintRows(list,opt={}){
+ if(!opt.html){
+  const bad=list.filter(r=>!(moneyIn(r.amount)>0)||!r.name||!r.number||!r.bank); if(bad.length)return toast('Còn '+bad.length+' UNC chưa đủ thông tin: '+bad.slice(0,4).map(r=>r.code).join(', '),true);
+  const noPayer=list.filter(r=>!ucPayer(r.payerId)); if(noPayer.length)return toast('Chưa chọn tài khoản trích tiền cho: '+noPayer.slice(0,4).map(r=>r.code).join(', '),true);
+ }
  const logo='data:image/webp;base64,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';
  const d=(ucDate||today()).split('-');
  const dateLine='Ngày '+d[2]+' tháng '+d[1]+' năm '+d[0];
  const pages=list.map(r=>{
-  const payer=uaRows.find(a=>a.type==='payer'&&a.id===r.payerId);
-  if(ucIsAgri(payer)) return ucAgriPage(r,payer,dateLine,ucFee==='inside');
+  const payer=ucPayer(r.payerId)||{}, dd=(r.date||ucDate||today()).split('-'), dateLine='Ngày '+dd[2]+' tháng '+dd[1]+' năm '+dd[0];
+  if(ucIsAgri(payer)) return ucAgriPage(r,payer,dateLine,(r.fee||ucFee)==='inside');
   const amount=Math.round(moneyIn(r.amount)||0);
   const amountNumber=amount.toLocaleString('vi-VN');
   const amountWords=moneyWords(amount);
-  const feeInside=ucFee==='inside';
+  const feeInside=(r.fee||ucFee)==='inside';
   const savedPayee=uaRows.find(a=>a.type==='payee'&&(a.id===r.payeeId||a.number===r.number));
   const payeeAddress=savedPayee?.address||'';
   return '<section class="vcb-page"><div class="vcb-form">'+
@@ -3140,6 +3247,7 @@ function ucPrintRows(list){
  '.agr-foot{font-size:7pt;color:#444;border-top:.2mm solid #999;padding-top:1mm}',
  '@media print{html,body{width:auto;height:auto}.vcb-form{-webkit-print-color-adjust:exact;print-color-adjust:exact}}'
  ].join('');
+ if(opt.html) return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><style>'+css+' body{padding:4mm 0}.vcb-page,.agr-page{height:auto}</style></head><body>'+pages+'</body></html>';
  const win=window.open('','_blank');
  if(!win)return toast('Trình duyệt đang chặn cửa sổ in. Cho phép mở pop-up rồi bấm in lại.',true);
  win.document.open();
@@ -3545,7 +3653,8 @@ const BPAGE={bank:['🏦 Sổ tiền về','Mỗi tài khoản có sổ riêng; 
   phieu:['🧾 Phiếu thu / chi','Lập, tìm, in và hủy phiếu thu – phiếu chi.'],
   cash:['💵 Theo dõi tiền mặt','Theo dõi tồn đầu ngày, tổng thu, tổng chi và tồn cuối ngày của HKD Nguyễn Đức Vũ, HKD Hoàng My và Tiền mặt.'],
   account:['📚 Danh mục tài khoản','Lưu tài khoản trích tiền và tài khoản thụ hưởng; có thể tra cứu tên chủ tài khoản theo số tài khoản.'],
-  unc:['🧾 Ủy nhiệm chi','Nhập bảng kê thanh toán theo mẫu Excel đang dùng, tự đánh số và tạo phiếu UNC để in.']};
+  uncform:['✍️ Mẫu UNC','Lập từng Ủy nhiệm chi: chọn tài khoản trích, người thụ hưởng, số tiền – xem trước đúng mẫu ngân hàng rồi lưu / in. Mỗi UNC lưu xong tự vào Bảng kê tháng.'],
+  unc:['📋 Bảng kê UNC','Tự tổng hợp các UNC đã lập trong tháng (và các khoản chi tiền mặt TM), tổng theo nhóm, in lại hoặc xuất Excel.']};
 function bPageUi(){  // mỗi mục Thủ quỹ là một trang riêng: tiêu đề, menu bên trái và thanh chọn trang trên điện thoại
   const P=BPAGE[blSub]||BPAGE.bank; $('bTitle').textContent=P[0]; $('bDesc').textContent=P[1];
   document.querySelectorAll('#bSubBar [data-bsub]').forEach(b=>b.setAttribute('aria-selected',b.dataset.bsub===blSub));
@@ -3554,11 +3663,11 @@ function bPageUi(){  // mỗi mục Thủ quỹ là một trang riêng: tiêu đ
 function renderBank(){
   const tab=$('tab-tien'); if(!tab||tab.hidden) return;
   bPageUi();
-  $('bBank').hidden=blSub!=='bank'; $('bPos').hidden=blSub!=='pos'; $('bQuy').hidden=blSub!=='quy'; $('bPhieu').hidden=blSub!=='phieu'; $('bCash').hidden=blSub!=='cash'; $('bAccounts').hidden=blSub!=='account'; $('bUnc').hidden=blSub!=='unc';
+  $('bBank').hidden=blSub!=='bank'; $('bPos').hidden=blSub!=='pos'; $('bQuy').hidden=blSub!=='quy'; $('bPhieu').hidden=blSub!=='phieu'; $('bCash').hidden=blSub!=='cash'; $('bAccounts').hidden=blSub!=='account'; $('bUnc').hidden=blSub!=='unc'; $('bUncForm').hidden=blSub!=='uncform';
   const ledgerView=blSub==='bank'||blSub==='pos';
   ['bOpen','bAcc','bMonth'].forEach(id=>$(id).parentElement.hidden=!ledgerView); ['bVin','bExport','bWipe','bPicBtn'].forEach(id=>$(id).hidden=!ledgerView);
   $('bKpi').hidden=!ledgerView; $('bStatus').hidden=!ledgerView; if(!ledgerView) $('bPic').hidden=true;
-  if(blSub==='quy') quyRender(); if(blSub==='phieu') vRender(); if(blSub==='cash') ctRender(); if(blSub==='account') uaRender(); if(blSub==='unc') ucRender();
+  if(blSub==='quy') quyRender(); if(blSub==='phieu') vRender(); if(blSub==='cash') ctRender(); if(blSub==='account') uaRender(); if(blSub==='unc') ucRender(); if(blSub==='uncform') ufRender();
   const ro=!canBankEdit(); ['bAddRow','bAddBill','bImport','bVin','bPicBtn'].forEach(id=>$(id).disabled=ro); $('bOpen').disabled=ro;
   if(!bl){ $('bKpi').innerHTML=''; $('bTable').innerHTML=''; $('bBills').innerHTML=''; $('bLots').innerHTML=''; $('bPosSum').innerHTML=''; return; }
   if(document.activeElement!==$('bOpen')) $('bOpen').value=fmtN(bl.open);
