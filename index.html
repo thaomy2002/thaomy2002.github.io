@@ -585,7 +585,9 @@
       </div>
       <div id="bCash" class="pt-3" hidden>
         <div class="flex flex-wrap items-end justify-between gap-3 mb-3"><div><h3 class="font-bold">Theo dõi tiền mặt hằng ngày</h3><p class="text-xs text-slate-500">Tự tổng hợp Phiếu thu / chi theo nguồn tiền. Phiếu đã hủy không được tính.</p></div><div><label class="lbl" for="ctDay">Ngày theo dõi</label><input id="ctDay" type="date" class="inp"></div></div>
-        <div id="ctSetup" class="rounded-xl p-3 mb-3" style="background:var(--bg);border:1px solid var(--line)" hidden><p class="font-semibold text-sm mb-1">Thiết lập số dư đầu kỳ</p><p class="text-xs text-slate-500 mb-3">Nhập số dư ban đầu cho ngày bắt đầu theo dõi. Các ngày sau tự chuyển tồn cuối ngày hôm trước thành tồn đầu ngày.</p><div class="grid sm:grid-cols-3 gap-3"><div><label class="lbl" for="ctOpenVu">HKD Nguyễn Đức Vũ</label><input id="ctOpenVu" class="inp text-right" inputmode="decimal" placeholder="0"></div><div><label class="lbl" for="ctOpenMy">HKD Hoàng My</label><input id="ctOpenMy" class="inp text-right" inputmode="decimal" placeholder="0"></div><div><label class="lbl" for="ctOpenCash">Tiền mặt</label><input id="ctOpenCash" class="inp text-right" inputmode="decimal" placeholder="0"></div></div><button type="button" class="btn-p mt-3" id="ctSetupSave">Lưu số dư đầu kỳ</button></div>
+        <div id="ctSetup" class="rounded-xl p-3 mb-3" style="background:var(--bg);border:1px solid var(--line)" hidden><p class="font-semibold text-sm mb-1" id="ctSetupTitle">Thiết lập số dư đầu kỳ</p><p class="text-xs text-slate-500 mb-3" id="ctSetupHint">Nhập số dư ban đầu cho ngày bắt đầu theo dõi. Các ngày sau tự chuyển tồn cuối ngày hôm trước thành tồn đầu ngày.</p><div class="mb-3"><label class="lbl" for="ctStart">Ngày bắt đầu theo dõi</label><input id="ctStart" type="date" class="inp !w-auto"></div><div class="grid sm:grid-cols-3 gap-3" id="ctOpenGrid"></div><div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn-p" id="ctSetupSave">Lưu số dư đầu kỳ</button><button type="button" class="btn-s" id="ctSetupCancel" hidden>Hủy</button></div></div>
+        <div class="flex justify-end mb-2"><button type="button" class="btn-s !py-1.5 text-sm" id="ctEdit" hidden>✏️ Sửa số dư đầu kỳ</button></div>
+        <div id="ctWarn" class="rounded-xl p-3 mb-2 text-sm font-semibold" style="background:#FFF5F7;border:1px solid #F8D5DD;color:#B42343" role="alert" hidden></div>
         <div class="tblwrap"><table class="tbl" id="ctTable"></table></div><p id="ctNote" class="text-xs text-slate-500 mt-2" aria-live="polite"></p>
       </div>
       <div id="bPhieu" class="pt-3" hidden>
@@ -2461,7 +2463,7 @@ function bCfgWatch(){
     const accounts=stored.map(a=>{const old=S(a.name).trim().toUpperCase();return {...a,name:(oldById[a.id]||[]).includes(old)?(labelById[a.id]||a.name):a.name};});
     bCfg={accounts,sources:Array.isArray(d?.sources)?d.sources.map(S).filter(Boolean):def.sources};
     if(!bCfg.accounts.some(a=>a.id==='main')) bCfg.accounts.unshift({id:'main',name:'Tài khoản chính'});
-    bAccFill(); if(blSub==='quy') quyRender(); vSourceFill();
+    bAccFill(); if(blSub==='quy') quyRender(); vSourceFill(); if(blSub==='cash'&&!ctEditing) ctRender();
   },e=>console.warn('Không tải được danh sách tài khoản:',e));
 }
 function bAccFill(){ const c=bCfg||BCFG_DEF(), sel=$('bAcc'); sel.innerHTML=c.accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
@@ -2586,37 +2588,66 @@ function ctDaily(source,day){
  const rows=ctAllVouchers().filter(v=>v.status!=='huy'&&v.date===day&&ctMatchSource(v.source,source));
  return {inc:rows.filter(v=>v.type==='thu').reduce((n,v)=>n+(+v.amount||0),0),out:rows.filter(v=>v.type==='chi').reduce((n,v)=>n+(+v.amount||0),0),count:rows.length};
 }
+/* Danh sách nguồn tiền: 3 nguồn cố định + nguồn mới thêm trong "Danh sách tài khoản / nguồn tiền" */
+function ctSources(){
+ const extra=((bCfg||BCFG_DEF()).sources||[]).filter(x=>S(x).trim()&&!CT_SOURCES.some(f=>ctMatchSource(x,f)));
+ const seen=new Set(); return [...CT_SOURCES,...extra].filter(x=>{const k=ctNorm(x);if(seen.has(k))return false;seen.add(k);return true;});
+}
+let ctEditing=false;
+function ctSetupShow(edit){
+ const op=ctTrack?.opening||{};
+ ctEditing=!!edit;
+ $('ctSetupTitle').textContent=edit?'Sửa số dư đầu kỳ':'Thiết lập số dư đầu kỳ';
+ $('ctSetupHint').textContent=edit?'Chỉ sửa khi nhập nhầm. Toàn bộ tồn các ngày sau sẽ được tính lại theo số mới; số cũ được lưu vào lịch sử thao tác.':'Nhập số dư ban đầu cho ngày bắt đầu theo dõi. Các ngày sau tự chuyển tồn cuối ngày hôm trước thành tồn đầu ngày.';
+ $('ctStart').value=edit?(ctTrack.startDate||''):($('ctDay').value||today());
+ $('ctOpenGrid').innerHTML=ctSources().map((src,k)=>`<div><label class="lbl" for="ctOpen${k}">${esc(src)}</label><input id="ctOpen${k}" data-src="${esc(src)}" class="inp text-right tabular-nums" inputmode="decimal" placeholder="0" value="${edit&&op[src]!=null?fmtN(op[src]):''}"></div>`).join('');
+ $('ctSetupCancel').hidden=!edit; $('ctSetup').hidden=false; $('ctEdit').hidden=true;
+}
 function ctRender(){
  if(blSub!=='cash'||$('bCash').hidden||!fbStore)return;
  const day=$('ctDay').value||today();ctWatch();
+ $('ctWarn').hidden=true;
+ if(ctTrack===null){ $('ctSetup').hidden=true; $('ctEdit').hidden=true; $('ctTable').innerHTML='<tbody><tr><td>Đang tải dữ liệu…</td></tr></tbody>'; $('ctNote').textContent=''; return; }
  const anchor=ctTrack?.startDate||'',opening=ctTrack?.opening||{};
- $('ctSetup').hidden=!!anchor;
- if(!anchor){$('ctTable').innerHTML='<tbody><tr><td>Nhập số dư ban đầu ở khung phía trên rồi bấm “Lưu số dư đầu kỳ”.</td></tr></tbody>';$('ctNote').textContent=ctTrack===null?'Đang tải dữ liệu…':'Chưa thiết lập số dư đầu kỳ.';return;}
+ if(!anchor){ if($('ctSetup').hidden||ctEditing) ctSetupShow(false); $('ctTable').innerHTML='<tbody><tr><td>Nhập số dư ban đầu ở khung phía trên rồi bấm “Lưu số dư đầu kỳ”.</td></tr></tbody>';$('ctNote').textContent='Chưa thiết lập số dư đầu kỳ.';return;}
+ if(!ctEditing){ $('ctSetup').hidden=true; $('ctEdit').hidden=!canBankEdit(); }
  if(day<anchor){$('ctTable').innerHTML='<tbody><tr><td>Ngày đang chọn nằm trước ngày bắt đầu theo dõi ('+dmy(anchor)+').</td></tr></tbody>';$('ctNote').textContent='Chọn ngày từ '+dmy(anchor)+' trở đi.';return;}
  ctLoadVoucherYears(day);
  const years=[];for(let y=+anchor.slice(0,4);y<=+day.slice(0,4);y++)years.push(String(y));
  if(years.some(y=>ctVoucherDocs[y]===null||ctVoucherDocs[y]===undefined)){$('ctTable').innerHTML='<tbody><tr><td>Đang tải Phiếu thu / chi…</td></tr></tbody>';return;}
  const all=ctAllVouchers();
- const rows=CT_SOURCES.map(source=>{
+ const rows=ctSources().map(source=>{
   let open=+opening[source]||0;
   all.filter(v=>v.status!=='huy'&&v.date>=anchor&&v.date<day&&ctMatchSource(v.source,source)).forEach(v=>open+=(v.type==='thu'?1:-1)*(+v.amount||0));
   const d=ctDaily(source,day),close=open+d.inc-d.out;
   return {source,open,inc:d.inc,out:d.out,close,count:d.count};
  });
- const total=k=>rows.reduce((n,r)=>n+r[k],0);
- $('ctTable').innerHTML='<thead><tr><th>Nguồn tiền</th><th class="text-right">Tồn đầu ngày</th><th class="text-right">Tổng thu</th><th class="text-right">Tổng chi</th><th class="text-right">Tồn cuối ngày</th></tr></thead><tbody>'+rows.map(r=>'<tr><td class="font-semibold">'+r.source+'</td><td class="num">'+fmtN(r.open)+' đ</td><td class="num">'+fmtN(r.inc)+' đ</td><td class="num">'+fmtN(r.out)+' đ</td><td class="num font-bold">'+fmtN(r.close)+' đ</td></tr>').join('')+'<tr style="background:var(--accsoft)"><td class="font-bold">TỔNG CỘNG</td><td class="num font-bold">'+fmtN(total('open'))+' đ</td><td class="num font-bold">'+fmtN(total('inc'))+' đ</td><td class="num font-bold">'+fmtN(total('out'))+' đ</td><td class="num font-bold">'+fmtN(total('close'))+' đ</td></tr></tbody>';
+ const total=k=>rows.reduce((n,r)=>n+r[k],0), red=v=>v<0?' style="color:#B42343"':'';
+ $('ctTable').innerHTML='<thead><tr><th>Nguồn tiền</th><th class="text-right">Tồn đầu ngày</th><th class="text-right">Tổng thu</th><th class="text-right">Tổng chi</th><th class="text-right">Tồn cuối ngày</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(r.close<0?' style="background:#FFF5F7"':'')+'><td class="font-semibold">'+esc(r.source)+(r.close<0?' <span class="badge" style="background:#FDE2E7;color:#B42343">Âm quỹ</span>':'')+'</td><td class="num"'+red(r.open)+'>'+fmtN(r.open)+' đ</td><td class="num">'+fmtN(r.inc)+' đ</td><td class="num">'+fmtN(r.out)+' đ</td><td class="num font-bold"'+red(r.close)+'>'+fmtN(r.close)+' đ</td></tr>').join('')+'<tr style="background:var(--accsoft)"><td class="font-bold">TỔNG CỘNG</td><td class="num font-bold"'+red(total('open'))+'>'+fmtN(total('open'))+' đ</td><td class="num font-bold">'+fmtN(total('inc'))+' đ</td><td class="num font-bold">'+fmtN(total('out'))+' đ</td><td class="num font-bold"'+red(total('close'))+'>'+fmtN(total('close'))+' đ</td></tr></tbody>';
+ const neg=rows.filter(r=>r.close<0);
+ if(neg.length){ $('ctWarn').hidden=false; $('ctWarn').textContent='⚠️ Âm quỹ cuối ngày '+dmy(day)+': '+neg.map(r=>r.source+' '+fmtN(r.close)+' đ').join(' · ')+'. Kiểm tra lại phiếu chi, phiếu thu còn thiếu hoặc số dư đầu kỳ.'; }
  $('ctNote').textContent='Ngày bắt đầu: '+dmy(anchor)+' · Tổng hợp '+rows.reduce((n,r)=>n+r.count,0)+' phiếu hợp lệ trong ngày. Tự cập nhật khi Phiếu thu / chi thay đổi.';
 }
 async function ctSaveOpening(){
  if(!canBankEdit())return toast('Bạn chưa có quyền thiết lập số dư.',true);
- const day=$('ctDay').value;if(!day)return toast('Chọn ngày bắt đầu theo dõi.',true);
- if(ctTrack?.startDate)return toast('Đã có số dư đầu kỳ. Không ghi đè để tránh sai lịch sử.',true);
+ const day=$('ctStart').value;if(!day)return toast('Chọn ngày bắt đầu theo dõi.',true);
+ const editing=!!ctTrack?.startDate;
+ if(editing&&!ctEditing)return toast('Đã có số dư đầu kỳ. Bấm “Sửa số dư đầu kỳ” nếu cần chỉnh.',true);
  const opening={};
- for(const [source,id] of [['HKD Nguyễn Đức Vũ','ctOpenVu'],['HKD Hoàng My','ctOpenMy'],['Tiền mặt','ctOpenCash']]){
-  const n=moneyIn($(id).value);if(n===null||n<0)return toast('Nhập số dư hợp lệ cho '+source+'.',true);opening[source]=n;
+ for(const el of $('ctOpenGrid').querySelectorAll('input[data-src]')){
+  const raw=el.value.trim(), n=raw?moneyIn(raw):0; if(n===null||n<0)return toast('Nhập số dư hợp lệ cho '+el.dataset.src+'.',true); opening[el.dataset.src]=n;
  }
- try{await fbStore.collection('bankLedgers').doc('cashTrack_main').set({startDate:day,opening,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile?.uid||''});toast('Đã lưu số dư đầu kỳ theo dõi tiền mặt.');writeAudit('Thiết lập số dư đầu kỳ tiền mặt',dmy(day)).catch(()=>{});}
- catch(e){toast('Không lưu được số dư đầu kỳ: '+viErr(e),true);}
+ if(editing){
+  const old=ctTrack, ch=[...(old.startDate!==day?['ngày bắt đầu '+dmy(old.startDate)+' → '+dmy(day)]:[]),...Object.keys(opening).filter(k=>(+old.opening?.[k]||0)!==opening[k]).map(k=>k+': '+fmtN(+old.opening?.[k]||0)+' → '+fmtN(opening[k]))];
+  if(!ch.length){ ctEditing=false; ctRender(); return toast('Không có thay đổi.'); }
+  if(!await confirmTyped('Sửa số dư đầu kỳ tiền mặt?','Thay đổi:\n• '+ch.join('\n• ')+'\nTồn tất cả các ngày sau sẽ được tính lại.','Lưu thay đổi')) return;
+ }
+ const history=editing?[...(Array.isArray(ctTrack.history)?ctTrack.history:[]),{startDate:ctTrack.startDate,opening:ctTrack.opening||{},changedAt:new Date().toISOString(),changedBy:signedProfile?.uid||''}].slice(-30):[];
+ try{
+  await fbStore.collection('bankLedgers').doc('cashTrack_main').set({startDate:day,opening,history,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile?.uid||''});
+  ctEditing=false; toast(editing?'Đã sửa số dư đầu kỳ tiền mặt.':'Đã lưu số dư đầu kỳ theo dõi tiền mặt.');
+  writeAudit(editing?'Sửa số dư đầu kỳ tiền mặt':'Thiết lập số dư đầu kỳ tiền mặt',dmy(day)+' · '+Object.entries(opening).map(([k,v])=>k+' '+fmtN(v)).join(', ')).catch(()=>{});
+ }catch(e){toast('Không lưu được số dư đầu kỳ: '+viErr(e),true);}
 }
 /* ---------- Phiếu thu / chi ---------- */
 let vDoc=null, vYearShown='', vUnsub=null, vLinkRow=null;
@@ -2697,6 +2728,8 @@ $('vForm').addEventListener('input',e=>{ if(e.target.id==='vAmount'){ const n=mo
 ['vFDate','vFType','vQ'].forEach(id=>$(id).addEventListener('input',vRender));
 $('vYear').addEventListener('change',vRender);
 $('ctDay').value=today(); $('ctDay').addEventListener('change',ctRender); $('ctSetupSave').addEventListener('click',ctSaveOpening);
+$('ctEdit').addEventListener('click',()=>{ if(ctTrack?.startDate) ctSetupShow(true); });
+$('ctSetupCancel').addEventListener('click',()=>{ ctEditing=false; ctRender(); });
 $('vTable').addEventListener('click',async e=>{
   const b=e.target.closest('[data-vact]'); if(!b||!vDoc) return; const v=(vDoc.list||[]).find(x=>x.id===b.dataset.id); if(!v) return;
   if(b.dataset.vact==='print') return vPrint(v);
