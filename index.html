@@ -1556,10 +1556,14 @@ const cloneData=x=>JSON.parse(JSON.stringify(x));
 const sameData=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 function cloudCollections(){return {settings:db.settings,products:db.products,invoices:db.invoices,archives:db.archives||[]};}
 async function readCloudData(){
+  // Nhân viên Thủ quỹ/Cài đặt không cần tải toàn bộ dữ liệu Hóa đơn và Tồn kho.
+  // Các phân hệ cần tính sổ, đối chiếu, dashboard hoặc sao lưu mới tải snapshot chung.
+  const canReadBook=isAdmin()||can('invoices','view')||can('inventory','view')||can('dashboard','view')||can('reports','view');
+  const empty={docs:[]};
   const [ss,ps,is]=await Promise.all([
     fbStore.collection('accountingSettings').doc('main').get(),
-    fbStore.collection('accountingProducts').get(),
-    fbStore.collection('accountingInvoices').get()
+    canReadBook?fbStore.collection('accountingProducts').get():Promise.resolve(empty),
+    canReadBook?fbStore.collection('accountingInvoices').get():Promise.resolve(empty)
   ]);
   if(!ss.exists) throw new Error('Thiếu cấu hình kế toán trên Firebase.');
   const allInvoices=is.docs.map(d=>d.data());
