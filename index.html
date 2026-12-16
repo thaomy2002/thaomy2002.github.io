@@ -117,10 +117,23 @@
   .card,#iForm,#adminPanel{scroll-margin-top:84px}
   .flashgo{animation:flashgo 1.2s ease}
   @keyframes flashgo{0%,40%{box-shadow:0 0 0 4px var(--accsoft)}100%{box-shadow:var(--shadow)}}
-  .pgbar{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+  .pgbar{display:none!important}
+  /* Điện thoại: menu trái trượt ra (nút ☰) */
+  #menuBtn{display:none}
+  @media (max-width:767px){
+    #menuBtn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#fff;border:1px solid var(--line2);font-size:20px;color:var(--ink);flex-shrink:0}
+    #side{display:flex!important;width:min(84vw,310px)!important;transform:translateX(-105%);transition:transform .22s ease;z-index:70;box-shadow:12px 0 30px -12px rgba(67,56,74,.35)}
+    body.drawer-open #side{transform:none}
+    #sideOverlay{position:fixed;inset:0;background:rgba(67,56,74,.35);z-index:65;opacity:0;pointer-events:none;transition:opacity .2s}
+    body.drawer-open #sideOverlay{opacity:1;pointer-events:auto}
+    body.drawer-open{overflow:hidden}
+    #sideMini{display:none!important}
+    #side .tab,#side .sub,#side .grph{min-height:42px}
+  }
+  @media (prefers-reduced-motion:reduce){#side{transition:none!important}}
   .pgbar::-webkit-scrollbar{display:none}
   @media (min-width:768px){.pgbar{display:none}}
-  .pgb{flex-shrink:0;white-space:nowrap;padding:8px 14px;border-radius:999px;font-weight:600;font-size:13.5px;background:#fff;border:1px solid var(--line2);color:var(--muted)}
+  .pgb{white-space:nowrap;padding:7px 12px;border-radius:999px;font-weight:600;font-size:13px;background:var(--bg);border:1px solid var(--line2);color:var(--muted)}
   .pgb[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:var(--acctx)}
   details.adv{border:1px dashed var(--line2);border-radius:14px;padding:10px 14px;background:#fff}
   details.adv>summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink);list-style:none}
@@ -246,6 +259,7 @@
 </head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
 <script>try{if(localStorage.getItem('hkd_side_mini')==='1')document.body.classList.add('side-mini')}catch(e){}</script>
+<div id="sideOverlay" aria-hidden="true"></div>
 <aside id="side" class="hidden md:flex flex-col fixed inset-y-0 left-0 z-40 overflow-y-auto" aria-label="Menu chính">
   <div class="flex items-center gap-2 px-4 pt-4 pb-3"><span class="brandmark w-9 h-9 rounded-xl grid place-items-center font-bold shrink-0">TM</span><span class="slabel font-bold text-[19px] leading-tight tracking-wide">THẢO MY</span></div>
   <div class="shop mx-3 mb-1"><p id="sideShop" class="font-semibold text-sm truncate"></p><p id="sideMst" class="text-xs truncate" style="color:var(--muted)"></p></div>
@@ -288,7 +302,7 @@
 
 <header class="appbar">
   <div class="wide mx-auto px-4 md:px-6 py-3 md:pt-5 flex flex-wrap gap-2 sm:gap-3 items-center justify-between">
-    <div class="appbrand"><h1 class="text-lg font-bold text-blue-950 tracking-wide">THẢO MY</h1><p id="shopName" class="text-[13px] text-slate-500"></p></div>
+    <div class="flex items-center gap-3"><button type="button" id="menuBtn" aria-label="Mở menu" aria-controls="side" aria-expanded="false">☰</button><div class="appbrand"><h1 class="text-lg font-bold text-blue-950 tracking-wide">THẢO MY</h1><p id="shopName" class="text-[13px] text-slate-500"></p></div></div>
     <h2 id="pageTitle" class="hidden md:block text-[22px] font-bold text-slate-900"></h2>
     <div class="flex flex-wrap gap-2 items-center">
       <span id="currentUser" class="text-[13px] text-slate-500"></span><span id="cloudStatus" class="ml-2" role="status" aria-live="polite" data-st="busy"><span class="dot" aria-hidden="true"></span><span class="ntx">Đang kết nối…</span></span>
@@ -657,10 +671,10 @@
       </div>
 
       <div id="bUncForm" class="pt-3" hidden>
-        <div class="grid xl:grid-cols-2 gap-4 items-start">
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start [&>*]:min-w-0">
           <form id="ufForm" class="rounded-2xl p-3 sm:p-4" style="background:var(--bg);border:1px solid var(--line)" novalidate>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-bold" id="ufTitle">Lập Ủy nhiệm chi</h3><span class="text-xs text-slate-500">Lưu vào bảng kê tháng <b id="ufMonthLbl"></b></span></div>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 gap-3 [&>*]:min-w-0">
               <div class="col-span-2"><label class="lbl" for="ufPayer">Trích từ tài khoản *</label><select id="ufPayer" class="inp"></select></div>
               <div><label class="lbl" for="ufDate">Ngày lập *</label><input id="ufDate" type="date" class="inp"></div>
               <div><label class="lbl" for="ufCode">Mã UNC (tự đánh số)</label><input id="ufCode" class="inp font-semibold"></div>
@@ -4197,6 +4211,21 @@ function stickify(t){
   Object.keys(MAP).forEach(apply);
 })();
 netPaint();
+
+/* ===== Menu trái trượt ra trên điện thoại ===== */
+(function(){
+  const mq=window.matchMedia('(max-width:767px)'); let miniWas=false;
+  const open=()=>{ miniWas=document.body.classList.contains('side-mini'); document.body.classList.remove('side-mini'); document.body.classList.add('drawer-open'); $('menuBtn').setAttribute('aria-expanded','true'); const cur=document.querySelector('#side .sub[aria-current="page"],#side .tab[aria-selected="true"]'); if(cur) cur.scrollIntoView({block:'center'}); };
+  const close=()=>{ if(!document.body.classList.contains('drawer-open')) return; document.body.classList.remove('drawer-open'); if(miniWas) document.body.classList.add('side-mini'); $('menuBtn').setAttribute('aria-expanded','false'); };
+  $('menuBtn').addEventListener('click',()=>document.body.classList.contains('drawer-open')?close():open());
+  $('sideOverlay').addEventListener('click',close);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+  $('side').addEventListener('click',e=>{ if(!mq.matches) return; const t=e.target.closest('.sub,.tab[data-tab]'); if(t&&t.id!=='sideMini') setTimeout(close,60); });
+  mq.addEventListener('change',()=>{ if(!mq.matches) close(); });
+  // vuốt sang trái để đóng
+  let x0=null; $('side').addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
+  $('side').addEventListener('touchend',e=>{ if(x0!==null&&e.changedTouches[0].clientX-x0<-60) close(); x0=null; },{passive:true});
+})();
 </script>
 <script type="module">
 // Đọc ảnh hóa đơn bằng Gemini qua Firebase AI Logic (Gemini Developer API)
@@ -4292,6 +4321,7 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
     if(ios) alert('Cài app trên iPhone/iPad:\n1. Mở trang này bằng Safari.\n2. Bấm nút Chia sẻ (ô vuông có mũi tên lên).\n3. Chọn "Thêm vào MH chính" rồi bấm Thêm.');
   });
 })();
+
 </script>
 </body>
 </html>
