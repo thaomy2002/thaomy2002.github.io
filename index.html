@@ -1304,11 +1304,13 @@ async function startCloudSync(){
 }
 if(fbAuth){fbAuth.onAuthStateChanged(async user=>{
   if(!user){if(blUnsub){blUnsub();blUnsub=null;} if(bCfgUnsub){bCfgUnsub();bCfgUnsub=null;} if(typeof vUnsub!=='undefined'&&vUnsub){vUnsub();vUnsub=null;vYearShown='';} if(typeof qFundUnsub!=='undefined'&&qFundUnsub){qFundUnsub();qFundUnsub=null;qFundMonth='';}bl=null;blMonth='';if(cloudMetaUnsub){cloudMetaUnsub();cloudMetaUnsub=null;}cloudReady=false;cloudCache=null;cloudRevision=0;signedProfile=null;NET.unsynced=false;NET.err='';cloudStatus('☁ Chưa đăng nhập',false);$('authGate').hidden=false;document.querySelector('header').hidden=true;document.querySelector('main').hidden=true;return;}
+  let authStep='đọc hồ sơ tài khoản';
   try{const snap=await fbStore.collection('users').doc(user.uid).get();if(!snap.exists||snap.data().active!==true){showLoginError('Tài khoản chưa được Admin kích hoạt hoặc chưa có hồ sơ trong Firestore.');await fbAuth.signOut();return;}
     signedProfile={uid:user.uid,email:user.email||'',...snap.data()};
     $('currentUser').textContent=(signedProfile.displayName||signedProfile.username||user.email)+' · '+(isAdmin()?'Admin':'Nhân viên');
     $('adminPanel').hidden=!isAdmin();
     applyUiPermissions();
+    authStep='tải dữ liệu kế toán chung';
     await startCloudSync();
     $('authGate').hidden=true;document.querySelector('header').hidden=false;document.querySelector('main').hidden=false;
     { const cur=document.querySelector('.tab[aria-selected="true"]')?.dataset.tab||'tong', first=[cur,...TAB_ORDER].find(canTab);
@@ -1317,7 +1319,7 @@ if(fbAuth){fbAuth.onAuthStateChanged(async user=>{
     if(isAdmin())loadEmployees();
     migrateLegacyImages();
     takeShared().catch(e=>console.error('Ảnh chia sẻ:',e));
-  }catch(err){console.error(err);showLoginError('Không đọc được hồ sơ tài khoản: '+viErr(err));await fbAuth.signOut();}
+  }catch(err){const detail=String(err?.message||err||'').slice(0,220);const code=String(err?.code||'không rõ mã lỗi');console.error('Lỗi khởi tạo sau đăng nhập ('+authStep+'):',err);showLoginError('Không thể '+authStep+': '+viErr(err)+' | Mã: '+code+' | Chi tiết: '+detail);await fbAuth.signOut();}
 });}else{showLoginError('Không khởi tạo được Firebase. Hãy tải trang qua Live Server và kiểm tra mạng.');}
 /* Chuyển ảnh kiểu cũ (lưu chung trong hóa đơn) sang kho ảnh riêng, chạy 1 lần mỗi phiên */
 let migrateTried=false;
