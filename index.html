@@ -3072,6 +3072,8 @@ function blSave(){
   if(blTimer){clearTimeout(blTimer);blTimer=null;}
   const m=blMonth, acc=blOpenAcc||blAcc, data=JSON.parse(JSON.stringify(bl)), editRev=blEditRev;
   const task=blChain.then(async()=>{
+    if(blMonth!==m||blOpenAcc!==acc) return false;
+    if(blEditRev===editRev&&!blDirty) return true;
     if(!navigator.onLine){ const e=new Error('Mất kết nối mạng'); e.code='unavailable'; throw e; }
     NET.saving++; netPaint();
     let savedRev=blRev;
