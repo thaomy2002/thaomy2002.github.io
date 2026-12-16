@@ -466,7 +466,7 @@
         <div class="tblwrap" style="max-height:75vh;overflow:auto"><table class="tbl" id="sxSumTable" data-stick="0"></table></div>
       </div>
       <div id="sxMapView" hidden>
-        <p class="text-sm text-slate-600 mb-2">Mỗi nguyên liệu trong định mức trừ vào 1 mã vật tư trong kho “Tồn nguyên liệu”. Định mức tính bằng ml/cái; kho tính kg/lít thì chọn “÷ 1000”, kho tính ml/cái thì chọn “× 1”. Sản phẩm rắc rối thì tự chọn mã kho cần trừ ở đây — chọn xong là lưu.</p>
+        <p class="text-sm text-slate-600 mb-2">Bấm vào <b>tên nguyên liệu</b> để sửa tên (đổi luôn trong định mức). Mỗi nguyên liệu trong định mức trừ vào 1 mã vật tư trong kho “Tồn nguyên liệu”. Định mức tính bằng ml/cái; kho tính kg/lít thì chọn “÷ 1000”, kho tính ml/cái thì chọn “× 1”. Sản phẩm rắc rối thì tự chọn mã kho cần trừ ở đây — chọn xong là lưu.</p>
         <div class="flex flex-wrap gap-2 items-center mb-2"><input id="stMapQ" class="inp !w-auto flex-1 min-w-[200px]" placeholder="Tìm nguyên liệu…"><label class="text-sm flex items-center gap-2"><input type="checkbox" id="stMapMiss"> Chỉ hiện món chưa ghép</label><span id="stMapCount" class="text-sm font-semibold ml-auto"></span></div>
         <div class="tblwrap"><table class="tbl" id="stMapTable"></table></div>
       </div>
@@ -4520,7 +4520,7 @@ function stRenderMap(){
   const show=mats.filter(m=>sxNameHit(m.name,$('stMapQ').value)&&(!$('stMapMiss').checked||!stMapOf(m).s));
   if(!T.items.length){ $('stMapTable').innerHTML='<tbody><tr><td class="text-slate-500 py-5">Chưa có mã vật tư kho. Vào “Tồn nguyên liệu” → “📥 Nhập tồn từ file Excel” trước.</td></tr></tbody>'; return; }
   $('stMapTable').innerHTML='<thead><tr><th>Nguyên liệu trong định mức</th><th>Dùng cho</th><th>ĐVT</th><th>Trừ vào mã vật tư kho</th><th>Quy đổi</th></tr></thead><tbody>'+show.map(m=>{ const gs=[...new Set(D.boms.filter(b=>b.items.some(i=>i.m===m.id)).map(b=>b.group))].join(', '); const mp=stMapOf(m);
-    return '<tr'+(mp.s?'':' style="background:#FFF1F1"')+'><td class="!whitespace-normal min-w-[200px]">'+esc(m.name)+'</td><td class="text-xs">'+esc(gs)+'</td><td class="text-xs">'+esc(m.unit)+'</td><td><select class="inp !py-1 text-sm max-w-[420px]" data-stmap="'+esc(m.id)+'" data-f="s" '+(canE?'':'disabled')+'><option value="">— Không trừ kho —</option>'+opts.map(([id,t])=>'<option value="'+esc(id)+'"'+(id===mp.s?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></td><td><select class="inp !py-1 text-sm min-w-[190px]" data-stmap="'+esc(m.id)+'" data-f="f" '+(canE?'':'disabled')+'><option value="0.001"'+(mp.f===0.001?' selected':'')+'>÷ 1000 (ml → kg/lít)</option><option value="1"'+(mp.f===1?' selected':'')+'>× 1 (cùng đơn vị)</option></select></td></tr>'; }).join('')+'</tbody>';
+    return '<tr'+(mp.s?'':' style="background:#FFF1F1"')+'><td><input class="inp !py-1 text-sm min-w-[220px]" data-stmn="'+esc(m.id)+'" value="'+esc(m.name)+'" title="Sửa tên nguyên liệu (đổi luôn trong định mức)" '+(canE?'':'disabled')+'></td><td class="text-xs">'+esc(gs)+'</td><td class="text-xs">'+esc(m.unit)+'</td><td><select class="inp !py-1 text-sm max-w-[420px]" data-stmap="'+esc(m.id)+'" data-f="s" '+(canE?'':'disabled')+'><option value="">— Không trừ kho —</option>'+opts.map(([id,t])=>'<option value="'+esc(id)+'"'+(id===mp.s?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></td><td><select class="inp !py-1 text-sm min-w-[190px]" data-stmap="'+esc(m.id)+'" data-f="f" '+(canE?'':'disabled')+'><option value="0.001"'+(mp.f===0.001?' selected':'')+'>÷ 1000 (ml → kg/lít)</option><option value="1"'+(mp.f===1?' selected':'')+'>× 1 (cùng đơn vị)</option></select></td></tr>'; }).join('')+'</tbody>';
 }
 function stEditOpen(col,kind){
   const T=stData(); const d=today();
@@ -4604,7 +4604,12 @@ $('stESave').addEventListener('click',()=>{
   if(commit(()=>{ const T=stData(); const k=T.cols.findIndex(x=>x.id===c.id); if(k>=0) T.cols[k]=c; else T.cols.push(c); },(isNew?'Lập':'Sửa')+' phiếu '+kn.toLowerCase()+' nguyên liệu '+dmy(date)+' · '+Object.keys(c.v).length+' món')){ toast('Đã lưu phiếu '+c.label); stEditClose(); }
 });
 $('stEDelete').addEventListener('click',()=>{ if(!stEditCol?.id||!sxCan()) return; const c=stEditCol; if(!confirm('Xóa phiếu “'+c.label+'” ('+Object.keys(c.v).length+' món)?')) return; if(commit(()=>{ const T=stData(); T.cols=T.cols.filter(x=>x.id!==c.id); },'Xóa phiếu nguyên liệu '+c.label)){ toast('Đã xóa phiếu'); stEditClose(); } });
-$('stMapTable').addEventListener('change',e=>{ const el=e.target.closest('[data-stmap]'); if(!el||!sxCan()) return; const m=sxMat(el.dataset.stmap); if(!m) return; const cur={...stMapOf(m)};
+$('stMapTable').addEventListener('change',e=>{ const nm=e.target.closest('[data-stmn]'); if(nm){ if(!sxCan()) return; const m=sxMat(nm.dataset.stmn); const v=nm.value.replace(/\s+/g,' ').trim(); if(!m) return;
+    if(!v){ toast('Tên nguyên liệu không được để trống.',true); nm.value=m.name; return; }
+    if(v===m.name) return;
+    const dup=sxData().materials.find(x=>x.id!==m.id&&stNz(x.name)===stNz(v)); if(dup){ toast('Đã có nguyên liệu tên “'+dup.name+'”. Đặt tên khác để khỏi nhầm.',true); nm.value=m.name; return; }
+    const old=m.name; if(commit(()=>{ sxMat(m.id).name=v; },'Đổi tên nguyên liệu: '+old+' → '+v)) toast('Đã đổi tên: '+old+' → '+v); return; }
+  const el=e.target.closest('[data-stmap]'); if(!el||!sxCan()) return; const m=sxMat(el.dataset.stmap); if(!m) return; const cur={...stMapOf(m)};
   if(el.dataset.f==='s') cur.s=el.value; else cur.f=+el.value; commit(()=>{ stData().map[m.id]=cur; },'Ghép nguyên liệu '+m.name); setTimeout(stRenderMap,0); });
 $('stImport').addEventListener('click',()=>$('stImportFile').click());
 $('stMapGo').addEventListener('click',()=>setPage('kho','sx_map'));
