@@ -4741,7 +4741,7 @@ const dashPoRows=()=>poCalc(+$('dashPoWin').value||30,Math.max(1,+$('dashPoCover
 $('dashPoCopy').addEventListener('click',()=>{
   const rows=dashPoRows().filter(r=>r.need>0);
   if(!rows.length) return toast('Chưa có mặt hàng nào cần bổ sung.');
-  const txt='ĐỀ XUẤT LẤY HÀNG HỘ PHÚC LINH – '+dmy(today())+'\\n'+rows.map((r,n)=>`${n+1}. ${r.p.name} (${r.p.code}): ${qnum(r.need)} ${r.p.unit}`).join('\\n');
+  const txt='ĐỀ XUẤT LẤY HÀNG HỘ PHÚC LINH – '+dmy(today())+'\n'+rows.map((r,n)=>`${n+1}. ${r.p.name} (${r.p.code}): ${qnum(r.need)} ${r.p.unit}`).join('\n');
   (navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>toast('Đã sao chép đề xuất lấy hàng.')).catch(()=>toast('Trình duyệt chặn sao chép.',true));
 });
 $('dashPoExport').addEventListener('click',()=>{
