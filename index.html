@@ -456,11 +456,8 @@
         <div class="tblwrap"><table class="tbl" id="sxNeedTable" data-stick="1"></table></div>
       </div>
       <div id="sxMatView" hidden>
-        <div class="flex flex-wrap gap-2 items-end mb-3"><div><label class="lbl" for="sxYear">Năm</label><select id="sxYear" class="inp !w-auto"></select></div><div><label class="lbl" for="sxSumMonth">Tháng</label><select id="sxSumMonth" class="inp !w-auto"></select></div><div><label class="lbl" for="sxSumGroup">Nhóm sản phẩm</label><select id="sxSumGroup" class="inp !w-auto"></select></div><div class="flex-1 min-w-[200px]"><label class="lbl" for="sxSumQ">Tìm theo tên sản phẩm hoặc nguyên liệu</label><input id="sxSumQ" class="inp" placeholder="VD: cồn, tràm gió, Roséa…"></div><button type="button" class="btn-s" id="sxSumExport">⬇ Xuất Excel</button></div>
+        <div class="flex flex-wrap gap-2 items-end mb-3"><div><label class="lbl" for="sxYear">Năm</label><select id="sxYear" class="inp !w-auto"></select></div><div><label class="lbl" for="sxSumMonth">Tháng</label><select id="sxSumMonth" class="inp !w-auto"></select></div><div><label class="lbl" for="sxSumGroup">Nhóm sản phẩm</label><select id="sxSumGroup" class="inp !w-auto"></select></div><div class="flex-1 min-w-[200px]"><label class="lbl" for="sxSumQ">Tìm theo tên nguyên liệu</label><input id="sxSumQ" class="inp" placeholder="VD: cồn, trầm, galaxolide…"></div><button type="button" class="btn-s" id="sxSumExport">⬇ Xuất Excel</button></div>
         <p class="text-sm text-slate-600 mb-2">Tự tính = <b>Số lượng sản xuất tháng</b> × <b>định mức 1 sản phẩm</b>, cộng theo từng nguyên liệu, ra <b>ml</b> và <b>kg</b> (= ml / 1000). Chai lọ, nhãn, hộp tính theo <b>cái</b>.</p>
-        <h3 class="font-bold text-sm mb-2" id="sxProdTitle">Sản phẩm đã nhập trong các đợt × định mức</h3>
-        <div class="tblwrap mb-5" style="max-height:70vh;overflow:auto"><table class="tbl" id="sxProdTable" data-stick="0"></table></div>
-        <h3 class="font-bold text-sm mb-2">Tổng theo từng nguyên liệu</h3>
         <div class="tblwrap" style="max-height:75vh;overflow:auto"><table class="tbl" id="sxSumTable" data-stick="0"></table></div>
       </div>
     </div>
@@ -4396,29 +4393,6 @@ let sxUnitView='ml';
 /* tìm theo tên: gõ có dấu thì so có dấu (“cồn” không ra “công”), gõ không dấu thì so không dấu */
 function sxNameHit(name,q){ q=S(q).trim().toLowerCase().replace(/\s+/g,' '); if(!q) return true; const n=S(name).toLowerCase().replace(/\s+/g,' '); return /[^\x00-\x7f]/.test(q)?n.includes(q):bNorm(n).toLowerCase().includes(q); }
 function sxTotals(month,group){ const D=sxData(), q=sxMonthQty(month), t=new Map(); D.boms.forEach(b=>{ if(group&&b.group!==group) return; const n=N(q[b.id]); if(n) b.items.forEach(i=>t.set(i.m,(t.get(i.m)||0)+n*i.q)); }); return t; }
-/* sản phẩm phát sinh trong các đợt của các tháng đang xem + cột nguyên liệu; tìm theo tên nguyên liệu hoặc tên sản phẩm */
-function sxProdRows(months,g,T){
-  const D=sxData(), q=$('sxSumQ').value, qty={};
-  months.forEach(m=>{ const o=sxMonthQty(m); for(const [id,v] of Object.entries(o)) qty[id]=(qty[id]||0)+N(v); });
-  let boms=D.boms.filter(b=>(!g||b.group===g)&&qty[b.id]);
-  const allMats=sxMatsOrdered(g).filter(m=>T.some(t=>t.get(m.id)));
-  let mats=allMats.filter(m=>sxNameHit(m.name,q));
-  if(S(q).trim()&&!mats.length){ boms=boms.filter(b=>sxNameHit(b.name,q)); const u=new Set(boms.flatMap(b=>b.items.map(i=>i.m))); mats=allMats.filter(m=>u.has(m.id)); }
-  else if(S(q).trim()){ const ms=new Set(mats.map(m=>m.id)); boms=boms.filter(b=>b.items.some(i=>ms.has(i.m))); }
-  return {boms,mats,qty};
-}
-function sxRenderProdTable(P,months){
-  const {boms,mats,qty}=P, el=$('sxProdTable');
-  $('sxProdTitle').textContent='Sản phẩm đã nhập trong các đợt'+(months.length===1?' – tháng '+(+months[0].slice(5))+'/'+months[0].slice(0,4):months.length?' – cả năm '+months[0].slice(0,4):'')+' ('+boms.length+' món) × định mức';
-  if(!boms.length||!mats.length){ el.innerHTML='<tbody><tr><td class="text-slate-500 py-5">Chưa có sản phẩm nào được nhập trong các đợt'+(S($('sxSumQ').value).trim()?' khớp tìm kiếm':'')+'.</td></tr></tbody>'; return; }
-  const cell=(b,m)=>{ const it=b.items.find(i=>i.m===m.id); return it?qty[b.id]*it.q:0; };
-  const fm=(m,v)=>v?(sxIsPiece(m)?sxFmt(v,0):sxFmt(v,3)):'';
-  const tot=mats.map(m=>boms.reduce((a,b)=>a+cell(b,m),0)), units=boms.reduce((a,b)=>a+qty[b.id],0);
-  el.innerHTML='<thead><tr><th>STT</th><th>Tên hàng</th><th>ĐVT</th><th class="text-right" style="background:#FFF4CC">SL sản xuất</th>'+mats.map(m=>'<th class="text-right !whitespace-normal min-w-[84px] text-xs">'+esc(m.name)+'<br><span class="font-normal text-slate-400">'+esc(m.unit)+'</span></th>').join('')+'</tr></thead><tbody>'+
-    boms.map((b,k)=>'<tr><td>'+(k+1)+'</td><td class="!whitespace-normal min-w-[220px] font-medium">'+esc(b.name)+'<span class="text-xs font-normal text-slate-500 ml-1">· '+esc(b.group||'')+'</span></td><td>'+esc(b.unit||'')+'</td><td class="num font-bold" style="background:#FFFBEB">'+sxFmt(qty[b.id])+'</td>'+mats.map(m=>'<td class="num">'+fm(m,cell(b,m))+'</td>').join('')+'</tr>').join('')+
-    '</tbody><tfoot><tr style="background:#FFF200"><td></td><td class="font-bold" style="color:#B42343">TỔNG (ml / cái)</td><td></td><td class="num font-bold">'+sxFmt(units)+'</td>'+mats.map((m,k)=>'<td class="num font-bold" style="color:#B42343">'+fm(m,tot[k])+'</td>').join('')+'</tr>'+
-    '<tr style="background:#FFFBEB"><td></td><td class="font-bold">kg</td><td></td><td></td>'+mats.map((m,k)=>'<td class="num">'+(sxIsPiece(m)||!tot[k]?'':sxFmt(tot[k]/1000,5))+'</td>').join('')+'</tr></tfoot>';
-}
 function sxRenderMat(){
   const D=sxData(), ML=sxMonthList(), ys=[...new Set([...ML.map(m=>m.slice(0,4)),today().slice(0,4)])].sort(), ysel=$('sxYear');
   const y=ys.includes(ysel.value)?ysel.value:(ML[ML.length-1]||today()).slice(0,4);
@@ -4428,9 +4402,7 @@ function sxRenderMat(){
   const gs=sxGroups(), gsel=$('sxSumGroup'), g=gs.includes(gsel.value)?gsel.value:'';
   gsel.innerHTML='<option value="">Tất cả nhóm</option>'+gs.map(x=>'<option'+(x===g?' selected':'')+'>'+esc(x)+'</option>').join(''); gsel.value=g;
   const months=msel.value?[msel.value]:allM;
-  const T=months.map(m=>sxTotals(m,g)), P=sxProdRows(months,g,T);
-  const used=P.mats;
-  sxRenderProdTable(P,months);
+  const T=months.map(m=>sxTotals(m,g)), used=sxMatsOrdered(g).filter(m=>T.some(t=>t.get(m.id))&&sxNameHit(m.name,$('sxSumQ').value));
   if(!months.length||!used.length){ $('sxSumTable').innerHTML='<tbody><tr><td class="text-slate-500 py-5">'+(!allM.length?'Năm '+y+' chưa có số lượng sản xuất. Nhập ở mục “✍️ Nhập số lượng theo đợt”.':'Không có nguyên liệu khớp tìm kiếm.')+'</td></tr></tbody>'; return; }
   const ml=(m,v)=>sxIsPiece(m)?sxFmt(v,0):sxFmt(v,3), kg=(m,v)=>sxIsPiece(m)?'':sxFmt(v/1000,5);
   let head, body;
@@ -4475,14 +4447,10 @@ $('sxNeedQ').addEventListener('input',()=>sxRenderNeed());
 $('sxSumQ').addEventListener('input',()=>sxRenderMat());
 $('sxSumExport').addEventListener('click',()=>{
   const D=sxData(), y=$('sxYear').value, g=$('sxSumGroup').value, months=$('sxSumMonth').value?[$('sxSumMonth').value]:sxMonthList().filter(m=>m.startsWith(y+'-')); if(!months.length) return toast('Chưa có số liệu năm '+y,true);
-  const T=months.map(m=>sxTotals(m,g)), P=sxProdRows(months,g,T), used=P.mats;
-  const pa=[['STT','Tên hàng','Nhóm','ĐVT','SL sản xuất',...used.map(m=>m.name+' ('+m.unit+')')]];
-  P.boms.forEach((b,k)=>pa.push([k+1,b.name,b.group,b.unit,P.qty[b.id],...used.map(m=>{ const it=b.items.find(i=>i.m===m.id); return it?P.qty[b.id]*it.q:''; })]));
-  const ptot=used.map(m=>P.boms.reduce((a,b)=>{ const it=b.items.find(i=>i.m===m.id); return a+(it?P.qty[b.id]*it.q:0); },0));
-  pa.push(['','TỔNG','','',P.boms.reduce((a,b)=>a+P.qty[b.id],0),...ptot]); pa.push(['','kg','','','',...used.map((m,k)=>sxIsPiece(m)?'':ptot[k]/1000)]);
+  const T=months.map(m=>sxTotals(m,g)), used=sxMatsOrdered(g).filter(m=>T.some(t=>t.get(m.id))&&sxNameHit(m.name,$('sxSumQ').value));
   const a=[['Nguyên vật liệu','ĐVT',...months.map(m=>'T'+(+m.slice(5))+' (ml)'),'Tổng (ml)',...months.map(m=>'T'+(+m.slice(5))+' (kg)'),'Tổng (kg)']];
   used.forEach(m=>{ const vs=T.map(t=>t.get(m.id)||0), s=vs.reduce((x,z)=>x+z,0), p=sxIsPiece(m); a.push([m.name,m.unit,...vs,s,...vs.map(v=>p?'':v/1000),p?'':s/1000]); });
-  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(pa),'Sản phẩm × định mức'); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'Quy đổi '+y); XLSX.writeFile(wb,'Tong quy doi nguyen lieu '+y+(g?' - '+g:'')+'.xlsx');
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'Quy đổi '+y); XLSX.writeFile(wb,'Tong quy doi nguyen lieu '+y+(g?' - '+g:'')+'.xlsx');
 });
 
 $('sxMatTable').addEventListener('change',e=>{
