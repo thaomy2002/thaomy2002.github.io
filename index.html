@@ -277,9 +277,9 @@
     <div class="grp" data-grp="tong">
       <button type="button" class="grph" aria-expanded="true" title="Tổng quan"><span class="sic">🏠</span><span class="slabel">Tổng quan</span><span class="chev" aria-hidden="true">›</span></button>
       <div class="subs">
-        <button type="button" class="sub" data-tab="tong" data-go="#dashRevenueCard">Doanh thu hóa đơn thuế</button>
-        <button type="button" class="sub" data-tab="tong" data-go="#dashFundsCard">Tồn quỹ đầu ngày – cuối ngày</button>
-        <button type="button" class="sub" data-tab="tong" data-go="wtab:alerts">Tồn kho &amp; kế hoạch bổ sung</button>
+        <button type="button" class="sub" data-tab="tong" data-go="dashpage:revenue">Doanh thu hóa đơn thuế</button>
+        <button type="button" class="sub" data-tab="tong" data-go="dashpage:funds">Tồn quỹ đầu ngày – cuối ngày</button>
+        <button type="button" class="sub" data-tab="tong" data-go="dashpage:stock">Tồn kho &amp; kế hoạch bổ sung</button>
       </div>
     </div>
     <div class="grp" data-grp="hoadon">
@@ -354,15 +354,15 @@
 
   <!-- 1. TỔNG QUAN -->
   <section id="tab-tong" class="space-y-4">
-    <div id="lawBar" class="card warn text-sm"></div>
-    <div id="alertBox" class="rounded-xl border p-4 text-sm"></div>
-    <div class="card" id="dashRevenueCard">
+    <div id="lawBar" class="card warn text-sm" data-dash-page="revenue"></div>
+    <div id="alertBox" class="rounded-xl border p-4 text-sm" data-dash-page="revenue"></div>
+    <div class="card" id="dashRevenueCard" data-dash-page="revenue">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div><h2 class="h2 mb-1">🧾 Doanh thu hóa đơn thuế – Hộ Phúc Linh</h2><p id="dashRevenuePeriod" class="text-xs text-slate-500">Hóa đơn đầu ra đã ghi sổ theo kỳ đang chọn.</p></div>
         <p id="dashRevenueValue" class="text-2xl sm:text-3xl font-bold tabular-nums" style="color:#15803d">0 đ</p>
       </div>
     </div>
-    <div class="card" id="dashFundsCard">
+    <div class="card" id="dashFundsCard" data-dash-page="funds" hidden>
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div><h2 class="h2 mb-1">💰 Tổng quỹ đầu ngày / cuối ngày</h2><p class="text-xs text-slate-500">Tổng hợp 3 tài khoản Vietcombank và các nguồn tiền nhập tay trong sổ Tồn quỹ cuối ngày.</p></div>
         <div class="flex flex-wrap items-end gap-2"><div><label class="lbl" for="dashFundDate">Ngày xem</label><input id="dashFundDate" type="date" class="inp !w-auto"></div><button type="button" class="btn-s" id="dashFundOpen">Mở sổ Tồn quỹ</button></div>
@@ -370,8 +370,8 @@
       <div id="dashFundsStats" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3"></div>
       <p id="dashFundNote" class="text-xs text-slate-500 mt-2" aria-live="polite"></p>
     </div>
-    <div id="stats" class="grid grid-cols-2 lg:grid-cols-3 gap-3"></div>
-    <div class="card" id="watchCard">
+    <div id="stats" class="grid grid-cols-2 lg:grid-cols-3 gap-3" data-dash-page="revenue"></div>
+    <div class="card" id="watchCard" data-dash-page="stock" hidden>
       <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div><h2 class="h2 mb-1">📦 Cảnh báo tồn kho & kế hoạch bổ sung</h2><p class="text-[13px] text-slate-500">Theo dõi hàng âm / còn ít và xem tốc độ xuất để ước tính lượng cần bổ sung.</p></div>
         <div class="flex flex-wrap gap-2" role="tablist" aria-label="Tồn kho và gợi ý nhập">
@@ -431,7 +431,7 @@
         </section>
       </div>
     </div>
-    <div class="card">
+    <div class="card" data-dash-page="revenue">
       <h2 class="h2" id="taxTitle">Thuế tạm tính theo quý</h2>
       <div class="tblwrap"><table class="tbl" id="taxTable" data-stick="0"></table></div>
       <p id="taxNote" class="text-xs text-slate-500 mt-2"></p>
@@ -4259,6 +4259,19 @@ $('themeSel').addEventListener('change',e=>applyTheme(e.target.value));
 applyTheme(document.documentElement.dataset.theme);
 
 /* ================= KHỞI ĐỘNG ================= */
+const DASH_PAGES={revenue:'Doanh thu hóa đơn thuế',funds:'Tồn quỹ đầu ngày – cuối ngày',stock:'Tồn kho & kế hoạch bổ sung'};
+let curDashPage='revenue';
+function setDashPage(page,mark=true){
+  if(!DASH_PAGES[page]) return;
+  curDashPage=page;
+  const sec=$('tab-tong');
+  sec.querySelectorAll('[data-dash-page]').forEach(el=>{el.hidden=el.dataset.dashPage!==page;});
+  $('periodBar').hidden=page!=='revenue';
+  $('pageTitle').textContent=DASH_PAGES[page];
+  if(page==='stock'&&window.__stockWatchReady){renderWatch();renderDashSuggestions();}
+  if(mark) sideMark('tong','dashpage:'+page);
+  window.scrollTo(0,0);
+}
 function showTab(name){
   if(!canTab(name)){if(signedProfile)toast('Tài khoản chưa được cấp quyền xem mục này.',true);return;}
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name));
@@ -4266,7 +4279,8 @@ function showTab(name){
   if(name==='tien'){ if(!$('bMonth').value) $('bMonth').value=today().slice(0,7); blOpen($('bMonth').value); }
   $('periodBar').hidden=!['tong','kho'].includes(name);
   $('pageTitle').textContent=TAB_TITLE[name]||'';
-  sideMark(name,'');
+  if(name==='tong'){setDashPage(curDashPage,false);sideMark('tong','dashpage:'+curDashPage);}
+  else sideMark(name,'');
   if(name==='tien') bPageUi();
   if(PAGES[name]) setPage(name,curPage[name]);
   window.scrollTo(0,0);
@@ -4297,6 +4311,7 @@ const TAB_TITLE={tong:'Tổng quan',kiem:'Kiểm kho trước khi xuất',nhap:'
 function sideTarget(go,tab){
   const sec=$('tab-'+tab); if(!go||!sec) return null;
   if(go.startsWith('h2:')){ const t=go.slice(3); const h2=[...sec.querySelectorAll('h2')].find(x=>x.textContent.includes(t)); return h2?(h2.closest('.card')||h2):null; }
+  if(go.startsWith('dashpage:')) return sec.querySelector(`[data-dash-page="${go.slice(9)}"]`);
   if(go.startsWith('wtab:')) return sec.querySelector(`#watchCard [data-watch-tab="${go.slice(5)}"]`);
   if(go.startsWith('bsub:')) return sec.querySelector(`[data-bsub="${go.slice(5)}"]`);
   if(go.startsWith('page:')) return sec.querySelector(`[data-page="${go.slice(5)}"]`);
@@ -4306,6 +4321,7 @@ function sideRefresh(){  // ẩn mục con không có quyền / phần đang b�
   document.querySelectorAll('#sideNav .sub').forEach(s=>{
     let ok=canTab(s.dataset.tab);
     if(ok&&s.dataset.go&&s.dataset.go.startsWith('page:')) ok=pageUsable(s.dataset.tab,s.dataset.go.slice(5));
+    else if(ok&&s.dataset.go&&s.dataset.go.startsWith('dashpage:')) ok=!!sideTarget(s.dataset.go,s.dataset.tab);
     else if(ok&&s.dataset.go&&!s.dataset.go.startsWith('bsub:')){  // chỉ xét phần bị ẩn bên trong trang của mục đó (không tính trang / vùng nội dung đang ẩn)
       const sec=$('tab-'+s.dataset.tab); let t=sideTarget(s.dataset.go,s.dataset.tab); ok=!!t;
       for(;ok&&t&&t!==sec;t=t.parentElement) if(t.hidden) ok=false; }
@@ -4355,7 +4371,9 @@ $('sideNav').addEventListener('click',e=>{
   if(!s) return;
   const tab=s.dataset.tab, go=s.dataset.go||'';
   if(!canTab(tab)) return showTab(tab);
-  showTab(tab); sideMark(tab,go);
+  showTab(tab);
+  if(go.startsWith('dashpage:')){ setDashPage(go.slice(9)); return; }
+  sideMark(tab,go);
   if(go.startsWith('bsub:')){ const b=sideTarget(go,tab); if(b) b.click(); return; }
   if(go.startsWith('wtab:')){ const b=sideTarget(go,tab); if(b) b.click(); const card=$('watchCard'); if(card) requestAnimationFrame(()=>{ card.scrollIntoView({behavior:'smooth',block:'start'}); card.classList.remove('flashgo'); void card.offsetWidth; card.classList.add('flashgo'); setTimeout(()=>card.classList.remove('flashgo'),1300); }); return; }
   if(go.startsWith('page:')){ setPage(tab,go.slice(5)); return; }
