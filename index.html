@@ -2933,8 +2933,8 @@ function ucPrintAll(){
    '<div class="vcb-amount-head">SỐ TIỀN <i>(with amount)</i></div>'+
    '<div class="vcb-charge-head">PHÍ NH <i>(Bank charges)</i></div>'+
    '<div class="vcb-d-label vcb-d-no">Số TK <i>(A/c No.):</i></div><div class="vcb-d-value vcb-d-no-val">'+esc(payer.number)+'</div>'+
-   '<div class="vcb-d-label vcb-d-name">Tên TK <i>(A/c Name):</i></div><div class="vcb-d-value vcb-d-name-val">'+esc(payer.name)+'</div>'+
-   '<div class="vcb-d-label vcb-d-address">Địa chỉ <i>(Address):</i></div><div class="vcb-d-value vcb-d-address-val">'+esc(payer.address||'')+'</div>'+
+   '<div class="vcb-d-label vcb-d-name">Tên TK <i>(A/c Name):</i></div><div class="vcb-d-value vcb-d-name-val">'+esc(payer.name)+(payer.address?'<small>'+esc(payer.address)+'</small>':'')+'</div>'+
+   '<div class="vcb-d-label vcb-d-address">Địa chỉ <i>(Address):</i></div>'+
    '<div class="vcb-d-label vcb-d-bank">Tại NH <i>(with bank):</i></div><div class="vcb-d-value vcb-d-bank-val">'+esc(payer.bank||'VIETCOMBANK')+'</div>'+
    '<div class="vcb-a-label">Bằng số <i>(In figures):</i></div><div class="vcb-a-number">'+esc(amountNumber)+'</div><div class="vcb-a-currency">VND</div>'+
    '<div class="vcb-w-label">Bằng chữ <i>(in words)</i></div><div class="vcb-words">'+esc(amountWords)+'</div>'+
@@ -2943,8 +2943,8 @@ function ucPrintAll(){
    '<div class="vcb-credit-head">&amp; GHI CÓ TÀI KHOẢN <i>(&amp; Credit account):</i></div>'+
    '<div class="vcb-details-head">NỘI DUNG <i>(details of payment):</i></div>'+
    '<div class="vcb-c-label vcb-c-no">Số TK <i>(A/c No.):</i></div><div class="vcb-c-value vcb-c-no-val">'+esc(r.number)+'</div>'+
-   '<div class="vcb-c-label vcb-c-name">Tên TK <i>(A/c Name):</i></div><div class="vcb-c-value vcb-c-name-val">'+esc(r.name)+'</div>'+
-   '<div class="vcb-c-label vcb-c-address">Địa chỉ <i>(Address):</i></div><div class="vcb-c-value vcb-c-address-val">'+esc(payeeAddress)+'</div>'+
+   '<div class="vcb-c-label vcb-c-name">Tên TK <i>(A/c Name):</i></div><div class="vcb-c-value vcb-c-name-val">'+esc(r.name)+(payeeAddress?'<small>'+esc(payeeAddress)+'</small>':'')+'</div>'+
+   '<div class="vcb-c-label vcb-c-address">Địa chỉ <i>(Address):</i></div>'+
    '<div class="vcb-c-label vcb-c-bank">Tại NH <i>(with bank):</i></div><div class="vcb-c-value vcb-c-bank-val">'+esc(r.bank)+'</div>'+
    '<div class="vcb-details">'+esc(r.detail||'')+'</div>'+
    '<div class="vcb-sign-accountant">Kế toán trưởng<br><i>Chief Accountant</i></div>'+
@@ -2963,22 +2963,22 @@ function ucPrintAll(){
  '.vcb-form{position:relative;width:171.77mm;height:144.66mm;display:grid;grid-template-columns:2.625fr 17.25fr 34.875fr 2.25fr 20.75fr 13.75fr 4.875fr 9.75fr 4fr 4.375fr;grid-template-rows:19.5fr 23.25fr 19.5fr repeat(10,27fr) 72fr 21fr repeat(3,15fr) 36fr;border:.22mm solid #222;font-size:8pt;line-height:1.12;background:#fff;color:#111}',
  '.vcb-form>div{min-width:0;min-height:0;overflow:hidden}',
  '.vcb-vertical{grid-column:1;grid-row:1/20;border-right:.22mm solid #222;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;text-align:center;font-size:6.4pt;padding:.5mm;white-space:nowrap}',
- '.vcb-logo{grid-column:2;grid-row:1/4;display:flex;align-items:center;justify-content:center;padding:.8mm}',
+ '.vcb-logo{grid-column:2;grid-row:1/3;display:flex;align-items:center;justify-content:center;padding:.8mm}',
  '.vcb-logo img{display:block;width:100%;max-width:27mm;height:auto;max-height:11mm;object-fit:contain}',
  '.vcb-branch{grid-column:3;grid-row:1/4;border-top:.22mm solid #222;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#006b3c;font-weight:bold;font-size:7.8pt;line-height:1.3;padding:.5mm}',
  '.vcb-doc{grid-column:4/11;grid-row:1;border-top:.22mm solid #222;border-bottom:.22mm solid #222;display:flex;align-items:center;justify-content:center;font-size:8.3pt;font-weight:bold}',
  '.vcb-title{grid-column:4/11;grid-row:2;border-bottom:.22mm solid #222;display:flex;align-items:center;justify-content:center;font-size:11pt;font-weight:bold;font-style:italic}',
  '.vcb-date{grid-column:4/11;grid-row:3;border-bottom:.22mm solid #222;display:flex;align-items:center;justify-content:center;font-size:8pt;font-style:italic;letter-spacing:.3px}',
  '.vcb-debit-head{grid-column:2/4;grid-row:4;border-bottom:.22mm solid #222;display:flex;align-items:center;padding:0 .8mm;font-size:7.8pt;font-weight:bold;white-space:nowrap}',
- '.vcb-amount-head{grid-column:5/8;grid-row:4;border-top:.22mm solid #222;border-left:.22mm solid #222;border-right:.22mm solid #222;display:flex;align-items:center;padding-left:1mm;font-size:7.8pt;font-weight:bold}',
- '.vcb-charge-head{grid-column:8/11;grid-row:4;border-top:.22mm solid #222;border-left:.22mm solid #222;border-right:.22mm solid #222;display:flex;align-items:center;justify-content:center;font-size:7.6pt;font-weight:bold}',
+ '.vcb-amount-head{grid-column:5/7;grid-row:4;border-top:.22mm solid #222;border-left:.22mm solid #222;border-right:.22mm solid #222;display:flex;align-items:center;padding-left:1mm;font-size:7.8pt;font-weight:bold}',
+ '.vcb-charge-head{grid-column:7/11;grid-row:4;border-top:.22mm solid #222;border-left:.22mm solid #222;border-right:.22mm solid #222;display:flex;align-items:center;justify-content:center;font-size:7.6pt;font-weight:bold}',
  '.vcb-d-label,.vcb-c-label{grid-column:2;border-left:.22mm solid #222;padding:0 .8mm;display:flex;align-items:center;font-size:7.8pt;font-weight:bold;white-space:nowrap}',
  '.vcb-d-value,.vcb-c-value{grid-column:3;border-right:.22mm solid #222;padding:0 1mm;display:flex;align-items:center;justify-content:center;text-align:center;font-size:8.2pt;font-weight:bold;overflow-wrap:anywhere}',
  '.vcb-d-label i,.vcb-c-label i,.vcb-a-label i,.vcb-w-label i,.vcb-credit-head i,.vcb-details-head i,.vcb-bank-head i{font-size:6.6pt;font-weight:normal}',
  '.vcb-d-no,.vcb-d-no-val{grid-row:5;border-top:.22mm solid #222}',
- '.vcb-d-name,.vcb-d-name-val{grid-row:6/8;border-top:.22mm solid #222}',
+ '.vcb-d-name,.vcb-d-name-val{grid-row:6/8;border-top:.22mm solid #222}.vcb-d-name-val{flex-direction:column;gap:1mm}.vcb-d-name-val small{font-size:7pt;font-weight:normal}',
  '.vcb-d-address{grid-row:7;border-bottom:.22mm solid #222}',
- '.vcb-d-address-val{grid-row:7;border-bottom:.22mm solid #222}',
+ '',
  '.vcb-d-bank,.vcb-d-bank-val{grid-row:8;border-bottom:.22mm solid #222}',
  '.vcb-a-label{grid-column:5;grid-row:5;border-left:.22mm solid #222;border-top:.22mm solid #222;border-bottom:.22mm dashed #777;display:flex;align-items:center;padding:0 .7mm;font-size:7.4pt}',
  '.vcb-a-number{grid-column:6;grid-row:5;border-top:.22mm solid #222;border-bottom:.22mm dashed #777;display:flex;align-items:center;justify-content:flex-end;padding:0 .8mm;font-size:9pt;font-weight:bold}',
@@ -2995,15 +2995,15 @@ function ucPrintAll(){
  '.vcb-credit-head{grid-column:2/4;grid-row:9;border-top:.22mm solid #222;border-bottom:.22mm solid #222;display:flex;align-items:center;padding:0 .8mm;font-size:7.8pt;font-weight:bold;white-space:nowrap}',
  '.vcb-details-head{grid-column:5/10;grid-row:9;border-top:.22mm solid #222;border-bottom:.22mm solid #222;border-left:.22mm solid #222;border-right:.22mm solid #222;display:flex;align-items:center;padding:0 .8mm;font-size:7.8pt;font-weight:bold}',
  '.vcb-c-no,.vcb-c-no-val{grid-row:10;border-top:.22mm solid #222}',
- '.vcb-c-name,.vcb-c-name-val{grid-row:11/13;border-top:.22mm solid #222}',
- '.vcb-c-address,.vcb-c-address-val{grid-row:12;border-bottom:.22mm solid #222}',
+ '.vcb-c-name,.vcb-c-name-val{grid-row:11/13;border-top:.22mm solid #222}.vcb-c-name-val{flex-direction:column;gap:1mm}.vcb-c-name-val small{font-size:7pt;font-weight:normal}',
+ '.vcb-c-address{grid-row:12;border-bottom:.22mm solid #222}',
  '.vcb-c-bank,.vcb-c-bank-val{grid-row:13;border-bottom:.22mm solid #222}',
  '.vcb-details{grid-column:5/10;grid-row:10/12;border-left:.22mm solid #222;border-right:.22mm solid #222;border-bottom:.22mm dashed #777;display:flex;align-items:flex-start;padding:1.4mm;font-size:8pt;line-height:1.3;overflow-wrap:anywhere}',
  '.vcb-sign-accountant{grid-column:5/6;grid-row:12/14;border-left:.22mm solid #222;border-right:.22mm solid #222;border-bottom:.22mm solid #222;text-align:center;padding-top:1.2mm;font-weight:bold;font-size:7.5pt}',
  '.vcb-sign-owner{grid-column:6/10;grid-row:12/14;border-right:.22mm solid #222;border-bottom:.22mm solid #222;text-align:center;padding-top:1.2mm;font-weight:bold;font-size:7.5pt}',
  '.vcb-sign-accountant i,.vcb-sign-owner i{font-weight:normal;font-style:italic;font-size:6.7pt}',
  '.vcb-bank-head{grid-column:2/11;grid-row:15;border-top:.22mm solid #222;border-bottom:.22mm solid #777;display:flex;align-items:center;padding-left:.8mm;font-size:7.8pt;font-weight:bold}',
- '.vcb-bank-cashier{grid-column:2/5;grid-row:17/20;border-bottom:.22mm solid #222;text-align:center;padding-top:1mm;font-size:7.3pt;font-weight:bold}',
+ '.vcb-bank-cashier{grid-column:3/5;grid-row:17/20;border-bottom:.22mm solid #222;text-align:center;padding-top:1mm;font-size:7.3pt;font-weight:bold}',
  '.vcb-bank-control{grid-column:5/8;grid-row:17/20;border-bottom:.22mm solid #222;text-align:center;padding-top:1mm;font-size:7.3pt;font-weight:bold}',
  '.vcb-bank-director{grid-column:8/11;grid-row:17/20;border-bottom:.22mm solid #222;text-align:center;padding-top:1mm;font-size:7.3pt;font-weight:bold}',
  '@media print{html,body{width:auto;height:auto}.vcb-form{-webkit-print-color-adjust:exact;print-color-adjust:exact}}'
