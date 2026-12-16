@@ -932,7 +932,7 @@
         <div class="flex flex-wrap gap-2 items-end">
           <div><label class="lbl" for="bAcc">Tài khoản</label><select id="bAcc" class="inp" style="min-width:11rem"></select></div>
           <div><label class="lbl" for="bMonth">Tháng</label><input id="bMonth" type="month" class="inp"></div>
-          <div><label class="lbl" for="bOpen">Số dư đầu kỳ</label><input id="bOpen" inputmode="decimal" class="inp text-right" style="width:11rem" placeholder="0"></div>
+          <div><label class="lbl" for="bOpen">Số dư đầu kỳ</label><input id="bOpen" inputmode="decimal" class="inp text-right" style="width:11rem" placeholder="0"><p id="bOpenHint" class="text-xs mt-1" style="max-width:16rem" hidden></p></div>
           <button type="button" class="btn-s" id="bVin" title="Tải file “Xuất Excel” từ danh sách hóa đơn VIN-HOADON để tự điền số HĐ">🧾 Ghép số HĐ (VIN-HOADON)</button><input type="file" id="bVinFile" accept=".xlsx,.xls" hidden>
           <button type="button" class="btn-p" id="bPicBtn" title="Chọn ảnh bill quẹt thẻ hoặc ảnh chụp màn hình chuyển khoản (chọn được nhiều ảnh)">📷 Đọc ảnh bill / CK</button><input type="file" id="bPicFile" accept="image/*" multiple hidden>
           <button type="button" class="btn-s" id="bExport">⬇ Xuất Excel</button>
@@ -2020,7 +2020,8 @@ function stockRange(from,to,invoices=db.invoices,products=db.products){
       if(inv.date<from) r.begin=r.end; else if(inv.type==='vao') r.inQ+=qty; else r.outQ+=qty;
     }
   }
-  return [...map.values()].map(r=>({...r,value:r.p.service?0:Math.max(r.end,0)*r.avg}));
+  const q6=v=>Math.round(v*1e6)/1e6;  // bỏ sai số số thực (VD 0,1 + 0,2) khi xuất Excel / so sánh
+  return [...map.values()].map(r=>({...r,begin:q6(r.begin),inQ:q6(r.inQ),outQ:q6(r.outQ),end:q6(r.end),value:r.p.service?0:Math.max(q6(r.end),0)*r.avg}));
 }
 function negatives(invoices,products=db.products){ return stockReport(9999,0,invoices,products).filter(r=>!r.p.service&&r.minQ<-1e-9).map(r=>r.p); }
 /* Cảnh báo nếu thay đổi làm phát sinh mặt hàng bị âm kho */
@@ -2831,6 +2832,7 @@ $('pForm').addEventListener('submit',e=>{
   const id=$('pId').value||uid(), service=$('pService').checked;
   const p={id,code:$('pCode').value.trim(),name:$('pName').value.trim(),unit:$('pUnit').value.trim(),buy:N($('pBuy').value),sell:N($('pSell').value),open:service?0:N($('pOpen').value),service,sample:false};
   if(!p.code||!p.name||!p.unit) return toast('Vui lòng nhập đủ mã, tên, ĐVT',true);
+  if([p.buy,p.sell,p.open].some(v=>!Number.isFinite(v)||v<0)) return toast('Đơn giá và tồn đầu kỳ phải là số không âm',true);
   if(db.products.some(x=>x.id!==id&&norm(x.code)===norm(p.code))) return toast('Mã hàng đã tồn tại',true);
   const next=db.products.some(x=>x.id===id)?db.products.map(x=>x.id===id?p:x):[...db.products,p];
   if(!okNegative(db.invoices,next)) return;
@@ -3083,6 +3085,23 @@ $('bWipe').addEventListener('click',async()=>{
     bl=normLedger(null,m); blRev=0; renderBank(); bStatus('Đã xóa sổ tháng '+ml+'. Tải sao kê / file Sheet để nhập lại.'); toast('Đã xóa sổ tiền về tháng '+ml);
   }catch(e){ console.error(e); toast('Không xóa được: '+viErr(e),true); }
 });
+/* Số dư đầu kỳ của tháng phải bằng số dư cuối tháng trước (cùng tài khoản): gợi ý lấy tự động và cảnh báo khi lệch */
+const blPrevClose={};
+function blOpenHint(){
+  const el=$('bOpenHint'); if(!el||!bl) return;
+  const acc=blOpenAcc||blAcc, m=blMonth, [y,mm]=m.split('-').map(Number), pm=mm===1?`${y-1}-12`:`${y}-${String(mm-1).padStart(2,'0')}`, key=acc+'|'+pm;
+  if(!(key in blPrevClose)){ blPrevClose[key]=undefined;
+    fbStore.collection('bankLedgers').doc(ledId(acc,pm)).get().then(snap=>{ const d=snap.exists?normLedger(snap.data(),pm):null;
+      blPrevClose[key]=d&&!isBlank(d.open)?Math.round((+d.open||0)+d.rows.reduce((n,r)=>n+(!isBlank(r.bank)?(+r.bank||0):0),0)):null; blOpenHint(); }).catch(()=>{ blPrevClose[key]=null; });
+    el.hidden=true; return; }
+  const pc=blPrevClose[key]; if(pc==null){ el.hidden=true; return; }
+  const pml=pm.split('-').reverse().join('/');
+  if(isBlank(bl.open)){ el.hidden=false; el.style.color='#92400e'; el.innerHTML=`Chưa có số dư đầu kỳ. <button type="button" class="lnk" id="bOpenUsePrev">Lấy số dư cuối tháng ${pml}: ${fmtN(pc)} đ</button>`; return; }
+  if(Math.abs(Math.round(bl.open)-pc)>=1){ el.hidden=false; el.style.color='#B42343'; el.innerHTML=`⚠️ Khác số dư cuối tháng ${pml} (${fmtN(pc)} đ), lệch ${fmtN(bl.open-pc)} đ. <button type="button" class="lnk" id="bOpenUsePrev">Dùng ${fmtN(pc)} đ</button>`; return; }
+  el.hidden=false; el.style.color='#15803d'; el.textContent=`✓ Khớp số dư cuối tháng ${pml}`;
+}
+$('bOpenHint').addEventListener('click',e=>{ if(e.target.id!=='bOpenUsePrev'||!bl) return; const acc=blOpenAcc||blAcc, [y,mm]=blMonth.split('-').map(Number), pm=mm===1?`${y-1}-12`:`${y}-${String(mm-1).padStart(2,'0')}`, pc=blPrevClose[acc+'|'+pm];
+  if(pc==null) return; bl.open=pc; $('bOpen').value=fmtN(pc); blChanged(); });
 function blChanged(){
   if(!canBankEdit()) return toast('Bạn chưa có quyền sửa sổ tiền về.',true);
   blDirty=true; blEditRev++; renderBank(); bStatus('Đang lưu…'); clearTimeout(blTimer); blTimer=setTimeout(()=>{blTimer=null;blSave();},700);
@@ -3185,6 +3204,7 @@ let qFund=null, qFundMonth='', qFundUnsub=null, qLedgers={}, qLedUnsub={}, qBusy
 let dashPrevFund=null, dashPrevFundMonth='', dashPrevFundUnsub=null, dashPrevFundError='';
 const quySoon=()=>{ cancelAnimationFrame(qRaf); qRaf=requestAnimationFrame(quyRender); };
 function quyLoad(day){
+  if(!fbStore){ $('qNote').textContent='Chưa kết nối được máy chủ dữ liệu. Kiểm tra mạng rồi tải lại trang.'; return; }
   const m=day.slice(0,7);
   if(qFundMonth!==m){ if(qFundUnsub) qFundUnsub(); Object.values(qLedUnsub).forEach(f=>f()); qLedUnsub={}; qFundMonth=m; qFund=null; qLedgers={};
     qFundUnsub=fbStore.collection('bankLedgers').doc('fund_'+m).onSnapshot(s=>{ qFund=s.exists?s.data():{days:{}}; quyRender(); dashboardFundRender(); },e=>{ console.error(e); $('qNote').textContent='Không tải được tồn quỹ: '+viErr(e); dashboardFundRender(); }); }
@@ -3642,6 +3662,9 @@ function ufNameHint(){
  $('ufSavePayeeWrap').hidden=!(n&&!hit&&isAdmin()&&$('ufPayer').value!=='cash');
 }
 function ufWords(){ const n=Math.round(moneyIn($('ufAmount').value)||0); $('ufWords').textContent=n?moneyWords(n):''; }
+/* Thu nhỏ khung xem trước UNC cho vừa màn hình (kể cả khi mở trang lúc khung còn ẩn hoặc xoay điện thoại) */
+function ufPrevFit(){ const w=$('ufPrevWrap').clientWidth; if(!w) return; const k=Math.min(1,w/780); $('ufPrev').style.transform='scale('+k+')'; $('ufPrevWrap').style.height=Math.round(540*k)+'px'; }
+if(window.ResizeObserver) new ResizeObserver(()=>ufPrevFit()).observe($('ufPrevWrap'));
 function ufPreview(){
  clearTimeout(ufPrevTimer);
  ufPrevTimer=setTimeout(()=>{
@@ -3649,7 +3672,7 @@ function ufPreview(){
   $('ufTpl').textContent=cash?'Chi tiền mặt':'Mẫu Vietcombank';
   if(cash||!p){ $('ufPrev').srcdoc='<body style="font:14px sans-serif;color:#64748b;display:grid;place-items:center;height:90vh;margin:0">'+(cash?'Khoản chi tiền mặt chỉ ghi vào bảng kê, không in UNC.':'Chọn tài khoản trích tiền để xem mẫu.')+'</body>'; }
   else $('ufPrev').srcdoc=ucPrintRows([{...r,code:r.code||'UNC'}],{html:true});
-  const w=$('ufPrevWrap').clientWidth||780, k=Math.min(1,w/780); $('ufPrev').style.transform='scale('+k+')'; $('ufPrevWrap').style.height=Math.round(540*k)+'px';
+  ufPrevFit();
   $('ufPrevNote').textContent=cash?'':'Bản xem trước thu nhỏ; khi in ra giấy A4 dọc, UNC nằm nửa trên tờ (cỡ A5 ngang) đúng mẫu trong file Excel.';
  },150);
 }
@@ -3840,6 +3863,17 @@ function ctDaily(source,day){
  return {inc:rows.filter(v=>v.type==='thu').reduce((n,v)=>n+(+v.amount||0),0),out:rows.filter(v=>v.type==='chi').reduce((n,v)=>n+(+v.amount||0),0),count:rows.length};
 }
 /* Danh sách nguồn tiền: 3 nguồn cố định + nguồn mới thêm trong "Danh sách tài khoản / nguồn tiền" */
+/* Số tồn của 1 nguồn tiền đã theo dõi, tính đến hết ngày day (null nếu nguồn chưa theo dõi / chưa thiết lập số dư) */
+async function ctBalanceAt(source,day){
+  const tr=ctTrack&&ctTrack.startDate?ctTrack:(await fbStore.collection('bankLedgers').doc('cashTrack_main').get()).data();
+  const anchor=tr?.startDate; if(!anchor||day<anchor) return null;
+  const src=ctSources().find(x=>ctMatchSource(source,x)); if(!src) return null;
+  let bal=+(tr.opening||{})[src]||0;
+  for(let y=+anchor.slice(0,4);y<=+day.slice(0,4);y++){ const k=String(y);
+    const d=ctVoucherDocs[k]||(await fbStore.collection('bankLedgers').doc('vouchers_'+k).get()).data()||{list:[]};
+    (d.list||[]).filter(v=>v.status!=='huy'&&v.date>=anchor&&v.date<=day&&ctMatchSource(v.source,src)).forEach(v=>bal+=(v.type==='thu'?1:-1)*(+v.amount||0)); }
+  return bal;
+}
 function ctSources(){
  const extra=((bCfg||BCFG_DEF()).sources||[]).filter(x=>S(x).trim()&&!CT_SOURCES.some(f=>ctMatchSource(x,f)));
  const seen=new Set(); return [...CT_SOURCES,...extra].filter(x=>{const k=ctNorm(x);if(seen.has(k))return false;seen.add(k);return true;});
@@ -3905,7 +3939,9 @@ let vDoc=null, vYearShown='', vUnsub=null, vLinkRow=null;
 const vType=()=>document.querySelector('input[name="vType"]:checked')?.value||'thu';
 function vSourceFill(){ const c=bCfg||BCFG_DEF(), fixed=['HKD Nguyễn Đức Vũ','HKD Hoàng My','Tiền mặt']; $('vSourceList').innerHTML=[...new Set([...fixed,...c.accounts.map(a=>a.name),...c.sources])].map(s=>`<option value="${esc(s)}">`).join(''); }
 function vWatch(y){
-  if(vYearShown===y&&vUnsub) return; if(vUnsub) vUnsub(); vYearShown=y; vDoc=null;
+  if(vYearShown===y&&vUnsub) return;
+  if(!fbStore){ $('vTable').innerHTML='<tbody><tr><td>Chưa kết nối được máy chủ dữ liệu. Kiểm tra mạng rồi tải lại trang.</td></tr></tbody>'; return; }
+  if(vUnsub) vUnsub(); vYearShown=y; vDoc=null;
   vUnsub=fbStore.collection('bankLedgers').doc('vouchers_'+y).onSnapshot(s=>{ vDoc=s.exists?s.data():{list:[],seq:{}}; vRender(); },e=>{ console.error(e); $('vTable').innerHTML=`<tbody><tr><td>Không tải được phiếu: ${esc(viErr(e))}</td></tr></tbody>`; });
 }
 function vNextNo(type,y,seq){ return (type==='thu'?'PT':'PC')+y+'-'+String((seq?.[type]||0)+1).padStart(4,'0'); }
@@ -3935,6 +3971,8 @@ async function vSave(andPrint){
   if(!canBankEdit()) return toast('Bạn chưa có quyền lập phiếu.',true);
   const type=vType(), date=$('vDate').value, amount=moneyIn($('vAmount').value), source=$('vSource').value.trim(), note=$('vNote').value.trim();
   if(!date||!source||!note||!(amount>0)){ $('vErr').textContent='Nhập ngày, nguồn tiền, nội dung và số tiền hợp lệ.'; return; }
+  if(type==='chi'){ const bal=await ctBalanceAt(source,date).catch(()=>null);
+    if(bal!=null&&amount>bal+0.5&&!confirm(`Phiếu chi ${fmtN(amount)} đ lớn hơn số tồn của "${source}" cuối ngày ${dmy(date)} (${fmtN(bal)} đ). Lưu phiếu sẽ làm âm quỹ.\nVẫn lưu?`)) return; }
   const y=date.slice(0,4), ref=fbStore.collection('bankLedgers').doc('vouchers_'+y);
   const v={id:uid(),type,date,source,person:$('vPerson').value.trim(),note,amount,memo:$('vMemo').value.trim(),status:'ok',by:signedProfile?.displayName||signedProfile?.email||'',at:Date.now(),link:vLinkRow?{acc:vLinkRow.acc,m:vLinkRow.m,row:vLinkRow.row}:null};
   $('vSave').disabled=true; $('vErr').textContent='';
@@ -4227,6 +4265,7 @@ function renderBank(){
   const ro=!canBankEdit(); ['bAddRow','bAddBill','bImport','bVin','bPicBtn'].forEach(id=>$(id).disabled=ro); $('bOpen').disabled=ro;
   if(!bl){ $('bKpi').innerHTML=''; $('bTable').innerHTML=''; $('bBills').innerHTML=''; $('bLots').innerHTML=''; $('bPosSum').innerHTML=''; return; }
   if(document.activeElement!==$('bOpen')) $('bOpen').value=fmtN(bl.open);
+  blOpenHint();
   const bc=bankCalc(bl), T=bankTotals(bl);
   const k=(t,v,cls)=>`<div class="rounded-xl border border-slate-200 p-3 ${cls||'bg-slate-50/60'}"><p class="text-xs font-semibold opacity-70">${t}</p><p class="text-base sm:text-lg font-bold tabular-nums">${v}</p></div>`;
   $('bKpi').innerHTML=k('Tổng thu (Gross)',money(T.gross))+k('Chi chính',money(T.cost))+k('Phí UNC / POS / Ship',money(T.fee))+k('Thực nhận',money(T.net))
@@ -5553,7 +5592,7 @@ function renderDt(){
   const householdName=({pl:'Hộ Phúc Linh',hm:'Hộ Hoàng My',ndv:'Hộ Cậu Vũ'})[dtHousehold];
   const archiveCount=dtHousehold==='pl'?db.invoices.filter(i=>!dtIsArchive(i)).length:(db.archives||[]).filter(a=>a.household===dtHousehold).length;
   $('dtHouseholdNote').textContent=dtHousehold==='pl'?'Dữ liệu lấy từ sổ kế toán Phúc Linh.':(dtType==='vao'?'Dữ liệu nhà cung cấp lấy từ '+archiveCount+' hóa đơn đầu vào đã lưu của '+householdName+'.':'Kho hiện chỉ lưu hóa đơn đầu vào của '+householdName+'; danh sách khách hàng sẽ có khi lưu được hóa đơn đầu ra.')+' Không dùng chung đối tác giữa các hộ.';
-  const G=dtGroups(), who=dtType==='vao'?'nhà cung cấp':'khách hàng';
+  const G=dtGroups(), who=dtType==='vao'?'nhà cung cấp':'khách hàng', bad=$('dtFrom').value&&$('dtTo').value&&$('dtFrom').value>$('dtTo').value;
   const tile=(t,v)=>`<div class="rounded-xl border border-slate-200 p-3"><p class="text-xs text-slate-500">${t}</p><p class="text-lg font-bold text-blue-950">${v}</p></div>`;
   $('dtSum').innerHTML=tile('Số '+who,G.length)+tile('Số hóa đơn',G.reduce((a,g)=>a+g.inv.length,0))+tile('Tiền chưa thuế',fmtN(G.reduce((a,g)=>a+g.net,0))+' đ')+tile('Tiền thuế',fmtN(G.reduce((a,g)=>a+g.vat,0))+' đ');
   const rows=G.map(g=>{ const ds=g.inv.map(i=>i.date).sort(), open=dtOpen===g.k;
@@ -5563,7 +5602,7 @@ function renderDt(){
       <td><b>${g.inv.length}</b> <span class="text-xs text-slate-500">${dmy(ds[0])}${ds.length>1?' → '+dmy(ds[ds.length-1]):''}</span></td>
       <td class="num">${fmtN(g.net)}<div class="text-xs text-slate-500">Thuế ${fmtN(g.vat)}</div></td><td class="num font-semibold">${fmtN(g.total)}</td>
       <td><button type="button" class="btn-s !px-2 !py-1 text-sm" data-dto="${esc(g.k)}">${open?'Ẩn':'Xem hóa đơn'}</button></td></tr>${sub}`; }).join('');
-  $('dtTable').innerHTML=table([['MST'],['Tên '+who],['Số hóa đơn'],['Tiền chưa thuế / Thuế',1],['Tổng thanh toán',1],['']],rows,'Không có '+who+' nào trong khoảng này');
+  $('dtTable').innerHTML=table([['MST'],['Tên '+who],['Số hóa đơn'],['Tiền chưa thuế / Thuế',1],['Tổng thanh toán',1],['']],rows,bad?'“Từ ngày” đang sau “Đến ngày”, hãy chọn lại khoảng ngày':'Không có '+who+' nào trong khoảng này');
 }
 function dtQuick(k){ const r=dtRange(k); $('dtFrom').value=r[0]; $('dtTo').value=r[1]; $('dtQuick').querySelectorAll('[data-dq]').forEach(b=>b.style.outline=b.dataset.dq===k?'2px solid #2563eb':''); dtOpen=''; renderDt(); }
 $('dtHouseholds').addEventListener('click',e=>{ const b=e.target.closest('[data-dh]'); if(b){ dtHousehold=b.dataset.dh; dtOpen=''; renderDt(); } });
