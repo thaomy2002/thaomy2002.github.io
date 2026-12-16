@@ -2074,14 +2074,30 @@ const curYear=()=>+$('fYear').value||yearOf(today()), curQ=()=>+$('fQuarter').va
 
 function render(){
   fillYears();
-  const s=db.settings;
+  const s=db.settings, on=(id)=>!$(id).hidden;
   $('shopName').textContent=s.name||'Chưa đặt tên hộ kinh doanh'; $('sideShop').textContent=s.name||'Chưa đặt tên hộ kinh doanh'; $('sideMst').textContent=s.mst?'MST '+s.mst:'Chưa có mã số thuế';
   { const ns=[...db.products,...db.invoices].filter(x=>x.sample).length; $('sampleBar').hidden=!ns;
     $('btnClearSample').disabled=!ns; $('sampleState').textContent=ns?`Đang có ${ns} mục mẫu (hóa đơn, hàng hóa đi kèm khi mới cài).`:'Không còn dữ liệu mẫu nào.'; }
-  renderOverview(); renderStock(); renderList(); if(typeof renderGdt==='function'&&!$('tab-gdt').hidden){renderGdt();if(typeof gdtArchiveRender==='function'&&gdtPane==='archive')gdtArchiveRender();} if(typeof renderDt==='function'&&!$('tab-doitac').hidden)renderDt(); if(typeof renderQc==='function') renderQc(); if(typeof renderPo==='function') renderPo(); if(window.__sxReady) renderSx(); if(window.__workshopReady) renderWorkshop(); if(window.__bgReady) renderBg(); if(window.__uiReady) applyUi(); if(typeof renderWatch==='function'&&window.__stockWatchReady){ renderWatch(); renderDay(); renderDashSuggestions(); }
-  const opts=s.industries.map(x=>`<option value="${x.id}">${esc(x.name)} (GTGT ${qnum(x.vat)}% + TNCN ${qnum(x.pit)}%)</option>`).join('');
-  const keep=$('iInd').value; $('iInd').innerHTML=opts; $('iInd').value=s.industries.some(x=>x.id===keep)?keep:s.defInd;
-  renderLines();
+  // Chỉ tính và vẽ các khu vực đang mở; khi chuyển trang sẽ làm mới dữ liệu.
+  if(on('tab-tong')) renderOverview();
+  if(on('tab-kho')&&curPage.kho==='nxt') renderStock();
+  if(on('tab-vao')) renderList();
+  if(on('tab-gdt')&&typeof renderGdt==='function'){renderGdt();if(typeof gdtArchiveRender==='function'&&gdtPane==='archive')gdtArchiveRender();}
+  if(on('tab-doitac')&&typeof renderDt==='function') renderDt();
+  if(on('tab-kiem')){if(typeof renderQc==='function')renderQc();if(typeof renderDay==='function')renderDay();}
+  if(on('tab-kho')){
+    if(window.__sxReady&&curPage.kho&&curPage.kho.startsWith('sx_'))renderSx();
+    if(window.__workshopReady&&curPage.kho==='workshop')renderWorkshop();
+    if(window.__bgReady&&curPage.kho&&curPage.kho.startsWith('bg_'))renderBg();
+    if(typeof renderPo==='function'&&$('poCard')&&!$('poCard').hidden)renderPo();
+  }
+  if(window.__uiReady) applyUi();
+  if(on('tab-tong')&&curDashPage==='stock'&&typeof renderWatch==='function'&&window.__stockWatchReady){renderWatch();renderDashSuggestions();}
+  if(on('tab-nhap')){
+    const opts=s.industries.map(x=>`<option value="${x.id}">${esc(x.name)} (GTGT ${qnum(x.vat)}% + TNCN ${qnum(x.pit)}%)</option>`).join('');
+    const keep=$('iInd').value; $('iInd').innerHTML=opts; $('iInd').value=s.industries.some(x=>x.id===keep)?keep:s.defInd;
+    renderLines();
+  }
 }
 function renderOverview(){
   const s=db.settings, y=curYear(), q=curQ(), tax=taxYear(y);
