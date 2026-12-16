@@ -35,6 +35,15 @@ service cloud.firestore {
       );
     }
 
+    // Các trang cần snapshot sổ chung: hóa đơn, tồn kho, dashboard hoặc sao lưu.
+    function canReadBookData() {
+      return isAdmin() ||
+        hasPermission('invoices', 'view') ||
+        hasPermission('inventory', 'view') ||
+        hasPermission('dashboard', 'view') ||
+        hasPermission('reports', 'view');
+    }
+
     function canWriteBook() {
       return isAdmin() ||
         hasPermission('invoices', 'create') ||
@@ -99,14 +108,14 @@ service cloud.firestore {
     }
 
     match /accountingProducts/{productId} {
-      allow read: if activeUser();
+      allow read: if canReadBookData();
       allow create: if hasPermission('inventory', 'create');
       allow update: if hasPermission('inventory', 'edit');
       allow delete: if hasPermission('inventory', 'delete');
     }
 
     match /accountingInvoices/{invoiceId} {
-      allow read: if activeUser();
+      allow read: if canReadBookData();
       allow create: if hasPermission('invoices', 'create');
       allow update: if hasPermission('invoices', 'edit');
       allow delete: if hasPermission('invoices', 'delete');
