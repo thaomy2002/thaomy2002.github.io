@@ -4033,7 +4033,7 @@ $('lowLim').addEventListener('input',()=>{ try{localStorage.setItem('hkd_low',$(
 $('lowLimCt').addEventListener('input',()=>{ try{localStorage.setItem('hkd_low_ct',$('lowLimCt').value);}catch(_){} renderWatch(); });
 function renderWatch(){
   if(!$('wNeg')||!$('wCtNeg')) return;
-  const limPL=Math.max(1,+$('lowLim').value||5), limCT=Math.max(0,+$('lowLimCt').value||1);
+  const limPL=Math.max(1,+$('lowLim').value||5), rawCtLimit=$('lowLimCt').value.trim(), parsedCtLimit=Number(rawCtLimit), limCT=rawCtLimit===''||!Number.isFinite(parsedCtLimit)||parsedCtLimit<0?1:parsedCtLimit;
   const from=addDays(today(),-29), sold=new Map();
   for(const i of db.invoices) if(i.type==='ra'&&i.post&&i.date>=from) for(const l of i.items) if(l.pid&&l.kind!=='ck') sold.set(l.pid,(sold.get(l.pid)||0)+l.qty*l.factor);
 
@@ -4048,13 +4048,14 @@ function renderWatch(){
 
   // Châu Thông: nguyên liệu từ sổ Tồn nguyên liệu, gồm cả lượng tự trừ theo đợt sản xuất.
   const T=stData(), cols=stAllCols(), balances=stBalances(cols).bal;
-  if(!T.items.length){
-    $('wCtNeg').innerHTML='<li class="text-slate-500">Chưa nhập dữ liệu Tồn nguyên liệu Châu Thông.</li>';
-    $('wCtLow').innerHTML='<li class="text-slate-500">Chưa có dữ liệu để cảnh báo.</li>';
+  const ctTracked=T.items.filter(i=>cols.some(col=>Object.prototype.hasOwnProperty.call(col.v,i.id)));
+  if(!T.items.length||!ctTracked.length){
+    $('wCtNeg').innerHTML='<li class="text-slate-500">'+(T.items.length?'Chưa có dòng nhập, xuất hoặc chốt tồn để đối chiếu.':'Chưa nhập dữ liệu Tồn nguyên liệu Châu Thông.')+'</li>';
+    $('wCtLow').innerHTML='<li class="text-slate-500">Chưa có dữ liệu đủ tin cậy để cảnh báo.</li>';
     $('wCtNegN').textContent='—'; $('wCtLowN').textContent='—'; return;
   }
-  const ctNeg=T.items.filter(i=>(balances[i.id]||0)<-1e-9).sort((a,b)=>(balances[a.id]||0)-(balances[b.id]||0));
-  const ctLow=T.items.filter(i=>(balances[i.id]||0)>=-1e-9&&(balances[i.id]||0)<=limCT).sort((a,b)=>(balances[a.id]||0)-(balances[b.id]||0));
+  const ctNeg=ctTracked.filter(i=>(balances[i.id]||0)<-1e-9).sort((a,b)=>(balances[a.id]||0)-(balances[b.id]||0));
+  const ctLow=ctTracked.filter(i=>(balances[i.id]||0)>=-1e-9&&(balances[i.id]||0)<=limCT).sort((a,b)=>(balances[a.id]||0)-(balances[b.id]||0));
   const ctLi=(i,color)=>`<li><span class="min-w-0 truncate" title="${esc(i.code)} – ${esc(i.name)}">${esc(i.name)} <span class="text-xs text-slate-500">${esc(i.code||'')}</span>${i.merged?` <span class="text-xs text-slate-400">(gộp nhiều lô)</span>`:''}</span><span class="shrink-0 tabular-nums"><b style="color:${color}">${sxFmt(balances[i.id]||0,4)}</b> <span class="text-xs text-slate-500">${esc(i.unit||'')}</span></span></li>`;
   $('wCtNeg').innerHTML=ctNeg.length?ctNeg.map(i=>ctLi(i,'#B42343')).join(''):'<li class="text-slate-500">Không có nguyên liệu âm kho 👍</li>';
   $('wCtLow').innerHTML=ctLow.length?ctLow.map(i=>ctLi(i,'#7A5B00')).join(''):'<li class="text-slate-500">Không có nguyên liệu còn ít 👍</li>';
