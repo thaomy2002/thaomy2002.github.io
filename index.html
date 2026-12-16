@@ -856,6 +856,15 @@
   <!-- ĐỐI TÁC: tổng hợp nhà cung cấp / khách hàng từ hóa đơn trong sổ -->
   <section id="tab-doitac" class="space-y-4" hidden>
     <div class="card space-y-3">
+      <div>
+        <p class="lbl mb-1">Phạm vi đối tác</p>
+        <div class="inline-flex flex-wrap rounded-lg border border-slate-300 overflow-hidden" role="group" aria-label="Hộ kinh doanh" id="dtHouseholds">
+          <button type="button" class="px-3 py-1.5 text-sm font-semibold" data-dh="pl">Hộ Phúc Linh</button>
+          <button type="button" class="px-3 py-1.5 text-sm font-semibold border-l border-slate-300" data-dh="hm">Hộ Hoàng My</button>
+          <button type="button" class="px-3 py-1.5 text-sm font-semibold border-l border-slate-300" data-dh="ndv">Hộ Cậu Vũ</button>
+        </div>
+        <p id="dtHouseholdNote" class="text-xs text-slate-500 mt-1"></p>
+      </div>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden" role="group" aria-label="Loại đối tác" id="dtTypes">
           <button type="button" class="px-3 py-1.5 text-sm font-semibold" data-dt="vao">🏭 Nhà cung cấp</button><button type="button" class="px-3 py-1.5 text-sm font-semibold border-l border-slate-300" data-dt="ra">🧑‍💼 Khách hàng</button>
