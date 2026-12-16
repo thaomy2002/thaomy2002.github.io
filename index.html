@@ -5426,11 +5426,12 @@ function normPrices(x){
 }
 const bgData=()=>{ if(!db.settings.prices) db.settings.prices=normPrices(null); return db.settings.prices; };
 const bgNz=v=>S(v).toLowerCase().split(/\s+/).filter(Boolean).join(' ');
+const bgNameKey=v=>S(v).normalize('NFC').toLowerCase().replace(/\s+/g,'');
 let bgView='ctpls', bgSub='ct', bgIdx=null, bgIdxSrc=null;
 function bgIndex(){ const M=bgData().master; if(bgIdxSrc===M.rows) return bgIdx; const byKey=new Map(), byCode=new Map(), byName=new Map();
-  M.rows.forEach((r,k)=>{ const key=r[4]?'m:'+bgNz(r[4]):'c:'+bgNz(r[0]); byKey.set(key,r); if(r[4]) byCode.set(bgNz(r[4]),key); if(r[0]&&!byCode.has(bgNz(r[0]))) byCode.set(bgNz(r[0]),key); const n=bgNz(r[1]); if(!byName.has(n)) byName.set(n,key); });
+  M.rows.forEach((r,k)=>{ const key=r[4]?'m:'+bgNz(r[4]):'c:'+bgNz(r[0]); byKey.set(key,r); if(r[4]) byCode.set(bgNz(r[4]),key); if(r[0]&&!byCode.has(bgNz(r[0]))) byCode.set(bgNz(r[0]),key); const n=bgNameKey(r[1]); if(!byName.has(n)) byName.set(n,key); });
   bgIdx={byKey,byCode,byName,keyOf:r=>r[4]?'m:'+bgNz(r[4]):'c:'+bgNz(r[0])}; bgIdxSrc=M.rows; return bgIdx; }
-function bgMatch(r){ const I=bgIndex(); if(r.ref&&I.byKey.has(r.ref)) return {k:r.ref,m:I.byKey.get(r.ref),how:'tay'}; let k=r.code&&I.byCode.get(bgNz(r.code)); if(k) return {k,m:I.byKey.get(k),how:'mã'}; k=I.byName.get(bgNz(r.name)); if(k) return {k,m:I.byKey.get(k),how:'tên'}; return null; }
+function bgMatch(r){ const I=bgIndex(); if(r.ref&&I.byKey.has(r.ref)) return {k:r.ref,m:I.byKey.get(r.ref),how:'tay'}; let k=r.code&&I.byCode.get(bgNz(r.code)); if(k) return {k,m:I.byKey.get(k),how:'mã'}; k=I.byName.get(bgNameKey(r.name)); if(k) return {k,m:I.byKey.get(k),how:'tên'}; return null; }
 const bgFmt=v=>v===null||v===undefined||v===''?'':sxFmt(Math.round(v*100)/100,2);
 const bgPctFmt=v=>(v>0?'+':'')+sxFmt(Math.round(v*10)/10,1)+'%';
 const bgField=()=>bgView==='ctpls'?'ct':bgSub;
@@ -5454,11 +5455,11 @@ function renderBg(){
   const show=rows.filter(x=>(sxNameHit(x.r.name,q)||sxNameHit(x.r.code,q))&&(!$('bgMiss').checked||!x.mt)&&(!$('bgOff').checked||offs(x)));
   if(!L.rows.length){ $('bgTable').innerHTML='<tbody><tr><td class="text-slate-500 py-5">Chưa có dữ liệu. Bấm “📥 Nhập file Tổng hợp mã xuất HĐ”.</td></tr></tbody>'; $('bgNote').textContent=''; return; }
   const I=bgIndex(), opts=P.master.rows.map(m=>'<option value="'+esc(I.keyOf(m))+'">'+esc((m[4]?m[4]+' · ':'')+m[1]+' ('+m[2]+') · '+bgFmt(m[3]))+'</option>').join('');
-  $('bgTable').innerHTML='<thead><tr><th>STT</th><th>Mã</th><th>Tên sản phẩm</th><th>ĐVT</th><th class="text-right" style="background:#FFF4CC">Giá xuất HĐ</th><th class="text-right">Giá bán 3 CT</th><th class="text-right">Chênh lệch %</th><th class="text-right">Giá theo '+bgPctFmt(pct)+'</th><th>Khớp với bảng giá CT</th></tr></thead><tbody>'+
-    show.map((x,k)=>{ const r=x.r, uw=x.mt&&bgNz(x.mt.m[2])&&bgNz(r.unit)&&bgNz(x.mt.m[2])!==bgNz(r.unit);
-      return '<tr><td>'+(k+1)+'</td><td class="text-xs">'+esc(r.code)+'</td><td class="!whitespace-normal min-w-[220px] font-medium">'+esc(r.name)+'</td><td class="text-xs">'+esc(r.unit)+'</td><td style="background:#FFFBEB"><input class="inp !py-1 text-right tabular-nums w-28" data-bgp="'+esc(r.id)+'" inputmode="decimal" value="'+(x.v===null||x.v===undefined?'':bgFmt(x.v))+'" '+(canE?'':'disabled')+'></td><td class="num">'+(x.gb3!==null?bgFmt(x.gb3)+(uw?'<br><span class="text-[11px]" style="color:#B42343">ĐVT CT: '+esc(x.mt.m[2])+'</span>':''):'')+'</td><td class="num font-bold"'+(x.diff===null?'':' style="color:'+(x.diff<0?'#DC2626':offs(x)?'#B45309':'#047857')+'"')+'>'+(x.diff===null?'':bgPctFmt(x.diff))+'</td><td class="num text-slate-600">'+(x.target!==null?bgFmt(x.target):'')+'</td><td class="!whitespace-normal min-w-[220px] text-xs">'+
-        (x.mt&&!r._edit?esc((x.mt.m[4]||x.mt.m[0])+' · '+x.mt.m[1])+' <span class="text-slate-400">('+x.mt.how+')</span>'+(canE?' <button type="button" class="underline text-slate-500" data-bgchg="'+esc(r.id)+'">đổi</button>':''):'<select class="inp !py-1 text-xs max-w-[320px]" data-pick="1" data-bgref="'+esc(r.id)+'" '+(canE?'':'disabled')+'><option value="">— Chưa khớp: bấm để tìm —</option>'+opts.replace('value="'+esc(x.mt?x.mt.k:'~')+'"','value="'+esc(x.mt?x.mt.k:'~')+'" selected')+'</select>')+'</td></tr>'; }).join('')+'</tbody>';
-  $('bgNote').innerHTML='Chênh lệch % = Giá xuất HĐ ÷ Giá bán 3 − 1. <span style="color:#047857">Xanh</span> = đúng % đã đặt, <span style="color:#B45309">cam</span> = lệch khác % đã đặt, <span style="color:#DC2626">đỏ</span> = thấp hơn giá Châu Thông. “Áp giá theo %” đổi Giá xuất HĐ của các dòng đang hiện = Giá bán 3 × (1 + %), làm tròn đồng.';
+  $('bgTable').innerHTML='<thead><tr><th>STT</th><th>Mã</th><th>Tên sản phẩm</th><th>ĐVT</th><th class="text-right" style="background:#FFF4CC">Giá xuất HĐ</th><th class="text-right">Giá bán CT</th><th class="text-right">Chênh lệch %</th></tr></thead><tbody>'+
+    show.map((x,k)=>{ const r=x.r;
+      const ctCell=x.mt&&!r._edit?'<span title="'+esc((x.mt.m[4]||x.mt.m[0])+' · '+x.mt.m[1]+' ('+x.mt.m[2]+')')+'">'+bgFmt(x.gb3)+'</span>'+(canE?' <button type="button" class="text-[11px] underline text-slate-400" data-bgchg="'+esc(r.id)+'" title="Đổi mã khớp">đổi</button>':''):'<select class="inp !py-1 text-xs max-w-[260px]" data-pick="1" data-bgref="'+esc(r.id)+'" '+(canE?'':'disabled')+'><option value="">— Chưa khớp: bấm để tìm —</option>'+opts.replace('value="'+esc(x.mt?x.mt.k:'~')+'"','value="'+esc(x.mt?x.mt.k:'~')+'" selected')+'</select>';
+      return '<tr><td>'+(k+1)+'</td><td class="text-xs">'+esc(r.code)+'</td><td class="!whitespace-normal min-w-[220px] font-medium">'+esc(r.name)+'</td><td class="text-xs">'+esc(r.unit)+'</td><td style="background:#FFFBEB"><input class="inp !py-1 text-right tabular-nums w-28" data-bgp="'+esc(r.id)+'" inputmode="decimal" value="'+(x.v===null||x.v===undefined?'':bgFmt(x.v))+'" '+(canE?'':'disabled')+'></td><td class="num">'+ctCell+'</td><td class="num font-bold"'+(x.diff===null?'':' style="color:'+(x.diff<0?'#DC2626':offs(x)?'#B45309':'#047857')+'"')+'>'+(x.diff===null?'':bgPctFmt(x.diff))+'</td></tr>'; }).join('')+'</tbody>';
+  $('bgNote').innerHTML='Chênh lệch % = Giá xuất HĐ ÷ Giá bán CT (Giá bán 3) − 1. <span style="color:#047857">Xanh</span> = đúng % đã đặt, <span style="color:#B45309">cam</span> = lệch khác % đã đặt, <span style="color:#DC2626">đỏ</span> = thấp hơn giá Châu Thông. Dòng chưa có giá thì để trống. “Áp giá theo %” đổi Giá xuất HĐ của các dòng đang hiện = Giá bán CT × (1 + %), làm tròn đồng. Rê chuột lên giá CT để xem mã khớp.';
 }
 function bgRowById(id){ return bgData().lists[bgView].rows.find(r=>r.id===id); }
 document.querySelectorAll('[data-bgsub]').forEach(b=>b.addEventListener('click',()=>{ bgSub=b.dataset.bgsub; renderBg(); }));
@@ -5473,7 +5474,7 @@ $('bgTable').addEventListener('change',e=>{
 $('bgTable').addEventListener('click',e=>{ const b=e.target.closest('[data-bgchg]'); if(!b) return; const r=bgRowById(b.dataset.bgchg); if(r){ r._edit=1; renderBg(); } });
 $('bgApply').addEventListener('click',()=>{
   if(!sxCan()) return; const view=bgView, f=bgField(), L=bgData().lists[view], pct=N(S($('bgPct').value).replace(',','.')), q=$('bgQ').value;
-  const tg=L.rows.filter(r=>(sxNameHit(r.name,q)||sxNameHit(r.code,q))&&(!$('bgMiss').checked)).map(r=>[r,bgMatch(r)]).filter(([r,m])=>m&&m.m[3]>0&&(!$('bgOff').checked||r[f]===null||Math.abs((r[f]/m.m[3]-1)*100-pct)>0.05));
+  const tg=L.rows.filter(r=>(sxNameHit(r.name,q)||sxNameHit(r.code,q))&&(!$('bgMiss').checked)).map(r=>[r,bgMatch(r)]).filter(([r,m])=>m&&m.m[3]>0&&r[f]!==null&&r[f]!==undefined&&(!$('bgOff').checked||Math.abs((r[f]/m.m[3]-1)*100-pct)>0.05));
   if(!tg.length) return toast('Không có dòng nào khớp giá Châu Thông để áp.',true);
   if(!confirm('Đổi Giá xuất HĐ của '+tg.length+' dòng đang hiện thành Giá bán 3 × (1 '+(pct<0?'−':'+')+' '+Math.abs(pct)+'%)?\nGiá cũ sẽ bị thay.')) return;
   commit(()=>{ const X=bgData().lists[view]; X.pct[f]=pct; tg.forEach(([r,m])=>{ const x=X.rows.find(z=>z.id===r.id); x[f]=Math.round(m.m[3]*(1+pct/100)); }); },'Áp giá theo '+pct+'% cho '+tg.length+' dòng ('+view+'/'+f+')');
@@ -5515,8 +5516,8 @@ $('bgExport').addEventListener('click',()=>{
   const P=bgData(); const wb=XLSX.utils.book_new();
   if(bgView==='master'){ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Mã hàng','Tên hàng','ĐVT','Giá bán 3','Mã sẵn có'],...P.master.rows]),'Bảng giá CT'); }
   else{ const L=P.lists[bgView], subs=bgView==='ctpls'?[['ct','Giá xuất HĐ']]:[['ct','Cho Châu Thông'],['pls','Cho Phúc Linh']];
-    subs.forEach(([f,t])=>{ const pct=N(L.pct[f]); const a=[['STT','Mã','Tên sản phẩm','ĐVT','Giá xuất HĐ','Giá bán 3 CT','Chênh lệch %','Giá theo '+pct+'%','Khớp với']];
-      L.rows.forEach((r,k)=>{ const m=bgMatch(r), g=m?m.m[3]:null, v=r[f]; a.push([k+1,r.code,r.name,r.unit,v===null?'':v,g===null?'':g,g&&v!==null?Math.round((v/g-1)*1000)/10:'',g?Math.round(g*(1+pct/100)):'',m?(m.m[4]||m.m[0])+' · '+m.m[1]:'']); });
+    subs.forEach(([f,t])=>{ const pct=N(L.pct[f]); const a=[['STT','Mã','Tên sản phẩm','ĐVT','Giá xuất HĐ','Giá bán CT','Chênh lệch %','Khớp với mã CT']];
+      L.rows.forEach((r,k)=>{ const m=bgMatch(r), g=m?m.m[3]:null, v=r[f]; a.push([k+1,r.code,r.name,r.unit,v===null?'':v,g===null?'':g,g&&v!==null?Math.round((v/g-1)*1000)/10:'',m?(m.m[4]||m.m[0])+' · '+m.m[1]:'']); });
       XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),t.slice(0,31)); }); }
   XLSX.writeFile(wb,'Bang gia xuat HD - '+bgView+' '+today()+'.xlsx');
 });
