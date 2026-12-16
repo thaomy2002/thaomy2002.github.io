@@ -596,7 +596,7 @@
       </div>
       <div id="wkPaneCatalog" hidden>
         <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
-          <div><h3 class="font-bold">🗂 Danh mục nguyên liệu Workshop</h3><p class="text-xs text-slate-500 mt-1">Chọn đúng nguyên liệu trong tồn Châu Thông. Phiếu Workshop sẽ tự sinh dòng xuất kho theo ngày phiếu; quy đổi 30 giọt = 1 ml.</p></div>
+          <div><h3 class="font-bold">🗂 Danh mục nguyên liệu Workshop</h3><p class="text-xs text-slate-500 mt-1">Chọn đúng nguyên liệu trong tồn Châu Thông. Phiếu Workshop sẽ tự sinh dòng xuất kho; 30 giọt = 1 ml. Tự trừ khi ĐVT kho là ml/lít hoặc chai có dung tích ml; kg/g không tự quy đổi từ ml.</p></div>
           <button type="button" class="btn-p" id="wkMatAdd2">＋ Thêm nguyên liệu</button>
         </div>
         <div class="flex flex-wrap gap-2 mb-2"><input id="wkCatalogSearch" class="inp flex-1 min-w-[220px]" placeholder="Tìm tên Workshop hoặc tên nguyên liệu Châu Thông…"><span class="text-xs text-slate-500 self-center" id="wkCatalogCount"></span></div>
@@ -5236,11 +5236,10 @@ function wkRenderPlan(){
   const T=stData(),from=T.autoFrom||'0000-00-00';
   const rows=D.materials.filter(m=>(totals.get(m.id)||0)>0);
   $('wkMonthlyTable').innerHTML='<thead><tr><th>Nguyên liệu Workshop</th><th>Nguyên liệu kho Châu Thông</th><th class="text-right">Tiêu hao (giọt)</th><th class="text-right">Quy đổi (ml)</th><th>Cấn trừ kho</th></tr></thead><tbody>'+
-    rows.map(m=>{
+    (rows.length?rows.map(m=>{
       const drops=totals.get(m.id)||0,eligible=used.some(v=>v.date>=from&&(v.items||[]).some(i=>i.mid===m.id));
       return '<tr><td class="!whitespace-normal min-w-[170px] font-medium">'+esc(m.name)+'</td><td class="!whitespace-normal min-w-[220px]">'+esc(wkStockLabel(m.stockItemId)||'Chưa ghép')+'</td><td class="num">'+wkFmt(drops)+'</td><td class="num font-semibold">'+wkFmt(drops/30)+'</td><td class="!whitespace-normal text-xs">'+esc(wkMapStatus(m,eligible))+'</td></tr>';
-    }).join('')||
-    '<tr><td colspan="5" class="text-sm text-slate-500 py-4">Tháng này chưa có phiếu tiêu hao Workshop.</td></tr>'+'</tbody>';
+    }).join(''):'<tr><td colspan="5" class="text-sm text-slate-500 py-4">Tháng này chưa có phiếu tiêu hao Workshop.</td></tr>')+'</tbody>';
 }
 $('wkPlanMonth').addEventListener('change',wkRenderPlan);
 function renderWorkshop(){
