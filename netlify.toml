@@ -13,3 +13,8 @@
   [headers.values]
     Content-Type = "application/manifest+json"
     Cache-Control = "no-cache"
+
+# Khóa Firebase web (apiKey trong index.html) là khóa công khai theo thiết kế của Firebase.
+# Chỉ bỏ qua đúng giá trị này khi Netlify dò bí mật; các bí mật khác vẫn được dò.
+[build.environment]
+  SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "AIzaSyC9l1s1l8G7HRMH-nWp72019HHMpxJojXE"
