@@ -4867,7 +4867,7 @@ $('gdtXml').addEventListener('click',async()=>{
   const found=[], errs=[]; let done=0, i=0;
   const one=async g=>{
     try{
-      found.push(...parseXml((await gdtGetFile(g)).xml));
+      found.push(...gdtParsed(await gdtGetFile(g)));
     }catch(e){ if(e.status===401) throw e; errs.push(`${g.serial} số ${g.no} (${g.name}): ${viErr(e)}`); }
     finally{ done++; gdtSt(`Đang tải chi tiết ${done}/${need.length}…`); }
   };
@@ -4892,14 +4892,55 @@ async function gdtGetFile(g){
   const key=[raw.nbmst,raw.khhdon,raw.shdon].join('_');
   if(gdtCache.has(key)) return gdtCache.get(key);
   if(!gdtToken) throw new Error('Hãy bấm “Lấy danh sách” để đăng nhập cổng thuế trước');
-  const r=await gdtCall({action:'xml',token:gdtToken,...raw});
+  let r;
+  try{ r=await gdtCall({action:'xml',token:gdtToken,...raw}); }
+  catch(e){
+    if(e.status===401) throw e;
+    // Nhiều hóa đơn (VD hóa đơn máy tính tiền, hóa đơn không mã) cổng không có file XML gốc: lấy dữ liệu chi tiết thay thế
+    let d; try{ d=(await gdtCall({action:'detail',token:gdtToken,...raw})).detail; }catch(e2){ if(e2.status===401) throw e2; throw new Error(e.message+' / '+e2.message); }
+    if(!d||typeof d!=='object') throw e;
+    const f={name:key.replace(/[\/\\]/g,'_')+'.html',detail:d,zip:false,xml:''}; gdtCache.set(key,f); return f;
+  }
   const bin=Uint8Array.from(atob(r.b64),c=>c.charCodeAt(0)), zip=bin[0]===0x50&&bin[1]===0x4b;
   const texts=zip?(await unzipXml(bin.buffer)).map(e=>bytesText(e.bytes)):[bytesText(bin)];
   const xml=['<HDon','<DLHDon','<TDiep','<TTChung'].map(t=>texts.find(x=>x.includes(t))).find(Boolean)||texts[0];
   if(!xml) throw new Error('Cổng không trả file XML');
   const f={name:key.replace(/[\/\\]/g,'_')+(zip?'.zip':'.xml'),bin,zip,xml}; gdtCache.set(key,f); return f;
 }
-function gdtDownload(f){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([f.bin],{type:f.zip?'application/zip':'application/xml'})); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); }
+const gdtHtmlDoc=f=>{ const s=gdtSheetOf(f), css=[...document.querySelectorAll('style')].map(x=>x.outerHTML).join(''); return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Hóa đơn ${esc(s.no)}</title>${css}<style>body{font-family:system-ui,Arial,sans-serif;padding:24px;color:#0f172a}</style></head><body>${s.html}</body></html>`; };
+function gdtDownload(f){ const a=document.createElement('a'); a.href=URL.createObjectURL(f.bin?new Blob([f.bin],{type:f.zip?'application/zip':'application/xml'}):new Blob([gdtHtmlDoc(f)],{type:'text/html'})); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); }
+/* Dữ liệu chi tiết (JSON) của cổng -> cùng dạng với hóa đơn đọc từ XML */
+function gdtDetailParsed(d){
+  const rate=+d.tgia&&S(d.dvtte).toUpperCase()!=='VND'?+d.tgia:1;
+  const items=(Array.isArray(d.hdhhdvu)?d.hdhhdvu:[]).filter(h=>+h.tchat!==4).map(h=>{
+    const kind=+h.tchat===3?'ck':+h.tchat===2?'km':'hh'; let qty=h.sluong==null?1:+h.sluong, amount=+h.thtien||0, price=h.dgia==null?(qty?amount/qty:amount):+h.dgia;
+    if(kind==='ck') amount=-Math.abs(amount); if(kind==='km') amount=0;
+    return {code:S(h.mhhdvu),name:S(h.ten).trim(),unit:S(h.dvtinh).trim(),qty,price:Math.round(price*rate*100)/100,amount:Math.round(amount*rate),factor:1,kind,pid:''}; });
+  const form=S(d.khmshdon).trim(), ser=S(d.khhdon).trim();
+  return {no:invNo(d.shdon),date:vnDay(d.tdlap),serial:(form&&!ser.startsWith(form)?form:'')+ser,seller:{name:S(d.nbten).trim(),mst:S(d.nbmst).trim()},buyer:{name:S(d.nmten||d.nmtnmua).trim(),mst:S(d.nmmst).trim()},
+    items,total:Math.round((+d.tgtttbso||0)*rate),net:d.tgtcthue==null?null:Math.round(d.tgtcthue*rate),vat:d.tgtthue==null?null:Math.round(d.tgtthue*rate),currency:rate!==1?S(d.dvtte):'',related:'',stc:'goc'};
+}
+const gdtParsed=f=>f.xml?parseXml(f.xml):[gdtDetailParsed(f.detail)];
+function gdtSheetDetail(d){
+  const n=v=>v==null||v===''||!Number.isFinite(+v)?'':(+v).toLocaleString('vi-VN',{maximumFractionDigits:4});
+  const ts=h=>h.ltsuat||(h.tsuat==null?'':(+h.tsuat<=1?Math.round(+h.tsuat*100)+'%':h.tsuat+'%'));
+  const items=(Array.isArray(d.hdhhdvu)?d.hdhhdvu:[]).map((h,i)=>`<tr><td>${esc(h.stt??i+1)}</td><td class="!whitespace-normal min-w-[180px]">${esc(h.ten)}</td><td>${esc(h.dvtinh)}</td><td class="num">${n(h.sluong)}</td><td class="num">${n(h.dgia)}</td><td>${esc(ts(h))}</td><td class="num font-semibold">${n(h.thtien)}</td></tr>`).join('');
+  const party=(t,name,mst,addr,extra)=>`<div class="rounded-xl border border-slate-200 p-3 text-sm"><p class="text-xs font-semibold text-slate-500 mb-1">${t}</p><p class="font-semibold">${esc(name)||'—'}</p>${extra||''}${mst?`<p>MST: ${esc(mst)}</p>`:''}${addr?`<p>Địa chỉ: ${esc(addr)}</p>`:''}</div>`;
+  const row=(t,v,b)=>v===''?'':`<div class="flex justify-between gap-3"><span>${t}</span><b class="tabular-nums ${b||''}">${v}</b></div>`;
+  return {no:S(d.shdon),html:`<div class="space-y-4">
+    <div class="text-center"><p class="text-lg font-bold text-blue-950 uppercase">${esc(d.thdon||'Hóa đơn')}</p>
+      <p class="text-sm text-slate-600">Ngày ${dmy(vnDay(d.tdlap))} · Ký hiệu <b>${esc(S(d.khmshdon)+S(d.khhdon))}</b> · Số <b>${esc(S(d.shdon))}</b></p>
+      ${d.mhdon?`<p class="text-xs text-slate-500">Mã của cơ quan thuế: ${esc(d.mhdon)}</p>`:''}</div>
+    <div class="grid sm:grid-cols-2 gap-3">${party('Người bán',d.nbten,d.nbmst,d.nbdchi)}${party('Người mua',d.nmten||d.nmtnmua,d.nmmst,d.nmdchi,d.nmtnmua&&d.nmten&&d.nmtnmua!==d.nmten?`<p>Người mua hàng: ${esc(d.nmtnmua)}</p>`:'')}</div>
+    <div class="tblwrap"><table class="tbl">${table([['STT'],['Tên hàng hóa, dịch vụ'],['ĐVT'],['Số lượng',1],['Đơn giá',1],['Thuế suất'],['Thành tiền',1]],items,'Không có dòng hàng')}</table></div>
+    <div class="rounded-xl border border-slate-200 p-3 text-sm space-y-1 sm:ml-auto sm:w-96">
+      ${row('Cộng tiền hàng',n(d.tgtcthue))}${row('Tiền thuế GTGT',n(d.tgtthue))}${row('Chiết khấu thương mại',n(d.ttcktmai))}
+      <div class="border-t pt-1">${row('Tổng thanh toán',n(d.tgtttbso),'text-blue-950 text-base')}</div>
+      ${d.tgtttbchu?`<p class="text-xs text-slate-600 italic">Bằng chữ: ${esc(d.tgtttbchu)}</p>`:''}
+    </div>
+    <p class="text-xs text-slate-500">Cổng thuế không có file XML gốc cho hóa đơn này; hiển thị từ dữ liệu chi tiết trên cổng hoadondientu.gdt.gov.vn.</p></div>`};
+}
+const gdtSheetOf=f=>f.xml?gdtSheet(f.xml):gdtSheetDetail(f.detail);
 /* Dựng tờ hóa đơn từ XML (đủ người bán, người mua, dòng hàng, thuế suất, tiền bằng chữ) */
 function gdtSheet(xml){
   const doc=new DOMParser().parseFromString(xml.replace(/^﻿/,'').trim(),'application/xml');
@@ -4926,9 +4967,9 @@ function gdtSheet(xml){
 async function gdtView(g,btn){
   if(btn) btn.disabled=true;
   try{
-    const f=await gdtGetFile(g), s=gdtSheet(f.xml);
+    const f=await gdtGetFile(g), s=gdtSheetOf(f);
     $('ivTitle').innerHTML=`Hóa đơn số ${esc(s.no)} · ${esc(g.name)}`;
-    $('ivBody').innerHTML=`<div class="flex justify-end mb-3"><button type="button" class="btn-s !px-3 !py-1.5" id="gdtDl1">⬇ Tải file ${f.zip?'.zip':'.xml'}</button></div>`+s.html;
+    $('ivBody').innerHTML=`<div class="flex justify-end mb-3"><button type="button" class="btn-s !px-3 !py-1.5" id="gdtDl1">⬇ Tải file ${f.bin?(f.zip?'.zip':'.xml'):'hóa đơn (.html)'}</button></div>`+s.html;
     $('gdtDl1').addEventListener('click',()=>gdtDownload(f));
     $('ivEdit').hidden=true; $('ivDel').hidden=true; $('ivPrint').hidden=false; viewing=null;
     $('invView').hidden=false; document.body.style.overflow='hidden';
@@ -4966,7 +5007,7 @@ $('gdtDlAll').addEventListener('click',async()=>{
   gdtBusy=true; gdtUi(); const out=[], errs=[]; let i=0, done=0;
   try{
     await Promise.all([0,1,2].map(async()=>{ while(i<list.length){ const g=list[i++];
-      try{ const f=await gdtGetFile(g); out.push({name:f.name.replace(/\.zip$/,'.xml'),data:new TextEncoder().encode(f.xml)}); }
+      try{ const f=await gdtGetFile(g); out.push(f.xml?{name:f.name.replace(/\.zip$/,'.xml'),data:new TextEncoder().encode(f.xml)}:{name:f.name,data:new TextEncoder().encode(gdtHtmlDoc(f))}); }
       catch(e){ if(e.status===401) throw e; errs.push(`${g.serial} số ${g.no}: ${viErr(e)}`); }
       finally{ done++; gdtSt(`Đang tải file ${done}/${list.length}…`); } } }));
   }catch(e){ if(e.status===401){ gdtToken=''; toast('Phiên cổng thuế đã hết, đăng nhập lại rồi tải tiếp',true); } else toast(viErr(e),true); }

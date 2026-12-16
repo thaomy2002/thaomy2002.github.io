@@ -102,6 +102,17 @@ export default async (req) => {
       return json(200, { type: r.headers.get("content-type") || "", b64: buf.toString("base64") }, okOrigin);
     }
 
+    if (b.action === "detail") {
+      const q = new URLSearchParams({ nbmst: str(b.nbmst, 20), khmshdon: str(String(b.khmshdon ?? ""), 5), khhdon: str(b.khhdon, 20), shdon: str(String(b.shdon ?? ""), 20) });
+      const r = await call(`${BASE}/api/${src}/invoices/detail?${q}`, { headers: auth });
+      if (!r.ok) return json(r.status === 401 || r.status === 403 ? 401 : 502, { error: (await errorText(r)) || "Cổng thuế báo lỗi " + r.status }, okOrigin);
+      const text = await r.text();
+      if (text.length > 3e6) return json(502, { error: "Dữ liệu hóa đơn quá lớn" }, okOrigin);
+      let d;
+      try { d = JSON.parse(text); } catch (_) { return json(502, { error: "Cổng thuế trả dữ liệu lạ" }, okOrigin); }
+      return json(200, { detail: d }, okOrigin);
+    }
+
     return json(400, { error: "Yêu cầu không hợp lệ" }, okOrigin);
   } catch (e) {
     const msg = e && e.name === "AbortError" ? "Cổng thuế phản hồi quá lâu, hãy thử lại" : "Không kết nối được cổng thuế";
