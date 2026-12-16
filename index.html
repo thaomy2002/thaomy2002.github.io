@@ -267,97 +267,6 @@
   .warn{background:#fffbeb;border-color:#fcd34d;color:#78350f}
   @media(max-width:767px){#tabs{border-radius:20px 20px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 22px -10px rgba(170,120,145,.45);background:#fff;border:1px solid var(--line);border-bottom:0}#tabs .tab{min-height:54px;line-height:1.25;padding:7px 2px;border-radius:14px}#tabs .tab br{display:block}main{padding-bottom:5.5rem}.tbl th,.tbl td{padding:8px 9px}}
 </style>
-<style>
-  /* Giao diện "Đại dương": tông navy tối kiểu phần mềm chuyên nghiệp. Mặt phẳng, góc bo nhỏ, không hiệu ứng nảy, không phát sáng. Chỉ đổi giao diện, không đổi chức năng. */
-  [data-theme="ocean"]{color-scheme:dark;
-    --bg:#0B1520;--ink:#DCE5EC;--muted:#8193A3;--line:#1B2938;--line2:#26384A;--rowhover:#122131;
-    --shadow:none;--panel:#0F1C29;--panel2:#0D1925;--panel3:#132332;
-    --peach:#2A1E1C;--peach2:#4A2F29;--peachtx:#E8A897;--mint:#12291F;--mint2:#1F4535;--minttx:#7CCFAE;
-    --butter:#2A2414;--butter2:#4A3F1C;--buttertx:#E3C574;--lilac:#1E1B33;--lilactx:#B5AAF0;--okc:#7CCFAE;--badc:#F08A9B;
-    --acc:#3BA7B8;--acchover:#47B5C6;--acctx:#04161C;--accsoft:rgba(59,167,184,.14);--accshadow:transparent;--link:#6CC6D4;
-    --sideon:#14283A;--sideontx:#E6F2F7;--sideic:transparent}
-  [data-theme="ocean"] body{background:#0B1520!important;color:var(--ink);letter-spacing:.003em}
-  /* Bỏ hiệu ứng nảy, phát sáng */
-  [data-theme="ocean"] :is(.btn,.kpi,#side .tab,#tabs .tab,.btn-p){transition:background-color .12s,border-color .12s,color .12s!important}
-  [data-theme="ocean"] :is(.btn:hover,.btn:active,.kpi:hover,#side .tab:hover,#tabs .tab[aria-selected="true"]){transform:none!important}
-  /* Mặt phẳng: thẻ, bảng, ô nhập */
-  [data-theme="ocean"] :is(.card,.kpi,.mcard,.tblwrap,.bg-white,details.adv,.rolecard,.scopebox,.allres,.picit,.dz-item){background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:none!important;color:var(--ink)}
-  [data-theme="ocean"] :is(.card,.kpi){border-radius:10px!important}
-  [data-theme="ocean"] :is(.mcard,.tblwrap,details.adv,.rolecard,.scopebox,.allres,.dz-item){border-radius:8px!important}
-  [data-theme="ocean"] :is(.inp,.ci:focus,select,textarea,input[type=text],input[type=number],input[type=date],input[type=search],input[type=email],input[type=password],input[type=month]){background-color:var(--panel2)!important;color:var(--ink)!important;border-color:var(--line2)!important}
-  [data-theme="ocean"] .inp{border-radius:6px!important}
-  [data-theme="ocean"] .inp::placeholder,[data-theme="ocean"] input::placeholder{color:#55687A}
-  [data-theme="ocean"] .inp:focus{border-color:var(--acc)!important;box-shadow:0 0 0 3px rgba(59,167,184,.18)!important}
-  [data-theme="ocean"] :is(.btn,.btn-p,.btn-s,.btn-dz,.chipbtn,.bqchip,.hseg,#themeSel){border-radius:6px!important}
-  [data-theme="ocean"] .btn-p{box-shadow:none!important;font-weight:600}
-  [data-theme="ocean"] .btn-s,[data-theme="ocean"] #menuBtn,[data-theme="ocean"] #themeSel,[data-theme="ocean"] .bqchip,[data-theme="ocean"] .hseg,[data-theme="ocean"] .brtype span{background:var(--panel3)!important;color:var(--ink)!important;border-color:var(--line2)!important}
-  [data-theme="ocean"] #menuBtn{border-radius:6px!important}
-  [data-theme="ocean"] .btn-s:hover:not(:disabled){background:#1A2E41!important;color:#fff!important;border-color:#33495E!important}
-  [data-theme="ocean"] .hseg[aria-pressed="true"],[data-theme="ocean"] .bsub[aria-selected="true"]{background:var(--acc)!important;color:var(--acctx)!important}
-  [data-theme="ocean"] .chipbtn{background:var(--panel3)!important;color:var(--link)!important;border-color:var(--line2)!important}
-  [data-theme="ocean"] .h2{font-weight:600;letter-spacing:-.005em}
-  [data-theme="ocean"] .tbl th{background:var(--panel2)!important;color:#7D8FA0!important;border-bottom:1px solid var(--line2)!important;font-size:11.5px!important;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
-  [data-theme="ocean"] .tbl td{border-bottom-color:var(--line)!important}
-  [data-theme="ocean"] .tbl td.stk{background:var(--panel)!important}
-  [data-theme="ocean"] .tbl tbody tr:hover td,[data-theme="ocean"] .tbl tbody tr:hover td.stk{background:var(--rowhover)!important}
-  [data-theme="ocean"] .tblwrap::-webkit-scrollbar-thumb{background:#2A3C4E}
-  [data-theme="ocean"] #stats .kpi{background:var(--panel)!important}
-  [data-theme="ocean"] #stats .kpi:nth-child(4n+1){border-top:2px solid #3BA7B8!important}
-  [data-theme="ocean"] #stats .kpi:nth-child(4n+2){border-top:2px solid #5BB98F!important}
-  [data-theme="ocean"] #stats .kpi:nth-child(4n+3){border-top:2px solid #C9A64B!important}
-  [data-theme="ocean"] #stats .kpi:nth-child(4n){border-top:2px solid #8C80D6!important}
-  /* Biểu tượng emoji: làm dịu thay vì màu sặc sỡ */
-  [data-theme="ocean"] :is(#side .sic,#tabs .tab .ic,.kpi .ic,#stats .kpi span:first-child){filter:grayscale(1) brightness(1.4);opacity:.75}
-  [data-theme="ocean"] #side :is(.tab,.grph) .sic{background:transparent!important;width:22px!important;height:22px!important;font-size:13px!important}
-  [data-theme="ocean"] #tabs .tab{filter:grayscale(.85)}
-  [data-theme="ocean"] #tabs .tab[aria-selected="true"]{filter:none}
-  /* Khung: menu trái, thanh trên, thanh dưới điện thoại, màn đăng nhập */
-  [data-theme="ocean"] #side{background:#08111A!important;border-right:1px solid var(--line)!important}
-  [data-theme="ocean"] #side .shop{background:var(--panel)!important;border-radius:8px!important}
-  [data-theme="ocean"] #side :is(.tab,.grph){border-radius:6px!important;font-size:14px}
-  [data-theme="ocean"] #side .grph.on{background:transparent!important;color:#fff!important}
-  [data-theme="ocean"] #side :is(.tab,.grph)[aria-selected="true"],[data-theme="ocean"] #side .sub[aria-selected="true"],[data-theme="ocean"] #side .sub.on{background:var(--sideon)!important;color:#fff!important;box-shadow:inset 2px 0 0 var(--acc)}
-  [data-theme="ocean"] #side .brandmark{background:var(--acc)!important;color:#04161C!important;border-radius:6px!important}
-  [data-theme="ocean"] #side .grp+.grp{border-top-color:var(--line)!important}
-  [data-theme="ocean"] .appbar{background:#0B1520!important;border-bottom:1px solid var(--line)!important}
-  [data-theme="ocean"] .appnav,[data-theme="ocean"] #tabs{background:#08111A!important;border-color:var(--line)!important;box-shadow:none!important;border-radius:0!important}
-  [data-theme="ocean"] #tabs .tab[aria-selected="true"]{background:var(--sideon)!important;color:#fff!important;border-radius:6px!important}
-  [data-theme="ocean"] #authGate{background:#0B1520!important}
-  [data-theme="ocean"] #authGate .card{border-radius:10px!important}
-  /* Chữ và nền màu nhạt có sẵn trong trang */
-  [data-theme="ocean"] :is(.text-slate-500,.text-slate-400,.text-slate-600,.text-gray-500,.text-gray-600){color:var(--muted)!important}
-  [data-theme="ocean"] :is(.text-slate-700,.text-slate-800,.text-slate-900,.text-blue-950,.text-gray-700,.text-gray-800,.text-gray-900){color:var(--ink)!important}
-  [data-theme="ocean"] .text-slate-300{color:#4A5C6D!important}
-  [data-theme="ocean"] :is(.text-red-600,.text-red-700,.text-rose-700){color:#F08A9B!important}
-  [data-theme="ocean"] :is(.text-green-600,.text-green-700,.text-green-800,.text-emerald-700){color:#7CCFAE!important}
-  [data-theme="ocean"] :is(.text-amber-600,.text-amber-700,.text-amber-800){color:#E3C574!important}
-  [data-theme="ocean"] :is(.bg-slate-50,.bg-slate-100,.bg-gray-50,.bg-gray-100,.bg-blue-50){background:#122131!important}
-  [data-theme="ocean"] :is(.bg-amber-50,.bg-yellow-50,.warn,#dupBox){background:#211D12!important;border-color:#4A3F1C!important;color:#E3C574!important}
-  [data-theme="ocean"] :is(.bg-red-50,.bg-rose-50){background:#24161A!important}
-  [data-theme="ocean"] :is(.bg-green-50,.bg-emerald-50){background:#11231C!important}
-  [data-theme="ocean"] :is(.border-slate-200,.border-slate-300,.border-blue-200,.border-gray-200,.border-gray-300){border-color:var(--line2)!important}
-  [data-theme="ocean"] :is(.divide-slate-100,.divide-slate-200)>*+*{border-color:var(--line)!important}
-  [data-theme="ocean"] :is([style*="background:#fff"],[style*="background:#FFF"],[style*="background: #fff"],[style*="background:white"]){background:var(--panel)!important;color:var(--ink)}
-  [data-theme="ocean"] :is([style*="background:#fef2f2"],[style*="background:#FEF2F2"],[style*="background:#FDE2E7"],[style*="background:#FFF5F7"],[style*="background:#fee2e2"],[style*="background:#FEE2E2"]){background:#24161A!important;border-color:#4C2A31!important;color:#F2B3BE!important}
-  [data-theme="ocean"] :is([style*="background:#f0fdf4"],[style*="background:#dcfce7"],[style*="background:#DCFCE7"]){background:#11231C!important;border-color:#1F4535!important;color:#9ADBC0!important}
-  [data-theme="ocean"] :is([style*="background:#fffbeb"],[style*="background:#FFFBEA"],[style*="background:#FFF4E5"],[style*="background:#fef3c7"],[style*="background:#FEF9C3"],[style*="background:#FFEBD1"]){background:#211D12!important;border-color:#4A3F1C!important;color:#E3C574!important}
-  [data-theme="ocean"] :is([style*="background:#FFF9F6"],[style*="background:#FFFAF7"],[style*="background:#f8fafc"],[style*="background:#F1F5F9"],[style*="background:#f1f5f9"],[style*="background:#dbeafe"]){background:#122131!important;color:var(--ink)}
-  [data-theme="ocean"] :is([style*="color:#15803d"],[style*="color:#166534"],[style*="color:#1F6B53"]){color:#7CCFAE!important}
-  [data-theme="ocean"] [style*="color:#991b1b"]{color:#F2B3BE!important}
-  [data-theme="ocean"] [style*="color:#1e40af"]{color:var(--link)!important}
-  [data-theme="ocean"] #alertBox{background:var(--panel)!important;border-color:var(--line2)!important;color:var(--ink)!important;border-radius:8px!important;border-left:3px solid #C9A64B!important}
-  [data-theme="ocean"] #cloudStatus{border-radius:6px!important}
-  [data-theme="ocean"] #cloudStatus[data-st="ok"]{background:#11231C;color:#7CCFAE;border-color:#1F4535}
-  [data-theme="ocean"] #cloudStatus[data-st="busy"]{background:#211D12;color:#E3C574;border-color:#4A3F1C}
-  [data-theme="ocean"] #cloudStatus[data-st="err"]{background:#24161A;color:#F08A9B;border-color:#4C2A31}
-  [data-theme="ocean"] #cloudStatus[data-st="off"]{background:var(--panel3);color:var(--muted);border-color:var(--line2)}
-  [data-theme="ocean"] .chip{border-radius:4px!important}
-  [data-theme="ocean"] .chip-off{background:#16283A!important;color:var(--muted)!important}
-  [data-theme="ocean"] .chip-bad,[data-theme="ocean"] .btn-dz{background:#24161A!important;color:#F08A9B!important;border-color:#4C2A31!important}
-  [data-theme="ocean"] #bTable tr.hit td{background:#211D12!important}
-  [data-theme="ocean"] dialog,[data-theme="ocean"] .modal{background:var(--panel);color:var(--ink)}
-  [data-theme="ocean"] ::selection{background:rgba(59,167,184,.35)}
-</style>
 </head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
 <script>try{if(localStorage.getItem('hkd_side_mini')==='1')document.body.classList.add('side-mini')}catch(e){}</script>
@@ -420,7 +329,7 @@
     <h2 id="pageTitle" class="hidden md:block text-[22px] font-bold text-slate-900"></h2>
     <div class="flex flex-wrap gap-2 items-center">
       <span id="currentUser" class="text-[13px] text-slate-500"></span><span id="cloudStatus" class="ml-2" role="status" aria-live="polite" data-st="busy"><span class="dot" aria-hidden="true"></span><span class="ntx">Đang kết nối…</span></span>
-      <select id="themeSel" aria-label="Giao diện màu" title="Đổi giao diện màu"><option value="peach">🍑 Hồng đào</option><option value="mint">🌿 Bạc hà</option><option value="butter">🧈 Vàng bơ</option><option value="ocean">🌊 Đại dương</option></select>
+      <select id="themeSel" aria-label="Giao diện màu" title="Đổi giao diện màu"><option value="peach">🍑 Hồng đào</option><option value="mint">🌿 Bạc hà</option><option value="butter">🧈 Vàng bơ</option></select>
       <button class="btn-s !px-3 !py-1.5 sm:!px-4 sm:!py-2" id="btnBackup" title="Sao lưu dữ liệu (JSON)">⬇<span class="hidden sm:inline">&nbsp;Sao lưu</span></button>
       <button class="btn-s !px-3 !py-1.5 sm:!px-4 sm:!py-2" id="btnInstall" type="button" title="Cài web thành ứng dụng trên máy" hidden>📲 Cài app</button><button class="btn-s !px-3 !py-1.5 sm:!px-4 sm:!py-2" id="btnLogout" type="button">Đăng xuất</button>
       <input type="file" id="fileRestore" accept=".json,application/json" hidden>
@@ -1339,7 +1248,7 @@
       <div class="rounded-2xl p-3 sm:p-4" style="background:var(--bg);border:1px solid var(--line)">
         <h3 class="font-bold mb-3">Màu sắc, cỡ chữ, logo</h3>
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div><label class="lbl" for="uiTheme">Màu chủ đạo</label><div class="flex gap-2"><select id="uiTheme" class="inp"><option value="peach">🍑 Hồng đào</option><option value="mint">🌿 Bạc hà</option><option value="butter">🧈 Vàng bơ</option><option value="ocean">🌊 Đại dương (tối)</option><option value="custom">🎨 Tự chọn màu</option></select><input id="uiColor" type="color" class="h-10 w-12 rounded-lg border" title="Chọn màu"></div></div>
+          <div><label class="lbl" for="uiTheme">Màu chủ đạo</label><div class="flex gap-2"><select id="uiTheme" class="inp"><option value="peach">🍑 Hồng đào</option><option value="mint">🌿 Bạc hà</option><option value="butter">🧈 Vàng bơ</option><option value="custom">🎨 Tự chọn màu</option></select><input id="uiColor" type="color" class="h-10 w-12 rounded-lg border" title="Chọn màu"></div></div>
           <div><label class="lbl" for="uiFamily">Font chữ</label><select id="uiFamily" class="inp"></select></div>
           <div><label class="lbl" for="uiFont">Cỡ chữ</label><select id="uiFont" class="inp"><option value="90">Nhỏ (90%)</option><option value="100">Vừa (100%)</option><option value="110">Lớn (110%)</option><option value="125">Rất lớn (125%)</option></select></div>
           <div><label class="lbl" for="uiBrandName">Tên hiện góc trái</label><input id="uiBrandName" class="inp" maxlength="30" placeholder="THẢO MY"></div>
@@ -4782,7 +4691,7 @@ $('qcCard').addEventListener('change',e=>{
 });
 
 /* Đổi giao diện màu */
-const THEME_COLOR={peach:'#FFFDF9',mint:'#FFFDF9',butter:'#FFFDF9',ocean:'#08131F'};
+const THEME_COLOR={peach:'#FFFDF9',mint:'#FFFDF9',butter:'#FFFDF9'};
 function applyTheme(t){ if(!THEME_COLOR[t]) t='peach'; document.documentElement.dataset.theme=t; $('themeSel').value=t; document.querySelector('meta[name=theme-color]')?.setAttribute('content',THEME_COLOR[t]); try{ localStorage.setItem('hkd_theme_v2',t); }catch(_){} }
 $('themeSel').addEventListener('change',e=>applyTheme(e.target.value));
 applyTheme(document.documentElement.dataset.theme);
@@ -6824,7 +6733,7 @@ function normUi(x){
   const per={}; if(x.perUser&&typeof x.perUser==='object') for(const [u,a] of Object.entries(x.perUser)) per[S(u)]=arr(a);
   const logo=S(x.logo); 
   return {labels:strMap(x.labels),icons:strMap(x.icons),groupOrder:arr(x.groupOrder),subOrder:subs,hidden:arr(x.hidden),perUser:per,
-    theme:['peach','mint','butter','ocean','custom'].includes(x.theme)?x.theme:'',color:/^#[0-9a-f]{6}$/i.test(S(x.color))?S(x.color):'',font:[90,100,110,125].includes(+x.font)?+x.font:100,
+    theme:['peach','mint','butter','custom'].includes(x.theme)?x.theme:'',color:/^#[0-9a-f]{6}$/i.test(S(x.color))?S(x.color):'',font:[90,100,110,125].includes(+x.font)?+x.font:100,
     family:uiFonts().some(f=>f[0]===x.family)?x.family:'',showShop:!!x.showShop,
     brandName:S(x.brandName).slice(0,30),brandMark:S(x.brandMark).slice(0,3),logo:/^data:image\/(png|jpeg|webp);base64,/.test(logo)&&logo.length<120000?logo:''};
 }
@@ -6848,7 +6757,7 @@ function applyUi(){
   if(U.theme==='custom'&&U.color){ const c=uiHex(U.color), w=[255,255,255], k=[0,0,0]; root.dataset.theme='peach';
     const v={'--acc':U.color,'--acchover':uiMix(c,k,.08),'--acctx':uiMix(c,k,.62),'--accsoft':uiMix(c,w,.6),'--accshadow':'rgba('+c.join(',')+',.5)','--link':uiMix(c,k,.45),'--sideon':uiMix(c,w,.6),'--sideontx':uiMix(c,k,.55),'--sideic':uiMix(c,w,.8)};
     vars.forEach(n=>root.style.setProperty(n,v[n])); }
-  else { vars.forEach(n=>root.style.removeProperty(n)); if(U.theme){ root.dataset.theme=U.theme; document.querySelector('meta[name=theme-color]')?.setAttribute('content',U.theme==='ocean'?'#08131F':'#FFFDF9'); try{ localStorage.setItem('hkd_theme_v2',U.theme); }catch(_){} } }
+  else { vars.forEach(n=>root.style.removeProperty(n)); if(U.theme){ root.dataset.theme=U.theme; try{ localStorage.setItem('hkd_theme_v2',U.theme); }catch(_){} } }
   if($('themeSel')){ $('themeSel').hidden=true; }
   root.style.zoom=U.font&&U.font!==100?(U.font/100):'';
   // font chữ
