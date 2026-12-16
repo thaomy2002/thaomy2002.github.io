@@ -5173,9 +5173,10 @@ $('gdtPaneArchive').addEventListener('input',e=>{
 });
 
 $('gdtTable').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-gv],[data-gd]'); if(!b) return;
-  const g=gdtList[+(b.dataset.gv??b.dataset.gd)]; if(!g) return;
+  const b=e.target.closest('[data-gv],[data-gd],[data-ga]'); if(!b) return;
+  const g=gdtList[+(b.dataset.gv??b.dataset.gd??b.dataset.ga)]; if(!g) return;
   if(b.dataset.gv!=null) return gdtView(g,b);
+  if(b.dataset.ga!=null) return gdtArchiveSaveOne(g,b);
   b.disabled=true;
   try{ gdtDownload(await gdtGetFile(g)); }catch(err){ if(err.status===401){ gdtToken=''; gdtUi(); } toast('Không tải được file: '+viErr(err),true); }
   finally{ b.disabled=false; }
@@ -5293,10 +5294,15 @@ function renderGdtCheck(){
     <div class="grid lg:grid-cols-[260px_1fr] gap-3 mt-3"><div class="space-y-2">${cat('','Tất cả','🔎')}${GDT_CATS.map(([k,t,ic])=>cat(k,t,ic)).join('')}</div>
     <div class="tblwrap"><table class="tbl">${table([['<input type="checkbox" id="gdtSelAll" aria-label="Chọn tất cả">'],['Hóa đơn'],['Nội dung'],['Nên làm'],['']],rows,open.length?'Không có mục nào trong nhóm này':'Không có gì cần xử lý 👍')}</table></div></div>`;
 }
-function gdtSetPane(p){ gdtPane=p; $('gdtPaneList').hidden=p!=='list'; $('gdtPaneCheck').hidden=p!=='check'; $('gdtHead').hidden=p!=='list';
-  [['list','gdtViewList'],['check','gdtViewCheck']].forEach(([k,id])=>{ $(id).style.background=k===p?'var(--pri,#1e3a8a)':''; $(id).style.color=k===p?'#fff':''; });
-  renderGdtCheck(); }
+function gdtSetPane(p){
+  if(p==='archive'&&gdtBook()) p='list';
+  gdtPane=p; $('gdtPaneList').hidden=p!=='list'; $('gdtPaneCheck').hidden=p!=='check'; $('gdtPaneArchive').hidden=p!=='archive'; $('gdtHead').hidden=p!=='list';
+  [['list','gdtViewList'],['archive','gdtViewArchive'],['check','gdtViewCheck']].forEach(([k,id])=>{ $(id).style.background=k===p?'var(--pri,#1e3a8a)':''; $(id).style.color=k===p?'#fff':''; });
+  if(p==='archive') gdtArchiveRender();
+  renderGdtCheck();
+}
 $('gdtViewList').addEventListener('click',()=>gdtSetPane('list'));
+$('gdtViewArchive').addEventListener('click',()=>gdtSetPane('archive'));
 $('gdtViewCheck').addEventListener('click',()=>gdtSetPane('check'));
 $('gdtPaneCheck').addEventListener('change',e=>{
   if(e.target.id==='gdtShowDone'){ gdtShowDone=e.target.checked; return renderGdtCheck(); }
