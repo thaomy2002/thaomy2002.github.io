@@ -2689,7 +2689,8 @@ $('uaForm').addEventListener('submit',async e=>{
  if(!name||!number||!bank)return toast('Nhập đủ tên chủ tài khoản, số tài khoản và ngân hàng.',true);
  const duplicate=uaRows.find(a=>a.id!==uaEditing&&a.type===type&&a.number.toLocaleLowerCase()===number.toLocaleLowerCase());
  if(duplicate)return toast('Số tài khoản này đã có trong cùng nhóm.',true);
- if(bin&&!/^\\d{6}$/.test(bin))return toast('Mã BIN phải gồm đúng 6 chữ số.',true);\n const id=uaEditing||uid(),record={id,type,name,number,bank,bin,branch,address,note};
+ if(bin&&!/^\\d{6}$/.test(bin))return toast('Mã BIN phải gồm đúng 6 chữ số.',true);
+ const id=uaEditing||uid(),record={id,type,name,number,bank,bin,branch,address,note};
  const next=uaRows.filter(a=>a.id!==id);next.push(record);
  $('uaSave').disabled=true;uaStatus('Đang lưu…');
  try{await uaWrite(next);uaRows=next;uaReset();uaRender();uaStatus('Đã lưu tài khoản.');toast('Đã lưu tài khoản UNC.');}
@@ -2708,8 +2709,8 @@ const UA_LOOKUP_URL=location.hostname.endsWith('.github.io')
  : '/api/lookup-account';
 async function uaLookup(record){
  const bin=S(record.bin||'').trim(),number=S(record.number||'').trim();
- if(!/^\\d{6}$/.test(bin))throw new Error('Cần nhập mã BIN ngân hàng gồm 6 số.');
- if(!/^\\d{6,19}$/.test(number))throw new Error('API tra cứu chỉ hỗ trợ số tài khoản gồm 6–19 chữ số.');
+ if(!/^\d{6}$/.test(bin))throw new Error('Cần nhập mã BIN ngân hàng gồm 6 số.');
+ if(!/^\d{6,19}$/.test(number))throw new Error('API tra cứu chỉ hỗ trợ số tài khoản gồm 6–19 chữ số.');
  if(!fbAuth?.currentUser)throw new Error('Hãy đăng nhập app trước khi kiểm tra.');
  const idToken=await fbAuth.currentUser.getIdToken();
  const response=await fetch(UA_LOOKUP_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({bin:Number(bin),accountNumber:number})});
@@ -2769,7 +2770,7 @@ function ucPayeeHints(){
  $('ucPayeeHints').innerHTML=uaRows.filter(a=>a.type==='payee').map(a=>'<option value="'+esc(a.name)+'"></option>').join('');
 }
 function ucNextCode(){
- const nums=ucRows.map(r=>{const m=/^UNC\\s*(\\d+)$/i.exec(S(r.code));return m?+m[1]:0;});
+ const nums=ucRows.map(r=>{const m=/^UNC\s*(\d+)$/i.exec(S(r.code));return m?+m[1]:0;});
  return 'UNC '+String(Math.max(0,...nums)+1).padStart(2,'0');
 }
 function ucRender(){
@@ -2878,7 +2879,7 @@ function ucPrintAll(){
  win.document.open();
  win.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Ủy nhiệm chi</title><style>'+
  '@page{size:A4 landscape;margin:7mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#111;font-size:12px}.page{width:283mm;min-height:196mm;border:1px solid #555;padding:5mm;position:relative;page-break-after:always;break-after:page;display:flex;flex-direction:column}.page:last-child{page-break-after:auto;break-after:auto}.topline{font-size:9px;display:flex;justify-content:space-between;border-bottom:1px solid #777;padding-bottom:3px}.head{display:grid;grid-template-columns:36% 64%;align-items:center;min-height:22mm;border-bottom:1px solid #555}.branch{font-weight:bold;color:#087443;line-height:1.6;text-align:center}.branch b{font-size:16px}.heading{text-align:center}.heading small{font-weight:bold;letter-spacing:1px}.heading h1{font-family:Georgia,serif;font-size:22px;font-style:italic;margin:3px 0}.en{font-style:italic;font-family:Georgia,serif}.date{margin-top:4px;font-size:11px}.body{display:grid;grid-template-columns:53% 47%;flex:1;min-height:0}.left{border-right:1px solid #555;padding-right:5mm}.right{padding-left:5mm;display:flex;flex-direction:column}.section-title{font-weight:bold;font-size:12px;padding:6px 4px;border-bottom:1px solid #777}.section-title i,.field i,.amount-block i,.details i{font-weight:normal;font-size:10px}.field{display:grid;grid-template-columns:35% 65%;min-height:12mm;align-items:center;border-bottom:1px solid #999;padding:3px 5px}.field strong{font-size:12px;text-align:center;overflow-wrap:anywhere}.credit-title{margin-top:4px}.amount-block{display:grid;grid-template-columns:72% 28%;border:1px solid #777;min-height:38mm}.amount-block>div:first-child{padding:5px}.amount-number{padding:6px 0;border-bottom:1px dashed #777;margin-top:5px}.amount-number strong{font-size:16px;margin-left:10px}.amount-words{padding-top:6px}.amount-words strong{display:block;margin-top:7px;font-size:13px;line-height:1.45}.charges{border-left:1px solid #777;text-align:center;padding:5px 2px;font-size:11px}.charges p{margin:7px 0}.charges small{font-size:9px}.tick{display:inline-flex;border:1px solid #333;width:10px;height:10px;align-items:center;justify-content:center;font-size:9px;font-weight:bold}.details{margin-top:6px;flex:1;min-height:25mm}.details p{border-bottom:1px dotted #777;padding:10px 3px;min-height:17mm;font-size:12px;overflow-wrap:anywhere}.signatures{display:grid;grid-template-columns:1fr 1fr;text-align:center;min-height:27mm}.signatures>div{border:1px solid #999;padding-top:5px}.signatures small{display:block;font-style:italic;margin-top:3px}.bank-only{border-top:1px solid #555;min-height:28mm;margin-top:4px;padding-top:5px}.bank-sign{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding-top:15mm;font-weight:bold}.foot{font-size:8px;color:#666;text-align:right;margin-top:2px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.page{margin:0}}'+
- '</style></head><body>'+pages+'<script>window.onload=()=>setTimeout(()=>{window.focus();window.print()},300)<\\/script></body></html>');
+ '</style></head><body>'+pages+'<script>window.onload=()=>setTimeout(()=>{window.focus();window.print()},300)<\/script></body></html>');
  win.document.close();
 }
 $('ucPrint').addEventListener('click',ucPrintAll);
