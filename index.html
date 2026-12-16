@@ -4925,12 +4925,37 @@ $('gdtAdd').addEventListener('click',()=>{
 /* ----- Lấy tự động từ cổng thuế qua máy chủ /api/gdt (người dùng tự gõ captcha) ----- */
 const GDT_API=/\.netlify\.app$/.test(location.hostname)?'/api/gdt':'https://thaomy1208.netlify.app/api/gdt';
 let gdtToken='', gdtBusy=false, gdtCapWait=null;
+const GDT_COOLDOWN_KEY='hkd_gdt_throttle_until';
+function gdtCooldownLeft(){ try{return Math.max(0,(+localStorage.getItem(GDT_COOLDOWN_KEY)||0)-Date.now());}catch(_){return 0;} }
+function gdtCooldownError(){
+  const mins=Math.max(1,Math.ceil(gdtCooldownLeft()/60000));
+  const e=new Error('Cổng thuế đang tạm giới hạn yêu cầu. Đợi thêm khoảng '+mins+' phút rồi hãy lấy hóa đơn lại nhé.');
+  e.status=429; e.gdt=true; return e;
+}
+// Xếp hàng mọi yêu cầu sang cổng thuế, giữ khoảng cách tối thiểu để tránh gọi dồn.
+let gdtRequestQueue=Promise.resolve(), gdtLastRequestAt=0;
+function gdtWaitSlot(){
+  const task=gdtRequestQueue.then(async()=>{
+    const wait=Math.max(0,850-(Date.now()-gdtLastRequestAt));
+    if(wait) await new Promise(resolve=>setTimeout(resolve,wait));
+    gdtLastRequestAt=Date.now();
+  });
+  gdtRequestQueue=task.catch(()=>{});
+  return task;
+}
 async function gdtCall(body){
+  if(gdtCooldownLeft()>0) throw gdtCooldownError();
+  await gdtWaitSlot();
+  if(gdtCooldownLeft()>0) throw gdtCooldownError();
   let r; try{ r=await fetch(GDT_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}); }catch(_){ throw new Error('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.'); }
   let j={}; try{ j=await r.json(); }catch(_){}
   if(!r.ok){ let m=j.error||('Lỗi '+r.status);
-    // 429 = gọi quá nhiều lần liền (cổng thuế hoặc Netlify chặn tạm), không phải hết gói
-    if(r.status===429||/\b429\b|too many|quá nhiều/i.test(m)) m='Cổng thuế đang tạm chặn vì gọi quá nhiều lần liền. Chờ khoảng 5–10 phút rồi bấm lại nhé.';
+    // Nếu bị giới hạn, khóa các yêu cầu tiếp theo 10 phút trên trình duyệt này.
+    if(r.status===429||/\b429\b|too many|quá nhiều|rate.?limit/i.test(m)){
+      const seconds=Math.max(60,Math.min(1800,Number(j.retryAfterSeconds)||Number(j.retryAfter)||600));
+      try{localStorage.setItem(GDT_COOLDOWN_KEY,String(Date.now()+seconds*1000));}catch(_){}
+      m=gdtCooldownError().message;
+    }
     const e=new Error(m); e.status=r.status; e.gdt=true; throw e; }
   return j;
 }
@@ -4993,13 +5018,12 @@ async function gdtLogin(){
 async function gdtFetchList(from,to,withSco){
   const rows=[]; const add=(ds,src)=>ds.forEach(d=>rows.push(gdtFromApi(d,src)));
   for(const [a,b] of gdtWindows(from,to)){
-    // Hóa đơn điện tử: lấy cả có mã (ttxly 5) và không mã (ttxly 6), thêm 1 lượt không lọc để không sót
-    for(const [tt,lb] of [[5,'có mã'],[6,'không mã'],[0,'khác']]){
-      let state='', page=0;
-      do{ page++; gdtSt(`Đang lấy hóa đơn ${lb} ${dmy(a)} – ${dmy(b)}, trang ${page}…`);
-        const r=await gdtCall({action:'list',src:'query',token:gdtToken,from:vnDate(a),to:vnDate(b),state,...(tt?{ttxly:tt}:{})}); add(r.datas,'query');
-        state=r.state&&r.state!==state&&r.datas.length?r.state:''; }while(state);
-    }
+    // Không lọc ttxly: một truy vấn theo ngày lấy hóa đơn có mã, không mã và các trạng thái khác.
+    // Tránh gọi lặp 3 lần cho cùng một khoảng ngày.
+    let state='', page=0;
+    do{ page++; gdtSt(`Đang lấy hóa đơn ${dmy(a)} – ${dmy(b)}, trang ${page}…`);
+      const r=await gdtCall({action:'list',src:'query',token:gdtToken,from:vnDate(a),to:vnDate(b),state}); add(r.datas,'query');
+      state=r.state&&r.state!==state&&r.datas.length?r.state:''; }while(state);
     if(withSco){ let st='', pg=0;
       do{ pg++; const c=await gdtAskCaptcha(`Hóa đơn máy tính tiền ${dmy(a)} – ${dmy(b)}, trang ${pg}: gõ mã trong hình`); if(!c){ gdtSt('Đã dừng lấy hóa đơn máy tính tiền.'); break; }
         try{ const r=await gdtCall({action:'list',src:'sco',token:gdtToken,from:vnDate(a),to:vnDate(b),state:st,ckey:c.key,cvalue:c.cvalue,cookie:c.cookie}); add(r.datas,'sco'); st=r.state&&r.state!==st&&r.datas.length?r.state:''; }
@@ -5010,7 +5034,9 @@ async function gdtFetchList(from,to,withSco){
   return rows;
 }
 $('gdtRun').addEventListener('click',async()=>{
-  if(gdtBusy) return; if(!can('invoices','create')) return toast('Bạn chưa có quyền thêm hóa đơn.',true);
+  if(gdtBusy) return;
+  if(gdtCooldownLeft()>0) return toast(gdtCooldownError().message,true);
+  if(!can('invoices','create')) return toast('Bạn chưa có quyền thêm hóa đơn.',true);
   const from=$('gdtFrom').value, to=$('gdtTo').value;
   if(!from||!to||from>to) return toast('Chọn khoảng ngày hợp lệ',true);
   if(to>today()) $('gdtTo').value=today();
