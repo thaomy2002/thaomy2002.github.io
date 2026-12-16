@@ -269,7 +269,12 @@
   <nav id="sideNav" class="px-3 pb-3 flex-1" aria-label="Các mục">
     <div class="grp" data-grp="tong">
       <button type="button" class="grph grph-direct" data-tab="tong" aria-selected="false" title="Tổng quan"><span class="sic">🏠</span><span class="slabel">Tổng quan</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="tong" data-go="#taxTitle">Thuế theo quý</button></div>
+      <div class="subs">
+        <button type="button" class="sub" data-tab="tong" data-go="#dashRevenueCard">Doanh thu hóa đơn thuế</button>
+        <button type="button" class="sub" data-tab="tong" data-go="#dashFundsCard">Tồn quỹ đầu ngày – cuối ngày</button>
+        <button type="button" class="sub" data-tab="tong" data-go="wtab:alerts">Hàng âm kho Hộ Phúc Linh &amp; Châu Thông</button>
+        <button type="button" class="sub" data-tab="tong" data-go="wtab:suggest">Hàng cần bổ sung đầu vào</button>
+      </div>
     </div>
     <div class="grp" data-grp="hoadon">
       <button type="button" class="grph" aria-expanded="true" title="Hóa đơn"><span class="sic">🧾</span><span class="slabel">Hóa đơn</span><span class="chev" aria-hidden="true">›</span></button>
@@ -362,10 +367,10 @@
     <div id="stats" class="grid grid-cols-2 lg:grid-cols-3 gap-3"></div>
     <div class="card" id="watchCard">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div><h2 class="h2 mb-1">📦 Tồn kho & kế hoạch nhập hàng</h2><p class="text-[13px] text-slate-500">Theo dõi hàng âm / còn ít và xem tốc độ xuất để ước tính lượng cần bổ sung.</p></div>
+        <div><h2 class="h2 mb-1">📦 Cảnh báo tồn kho & kế hoạch bổ sung</h2><p class="text-[13px] text-slate-500">Theo dõi hàng âm / còn ít và xem tốc độ xuất để ước tính lượng cần bổ sung.</p></div>
         <div class="flex flex-wrap gap-2" role="tablist" aria-label="Tồn kho và gợi ý nhập">
           <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-watch-tab="alerts" aria-pressed="true">⚠️ Cảnh báo tồn kho</button>
-          <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-watch-tab="suggest" aria-pressed="false">📊 Trung bình xuất & gợi ý nhập</button>
+          <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-watch-tab="suggest" aria-pressed="false">📊 Trung bình xuất & gợi ý lấy thêm</button>
         </div>
       </div>
       <div id="watchAlertsPane">
@@ -4286,6 +4291,7 @@ const TAB_TITLE={tong:'Tổng quan',kiem:'Kiểm kho trước khi xuất',nhap:'
 function sideTarget(go,tab){
   const sec=$('tab-'+tab); if(!go||!sec) return null;
   if(go.startsWith('h2:')){ const t=go.slice(3); const h2=[...sec.querySelectorAll('h2')].find(x=>x.textContent.includes(t)); return h2?(h2.closest('.card')||h2):null; }
+  if(go.startsWith('wtab:')) return sec.querySelector(`#watchCard [data-watch-tab="${go.slice(5)}"]`);
   if(go.startsWith('bsub:')) return sec.querySelector(`[data-bsub="${go.slice(5)}"]`);
   if(go.startsWith('page:')) return sec.querySelector(`[data-page="${go.slice(5)}"]`);
   const el=sec.querySelector(go); return el?(el.matches('.card,form,section')?el:(el.closest('.card,form')||el)):null;
@@ -4337,6 +4343,7 @@ $('sideNav').addEventListener('click',e=>{
   if(!canTab(tab)) return showTab(tab);
   showTab(tab); sideMark(tab,go);
   if(go.startsWith('bsub:')){ const b=sideTarget(go,tab); if(b) b.click(); return; }
+  if(go.startsWith('wtab:')){ const b=sideTarget(go,tab); if(b) b.click(); const card=$('watchCard'); if(card) requestAnimationFrame(()=>{ card.scrollIntoView({behavior:'smooth',block:'start'}); card.classList.remove('flashgo'); void card.offsetWidth; card.classList.add('flashgo'); setTimeout(()=>card.classList.remove('flashgo'),1300); }); return; }
   if(go.startsWith('page:')){ setPage(tab,go.slice(5)); return; }
   const t=sideTarget(go,tab);
   if(t){ requestAnimationFrame(()=>{ t.scrollIntoView({behavior:'smooth',block:'start'}); t.classList.remove('flashgo'); void t.offsetWidth; t.classList.add('flashgo'); setTimeout(()=>t.classList.remove('flashgo'),1300); }); }
