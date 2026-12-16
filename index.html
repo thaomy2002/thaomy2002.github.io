@@ -574,7 +574,7 @@
       </div>
       <div class="flex flex-wrap gap-2 mb-3" role="tablist" aria-label="Các phần của nguyên liệu Workshop">
         <button type="button" class="btn-p !py-1.5" data-wktab="vouchers" aria-pressed="true">🧾 Phiếu tiêu hao</button>
-        <button type="button" class="btn-s !py-1.5" data-wktab="plan" aria-pressed="false">📊 Tổng tiêu hao theo tháng</button>
+        <button type="button" class="btn-s !py-1.5" data-wktab="plan" aria-pressed="false">📊 Tổng tiêu hao &amp; chuyển tồn</button>
         <button type="button" class="btn-s !py-1.5" data-wktab="catalog" aria-pressed="false">🗂 Danh mục nguyên liệu Workshop</button>
       </div>
       <div id="wkPaneVouchers">
@@ -596,18 +596,26 @@
       </div>
       <div id="wkPaneCatalog" hidden>
         <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
-          <div><h3 class="font-bold">🗂 Danh mục nguyên liệu Workshop</h3><p class="text-xs text-slate-500 mt-1">Chọn đúng nguyên liệu trong tồn Châu Thông. Phiếu Workshop sẽ tự sinh dòng xuất kho; 30 giọt = 1 ml. Tự trừ khi ĐVT kho là ml/lít hoặc chai có dung tích ml; kg/g không tự quy đổi từ ml.</p></div>
+          <div><h3 class="font-bold">🗂 Danh mục nguyên liệu Workshop</h3><p class="text-xs text-slate-500 mt-1">Chọn đúng nguyên liệu trong tồn Châu Thông. Phiếu Workshop chỉ trừ tồn khi gom phiếu (~7 ngày) ở “Tổng tiêu hao theo tháng”; 30 giọt = 1 ml. Tự trừ theo ĐVT kho: ml, lít, chai có dung tích ml; kg và gr tính 1 ml = 1 gr (10 ml = 0,01 kg).</p></div>
           <button type="button" class="btn-p" id="wkMatAdd2">＋ Thêm nguyên liệu</button>
         </div>
         <div class="flex flex-wrap gap-2 mb-2"><input id="wkCatalogSearch" class="inp flex-1 min-w-[220px]" placeholder="Tìm tên Workshop hoặc tên nguyên liệu Châu Thông…"><span class="text-xs text-slate-500 self-center" id="wkCatalogCount"></span></div>
         <div class="tblwrap" style="max-height:70vh;overflow:auto"><table class="tbl" id="wkCatalogTable" data-stick="1"></table></div>
       </div>
       <div id="wkPanePlan" hidden>
+        <div class="rounded-2xl p-3 sm:p-4 mb-5" style="background:var(--bg);border:2px solid var(--acc)">
+          <h3 class="font-bold mb-1">📤 Gom phiếu chuyển sang Tồn nguyên liệu</h3>
+          <p class="text-xs text-slate-500 mb-3">B1 nhập phiếu → B2 kiểm tra / chuẩn hóa ghép nguyên liệu ở “Danh mục nguyên liệu Workshop” → B3 khoảng 7 ngày gom các phiếu <b>chưa chuyển</b> thành 1 phiếu xuất, bấm chuyển. Phiếu chưa gom thì <b>chưa trừ tồn</b>.</p>
+          <div class="flex flex-wrap items-end gap-2 mb-2"><div><label class="lbl" for="wkPostFrom">Từ ngày</label><input id="wkPostFrom" type="date" class="inp !w-auto"></div><div><label class="lbl" for="wkPostTo">Đến ngày</label><input id="wkPostTo" type="date" class="inp !w-auto"></div><span id="wkPostInfo" class="text-sm pb-2"></span><button type="button" class="btn-p ml-auto" id="wkPostBtn">✅ Gom &amp; chuyển sang tồn</button></div>
+          <div class="tblwrap mb-3"><table class="tbl" id="wkPostTable"></table></div>
+          <h4 class="font-semibold text-sm mb-2">Các đợt đã chuyển</h4>
+          <div id="wkPostList" class="grid gap-2"></div>
+        </div>
         <div class="flex flex-wrap items-end justify-between gap-3 mb-3">
           <div><h3 class="font-bold">📊 Tổng tiêu hao theo tháng</h3><p class="text-xs text-slate-500 mt-1">Cộng số giọt từ các phiếu Workshop trong tháng và quy đổi ra ml cho từng nguyên liệu.</p></div>
           <div class="flex flex-wrap items-end gap-2"><div><label class="lbl" for="wkPlanMonth">Tháng phát sinh</label><input id="wkPlanMonth" type="month" class="inp !w-auto"></div><span class="text-xs text-slate-500 pb-2" id="wkPlanCount"></span></div>
         </div>
-        <p class="text-xs text-slate-500 mb-3">Quy ước: 30 giọt = 1 ml. Bảng chỉ cộng các phiếu có ngày; số liệu Excel cũ không có ngày nên không phân bổ vào từng tháng.</p>
+        <p class="text-xs text-slate-500 mb-3">Quy ước: 30 giọt = 1 ml; kho tính kg/lít thì ÷ 1000, tính gr thì 1 ml = 1 gr. Bảng chỉ cộng các phiếu có ngày; số liệu Excel cũ không có ngày nên không phân bổ vào từng tháng.</p>
         <div class="tblwrap" style="max-height:70vh;overflow:auto"><table class="tbl" id="wkMonthlyTable" data-stick="1"></table></div>
       </div>
     </div>
@@ -1632,7 +1640,13 @@ function normWorkshop(x){
     reference:S(v.reference),note:S(v.note),
     items:(Array.isArray(v.items)?v.items:[]).map(i=>({mid:S(i.mid),drops:Math.max(0,N(i.drops))})).filter(i=>ids.has(i.mid)&&i.drops>0)
   })).filter(v=>v.items.length);
-  return {materials,vouchers};
+  // các đợt gom phiếu (~7 ngày) đã chuyển sang tồn nguyên liệu: giữ đúng số lúc chuyển
+  const vids=new Set(vouchers.map(v=>v.id));
+  const postings=(Array.isArray(x.postings)?x.postings:[]).map(a=>{ const v={}; if(a&&a.values&&typeof a.values==='object') for(const [k,q] of Object.entries(a.values)) if(Number.isFinite(+q)&&+q) v[S(k)]=+q;
+    const d={}; if(a&&a.drops&&typeof a.drops==='object') for(const [k,q] of Object.entries(a.drops)) if(Number.isFinite(+q)&&+q) d[S(k)]=+q;
+    const ok=t=>/^\d{4}-\d{2}-\d{2}$/.test(S(t));
+    return {id:validId(a&&a.id),from:ok(a&&a.from)?S(a.from):'',to:ok(a&&a.to)?S(a.to):'',ids:(Array.isArray(a&&a.ids)?a.ids:[]).map(S),values:v,drops:d,sig:S(a&&a.sig),n:N(a&&a.n),at:S(a&&a.at),by:S(a&&a.by)}; }).filter(a=>a.to&&a.ids.length);
+  return {materials,vouchers,postings};
 }
 /* Chuyển dữ liệu của phiên bản trước (phiếu kho + hóa đơn lưu trữ) sang cấu trúc mới */
 function fromV1(d){
@@ -5140,7 +5154,7 @@ const wkFmt=n=>(Math.round((N(n)||0)*1000)/1000).toLocaleString('vi-VN',{maximum
 const wkVoucherDrops=v=>(v.items||[]).reduce((a,i)=>a+N(i.drops),0);
 function wkRenderVouchers(){
   const list=wkData().vouchers.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
-  $('wkVoucherRows').innerHTML=list.map(v=>'<tr><td>'+esc(dmy(v.date)||'Chưa có ngày')+'</td><td class="!whitespace-normal min-w-[180px]">'+esc(v.reference||'—')+(v.note?'<div class="text-xs text-slate-500">'+esc(v.note)+'</div>':'')+'</td><td class="num">'+v.items.length+'</td><td class="num font-semibold">'+wkFmt(wkVoucherDrops(v))+'</td><td class="whitespace-nowrap"><button type="button" class="lnk" data-wkview="'+esc(v.id)+'">Xem</button><button type="button" class="lnk" data-wkedit="'+esc(v.id)+'">Sửa</button><button type="button" class="del" data-wkdel="'+esc(v.id)+'">Xóa</button></td></tr>').join('')||
+  $('wkVoucherRows').innerHTML=list.map(v=>'<tr><td>'+esc(dmy(v.date)||'Chưa có ngày')+'</td><td class="!whitespace-normal min-w-[180px]">'+esc(v.reference||'—')+(v.note?'<div class="text-xs text-slate-500">'+esc(v.note)+'</div>':'')+'<div class="text-[11px] '+(wkPostedIds().has(v.id)?'text-emerald-700">✔ đã chuyển sang tồn':'text-amber-700">⏳ chưa chuyển sang tồn')+'</div></td><td class="num">'+v.items.length+'</td><td class="num font-semibold">'+wkFmt(wkVoucherDrops(v))+'</td><td class="whitespace-nowrap"><button type="button" class="lnk" data-wkview="'+esc(v.id)+'">Xem</button><button type="button" class="lnk" data-wkedit="'+esc(v.id)+'">Sửa</button><button type="button" class="del" data-wkdel="'+esc(v.id)+'">Xóa</button></td></tr>').join('')||
     '<tr><td colspan="5" class="text-sm text-slate-500 py-4">Chưa có phiếu Workshop. Bấm “＋ Tạo phiếu tiêu hao” để nhập phiếu đầu tiên.</td></tr>';
 }
 let wkActivePane='vouchers';
@@ -5168,6 +5182,9 @@ function wkStockFactor(item){
   const pack=u.match(/^(\d+(?:[.,]\d+)?)ml$/);
   if(pack){const n=Number(pack[1].replace(',','.'));return n>0?1/n:0;}
   if(['l','lit','liter','litre','liters','litres'].includes(u))return 0.001;
+  // 1 ml = 1 gr → kg: 1 ml = 0,001 kg; gr/g: 1 ml = 1 gr
+  if(['kg','kilogram','kilograms','kgs'].includes(u))return 0.001;
+  if(['g','gr','gram','grams','gam'].includes(u))return 1;
   return 0;
 }
 function wkMapStatus(m,eligible=true){
@@ -5210,21 +5227,19 @@ function wkAddMaterial(){
   }
 }
 $('wkMatAdd2').addEventListener('click',wkAddMaterial);
+/* tổng của 1 nhóm phiếu: giọt theo NL Workshop + số trừ kho theo ĐVT kho (ml giữ nguyên, kg/lít ÷1000, gr = ml) */
+function wkSumVouchers(list){
+  const D=wkData(), stock=new Map(stData().items.map(i=>[i.id,i])), vals={}, drops={};
+  list.forEach(v=>(v.items||[]).forEach(l=>{ drops[l.mid]=(drops[l.mid]||0)+N(l.drops); }));
+  for(const [mid,d] of Object.entries(drops)){ const m=D.materials.find(x=>x.id===mid), it=m&&stock.get(m.stockItemId), f=it?wkStockFactor(it):0; if(f) vals[it.id]=Math.round(((vals[it.id]||0)+d/30*f)*1e9)/1e9; }
+  return {vals,drops,n:list.length,sig:JSON.stringify(list.map(v=>[v.id,v.date,v.items]))+'|'+JSON.stringify(Object.entries(vals).sort())};
+}
+const wkPostedIds=()=>new Set((wkData().postings||[]).flatMap(p=>p.ids));
+const wkDm=d=>d.slice(8,10)+'.'+d.slice(5,7);
+/* chỉ các đợt gom đã chuyển mới trừ tồn nguyên liệu (1 cột / đợt) */
 function wkAutoCols(){
-  const D=wkData(),T=stData(),from=T.autoFrom||'0000-00-00',stock=new Map(T.items.map(i=>[i.id,i]));
-  return D.vouchers.filter(v=>v.date&&v.date>=from).map(v=>{
-    const values={};
-    for(const line of v.items||[]){
-      const material=D.materials.find(m=>m.id===line.mid);
-      const item=material&&stock.get(material.stockItemId);
-      if(!item)continue;
-      const factor=wkStockFactor(item);
-      if(!factor)continue;
-      values[item.id]=(values[item.id]||0)+(N(line.drops)/30)*factor;
-    }
-    if(!Object.keys(values).length)return null;
-    return {id:'wk-auto-'+v.id,label:'Xuất Workshop '+dmy(v.date)+(v.reference?' · '+v.reference:' · phiếu tiêu hao'),kind:'out',date:v.date,src:'auto',v:values};
-  }).filter(Boolean);
+  const D=wkData(), T=stData(), from=T.autoFrom||'0000-00-00';
+  return (D.postings||[]).filter(p=>Object.keys(p.values).length&&p.to>=from).map(p=>({id:'wk-p-'+p.id,label:'Xuất Workshop '+wkDm(p.from||p.to)+'–'+wkDm(p.to)+' ('+p.n+' phiếu)',kind:'out',date:p.to,src:'auto',v:p.values}));
 }
 function wkRenderPlan(){
   const D=wkData(),picker=$('wkPlanMonth');
@@ -5235,12 +5250,48 @@ function wkRenderPlan(){
   $('wkPlanCount').textContent=used.length+' phiếu trong tháng';
   const T=stData(),from=T.autoFrom||'0000-00-00';
   const rows=D.materials.filter(m=>(totals.get(m.id)||0)>0);
-  $('wkMonthlyTable').innerHTML='<thead><tr><th>Nguyên liệu Workshop</th><th>Nguyên liệu kho Châu Thông</th><th class="text-right">Tiêu hao (giọt)</th><th class="text-right">Quy đổi (ml)</th><th>Cấn trừ kho</th></tr></thead><tbody>'+
+  const stockBy=new Map(T.items.map(i=>[i.id,i]));
+  wkRenderPost();
+  $('wkMonthlyTable').innerHTML='<thead><tr><th>Nguyên liệu Workshop</th><th>Nguyên liệu kho Châu Thông</th><th class="text-right">Tiêu hao (giọt)</th><th class="text-right">Quy đổi (ml)</th><th class="text-right">Trừ kho (theo ĐVT kho)</th></tr></thead><tbody>'+
     (rows.length?rows.map(m=>{
       const drops=totals.get(m.id)||0,eligible=used.some(v=>v.date>=from&&(v.items||[]).some(i=>i.mid===m.id));
-      return '<tr><td class="!whitespace-normal min-w-[170px] font-medium">'+esc(m.name)+'</td><td class="!whitespace-normal min-w-[220px]">'+esc(wkStockLabel(m.stockItemId)||'Chưa ghép')+'</td><td class="num">'+wkFmt(drops)+'</td><td class="num font-semibold">'+wkFmt(drops/30)+'</td><td class="!whitespace-normal text-xs">'+esc(wkMapStatus(m,eligible))+'</td></tr>';
+      return '<tr><td class="!whitespace-normal min-w-[170px] font-medium">'+esc(m.name)+'</td><td class="!whitespace-normal min-w-[220px]">'+esc(wkStockLabel(m.stockItemId)||'Chưa ghép')+'</td><td class="num">'+wkFmt(drops)+'</td><td class="num font-semibold">'+wkFmt(drops/30)+'</td><td class="num text-xs">'+(()=>{ const it=stockBy.get(m.stockItemId), f=it?wkStockFactor(it):0; return f?'<b>'+sxFmt(Math.round(drops/30*f*1e6)/1e6,6)+'</b> '+esc(it.unit):'<span style="color:#B42343">'+esc(wkMapStatus(m,eligible))+'</span>'; })()+'</td></tr>';
     }).join(''):'<tr><td colspan="5" class="text-sm text-slate-500 py-4">Tháng này chưa có phiếu tiêu hao Workshop.</td></tr>')+'</tbody>';
 }
+function wkRenderPost(){
+  const D=wkData(), T=stData(), canE=sxCan(), posted=wkPostedIds(), stockBy=new Map(T.items.map(i=>[i.id,i]));
+  const pend=D.vouchers.filter(v=>v.date&&!posted.has(v.id)).sort((a,b)=>a.date.localeCompare(b.date));
+  const fEl=$('wkPostFrom'), tEl=$('wkPostTo');
+  if(!fEl.value) fEl.value=pend[0]?.date||today(); if(!tEl.value) tEl.value=today();
+  const from=fEl.value, to=tEl.value, sel=pend.filter(v=>v.date>=from&&v.date<=to), R=wkSumVouchers(sel);
+  $('wkPostInfo').innerHTML='<b>'+pend.length+'</b> phiếu chưa chuyển'+(pend.length?' (từ '+dmy(pend[0].date)+' đến '+dmy(pend[pend.length-1].date)+')':'')+' · đang chọn <b>'+sel.length+'</b> phiếu';
+  const rows=Object.entries(R.drops).map(([mid,d])=>{ const m=D.materials.find(x=>x.id===mid)||{name:'?'}, it=stockBy.get(m.stockItemId), f=it?wkStockFactor(it):0;
+    return '<tr'+(f?'':' style="background:#FFF1F1"')+'><td class="!whitespace-normal min-w-[170px] font-medium">'+esc(m.name)+'</td><td class="!whitespace-normal min-w-[200px]">'+esc(it?wkStockLabel(it.id):'Chưa ghép')+'</td><td class="num">'+wkFmt(d)+'</td><td class="num">'+wkFmt(d/30)+'</td><td class="num font-bold">'+(f?sxFmt(Math.round(d/30*f*1e6)/1e6,6)+' '+esc(it.unit):'<span style="color:#B42343">không trừ</span>')+'</td></tr>'; });
+  $('wkPostTable').innerHTML='<thead><tr><th>Nguyên liệu Workshop</th><th>Trừ vào mã kho Châu Thông</th><th class="text-right">Giọt</th><th class="text-right">ml</th><th class="text-right" style="background:#FFF4CC">Trừ kho (ĐVT kho)</th></tr></thead><tbody>'+(rows.join('')||'<tr><td colspan="5" class="text-sm text-slate-500 py-3">Không có phiếu chưa chuyển trong khoảng ngày này.</td></tr>')+'</tbody>';
+  $('wkPostBtn').hidden=!canE; $('wkPostBtn').disabled=!sel.length;
+  const P=(D.postings||[]).slice().sort((a,b)=>b.to.localeCompare(a.to)), vmap=new Map(D.vouchers.map(v=>[v.id,v]));
+  $('wkPostList').innerHTML=P.length?P.map(p=>{ const cur=p.ids.map(id=>vmap.get(id)).filter(Boolean), stale=wkSumVouchers(cur).sig!==p.sig;
+    return '<div class="rounded-2xl p-3 flex flex-wrap items-center gap-2" style="background:'+(stale?'#FFF1F1':'var(--mint)')+'"><div class="flex-1 min-w-[200px] text-sm"><b>Đợt '+dmy(p.from)+' → '+dmy(p.to)+'</b> · '+p.n+' phiếu · '+Object.keys(p.values).length+' mã kho · chuyển ngày '+dmy(p.at.slice(0,10))+(stale?'<br><span style="color:#B42343">Phiếu trong đợt đã sửa/xóa sau khi chuyển — bấm “Cập nhật” để tồn theo số mới.</span>':'')+'</div>'+
+      (canE?(stale?'<button type="button" class="btn-p !py-1 !px-3 text-sm" data-wkpupd="'+esc(p.id)+'">Cập nhật</button>':'')+'<button type="button" class="btn-s !py-1 !px-3 text-sm" data-wkpdel="'+esc(p.id)+'">↩ Hủy chuyển</button>':'')+'</div>'; }).join(''):'<p class="text-sm text-slate-500">Chưa có đợt nào chuyển sang tồn.</p>';
+}
+['wkPostFrom','wkPostTo'].forEach(id=>$(id).addEventListener('change',wkRenderPost));
+$('wkPostBtn').addEventListener('click',()=>{
+  if(!sxCan()) return; const D=wkData(), posted=wkPostedIds(), from=$('wkPostFrom').value, to=$('wkPostTo').value;
+  const sel=D.vouchers.filter(v=>v.date&&!posted.has(v.id)&&v.date>=from&&v.date<=to); if(!sel.length) return toast('Không có phiếu chưa chuyển trong khoảng ngày này.',true);
+  const R=wkSumVouchers(sel); if(!Object.keys(R.vals).length) return toast('Các nguyên liệu trong những phiếu này chưa ghép mã kho. Ghép ở “Danh mục nguyên liệu Workshop” trước.',true);
+  const miss=Object.keys(R.drops).filter(mid=>{ const m=D.materials.find(x=>x.id===mid); const it=m&&stData().items.find(i=>i.id===m.stockItemId); return !(it&&wkStockFactor(it)); }).length;
+  if(!confirm('Gom '+sel.length+' phiếu ('+dmy(from)+' → '+dmy(to)+') thành 1 phiếu xuất và chuyển sang Tồn nguyên liệu?'+(miss?'\n\n'+miss+' nguyên liệu chưa ghép mã kho sẽ KHÔNG bị trừ.':''))) return;
+  const dates=sel.map(v=>v.date).sort();
+  if(commit(()=>{ const W=wkData(); (W.postings=W.postings||[]).push({id:uid(),from:dates[0],to:dates[dates.length-1],ids:sel.map(v=>v.id),values:R.vals,drops:R.drops,sig:R.sig,n:sel.length,at:new Date().toISOString(),by:signedProfile?.uid||''}); },'Gom '+sel.length+' phiếu Workshop '+dmy(from)+'–'+dmy(to)+' chuyển sang tồn')){ toast('Đã chuyển '+sel.length+' phiếu sang Tồn nguyên liệu'); $('wkPostFrom').value=''; $('wkPostTo').value=''; wkRenderPost(); }
+});
+$('wkPostList').addEventListener('click',e=>{
+  const u=e.target.closest('[data-wkpupd]'), d=e.target.closest('[data-wkpdel]'); if((!u&&!d)||!sxCan()) return;
+  const W=wkData(), p=(W.postings||[]).find(x=>x.id===(u||d).dataset[u?'wkpupd':'wkpdel']); if(!p) return;
+  if(d){ if(!confirm('Hủy chuyển đợt '+dmy(p.from)+' → '+dmy(p.to)+'? Cột xuất Workshop của đợt này sẽ gỡ khỏi Tồn nguyên liệu, các phiếu trở lại “chưa chuyển”.')) return;
+    if(commit(()=>{ const X=wkData(); X.postings=X.postings.filter(x=>x.id!==p.id); },'Hủy chuyển đợt Workshop '+dmy(p.from)+'–'+dmy(p.to))) toast('Đã hủy chuyển'); return; }
+  const cur=p.ids.map(id=>W.vouchers.find(v=>v.id===id)).filter(Boolean), R=wkSumVouchers(cur);
+  if(commit(()=>{ const X=wkData(); const q=X.postings.find(x=>x.id===p.id); if(!cur.length){ X.postings=X.postings.filter(x=>x.id!==p.id); return; } const ds=cur.map(v=>v.date).sort(); Object.assign(q,{ids:cur.map(v=>v.id),values:R.vals,drops:R.drops,sig:R.sig,n:cur.length,from:ds[0],to:ds[ds.length-1]}); },'Cập nhật đợt Workshop '+dmy(p.from)+'–'+dmy(p.to))) toast('Đã cập nhật số trừ tồn');
+});
 $('wkPlanMonth').addEventListener('change',wkRenderPlan);
 function renderWorkshop(){
   if(!$('wkCard'))return;
