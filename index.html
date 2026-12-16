@@ -208,6 +208,7 @@
   body.side-mini #side{width:4.75rem}
   body.side-mini #side .slabel,body.side-mini #side .sgroup,body.side-mini #side .shop{display:none}
   body.side-mini #side .tab{justify-content:center;padding:9px 0}
+  .grp[data-uihide],.sub[data-uihide]{display:none!important}
   #themeSel{background:#fff;color:var(--ink);border:1px solid var(--line2);border-radius:999px;padding:6px 10px;font-size:13px}
   #authGate{background:var(--bg)!important}
   #stats .kpi:nth-child(4n+1){background:linear-gradient(160deg,var(--peach),#fff 70%)}
@@ -304,7 +305,7 @@
     </div>
     <div class="grp" data-grp="cai">
       <button type="button" class="grph" aria-expanded="false" title="Cài đặt"><span class="sic">⚙️</span><span class="slabel">Cài đặt</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="cai" data-go="page:thongtin">Thông tin &amp; Thuế</button><button type="button" class="sub" data-tab="cai" data-go="page:taikhoan">Tài khoản nội bộ</button><button type="button" class="sub" data-tab="cai" data-go="page:dulieu">Dữ liệu &amp; Nhật ký</button></div>
+      <div class="subs"><button type="button" class="sub" data-tab="cai" data-go="page:thongtin">Thông tin &amp; Thuế</button><button type="button" class="sub" data-tab="cai" data-go="page:taikhoan">Tài khoản nội bộ</button><button type="button" class="sub" data-tab="cai" data-go="page:dulieu">Dữ liệu &amp; Nhật ký</button><button type="button" class="sub" data-tab="cai" data-go="page:giaodien">Giao diện &amp; menu</button></div>
     </div>
   </nav>
   <div class="px-3 pb-4"><button type="button" id="sideMini" class="tab" title="Thu gọn / mở rộng menu"><span class="sic">«</span><span class="slabel">Thu gọn</span></button></div>
@@ -1108,6 +1109,34 @@
     </section>
     </div>
 
+    <!-- GIAO DIỆN & MENU (chỉ Admin chỉnh, áp dụng cho mọi người) -->
+    <div class="pgwrap space-y-4" data-page="giaodien">
+    <section id="uiPanel" class="card space-y-5" hidden>
+      <div><h2 class="h2 mb-1">🎨 Giao diện &amp; menu</h2><p class="text-xs text-slate-500">Chỉ Admin chỉnh. Chỉnh xong áp dụng cho <b>tất cả tài khoản</b>; nhân viên không tự đổi được.</p></div>
+      <div class="rounded-2xl p-3 sm:p-4" style="background:var(--bg);border:1px solid var(--line)">
+        <h3 class="font-bold mb-3">Màu sắc, cỡ chữ, logo</h3>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div><label class="lbl" for="uiTheme">Màu chủ đạo</label><div class="flex gap-2"><select id="uiTheme" class="inp"><option value="peach">🍑 Hồng đào</option><option value="mint">🌿 Bạc hà</option><option value="butter">🧈 Vàng bơ</option><option value="custom">🎨 Tự chọn màu</option></select><input id="uiColor" type="color" class="h-10 w-12 rounded-lg border" title="Chọn màu"></div></div>
+          <div><label class="lbl" for="uiFont">Cỡ chữ</label><select id="uiFont" class="inp"><option value="90">Nhỏ (90%)</option><option value="100">Vừa (100%)</option><option value="110">Lớn (110%)</option><option value="125">Rất lớn (125%)</option></select></div>
+          <div><label class="lbl" for="uiBrandName">Tên hiện góc trái</label><input id="uiBrandName" class="inp" maxlength="30" placeholder="THẢO MY"></div>
+          <div><label class="lbl" for="uiBrandMark">Chữ trong ô logo</label><input id="uiBrandMark" class="inp" maxlength="3" placeholder="TM"></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 mt-3"><span class="brandmark w-12 h-12 rounded-xl grid place-items-center font-bold overflow-hidden" id="uiLogoPrev">TM</span><button type="button" class="btn-s" id="uiLogoBtn">🖼 Tải logo (ảnh)</button><input type="file" id="uiLogoFile" accept="image/*" hidden><button type="button" class="btn-s" id="uiLogoDel">Bỏ logo ảnh</button><span class="text-xs text-slate-500">Ảnh vuông, app tự thu nhỏ còn 96×96.</span></div>
+      </div>
+      <div class="rounded-2xl p-3 sm:p-4" style="background:var(--bg);border:1px solid var(--line)">
+        <div class="flex flex-wrap items-center gap-2 mb-2"><h3 class="font-bold mr-auto">Menu bên trái (cho tất cả mọi người)</h3><button type="button" class="btn-s !py-1.5" id="uiMenuReset">↺ Khôi phục mặc định</button></div>
+        <p class="text-xs text-slate-500 mb-2">Đổi tên, đổi biểu tượng, bấm ↑ ↓ để sắp xếp, bỏ tick “Hiện” để ẩn. Đổi xong tự lưu.</p>
+        <div class="tblwrap"><table class="tbl" id="uiMenuTable"></table></div>
+      </div>
+      <div class="rounded-2xl p-3 sm:p-4" style="background:var(--bg);border:1px solid var(--line)">
+        <h3 class="font-bold mb-1">Menu riêng theo nhân viên</h3>
+        <p class="text-xs text-slate-500 mb-2">Chọn nhân viên rồi bỏ tick các mục không cho người đó thấy trên menu. (Chỉ ẩn khỏi menu; quyền xem/sửa dữ liệu vẫn chỉnh ở “Tài khoản nội bộ”.)</p>
+        <div class="flex flex-wrap gap-2 items-end mb-2"><div class="min-w-[240px]"><label class="lbl" for="uiUser">Nhân viên</label><select id="uiUser" class="inp"></select></div><button type="button" class="btn-s !py-1.5" id="uiUserAll">Hiện tất cả cho người này</button></div>
+        <div id="uiUserMenu" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+      </div>
+    </section>
+    </div>
+
     <!-- TAB 3: DỮ LIỆU & NHẬT KÝ (chỉ Admin) -->
     <div class="pgwrap space-y-4" data-page="dulieu">
     <div class="card space-y-4" id="dataCard">
@@ -1696,7 +1725,7 @@ function normalize(d){
   const indId=v=>industries.some(x=>x.id===v)?v:industries[0].id;
   const out={version:2,
     settings:{name:S(s.name),mst:S(s.mst),addr:S(s.addr),law:S(s.law)||def.law,threshold:s.threshold!=null?N(s.threshold):def.threshold,
-      pitMode:s.pitMode==='excess'?'excess':'all',cross:s.cross==='q'?'q':'cum',cut:N(s.cut),cutFrom:N(s.cutFrom),cutTo:N(s.cutTo),prevOver:!!s.prevOver,industries,defInd:indId(s.defInd),sx:normSx(s.sx),workshop:normWorkshop(s.workshop),prices:normPrices(s.prices)},
+      pitMode:s.pitMode==='excess'?'excess':'all',cross:s.cross==='q'?'q':'cum',cut:N(s.cut),cutFrom:N(s.cutFrom),cutTo:N(s.cutTo),prevOver:!!s.prevOver,industries,defInd:indId(s.defInd),sx:normSx(s.sx),workshop:normWorkshop(s.workshop),prices:normPrices(s.prices),ui:normUi(s.ui)},
     products:d.products.map(p=>({id:validId(p.id),code:S(p.code),name:S(p.name),unit:S(p.unit),buy:N(p.buy),sell:N(p.sell),open:N(p.open),service:!!p.service,sample:!!p.sample})),
     invoices:d.invoices.map(i=>({id:validId(i.id),type:i.type==='ra'?'ra':'vao',no:S(i.no),serial:S(i.serial),date:S(i.date),partner:S(i.partner),mst:S(i.mst),total:N(i.total),ind:indId(i.ind),link:safeUrl(i.link),img:safeImg(i.img),imgId:/^[\w-]+$/.test(S(i.imgId))?S(i.imgId):'',createdAt:/^\d{4}-\d{2}-\d{2}$/.test(S(i.createdAt))?S(i.createdAt):'',net:i.net===null||i.net===undefined||i.net===''?null:N(i.net),vat:i.vat===null||i.vat===undefined||i.vat===''?null:N(i.vat),src:i.src==='list'?'list':'',st:INV_ST[i.st]?i.st:(i.post===false?'huy':'goc'),post:i.post!==false,sample:!!i.sample,
       items:(Array.isArray(i.items)?i.items:[]).map(l=>({pid:S(l.pid),code:S(l.code),name:S(l.name),unit:S(l.unit),qty:N(l.qty),price:N(l.price),amount:N(l.amount),factor:N(l.factor)||1,kind:['km','ck'].includes(l.kind)?l.kind:'hh'}))}))
@@ -1848,7 +1877,7 @@ function render(){
   $('shopName').textContent=s.name||'Chưa đặt tên hộ kinh doanh'; $('sideShop').textContent=s.name||'Chưa đặt tên hộ kinh doanh'; $('sideMst').textContent=s.mst?'MST '+s.mst:'Chưa có mã số thuế';
   { const ns=[...db.products,...db.invoices].filter(x=>x.sample).length; $('sampleBar').hidden=!ns;
     $('btnClearSample').disabled=!ns; $('sampleState').textContent=ns?`Đang có ${ns} mục mẫu (hóa đơn, hàng hóa đi kèm khi mới cài).`:'Không còn dữ liệu mẫu nào.'; }
-  renderOverview(); renderStock(); renderList(); if(typeof renderQc==='function') renderQc(); if(typeof renderPo==='function') renderPo(); if(window.__sxReady) renderSx(); if(window.__workshopReady) renderWorkshop(); if(window.__bgReady) renderBg(); if(typeof renderWatch==='function'&&window.__stockWatchReady){ renderWatch(); renderDay(); renderDashSuggestions(); }
+  renderOverview(); renderStock(); renderList(); if(typeof renderQc==='function') renderQc(); if(typeof renderPo==='function') renderPo(); if(window.__sxReady) renderSx(); if(window.__workshopReady) renderWorkshop(); if(window.__bgReady) renderBg(); if(window.__uiReady) applyUi(); if(typeof renderWatch==='function'&&window.__stockWatchReady){ renderWatch(); renderDay(); renderDashSuggestions(); }
   const opts=s.industries.map(x=>`<option value="${x.id}">${esc(x.name)} (GTGT ${qnum(x.vat)}% + TNCN ${qnum(x.pit)}%)</option>`).join('');
   const keep=$('iInd').value; $('iInd').innerHTML=opts; $('iInd').value=s.industries.some(x=>x.id===keep)?keep:s.defInd;
   renderLines();
@@ -4395,7 +4424,7 @@ function showTab(name){
 $('tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b) showTab(b.dataset.tab); });
 /* ===== Trang con trong một mục (Tồn kho): mỗi khoản là một trang riêng ===== */
 const PAGES={kho:{danhmuc:'Danh mục hàng hóa',nxt:'Nhập – Xuất – Tồn',sx_bom:'Định mức sản xuất',sx_need:'Nhập số lượng theo đợt',sx_mat:'Tổng quy đổi nguyên liệu',sx_stock:'Tồn nguyên liệu',sx_map:'Ghép nguyên liệu',workshop:'Nguyên liệu Workshop',bg_ctpls:'Bảng giá xuất HĐ: Châu Thông',bg_hm:'Bảng giá xuất HĐ: Hộ Hoàng My',bg_ndv:'Bảng giá xuất HĐ: Hộ Nguyễn Đức Vũ',bg_master:'Bảng giá Châu Thông (chuẩn)'},
-  cai:{thongtin:'Thông tin & Thuế',taikhoan:'Tài khoản nội bộ',dulieu:'Dữ liệu & Nhật ký'}};
+  cai:{thongtin:'Thông tin & Thuế',taikhoan:'Tài khoản nội bộ',dulieu:'Dữ liệu & Nhật ký',giaodien:'Giao diện & menu'}};
 const curPage={kho:'danhmuc',cai:'thongtin'};
 /* Trang con có dùng được không: trang bọc (.pgwrap) chỉ dùng được khi còn phần bên trong không bị ẩn (VD phần chỉ Admin thấy) */
 const pageUsable=(tab,pg)=>[...$('tab-'+tab).querySelectorAll(`[data-page~="${pg}"]`)].some(el=>!el.classList.contains('pgwrap')||[...el.children].some(c=>!c.hidden));
@@ -4408,6 +4437,7 @@ function setPage(tab,pg){
   if(pg.startsWith('sx_')&&window.__sxReady){ sxView=pg.slice(3); renderSx(); }
   if(pg==='workshop'&&window.__workshopReady) renderWorkshop();
   if(pg.startsWith('bg_')&&window.__bgReady){ bgView=pg.slice(3); renderBg(); }
+  if(pg==='giaodien'&&window.__uiReady) uiRender();
   sec.querySelectorAll('.pgb').forEach(b=>{ b.setAttribute('aria-selected',b.dataset.pg===pg); b.hidden=!pageUsable(tab,b.dataset.pg); });
   if(!sec.hidden){
     $('pageTitle').textContent=PAGES[tab][pg]; sideMark(tab,'page:'+pg);
@@ -5527,6 +5557,88 @@ $('bgExport').addEventListener('click',()=>{
   XLSX.writeFile(wb,'Bang gia xuat HD - '+bgView+' '+today()+'.xlsx');
 });
 window.__bgReady=true;
+/* ================= GIAO DIỆN & MENU (Admin chỉnh, áp dụng cho mọi người) ================= */
+function normUi(x){
+  x=x&&typeof x==='object'?x:{}; const strMap=o=>{ const r={}; if(o&&typeof o==='object') for(const [k,v] of Object.entries(o)) if(S(v).trim()) r[S(k)]=S(v).trim().slice(0,60); return r; };
+  const arr=a=>Array.isArray(a)?a.map(S).filter(Boolean):[];
+  const subs={}; if(x.subOrder&&typeof x.subOrder==='object') for(const [g,a] of Object.entries(x.subOrder)) subs[S(g)]=arr(a);
+  const per={}; if(x.perUser&&typeof x.perUser==='object') for(const [u,a] of Object.entries(x.perUser)) per[S(u)]=arr(a);
+  const logo=S(x.logo); 
+  return {labels:strMap(x.labels),icons:strMap(x.icons),groupOrder:arr(x.groupOrder),subOrder:subs,hidden:arr(x.hidden),perUser:per,
+    theme:['peach','mint','butter','custom'].includes(x.theme)?x.theme:'',color:/^#[0-9a-f]{6}$/i.test(S(x.color))?S(x.color):'',font:[90,100,110,125].includes(+x.font)?+x.font:100,
+    brandName:S(x.brandName).slice(0,30),brandMark:S(x.brandMark).slice(0,3),logo:/^data:image\/(png|jpeg|webp);base64,/.test(logo)&&logo.length<120000?logo:''};
+}
+const uiData=()=>{ if(!db.settings.ui) db.settings.ui=normUi(null); return db.settings.ui; };
+const UI_DEF=(()=>{ const nav=$('sideNav'), groups=[...nav.querySelectorAll(':scope > .grp')].map(g=>{ const h=g.querySelector('.grph');
+  return {key:'g:'+g.dataset.grp,el:g,label:h.querySelector('.slabel').textContent,icon:h.querySelector('.sic').textContent,subs:[...g.querySelectorAll('.sub')].map(sb=>({key:'s:'+sb.dataset.tab+'|'+(sb.dataset.go||''),el:sb,label:sb.textContent}))}; });
+  const bm=document.querySelector('#side .brandmark'), bn=bm&&bm.nextElementSibling; return {groups,mark:bm?bm.textContent:'TM',name:bn?bn.textContent:''}; })();
+const uiHex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), uiMix=(a,b,t)=>'#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('');
+function applyUi(){
+  const U=uiData(), adm=isAdmin(), me=signedProfile?.uid||'', hideMine=new Set([...(U.hidden||[]),...(!adm&&U.perUser[me]||[])]);
+  // menu
+  const nav=$('sideNav'), byKey=new Map(UI_DEF.groups.map(g=>[g.key,g]));
+  const gOrder=[...U.groupOrder.filter(k=>byKey.has(k)),...UI_DEF.groups.map(g=>g.key).filter(k=>!U.groupOrder.includes(k))];
+  gOrder.forEach(k=>{ const g=byKey.get(k); nav.appendChild(g.el); const h=g.el.querySelector('.grph'); h.querySelector('.slabel').textContent=U.labels[k]||g.label; h.title=U.labels[k]||g.label; h.querySelector('.sic').textContent=U.icons[k]||g.icon;
+    const sb=new Map(g.subs.map(x=>[x.key,x])), so=U.subOrder[k]||[], box=g.el.querySelector('.subs');
+    [...so.filter(x=>sb.has(x)),...g.subs.map(x=>x.key).filter(x=>!so.includes(x))].forEach(x=>{ const it=sb.get(x); box.appendChild(it.el); it.el.textContent=U.labels[x]||it.label; it.el.toggleAttribute('data-uihide',hideMine.has(x)||(x==='s:cai|page:giaodien'&&!adm)); });
+    g.el.toggleAttribute('data-uihide',hideMine.has(k)||g.subs.every(x=>x.el.hasAttribute('data-uihide'))); });
+  // màu
+  const root=document.documentElement, vars=['--acc','--acchover','--acctx','--accsoft','--accshadow','--link','--sideon','--sideontx','--sideic'];
+  if(U.theme==='custom'&&U.color){ const c=uiHex(U.color), w=[255,255,255], k=[0,0,0]; root.dataset.theme='peach';
+    const v={'--acc':U.color,'--acchover':uiMix(c,k,.08),'--acctx':uiMix(c,k,.62),'--accsoft':uiMix(c,w,.6),'--accshadow':'rgba('+c.join(',')+',.5)','--link':uiMix(c,k,.45),'--sideon':uiMix(c,w,.6),'--sideontx':uiMix(c,k,.55),'--sideic':uiMix(c,w,.8)};
+    vars.forEach(n=>root.style.setProperty(n,v[n])); }
+  else { vars.forEach(n=>root.style.removeProperty(n)); if(U.theme){ root.dataset.theme=U.theme; try{ localStorage.setItem('hkd_theme_v2',U.theme); }catch(_){} } }
+  if($('themeSel')){ $('themeSel').hidden=true; }
+  root.style.zoom=U.font&&U.font!==100?(U.font/100):'';
+  // thương hiệu
+  const bm=document.querySelector('#side .brandmark'), bn=bm&&bm.nextElementSibling;
+  if(bm){ if(U.logo) bm.innerHTML='<img src="'+U.logo+'" alt="logo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">'; else bm.textContent=U.brandMark||UI_DEF.mark; }
+  if(bn) bn.textContent=U.brandName||UI_DEF.name;
+  if($('uiPanel')){ const was=$('uiPanel').hidden; $('uiPanel').hidden=!adm; if(was!==!adm&&typeof sideRefresh==='function') sideRefresh(); if(adm&&curPage.cai==='giaodien'&&!$('tab-cai').hidden) uiRender(); }
+}
+let uiUsers=null;
+async function uiLoadUsers(){ try{ const snap=await fbStore.collection('users').get(); uiUsers=snap.docs.map(d=>({uid:d.id,...d.data()})).filter(u=>u.role!=='admin'); }catch(e){ uiUsers=[]; } uiRender(); }
+function uiRender(){
+  if(!isAdmin()) return; const U=uiData();
+  const set=(id,v)=>{ if(document.activeElement!==$(id)) $(id).value=v; };
+  set('uiTheme',U.theme||'peach'); set('uiColor',U.color||'#FFC6B3'); $('uiColor').hidden=(U.theme||'peach')!=='custom'; set('uiFont',String(U.font||100)); set('uiBrandName',U.brandName); set('uiBrandMark',U.brandMark);
+  $('uiLogoPrev').innerHTML=U.logo?'<img src="'+U.logo+'" alt="" style="width:100%;height:100%;object-fit:cover">':esc(U.brandMark||UI_DEF.mark); $('uiLogoDel').hidden=!U.logo;
+  const gOrder=[...U.groupOrder.filter(k=>UI_DEF.groups.some(g=>g.key===k)),...UI_DEF.groups.map(g=>g.key).filter(k=>!U.groupOrder.includes(k))], hid=new Set(U.hidden);
+  let html='<thead><tr><th>Thứ tự</th><th>Biểu tượng</th><th>Tên trên menu</th><th>Tên gốc</th><th>Hiện</th></tr></thead><tbody>';
+  gOrder.forEach((k,gi)=>{ const g=UI_DEF.groups.find(x=>x.key===k);
+    html+='<tr style="background:var(--accsoft)"><td class="whitespace-nowrap"><button type="button" class="btn-s !py-0.5 !px-2" data-uimv="'+esc(k)+'" data-d="-1" '+(gi?'':'disabled')+'>↑</button> <button type="button" class="btn-s !py-0.5 !px-2" data-uimv="'+esc(k)+'" data-d="1" '+(gi<gOrder.length-1?'':'disabled')+'>↓</button></td><td><input class="inp !py-1 !w-16 text-center" data-uiicon="'+esc(k)+'" value="'+esc(U.icons[k]||g.icon)+'" maxlength="4"></td><td><input class="inp !py-1 font-bold min-w-[220px]" data-uilbl="'+esc(k)+'" value="'+esc(U.labels[k]||g.label)+'"></td><td class="text-xs text-slate-500">'+esc(g.label)+'</td><td><input type="checkbox" data-uishow="'+esc(k)+'" '+(hid.has(k)?'':'checked')+'></td></tr>';
+    const so=U.subOrder[k]||[], subs=[...so.filter(x=>g.subs.some(s=>s.key===x)),...g.subs.map(s=>s.key).filter(x=>!so.includes(x))];
+    subs.forEach((x,si)=>{ const sb=g.subs.find(s=>s.key===x); const lock=x==='s:cai|page:giaodien';
+      html+='<tr><td class="whitespace-nowrap pl-6"><button type="button" class="btn-s !py-0.5 !px-2" data-uimv="'+esc(x)+'" data-g="'+esc(k)+'" data-d="-1" '+(si?'':'disabled')+'>↑</button> <button type="button" class="btn-s !py-0.5 !px-2" data-uimv="'+esc(x)+'" data-g="'+esc(k)+'" data-d="1" '+(si<subs.length-1?'':'disabled')+'>↓</button></td><td></td><td class="pl-6"><input class="inp !py-1 min-w-[220px]" data-uilbl="'+esc(x)+'" value="'+esc(U.labels[x]||sb.label)+'"></td><td class="text-xs text-slate-500">'+esc(sb.label)+'</td><td><input type="checkbox" data-uishow="'+esc(x)+'" '+(hid.has(x)?'':'checked')+(lock?' disabled title="Mục này luôn hiện cho Admin"':'')+'></td></tr>'; }); });
+  $('uiMenuTable').innerHTML=html+'</tbody>';
+  // nhân viên
+  if(uiUsers===null){ uiUsers=[]; uiLoadUsers(); }
+  const sel=$('uiUser'), cur=sel.value; sel.innerHTML=uiUsers.length?uiUsers.map(u=>'<option value="'+esc(u.uid)+'">'+esc(u.displayName||u.username||u.email||u.uid)+(u.active===false?' (đã khóa)':'')+'</option>').join(''):'<option value="">Chưa có nhân viên</option>';
+  if(uiUsers.some(u=>u.uid===cur)) sel.value=cur; const uid=sel.value, uh=new Set(U.perUser[uid]||[]);
+  $('uiUserMenu').innerHTML=uid?gOrder.map(k=>{ const g=UI_DEF.groups.find(x=>x.key===k); return '<div class="rounded-xl p-2" style="background:#fff;border:1px solid var(--line)"><label class="font-semibold text-sm flex items-center gap-2"><input type="checkbox" data-uiu="'+esc(k)+'" '+(uh.has(k)?'':'checked')+'> '+esc((U.icons[k]||g.icon)+' '+(U.labels[k]||g.label))+'</label>'+g.subs.filter(s=>s.key!=='s:cai|page:giaodien').map(s=>'<label class="text-sm flex items-center gap-2 pl-6 mt-1"><input type="checkbox" data-uiu="'+esc(s.key)+'" '+(uh.has(s.key)?'':'checked')+'> '+esc(U.labels[s.key]||s.label)+'</label>').join('')+'</div>'; }).join(''):'';
+}
+function uiSave(fn,msg){ if(!isAdmin()) return toast('Chỉ Admin được chỉnh giao diện.',true); commit(()=>fn(uiData()),msg); }
+['uiTheme','uiColor','uiFont'].forEach(id=>$(id).addEventListener('change',()=>uiSave(U=>{ U.theme=$('uiTheme').value; U.color=$('uiColor').value; U.font=+$('uiFont').value; },'Đổi màu / cỡ chữ giao diện')));
+$('uiBrandName').addEventListener('change',()=>uiSave(U=>{ U.brandName=$('uiBrandName').value.trim(); },'Đổi tên hiện góc trái'));
+$('uiBrandMark').addEventListener('change',()=>uiSave(U=>{ U.brandMark=$('uiBrandMark').value.trim(); },'Đổi chữ trong ô logo'));
+$('uiLogoBtn').addEventListener('click',()=>$('uiLogoFile').click());
+$('uiLogoDel').addEventListener('click',()=>uiSave(U=>{ U.logo=''; },'Bỏ logo ảnh'));
+$('uiLogoFile').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; const img=new Image(), rd=new FileReader();
+  rd.onload=()=>{ img.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=96; const x=c.getContext('2d'), m=Math.min(img.width,img.height); x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,96,96); const d=c.toDataURL('image/png'); uiSave(U=>{ U.logo=d; },'Đổi logo ảnh'); }; img.src=rd.result; }; rd.readAsDataURL(f); });
+$('uiMenuTable').addEventListener('change',e=>{ const t=e.target;
+  if(t.dataset.uilbl!==undefined){ const k=t.dataset.uilbl, v=t.value.trim(); uiSave(U=>{ if(v) U.labels[k]=v; else delete U.labels[k]; },'Đổi tên menu: '+v); }
+  else if(t.dataset.uiicon!==undefined){ const k=t.dataset.uiicon, v=t.value.trim(); uiSave(U=>{ if(v) U.icons[k]=v; else delete U.icons[k]; },'Đổi biểu tượng menu'); }
+  else if(t.dataset.uishow!==undefined){ const k=t.dataset.uishow, on=t.checked; uiSave(U=>{ U.hidden=U.hidden.filter(x=>x!==k); if(!on) U.hidden.push(k); },(on?'Hiện':'Ẩn')+' mục menu'); } });
+$('uiMenuTable').addEventListener('click',e=>{ const b=e.target.closest('[data-uimv]'); if(!b) return; const k=b.dataset.uimv, g=b.dataset.g, d=+b.dataset.d;
+  uiSave(U=>{ if(g){ const G=UI_DEF.groups.find(x=>x.key===g); const so=U.subOrder[g]||[]; const cur=[...so.filter(x=>G.subs.some(s=>s.key===x)),...G.subs.map(s=>s.key).filter(x=>!so.includes(x))]; const i=cur.indexOf(k), j=i+d; if(i<0||j<0||j>=cur.length) return; [cur[i],cur[j]]=[cur[j],cur[i]]; U.subOrder[g]=cur; }
+    else { const cur=[...U.groupOrder.filter(x=>UI_DEF.groups.some(G=>G.key===x)),...UI_DEF.groups.map(G=>G.key).filter(x=>!U.groupOrder.includes(x))]; const i=cur.indexOf(k), j=i+d; if(i<0||j<0||j>=cur.length) return; [cur[i],cur[j]]=[cur[j],cur[i]]; U.groupOrder=cur; } },'Sắp xếp menu'); });
+$('uiMenuReset').addEventListener('click',()=>{ if(!confirm('Khôi phục menu mặc định (tên, biểu tượng, thứ tự, ẩn/hiện)? Màu, logo và menu riêng nhân viên giữ nguyên.')) return; uiSave(U=>{ U.labels={}; U.icons={}; U.groupOrder=[]; U.subOrder={}; U.hidden=[]; },'Khôi phục menu mặc định'); });
+$('uiUser').addEventListener('change',()=>uiRender());
+$('uiUserMenu').addEventListener('change',e=>{ const t=e.target.closest('[data-uiu]'); if(!t) return; const uid=$('uiUser').value, k=t.dataset.uiu, on=t.checked; if(!uid) return;
+  uiSave(U=>{ const a=(U.perUser[uid]||[]).filter(x=>x!==k); if(!on) a.push(k); U.perUser[uid]=a; },(on?'Hiện':'Ẩn')+' menu cho nhân viên'); });
+$('uiUserAll').addEventListener('click',()=>{ const uid=$('uiUser').value; if(uid) uiSave(U=>{ U.perUser[uid]=[]; },'Hiện tất cả menu cho nhân viên'); });
+window.__uiReady=true; try{ applyUi(); }catch(_){}
+
 window.__sxReady=true; try{ renderSx(); }catch(_){}
 </script>
 <script type="module">
