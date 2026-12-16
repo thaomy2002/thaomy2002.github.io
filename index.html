@@ -1528,7 +1528,7 @@ const isNetErr=e=>!navigator.onLine||/unavailable|network|offline|failed to fetc
 function netOnline(){NET.offline=false;netPaint();retryUnsynced();}
 window.addEventListener('online',()=>setTimeout(netOnline,800));
 window.addEventListener('offline',()=>{NET.offline=true;netPaint();});
-window.addEventListener('beforeunload',e=>{if(NET.unsynced||NET.saving>0||blDirty){e.preventDefault();e.returnValue='Còn dữ liệu chưa lưu lên máy chủ. Đóng trang bây giờ sẽ mất dữ liệu.';return e.returnValue;}});
+window.addEventListener('beforeunload',e=>{if(NET.unsynced||NET.saving>0||pendingCloudSaves>0||blDirty){e.preventDefault();e.returnValue='Còn dữ liệu chưa lưu lên máy chủ. Đóng trang bây giờ sẽ mất dữ liệu.';return e.returnValue;}});
 /* Lưu lại những thay đổi bị kẹt do mất mạng */
 function retryUnsynced(){
   if(!navigator.onLine||!cloudReady) return;
@@ -2951,7 +2951,7 @@ let blAcc='main', blOpenAcc='', bCfg=null, bCfgUnsub=null;
 const BCFG_DEF=()=>({accounts:[{id:'main',name:'Vietcombank – Hộ kinh doanh'},{id:'vcba',name:'Vietcombank – Châu Thông A'},{id:'vcbb',name:'Vietcombank – Châu Thông B'}],sources:['HỘ CẬU VŨ','HỘ HOÀNG MY','TIỀN MẶT']});
 const ledId=(acc,m)=>acc==='main'?m:acc+'_'+m;
 const accName=id=>(bCfg||BCFG_DEF()).accounts.find(a=>a.id===id)?.name||id;
-let bl=null, blMonth='', blRev=0, blExpect=-1, blUnsub=null, blTimer=null, blDirty=false, blChain=Promise.resolve(), blSub='bank';
+let bl=null, blMonth='', blRev=0, blExpect=-1, blUnsub=null, blTimer=null, blDirty=false, blEditRev=0, blChain=Promise.resolve(), blSub='bank';
 const isBlank=v=>v===''||v===null||v===undefined;
 const bnum=v=>{ if(isBlank(v)) return null; if(typeof v==='number') return Number.isFinite(v)?v:null; const n=aiNum(v); return n===null?null:n; };
 const fmtN=v=>isBlank(v)?'':Math.round(v).toLocaleString('vi-VN');
@@ -3035,6 +3035,7 @@ function autoLots(L){
 function bStatus(t,bad){ const el=$('bStatus'); el.textContent=t; el.style.color=bad?'#b91c1c':''; }
 function blOpen(m){
   if(!fbStore||!signedProfile||!canBank('view')) return;
+  if(blDirty&&(blMonth!==m||blOpenAcc!==blAcc)){ $('bMonth').value=blMonth; $('bAcc').value=blOpenAcc||blAcc; toast('Sổ tháng trước còn thay đổi chưa lưu. Hãy lưu xong rồi mới chuyển tháng hoặc tài khoản.',true); return; }
   bCfgWatch();
   if(blMonth===m&&bl&&blOpenAcc===blAcc) return renderBank();
   if(blUnsub){ blUnsub(); blUnsub=null; }
@@ -3055,6 +3056,8 @@ $('bWipe').addEventListener('click',async()=>{
   const m=blMonth, ml=m.split('-').reverse().join('/');
   if(!await confirmTyped(`Xóa sổ tiền về tháng ${ml}?`,`Sẽ xóa toàn bộ ${bl.rows.length} dòng tiền về, ${bl.bills.length} bill quẹt thẻ và các lô của tháng ${ml} trên hệ thống chung.\nNên bấm “Xuất Excel” trước để giữ bản cũ. Sau khi xóa, bạn tải lại sao kê / file Sheet để nhập lại.`,'Xóa sổ tháng này')) return;
   try{
+    if(blTimer){clearTimeout(blTimer);blTimer=null;}
+    if(blDirty){const saved=await blSave();if(!saved||blDirty)throw new Error('Không xóa vì sổ chưa lưu được. Dữ liệu hiện tại vẫn được giữ.');}
     await blChain; await fbStore.collection('bankLedgers').doc(ledId(blAcc,m)).delete();
     blDirty=false; await writeAudit('Xóa sổ tiền về','Tháng '+ml);
     bl=normLedger(null,m); blRev=0; renderBank(); bStatus('Đã xóa sổ tháng '+ml+'. Tải sao kê / file Sheet để nhập lại.'); toast('Đã xóa sổ tiền về tháng '+ml);
@@ -3062,24 +3065,57 @@ $('bWipe').addEventListener('click',async()=>{
 });
 function blChanged(){
   if(!canBankEdit()) return toast('Bạn chưa có quyền sửa sổ tiền về.',true);
-  blDirty=true; renderBank(); bStatus('Đang lưu…'); clearTimeout(blTimer); blTimer=setTimeout(blSave,700);
+  blDirty=true; blEditRev++; renderBank(); bStatus('Đang lưu…'); clearTimeout(blTimer); blTimer=setTimeout(()=>{blTimer=null;blSave();},700);
 }
 function blSave(){
-  const m=blMonth, acc=blOpenAcc||blAcc, data=JSON.parse(JSON.stringify(bl));
-  blChain=blChain.then(async()=>{
+  if(!bl||!blDirty) return blChain;
+  if(blTimer){clearTimeout(blTimer);blTimer=null;}
+  const m=blMonth, acc=blOpenAcc||blAcc, data=JSON.parse(JSON.stringify(bl)), editRev=blEditRev;
+  const task=blChain.then(async()=>{
     if(!navigator.onLine){ const e=new Error('Mất kết nối mạng'); e.code='unavailable'; throw e; }
     NET.saving++; netPaint();
+    let savedRev=blRev;
     try{
-    const ref=fbStore.collection('bankLedgers').doc(ledId(acc,m));
-    await fbStore.runTransaction(async tx=>{
-      const s=await tx.get(ref), rev=s.exists?(s.data().rev||0):0;
-      if(rev!==blRev) throw new Error('Sổ tháng này vừa được sửa ở máy khác. Hãy tải lại trang trước khi sửa tiếp.');
-      blExpect=rev+1;
-      tx.set(ref,{...data,rev:rev+1,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});
-    });
+      const ref=fbStore.collection('bankLedgers').doc(ledId(acc,m));
+      await fbStore.runTransaction(async tx=>{
+        const snap=await tx.get(ref), rev=snap.exists?(snap.data().rev||0):0;
+        if(rev!==blRev) throw new Error('Sổ tháng này vừa được sửa ở máy khác. Hãy tải lại trang trước khi sửa tiếp.');
+        savedRev=rev+1; blExpect=savedRev;
+        tx.set(ref,{...data,rev:savedRev,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});
+      });
     } finally { NET.saving--; netPaint(); }
-    if(blMonth===m&&blOpenAcc===acc){ blRev=blExpect; blDirty=false; bStatus('☁ Đã lưu lên hệ thống chung'); }
-  }).catch(e=>{ console.error(e); if(isNetErr(e)){ NET.offline=!navigator.onLine||NET.offline; netPaint(); bStatus('Mất mạng · Sổ được giữ trên máy này, sẽ tự lưu khi có mạng lại. Đừng đóng trình duyệt.',true); return; } bStatus('Chưa lưu được: '+viErr(e),true); toast('Chưa lưu được sổ tiền về: '+viErr(e),true); });
+    if(blMonth===m&&blOpenAcc===acc){
+      blRev=savedRev;
+      blDirty=blEditRev!==editRev;
+      bStatus(blDirty?'Đang lưu thay đổi mới…':'☁ Đã lưu lên hệ thống chung');
+    }
+    return blMonth===m&&blOpenAcc===acc&&!blDirty;
+  }).catch(e=>{
+    console.error(e);
+    if(isNetErr(e)){ NET.offline=!navigator.onLine||NET.offline; netPaint(); bStatus('Mất mạng · Sổ được giữ trên máy này, sẽ tự lưu khi có mạng lại. Đừng đóng trình duyệt.',true); }
+    else { bStatus('Chưa lưu được: '+viErr(e),true); toast('Chưa lưu được sổ tiền về: '+viErr(e),true); }
+    return false;
+  });
+  blChain=task;
+  return task;
+}
+async function blSwitch(m,acc=blAcc){
+  const oldMonth=blMonth, oldAcc=blOpenAcc||blAcc;
+  if(blTimer){clearTimeout(blTimer);blTimer=null;}
+  if(blDirty){
+    const saved=await blSave();
+    if(!saved||blDirty){
+      $('bMonth').value=oldMonth||m; $('bAcc').value=oldAcc;
+      toast('Chưa chuyển được vì sổ hiện tại chưa lưu thành công. Dữ liệu đang giữ nguyên, kiểm tra trạng thái đồng bộ rồi thử lại.',true);
+      return false;
+    }
+  }
+  blAcc=acc;
+  try{localStorage.setItem('hkd_bacc',blAcc);}catch(_){}
+  $('bAcc').value=blAcc;
+  if(m) $('bMonth').value=m;
+  blOpen(m);
+  return blMonth===m&&blOpenAcc===acc;
 }
 
 /* ----- Hiển thị ----- */
@@ -4063,7 +4099,7 @@ async function picRead(files){
   // Tất cả ảnh thuộc 1 tháng khác tháng đang mở: gợi ý chuyển tháng
   const ms=[...new Set(picItems.filter(i=>i.state==='ok'&&i.d.date&&i.d.kind!=='other').map(i=>i.d.date.slice(0,7)))];
   if(ms.length===1&&ms[0]!==blMonth&&!blDirty&&confirm(`Các ảnh thuộc tháng ${ms[0].split('-').reverse().join('/')}. Mở sổ tháng đó để thêm?`)){
-    $('bMonth').value=ms[0]; blOpen(ms[0]); for(let t=0;t<100&&!(bl&&blMonth===ms[0]);t++) await new Promise(r=>setTimeout(r,100)); picCheck(); picRender(); }
+    if(await blSwitch(ms[0],blAcc)){ for(let t=0;t<100&&!(bl&&blMonth===ms[0]);t++) await new Promise(r=>setTimeout(r,100)); picCheck(); picRender(); } }
 }
 function picAdd(){
   if(!bl||picBusy) return; picCheck(); const chosen=picItems.filter(i=>i.pick);
@@ -4136,11 +4172,12 @@ $('bQAll').addEventListener('click',async()=>{
         +(hits.length>200?`<p class="text-xs text-slate-500 mt-1">Chỉ hiện 200 dòng đầu, hãy gõ cụ thể hơn.</p>`:''):'<p class="text-sm text-slate-500">Không tìm thấy dòng nào.</p>');
   }catch(e){ console.error(e); box.textContent='Không tìm được ở các tháng khác: '+viErr(e); }
 });
-$('bAllRes').addEventListener('click',e=>{
+$('bAllRes').addEventListener('click',async e=>{
   if(e.target.id==='bAllClose'){ $('bAllRes').hidden=true; return; }
   const b=e.target.closest('[data-gom]'); if(!b) return;
   $('bAllRes').hidden=true; if(!$('bQ').value&&!$('bQDate').value) $('bQMiss').checked=true;
-  blAcc=b.dataset.gacc||'main'; $('bAcc').value=blAcc; $('bMonth').value=b.dataset.gom; blSub='bank'; blOpen(b.dataset.gom); $('bTable').scrollIntoView({behavior:'smooth',block:'start'});
+  const ok=await blSwitch(b.dataset.gom,b.dataset.gacc||'main'); if(!ok) return;
+  blSub='bank'; renderBank(); $('bTable').scrollIntoView({behavior:'smooth',block:'start'});
 });
 const BPAGE={bank:['🏦 Sổ tiền về','Mỗi tài khoản có sổ riêng; chọn đúng tài khoản trước khi nhập sao kê. Tab Tồn quỹ cuối ngày tự tổng hợp số dư các tài khoản đã cấu hình.'],
   pos:['💳 Quẹt thẻ POS','Bill quẹt thẻ theo lô, đối chiếu với tiền về ngân hàng.'],
@@ -4197,10 +4234,10 @@ function renderBank(){
 
 /* ----- Thao tác ----- */
 const NUMK=new Set(['gross','cost','fee','bank','amount']);
-$('tab-tien').addEventListener('change',e=>{
+$('tab-tien').addEventListener('change',async e=>{
   const el=e.target;
-  if(el.id==='bMonth'){ if(el.value) blOpen(el.value); return; }
-  if(el.id==='bAcc'){ if(blDirty&&!confirm('Sổ đang lưu dở. Vẫn chuyển tài khoản?')) { el.value=blAcc; return; } blAcc=el.value; try{localStorage.setItem('hkd_bacc',blAcc);}catch(_){} if($('bMonth').value) blOpen($('bMonth').value); return; }
+  if(el.id==='bMonth'){ if(el.value) await blSwitch(el.value,blAcc); return; }
+  if(el.id==='bAcc'){ await blSwitch($('bMonth').value||blMonth,el.value); return; }
   if(el.closest('#bQuy,#bPhieu')) return;
   if(el.id==='bOpen'){ if(!bl) return; bl.open=bnum(el.value); el.value=fmtN(bl.open); return blChanged(); }
   const t=el.dataset.tbl; if(!t||!bl) return;
