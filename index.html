@@ -108,10 +108,17 @@
   #side .grph.on .sic{background:var(--sideon)}
   #side .grph[data-tab][aria-selected="true"]{background:var(--sideon)}
   #side .grph[data-tab][aria-selected="true"] .sic{background:#fff}
-  #side .grph-direct{margin-bottom:2px}
-  #side .subs{display:flex;flex-direction:column;gap:2px;margin-left:46px;padding:2px 3px 7px 10px;border-left:1px solid var(--line2)}
+  #side .subs{display:flex;flex-direction:column;gap:3px;margin:2px 0 7px 46px;padding:3px 3px 5px 10px;border-left:2px solid var(--line2);animation:sideDrop .16s ease-out}
   #side .grph[aria-expanded="false"]+.subs{display:none}
-  #side .sub{text-align:left;padding:7px 9px;border-radius:9px;font-size:13px;line-height:1.35;color:var(--ink);opacity:.82;transition:background .15s}
+  #side .sub{text-align:left;padding:8px 10px;border-radius:9px;font-size:13px;line-height:1.35;color:var(--ink);opacity:.84;transition:background .15s,color .15s}
+  #side .sub:hover{background:var(--rowhover);opacity:1}
+  #side .sub[aria-current="true"]{background:var(--sideon);color:var(--sideontx);font-weight:700;opacity:1}
+  #side .grp{padding:3px 0}
+  #side .grp+.grp{margin-top:5px;padding-top:7px;border-top:1px solid var(--line)}
+  #side .grph{min-height:46px;padding:7px 11px;border:1px solid transparent}
+  #side .grph.on{background:var(--accsoft);border-color:var(--line)}
+  #side .grph[aria-expanded="true"] .chev{transform:rotate(90deg)}
+  @keyframes sideDrop{from{opacity:.5;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
   #side .sub:hover{background:var(--rowhover);opacity:1}
   #side .sub[aria-current="true"]{background:var(--sideon);color:var(--sideontx);font-weight:700;opacity:1}
   body.side-mini #side .subs,body.side-mini #side .chev{display:none!important}
@@ -268,7 +275,7 @@
   <div class="shop mx-3 mb-1"><p id="sideShop" class="font-semibold text-sm truncate"></p><p id="sideMst" class="text-xs truncate" style="color:var(--muted)"></p></div>
   <nav id="sideNav" class="px-3 pb-3 flex-1" aria-label="Các mục">
     <div class="grp" data-grp="tong">
-      <button type="button" class="grph grph-direct" data-tab="tong" aria-selected="false" title="Tổng quan"><span class="sic">🏠</span><span class="slabel">Tổng quan</span></button>
+      <button type="button" class="grph" aria-expanded="true" title="Tổng quan"><span class="sic">🏠</span><span class="slabel">Tổng quan</span><span class="chev" aria-hidden="true">›</span></button>
       <div class="subs">
         <button type="button" class="sub" data-tab="tong" data-go="#dashRevenueCard">Doanh thu hóa đơn thuế</button>
         <button type="button" class="sub" data-tab="tong" data-go="#dashFundsCard">Tồn quỹ đầu ngày – cuối ngày</button>
@@ -276,23 +283,23 @@
       </div>
     </div>
     <div class="grp" data-grp="hoadon">
-      <button type="button" class="grph" aria-expanded="true" title="Hóa đơn"><span class="sic">🧾</span><span class="slabel">Hóa đơn</span><span class="chev" aria-hidden="true">›</span></button>
+      <button type="button" class="grph" aria-expanded="false" title="Hóa đơn"><span class="sic">🧾</span><span class="slabel">Hóa đơn</span><span class="chev" aria-hidden="true">›</span></button>
       <div class="subs"><button type="button" class="sub" data-tab="kiem">Kiểm kho trước khi xuất</button><button type="button" class="sub" data-tab="nhap">Nhập hóa đơn</button><button type="button" class="sub" data-tab="vao">Hóa đơn vào / ra</button></div>
     </div>
     <div class="grp" data-grp="kho">
-      <button type="button" class="grph" aria-expanded="true" title="Tồn kho Hộ Phúc Linh"><span class="sic">📦</span><span class="slabel">Tồn kho Hộ Phúc Linh</span><span class="chev" aria-hidden="true">›</span></button>
+      <button type="button" class="grph" aria-expanded="false" title="Tồn kho Hộ Phúc Linh"><span class="sic">📦</span><span class="slabel">Tồn kho Hộ Phúc Linh</span><span class="chev" aria-hidden="true">›</span></button>
       <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:danhmuc">Danh mục hàng hóa</button><button type="button" class="sub" data-tab="kho" data-go="page:nxt">Nhập – Xuất – Tồn</button><button type="button" class="sub" data-tab="kho" data-go="page:goiy">Gợi ý nhập hàng</button></div>
     </div>
     <div class="grp" data-grp="khoct">
-      <button type="button" class="grph" aria-expanded="true" title="Tồn kho Châu Thông"><span class="sic">🏭</span><span class="slabel">Tồn kho Châu Thông</span><span class="chev" aria-hidden="true">›</span></button>
+      <button type="button" class="grph" aria-expanded="false" title="Tồn kho Châu Thông"><span class="sic">🏭</span><span class="slabel">Tồn kho Châu Thông</span><span class="chev" aria-hidden="true">›</span></button>
       <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:sx_bom">Định mức sản xuất</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_need">Nhập số lượng theo đợt</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_mat">Tổng quy đổi nguyên liệu</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_stock">Tồn nguyên liệu</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_map">Ghép nguyên liệu</button></div>
     </div>
     <div class="grp" data-grp="tien">
-      <button type="button" class="grph" aria-expanded="true" title="Thủ quỹ"><span class="sic">💰</span><span class="slabel">Thủ quỹ</span><span class="chev" aria-hidden="true">›</span></button>
+      <button type="button" class="grph" aria-expanded="false" title="Thủ quỹ"><span class="sic">💰</span><span class="slabel">Thủ quỹ</span><span class="chev" aria-hidden="true">›</span></button>
       <div class="subs"><button type="button" class="sub" data-tab="tien" data-go="bsub:bank">Sổ tiền về</button><button type="button" class="sub" data-tab="tien" data-go="bsub:pos">Quẹt thẻ POS</button><button type="button" class="sub" data-tab="tien" data-go="bsub:quy">Tồn quỹ cuối ngày</button><button type="button" class="sub" data-tab="tien" data-go="bsub:phieu">Phiếu thu / chi</button><button type="button" class="sub" data-tab="tien" data-go="bsub:cash">Theo dõi tiền mặt</button><button type="button" class="sub" data-tab="tien" data-go="bsub:account">Danh mục tài khoản</button><button type="button" class="sub" data-tab="tien" data-go="bsub:uncform">Mẫu UNC</button><button type="button" class="sub" data-tab="tien" data-go="bsub:unc">Bảng kê UNC</button></div>
     </div>
     <div class="grp" data-grp="cai">
-      <button type="button" class="grph" aria-expanded="true" title="Cài đặt"><span class="sic">⚙️</span><span class="slabel">Cài đặt</span><span class="chev" aria-hidden="true">›</span></button>
+      <button type="button" class="grph" aria-expanded="false" title="Cài đặt"><span class="sic">⚙️</span><span class="slabel">Cài đặt</span><span class="chev" aria-hidden="true">›</span></button>
       <div class="subs"><button type="button" class="sub" data-tab="cai" data-go="page:thongtin">Thông tin &amp; Thuế</button><button type="button" class="sub" data-tab="cai" data-go="page:taikhoan">Tài khoản nội bộ</button><button type="button" class="sub" data-tab="cai" data-go="page:dulieu">Dữ liệu &amp; Nhật ký</button></div>
     </div>
   </nav>
@@ -4312,27 +4319,35 @@ function sideRefresh(){  // ẩn mục con không có quyền / phần đang b�
 function sideMark(tab,go){
   document.querySelectorAll('#sideNav .sub').forEach(s=>s.setAttribute('aria-current','false'));
   const subs=[...document.querySelectorAll(`#sideNav .sub[data-tab="${tab}"]`)].filter(s=>!s.hidden);
-  const direct=!!document.querySelector(`#sideNav .grph[data-tab="${tab}"]`);
-  const cur=subs.find(s=>(s.dataset.go||'')===go)||(go?null:(direct?null:(subs.find(s=>!s.dataset.go)||subs[0])));
+  const cur=subs.find(s=>(s.dataset.go||'')===go)||(go?null:subs[0]);
   if(cur) cur.setAttribute('aria-current','true');
+  const activeGroup=cur?.closest('.grp')||null;
   document.querySelectorAll('#sideNav .grp').forEach(g=>{
-    const h=g.querySelector('.grph');
-    const isDirect=h.dataset.tab===tab;
-    const on=isDirect||!!g.querySelector(`.sub[data-tab="${tab}"]`);
+    const h=g.querySelector('.grph'), on=g===activeGroup;
     h.classList.toggle('on',on);
-    h.setAttribute('aria-selected',isDirect?'true':'false');
-    if(on&&h.hasAttribute('aria-expanded')&&h.getAttribute('aria-expanded')==='false') setGroupOpen(g,true);
+    if(h.hasAttribute('aria-expanded')) h.setAttribute('aria-expanded',String(on));
   });
+  if(activeGroup){try{localStorage.setItem('hkd_side_active_group',activeGroup.dataset.grp);}catch(_){}}
 }
 function setGroupOpen(g,open){
-  g.querySelector('.grph').setAttribute('aria-expanded',open);
-  try{ const k='hkd_side_closed', s=new Set(JSON.parse(localStorage.getItem(k)||'[]')); open?s.delete(g.dataset.grp):s.add(g.dataset.grp); localStorage.setItem(k,JSON.stringify([...s])); }catch(_){}
+  document.querySelectorAll('#sideNav .grp').forEach(other=>{
+    const h=other.querySelector('.grph');
+    if(h.hasAttribute('aria-expanded')) h.setAttribute('aria-expanded',String(other===g&&open));
+    h.classList.toggle('on',other===g&&open);
+  });
+  try{ localStorage.setItem('hkd_side_active_group',open?g.dataset.grp:''); }catch(_){}
 }
-try{ JSON.parse(localStorage.getItem('hkd_side_closed')||'[]').forEach(k=>{ const h=document.querySelector(`#sideNav .grp[data-grp="${k}"] .grph[aria-expanded]`); if(h) h.setAttribute('aria-expanded','false'); }); }catch(_){}
+// Mặc định chỉ mở Tổng quan để menu gọn; nhớ nhóm đang mở khi tải lại trang.
+try{
+  const active=localStorage.getItem('hkd_side_active_group');
+  document.querySelectorAll('#sideNav .grp').forEach(g=>{
+    const h=g.querySelector('.grph');
+    if(h.hasAttribute('aria-expanded')) h.setAttribute('aria-expanded',String(active?g.dataset.grp===active:g.dataset.grp==='tong'));
+  });
+}catch(_){}
 $('sideNav').addEventListener('click',e=>{
   const h=e.target.closest('.grph'), s=e.target.closest('.sub');
   if(h){
-    if(h.dataset.tab) return showTab(h.dataset.tab);
     const g=h.closest('.grp');
     if(document.body.classList.contains('side-mini')){ const f=[...g.querySelectorAll('.sub')].find(x=>!x.hidden); if(f) f.click(); return; }
     return setGroupOpen(g,h.getAttribute('aria-expanded')!=='true');
