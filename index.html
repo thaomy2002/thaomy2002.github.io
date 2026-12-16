@@ -595,45 +595,53 @@
             <div><h3 class="font-bold">Danh mục tài khoản dùng cho Ủy nhiệm chi</h3><p class="text-xs text-slate-500 mt-1">Lưu sẵn tài khoản bên trích tiền và bên thụ hưởng. Khi lập UNC, chọn tài khoản thay vì nhập lại.</p></div>
             <span class="badge b-muted">Lưu riêng · Không ảnh hưởng Sổ tiền về</span>
           </div>
-          <div id="uaAdminOnly" class="text-sm text-slate-500 mb-2" hidden>Chỉ quản trị viên mới được thêm, sửa hoặc xóa danh mục tài khoản.</div>
-          <form id="uaForm" class="grid md:grid-cols-2 gap-3" novalidate>
-            <div>
-              <label class="lbl" for="uaType">Loại tài khoản</label>
-              <select id="uaType" class="inp">
-                <option value="payer">Tài khoản trích tiền (bên ghi nợ)</option>
-                <option value="payee">Tài khoản thụ hưởng (bên ghi có)</option>
-              </select>
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <button type="button" id="uaToggle" class="btn-p">＋ Thêm tài khoản</button>
+            <span id="uaAdminOnly" class="text-xs text-slate-500" hidden>Chỉ quản trị viên được thêm, sửa hoặc xóa.</span>
+            <span id="uaStatus" class="text-xs text-slate-500" aria-live="polite">Đang tải danh mục…</span>
+          </div>
+          <form id="uaForm" class="rounded-xl p-3 mb-3" style="background:var(--bg);border:1px solid var(--line)" novalidate hidden>
+            <div class="grid sm:grid-cols-2 gap-2">
+              <div>
+                <label class="lbl" for="uaType">Loại tài khoản</label>
+                <select id="uaType" class="inp">
+                  <option value="payer">Tài khoản trích tiền</option>
+                  <option value="payee">Tài khoản thụ hưởng</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="uaOwner">Tên chủ tài khoản *</label>
+                <input id="uaOwner" class="inp" maxlength="160" placeholder="Tên đúng theo ngân hàng" required>
+              </div>
+              <div>
+                <label class="lbl" for="uaNumber">Số tài khoản *</label>
+                <input id="uaNumber" class="inp" inputmode="text" autocomplete="off" maxlength="40" placeholder="Nhập chính xác số tài khoản" required>
+              </div>
+              <div>
+                <label class="lbl" for="uaBank">Ngân hàng *</label>
+                <input id="uaBank" class="inp" list="uaBankList" maxlength="100" placeholder="Chọn hoặc gõ tên ngân hàng" required>
+                <datalist id="uaBankList">
+                  <option value="VIETCOMBANK"></option><option value="BIDV"></option><option value="VIETINBANK"></option><option value="AGRIBANK"></option>
+                  <option value="MB BANK"></option><option value="ACB"></option><option value="TECHCOMBANK"></option><option value="TP BANK"></option>
+                  <option value="SACOMBANK"></option><option value="VIB"></option><option value="VPBANK"></option><option value="HDBANK"></option>
+                  <option value="OCB"></option><option value="SHB"></option><option value="MSB"></option><option value="EXIMBANK"></option>
+                </datalist>
+              </div>
             </div>
-            <div>
-              <label class="lbl" for="uaOwner">Tên chủ tài khoản</label>
-              <input id="uaOwner" class="inp" maxlength="160" placeholder="Tên công ty / hộ kinh doanh / người nhận" required>
-            </div>
-            <div>
-              <label class="lbl" for="uaNumber">Số tài khoản</label>
-              <input id="uaNumber" class="inp" inputmode="text" autocomplete="off" maxlength="40" placeholder="Nhập chính xác số tài khoản" required>
-            </div>
-            <div>
-              <label class="lbl" for="uaBank">Ngân hàng</label>
-              <input id="uaBank" class="inp" maxlength="100" placeholder="VD: VIETCOMBANK, BIDV, ACB..." required>
-            </div>
-            <div><label class="lbl" for="uaBin">Mã BIN ngân hàng</label><input id="uaBin" class="inp" inputmode="numeric" maxlength="6" placeholder="VD: 970436 (dùng khi kiểm tra STK)"><p class="text-xs text-slate-500 mt-1">Vietcombank tự điền BIN 970436.</p></div>
-            <div>
-              <label class="lbl" for="uaBranch">Chi nhánh</label>
-              <input id="uaBranch" class="inp" maxlength="160" placeholder="Không bắt buộc">
-            </div>
-            <div>
-              <label class="lbl" for="uaAddress">Địa chỉ chủ tài khoản</label>
-              <input id="uaAddress" class="inp" maxlength="220" placeholder="Không bắt buộc">
-            </div>
-            <div class="md:col-span-2">
-              <label class="lbl" for="uaNote">Ghi chú</label>
-              <input id="uaNote" class="inp" maxlength="220" placeholder="VD: Tài khoản công ty Châu Thông A / nhà cung cấp thường xuyên">
-            </div>
-            <div class="md:col-span-2 flex flex-wrap gap-2 items-center">
+            <details id="uaAdvanced" class="mt-2">
+              <summary class="text-xs font-semibold text-slate-600 cursor-pointer">Thông tin thêm (không bắt buộc)</summary>
+              <div class="grid sm:grid-cols-2 gap-2 mt-2">
+                <div><label class="lbl" for="uaBin">Mã BIN ngân hàng</label><input id="uaBin" class="inp" inputmode="numeric" maxlength="6" placeholder="Tự nhận diện theo ngân hàng"></div>
+                <div><label class="lbl" for="uaBranch">Chi nhánh</label><input id="uaBranch" class="inp" maxlength="160" placeholder="Không bắt buộc"></div>
+                <div><label class="lbl" for="uaAddress">Địa chỉ chủ tài khoản</label><input id="uaAddress" class="inp" maxlength="220" placeholder="Không bắt buộc"></div>
+                <div><label class="lbl" for="uaNote">Tên gợi nhớ / ghi chú</label><input id="uaNote" class="inp" maxlength="220" placeholder="VD: Châu Thông A, Châu Thông B"></div>
+              </div>
+            </details>
+            <div class="flex flex-wrap gap-2 items-center mt-3">
               <button type="button" id="uaLookupBtn" class="btn-s">Kiểm tra tên chủ tài khoản</button>
-              <button type="submit" id="uaSave" class="btn-p">＋ Lưu tài khoản</button>
-              <button type="button" id="uaCancel" class="btn-s" hidden>Hủy chỉnh sửa</button>
-              <span id="uaStatus" class="text-xs text-slate-500" aria-live="polite">Đang tải danh mục…</span><span id="uaLookupStatus" class="text-xs text-slate-500" aria-live="polite"></span>
+              <button type="submit" id="uaSave" class="btn-p">Lưu tài khoản</button>
+              <button type="button" id="uaCancel" class="btn-s">Hủy</button>
+              <span id="uaLookupStatus" class="text-xs text-slate-500" aria-live="polite"></span>
             </div>
           </form>
         </div>
