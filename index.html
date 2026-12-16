@@ -829,7 +829,7 @@
     <div class="card space-y-3" id="gdtResult" hidden>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden" role="tablist" aria-label="Xem">
-          <button type="button" class="px-3 py-1.5 text-sm font-semibold" data-gview="list" id="gdtViewList">📋 Đối chiếu</button><button type="button" class="px-3 py-1.5 text-sm font-semibold border-l border-slate-300" data-gview="check" id="gdtViewCheck">🔍 Kiểm tra sai sót</button>
+          <button type="button" class="px-3 py-1.5 text-sm font-semibold" data-gview="list" id="gdtViewList">📋 Đối chiếu</button><button type="button" class="px-3 py-1.5 text-sm font-semibold border-l border-slate-300" data-gview="archive" id="gdtViewArchive" hidden>🗄 Kho lưu trữ</button><button type="button" class="px-3 py-1.5 text-sm font-semibold border-l border-slate-300" data-gview="check" id="gdtViewCheck">🔍 Kiểm tra sai sót</button>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" class="btn-p !px-3 !py-1.5" id="gdtAdd">➕ Thêm HĐ chưa có vào sổ</button>
@@ -848,6 +848,7 @@
         <div class="tblwrap"><table class="tbl" id="gdtTable" data-stick="0"></table></div>
       </div>
       <div id="gdtPaneCheck" class="space-y-3" hidden></div>
+      <div id="gdtPaneArchive" class="space-y-3" hidden></div>
       <div id="gdtExtra" hidden></div>
     </div>
   </section>
@@ -1504,7 +1505,7 @@ async function reloadFromCloud(){try{const latest=await readCloudData();db=lates
 document.addEventListener('click',e=>{if(e.target.closest('#cloudStatus[data-st="err"]')){NET.err='';netPaint();if(NET.unsynced)retryUnsynced();else reloadFromCloud();}});
 const cloneData=x=>JSON.parse(JSON.stringify(x));
 const sameData=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-function cloudCollections(){return {settings:db.settings,products:db.products,invoices:db.invoices};}
+function cloudCollections(){return {settings:db.settings,products:db.products,invoices:db.invoices,archives:db.archives||[]};}
 async function readCloudData(){
   const [ss,ps,is]=await Promise.all([
     fbStore.collection('accountingSettings').doc('main').get(),
@@ -1512,12 +1513,15 @@ async function readCloudData(){
     fbStore.collection('accountingInvoices').get()
   ]);
   if(!ss.exists) throw new Error('Thiếu cấu hình kế toán trên Firebase.');
-  return normalize({version:2,settings:ss.data(),products:ps.docs.map(d=>d.data()),invoices:is.docs.map(d=>d.data())});
+  const allInvoices=is.docs.map(d=>d.data());
+  return normalize({version:2,settings:ss.data(),products:ps.docs.map(d=>d.data()),
+    invoices:allInvoices.filter(x=>x.archiveOnly!==true),
+    archives:allInvoices.filter(x=>x.archiveOnly===true).map(({archiveOnly,...x})=>x)});
 }
 async function seedCloudFromCurrent(){
   if(!isAdmin()) throw new Error('Chỉ Admin được khởi tạo dữ liệu kế toán chung.');
   const initial=normalize(cloneData(db));
-  const docs=[['accountingSettings','main',initial.settings],...initial.products.map(x=>['accountingProducts',x.id,x]),...initial.invoices.map(x=>['accountingInvoices',x.id,x])];
+  const docs=[['accountingSettings','main',initial.settings],...initial.products.map(x=>['accountingProducts',x.id,x]),...initial.invoices.map(x=>['accountingInvoices',x.id,x]),...initial.archives.map(x=>['accountingInvoices',x.id,{...x,archiveOnly:true}])];
   for(let i=0;i<docs.length;i+=400){const batch=fbStore.batch();docs.slice(i,i+400).forEach(([c,id,data])=>batch.set(fbStore.collection(c).doc(id),data));await batch.commit();}
   await fbStore.collection('accountingMeta').doc('current').set({revision:1,lockUid:'',updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid,organization:'Hộ Kinh Doanh Phúc Linh'});
   cloudRevision=1;cloudCache=initial;
@@ -1547,13 +1551,15 @@ async function syncCloudDataInner(next){
       tx.update(metaRef,{lockUid:signedProfile.uid,lockAt:firebase.firestore.FieldValue.serverTimestamp()});
       acquired=true;
     });
-    const prev=cloudCache||{settings:null,products:[],invoices:[]};
+    const prev=cloudCache||{settings:null,products:[],invoices:[],archives:[]};
     const tasks=[];
     if(!sameData(prev.settings,snapshot.settings)) tasks.push({col:'accountingSettings',id:'main',data:snapshot.settings,old:prev.settings,mod:'settings'});
     for(const item of snapshot.products){const old=prev.products.find(x=>x.id===item.id);if(!old||!sameData(old,item))tasks.push({col:'accountingProducts',id:item.id,data:item,old,mod:'inventory'});}
     for(const item of prev.products.filter(x=>!snapshot.products.some(y=>y.id===x.id)))tasks.push({col:'accountingProducts',id:item.id,remove:true,old:item,mod:'inventory'});
     for(const item of snapshot.invoices){const old=prev.invoices.find(x=>x.id===item.id);if(!old||!sameData(old,item))tasks.push({col:'accountingInvoices',id:item.id,data:item,old,mod:'invoices'});}
     for(const item of prev.invoices.filter(x=>!snapshot.invoices.some(y=>y.id===x.id)))tasks.push({col:'accountingInvoices',id:item.id,remove:true,old:item,mod:'invoices'});
+    for(const item of (snapshot.archives||[])){const old=(prev.archives||[]).find(x=>x.id===item.id);const data={...item,archiveOnly:true};if(!old||!sameData(old,item))tasks.push({col:'accountingInvoices',id:item.id,data,old,mod:'invoices'});}
+    for(const item of (prev.archives||[]).filter(x=>!(snapshot.archives||[]).some(y=>y.id===x.id)))tasks.push({col:'accountingInvoices',id:item.id,remove:true,old:item,mod:'invoices'});
     for(const t of tasks){
       const action=t.remove?'delete':(t.old?'edit':'create');
       if(!can(t.mod,action)) throw new Error('Bạn chưa được cấp quyền '+({create:'thêm',edit:'sửa',delete:'xóa'}[action])+' dữ liệu '+t.mod+'.');
@@ -1855,7 +1861,16 @@ function normalize(d){
       pitMode:s.pitMode==='excess'?'excess':'all',cross:s.cross==='q'?'q':'cum',cut:N(s.cut),cutFrom:N(s.cutFrom),cutTo:N(s.cutTo),prevOver:!!s.prevOver,industries,defInd:indId(s.defInd),sx:normSx(s.sx),workshop:normWorkshop(s.workshop),prices:normPrices(s.prices),ui:normUi(s.ui)},
     products:d.products.map(p=>({id:validId(p.id),code:S(p.code),name:S(p.name),unit:S(p.unit),buy:N(p.buy),sell:N(p.sell),open:N(p.open),service:!!p.service,sample:!!p.sample})),
     invoices:d.invoices.map(i=>({id:validId(i.id),type:i.type==='ra'?'ra':'vao',no:S(i.no),serial:S(i.serial),date:S(i.date),partner:S(i.partner),mst:S(i.mst),total:N(i.total),ind:indId(i.ind),link:safeUrl(i.link),img:safeImg(i.img),imgId:/^[\w-]+$/.test(S(i.imgId))?S(i.imgId):'',createdAt:/^\d{4}-\d{2}-\d{2}$/.test(S(i.createdAt))?S(i.createdAt):'',net:i.net===null||i.net===undefined||i.net===''?null:N(i.net),vat:i.vat===null||i.vat===undefined||i.vat===''?null:N(i.vat),src:i.src==='list'?'list':'',st:INV_ST[i.st]?i.st:(i.post===false?'huy':'goc'),post:i.post!==false,sample:!!i.sample,
-      items:(Array.isArray(i.items)?i.items:[]).map(l=>({pid:S(l.pid),code:S(l.code),name:S(l.name),unit:S(l.unit),qty:N(l.qty),price:N(l.price),amount:N(l.amount),factor:N(l.factor)||1,kind:['km','ck'].includes(l.kind)?l.kind:'hh'}))}))
+      items:(Array.isArray(i.items)?i.items:[]).map(l=>({pid:S(l.pid),code:S(l.code),name:S(l.name),unit:S(l.unit),qty:N(l.qty),price:N(l.price),amount:N(l.amount),factor:N(l.factor)||1,kind:['km','ck'].includes(l.kind)?l.kind:'hh'}))})),
+    archives:(Array.isArray(d.archives)?d.archives:[]).map(a=>({
+      id:validId(a.id),household:['hm','ndv'].includes(a.household)?a.household:'hm',
+      no:S(a.no),serial:S(a.serial),date:S(a.date),partner:S(a.partner),mst:S(a.mst),
+      total:N(a.total),net:a.net==null?null:N(a.net),vat:a.vat==null?null:N(a.vat),
+      st:S(a.st),storedAt:S(a.storedAt),source:'gdt',
+      seller:{name:S(a.seller?.name),mst:S(a.seller?.mst)},buyer:{name:S(a.buyer?.name),mst:S(a.buyer?.mst)},
+      items:(Array.isArray(a.items)?a.items:[]).map(l=>({code:S(l.code),name:S(l.name),unit:S(l.unit),qty:N(l.qty),price:N(l.price),amount:N(l.amount),factor:N(l.factor)||1,kind:['km','ck'].includes(l.kind)?l.kind:'hh'})),
+      xml:S(a.xml).slice(0,800000),detail:a.detail&&typeof a.detail==='object'?a.detail:null,filename:S(a.filename)
+    }))
   };
   const ids=new Set(out.products.map(p=>p.id));
   if(out.invoices.some(i=>!/^\d{4}-\d{2}-\d{2}$/.test(i.date))) throw new Error('Có hóa đơn sai ngày');
