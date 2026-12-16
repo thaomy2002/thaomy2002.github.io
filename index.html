@@ -4883,7 +4883,7 @@ function stRenderMap(){
   const show=mats.filter(m=>sxNameHit(m.name,$('stMapQ').value)&&(!$('stMapMiss').checked||!stMapOf(m).s));
   if(!T.items.length){ $('stMapTable').innerHTML='<tbody><tr><td class="text-slate-500 py-5">Chưa có mã vật tư kho. Vào “Tồn nguyên liệu” → “📥 Nhập tồn từ file Excel” trước.</td></tr></tbody>'; return; }
   $('stMapTable').innerHTML='<thead><tr><th>Nguyên liệu trong định mức</th><th>Dùng cho</th><th>ĐVT</th><th>Trừ vào mã vật tư kho</th><th>Quy đổi</th></tr></thead><tbody>'+show.map(m=>{ const gs=[...new Set(D.boms.filter(b=>b.items.some(i=>i.m===m.id)).map(b=>b.group))].join(', '); const mp=stMapOf(m);
-    return '<tr'+(mp.s?'':' style="background:#FFF1F1"')+'><td><input class="inp !py-1 text-sm min-w-[220px]" data-stmn="'+esc(m.id)+'" value="'+esc(m.name)+'" title="Sửa tên nguyên liệu (đổi luôn trong định mức)" '+(canE?'':'disabled')+'></td><td class="text-xs">'+esc(gs)+'</td><td class="text-xs">'+esc(m.unit)+'</td><td><select class="inp !py-1 text-sm max-w-[420px]" data-stmap="'+esc(m.id)+'" data-f="s" '+(canE?'':'disabled')+'><option value="">— Không trừ kho —</option>'+opts.map(([id,t])=>'<option value="'+esc(id)+'"'+(id===mp.s?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></td><td><select class="inp !py-1 text-sm min-w-[190px]" data-stmap="'+esc(m.id)+'" data-f="f" '+(canE?'':'disabled')+'><option value="0.001"'+(mp.f===0.001?' selected':'')+'>÷ 1000 (ml → kg/lít)</option><option value="1"'+(mp.f===1?' selected':'')+'>× 1 (cùng đơn vị)</option></select></td></tr>'; }).join('')+'</tbody>';
+    return '<tr'+(mp.s?'':' style="background:#FFF1F1"')+'><td><input class="inp !py-1 text-sm min-w-[220px]" data-stmn="'+esc(m.id)+'" value="'+esc(m.name)+'" title="Sửa tên nguyên liệu (đổi luôn trong định mức)" '+(canE?'':'disabled')+'></td><td class="text-xs">'+esc(gs)+'</td><td class="text-xs">'+esc(m.unit)+'</td><td><select class="inp !py-1 text-sm max-w-[420px]" data-pick="1" data-stmap="'+esc(m.id)+'" data-f="s" '+(canE?'':'disabled')+'><option value="">— Không trừ kho —</option>'+opts.map(([id,t])=>'<option value="'+esc(id)+'"'+(id===mp.s?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></td><td><select class="inp !py-1 text-sm min-w-[190px]" data-stmap="'+esc(m.id)+'" data-f="f" '+(canE?'':'disabled')+'><option value="0.001"'+(mp.f===0.001?' selected':'')+'>÷ 1000 (ml → kg/lít)</option><option value="1"'+(mp.f===1?' selected':'')+'>× 1 (cùng đơn vị)</option></select></td></tr>'; }).join('')+'</tbody>';
 }
 function stEditOpen(col,kind){
   const T=stData(); const d=today();
@@ -5203,7 +5203,7 @@ function wkRenderCatalog(){
   $('wkCatalogCount').textContent=rows.length+' / '+D.materials.length+' nguyên liệu';
   const opts='<option value="">— Chưa ghép nguyên liệu Châu Thông —</option>'+stock.map(i=>'<option value="'+esc(i.id)+'">'+esc((i.code?i.code+' · ':'')+i.name+(i.unit?' ('+i.unit+')':''))+'</option>').join('');
   $('wkCatalogTable').innerHTML='<thead><tr><th>STT</th><th>Tên nguyên liệu Workshop</th><th>Nguyên liệu trong tồn Châu Thông</th><th>Tình trạng</th></tr></thead><tbody>'+
-    rows.map((m,k)=>'<tr><td>'+(k+1)+'</td><td class="!whitespace-normal min-w-[190px] font-medium">'+esc(m.name)+'</td><td class="min-w-[270px]"><select class="inp !py-1 text-sm" data-wkmap-stock="'+esc(m.id)+'" '+(canE?'':'disabled')+'>'+opts.replace('value="'+esc(m.stockItemId)+'"','value="'+esc(m.stockItemId)+'" selected')+'</select></td><td class="!whitespace-normal text-xs">'+esc(wkMapStatus(m))+'</td></tr>').join('')+
+    rows.map((m,k)=>'<tr><td>'+(k+1)+'</td><td class="!whitespace-normal min-w-[190px] font-medium">'+esc(m.name)+'</td><td class="min-w-[270px]"><select class="inp !py-1 text-sm" data-pick="1" data-wkmap-stock="'+esc(m.id)+'" '+(canE?'':'disabled')+'>'+opts.replace('value="'+esc(m.stockItemId)+'"','value="'+esc(m.stockItemId)+'" selected')+'</select></td><td class="!whitespace-normal text-xs">'+esc(wkMapStatus(m))+'</td></tr>').join('')+
     (rows.length?'':'<tr><td colspan="4" class="text-sm text-slate-500 py-4">Không có nguyên liệu phù hợp.</td></tr>')+'</tbody>';
 }
 function wkSaveMaterialMap(el){
@@ -5362,6 +5362,35 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('wkViewModal').h
 // Nút thêm nguyên liệu được xử lý tại mục Danh mục nguyên liệu Workshop.
 window.__workshopReady=true;try{renderWorkshop();}catch(e){console.warn('Workshop render:',e);}
 
+
+/* ===== Ô chọn có tìm kiếm: bấm vào select[data-pick] → mở khung có ô tìm ngay trong đó ===== */
+(()=>{
+  let box=null, cur=null;
+  const fold=v=>S(v).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').toLowerCase();
+  function close(){ if(box){ box.remove(); box=null; cur=null; } }
+  function open(sel){
+    close(); cur=sel; const r=sel.getBoundingClientRect();
+    box=document.createElement('div'); box.className='pickbox';
+    box.style.cssText='position:fixed;z-index:90;background:#fff;border:1px solid var(--line,#eee);border-radius:14px;box-shadow:0 12px 32px rgba(67,56,74,.18);padding:8px;display:flex;flex-direction:column;gap:6px';
+    const w=Math.max(r.width,320), left=Math.min(r.left,innerWidth-w-8), below=innerHeight-r.bottom>300;
+    box.style.left=Math.max(8,left)+'px'; box.style.width=w+'px'; box.style.maxHeight=Math.min(380,Math.max(220,below?innerHeight-r.bottom-12:r.top-12))+'px';
+    if(below) box.style.top=(r.bottom+4)+'px'; else box.style.bottom=(innerHeight-r.top+4)+'px';
+    box.innerHTML='<input class="inp !py-1.5 text-sm" placeholder="🔎 Gõ tên hoặc mã để tìm…" aria-label="Tìm trong danh sách"><div class="pickl" style="overflow:auto;flex:1"></div>';
+    document.body.appendChild(box);
+    const inp=box.querySelector('input'), list=box.querySelector('.pickl'); let k=0, shown=[];
+    const draw=()=>{ const q=fold(inp.value).trim(); shown=[...sel.options].filter(o=>!q||fold(o.text).includes(q)); k=Math.min(k,Math.max(0,shown.length-1));
+      list.innerHTML=shown.map((o,j)=>'<div data-v="'+esc(o.value)+'" style="padding:6px 10px;border-radius:10px;cursor:pointer;font-size:14px;'+(j===k?'background:var(--peach,#ffe3d6);':'')+(o.value===sel.value?'font-weight:700;':'')+'">'+esc(o.text)+'</div>').join('')||'<div style="padding:8px;color:#94a3b8;font-size:13px">Không tìm thấy.</div>';
+      const a=list.children[k]; if(a&&a.scrollIntoView) a.scrollIntoView({block:'nearest'}); };
+    const pick=v=>{ if(sel.value!==v){ sel.value=v; sel.dispatchEvent(new Event('change',{bubbles:true})); } close(); };
+    inp.addEventListener('input',()=>{ k=0; draw(); });
+    inp.addEventListener('keydown',e=>{ if(e.key==='ArrowDown'){ e.preventDefault(); k=Math.min(k+1,shown.length-1); draw(); } else if(e.key==='ArrowUp'){ e.preventDefault(); k=Math.max(k-1,0); draw(); } else if(e.key==='Enter'){ e.preventDefault(); if(shown[k]) pick(shown[k].value); } else if(e.key==='Escape'){ close(); sel.focus(); } });
+    list.addEventListener('mousedown',e=>{ const d=e.target.closest('[data-v]'); if(d){ e.preventDefault(); pick(d.dataset.v); } });
+    k=Math.max(0,[...sel.options].findIndex(o=>o.value===sel.value)); draw(); inp.focus();
+  }
+  document.addEventListener('mousedown',e=>{ const sel=e.target.closest&&e.target.closest('select[data-pick]'); if(sel&&!sel.disabled){ e.preventDefault(); if(cur===sel) close(); else open(sel); return; } if(box&&!box.contains(e.target)) close(); },true);
+  document.addEventListener('keydown',e=>{ const sel=e.target.closest&&e.target.closest('select[data-pick]'); if(sel&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown')&&!box){ e.preventDefault(); open(sel); } });
+  addEventListener('scroll',e=>{ if(box&&!box.contains(e.target)) close(); },true); addEventListener('resize',close);
+})();
 window.__sxReady=true; try{ renderSx(); }catch(_){}
 </script>
 <script type="module">
