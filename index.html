@@ -2734,7 +2734,8 @@ $('uaList').addEventListener('click',async e=>{
  const b=e.target.closest('[data-ua-act]');if(!b)return;
  if(!isAdmin())return toast('Chỉ quản trị viên được sửa danh mục tài khoản.',true);
  const row=uaRows.find(a=>a.id===b.dataset.id);if(!row)return;
- if(b.dataset.uaAct==='verify'){b.disabled=true;try{const result=await uaLookup(row);const ok=uaSameName(result.accountName,row.name);toast(ok?'Tên chủ tài khoản khớp: '+result.accountName:'Không khớp. Ngân hàng trả về: '+result.accountName,!ok);}catch(err){toast('Không kiểm tra được: '+err.message,true);}finally{b.disabled=false;}return;}\n if(b.dataset.uaAct==='edit'){
+ if(b.dataset.uaAct==='verify'){b.disabled=true;try{const result=await uaLookup(row);const ok=uaSameName(result.accountName,row.name);toast(ok?'Tên chủ tài khoản khớp: '+result.accountName:'Không khớp. Ngân hàng trả về: '+result.accountName,!ok);}catch(err){toast('Không kiểm tra được: '+err.message,true);}finally{b.disabled=false;}return;}
+ if(b.dataset.uaAct==='edit'){
   uaEditing=row.id;$('uaType').value=row.type;$('uaOwner').value=row.name;$('uaNumber').value=row.number;$('uaBank').value=row.bank;$('uaBin').value=row.bin||'';$('uaBranch').value=row.branch||'';$('uaAddress').value=row.address||'';$('uaNote').value=row.note||'';
   $('uaSave').textContent='Lưu thay đổi';$('uaCancel').hidden=false;$('uaOwner').focus();$('uaForm').scrollIntoView({behavior:'smooth',block:'nearest'});return;
  }
@@ -3249,7 +3250,8 @@ const BPAGE={bank:['🏦 Sổ tiền về','Tiền vào / ra từng tài khoản
   quy:['💵 Tồn quỹ cuối ngày','Tài khoản ngân hàng tự tính từ Sổ tiền về (số dư đầu kỳ + tiền về đến hết ngày). Các khoản khác nhập tay.'],
   phieu:['🧾 Phiếu thu / chi','Lập, tìm, in và hủy phiếu thu – phiếu chi.'],
   cash:['💵 Theo dõi tiền mặt','Theo dõi tồn đầu ngày, tổng thu, tổng chi và tồn cuối ngày của HKD Nguyễn Đức Vũ, HKD Hoàng My và Tiền mặt.'],
-  account:['📚 Danh mục tài khoản','Lưu tài khoản trích tiền và tài khoản thụ hưởng; có thể tra cứu tên chủ tài khoản theo số tài khoản.'],\n  unc:['🧾 Ủy nhiệm chi','Nhập bảng kê thanh toán theo mẫu Excel đang dùng, tự đánh số và tạo phiếu UNC để in.']};
+  account:['📚 Danh mục tài khoản','Lưu tài khoản trích tiền và tài khoản thụ hưởng; có thể tra cứu tên chủ tài khoản theo số tài khoản.'],
+  unc:['🧾 Ủy nhiệm chi','Nhập bảng kê thanh toán theo mẫu Excel đang dùng, tự đánh số và tạo phiếu UNC để in.']};
 function bPageUi(){  // mỗi mục Thủ quỹ là một trang riêng: tiêu đề, menu bên trái và thanh chọn trang trên điện thoại
   const P=BPAGE[blSub]||BPAGE.bank; $('bTitle').textContent=P[0]; $('bDesc').textContent=P[1];
   document.querySelectorAll('#bSubBar [data-bsub]').forEach(b=>b.setAttribute('aria-selected',b.dataset.bsub===blSub));
