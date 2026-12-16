@@ -473,7 +473,7 @@
         </div>
         <div id="stSum" class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3"></div>
         <div id="stManual" class="flex flex-wrap gap-2 mb-3"></div>
-        <div class="flex flex-wrap gap-2 items-center mb-2"><input id="stQ" class="inp !w-auto flex-1 min-w-[200px]" placeholder="Tìm theo mã hoặc tên nguyên liệu…"><label class="text-sm flex items-center gap-2"><input type="checkbox" id="stNeg"> Chỉ hiện âm kho</label><label class="text-sm flex items-center gap-2"><input type="checkbox" id="stFull"> Xem đầy đủ các kỳ (như Excel)</label></div>
+        <div class="flex flex-wrap gap-2 items-end mb-2"><div><label class="lbl" for="stMonth">Xem theo tháng</label><select id="stMonth" class="inp !w-auto"></select></div><div><label class="lbl" for="stDay">Ngày phiếu</label><input id="stDay" type="date" class="inp !w-auto"></div><div class="flex-1 min-w-[200px]"><label class="lbl" for="stQ">Tìm nguyên liệu</label><input id="stQ" class="inp" placeholder="Tìm theo mã hoặc tên nguyên liệu…"></div><label class="text-sm flex items-center gap-2"><input type="checkbox" id="stNeg"> Chỉ hiện âm kho</label><label class="text-sm flex items-center gap-2 mb-2"><input type="checkbox" id="stFull"> Xem đầy đủ các phiếu (như Excel)</label></div>
         <div class="tblwrap mb-4" style="max-height:75vh;overflow:auto"><table class="tbl" id="stTable" data-stick="2"></table></div>
         <details class="mt-2" id="stMapBox"><summary class="cursor-pointer font-semibold text-sm">🔗 Ghép nguyên liệu định mức ↔ mã vật tư trong kho (để tự trừ khi sản xuất)</summary>
           <p class="text-xs text-slate-500 mt-2">Mỗi nguyên liệu trong định mức trừ vào 1 mã vật tư. Định mức tính bằng ml/cái; kho tính kg/lít thì chọn “÷ 1000”, kho tính ml/cái thì chọn “× 1”.</p>
@@ -4473,20 +4473,30 @@ const stF=v=>v?sxFmt(Math.round(v*1e6)/1e6,6):'';
 let stEditCol=null;
 function stRender(){
   const T=stData(), cols=stAllCols(), {bal,lastClose}=stBalances(cols), canE=sxCan(), full=$('stFull').checked, q=$('stQ').value;
+  const months=[...new Set(cols.map(c=>c.date.slice(0,7)).filter(Boolean))].sort().reverse(), msel=$('stMonth'), mcur=months.includes(msel.value)?msel.value:'';
+  msel.innerHTML='<option value="">Tồn hiện tại (tất cả)</option>'+months.map(m=>'<option value="'+m+'"'+(m===mcur?' selected':'')+'>Tháng '+(+m.slice(5))+'/'+m.slice(0,4)+'</option>').join(''); msel.value=mcur;
+  const day=$('stDay').value, inView=c=>(!mcur||c.date.startsWith(mcur))&&(!day||c.date===day), filt=!!(mcur||day);
   ['stImport','stNewIn','stNewOut','stNewChk'].forEach(id=>$(id).hidden=!canE);
   const gClose=cols.reduce((a,c,k)=>c.kind==='close'?k:a,-1);
   const neg=T.items.filter(i=>bal[i.id]<-1e-9).length, autoN=cols.filter(c=>c.src==='auto').length;
   const tile=(t,v,sub,bg)=>'<div class="rounded-2xl p-3" style="background:'+bg+'"><p class="text-xs font-semibold text-slate-500">'+t+'</p><p class="text-xl font-bold tabular-nums">'+v+'</p>'+(sub?'<p class="text-xs text-slate-500">'+sub+'</p>':'')+'</div>';
   $('stSum').innerHTML=tile('Số nguyên liệu',T.items.length,'','var(--peach)')+tile('Chốt gần nhất',gClose>=0?esc(cols[gClose].label.replace(/\s+/g,' ')):'—','','var(--lilac)')+tile('Đang âm kho',neg,neg?'cần kiểm tra':'','var(--butter)')+tile('Tự trừ theo đợt SX',T.autoFrom?'từ '+dmy(T.autoFrom):'—',autoN?autoN+' đợt đã trừ':'chưa có đợt nào','var(--mint)');
-  const man=T.cols.filter(c=>c.src!=='excel');
-  $('stManual').innerHTML=man.length?'<span class="text-xs text-slate-500 self-center">Phiếu đã lập:</span>'+man.map(c=>'<button type="button" class="btn-s !py-1 !px-3 text-xs" data-stopen="'+esc(c.id)+'">'+({in:'＋',out:'－',close:'✔'}[c.kind])+' '+esc(c.label)+' · '+dmy(c.date)+'</button>').join(''):'';
+  const man=(filt?cols.filter(inView):cols.filter(c=>c.src!=='excel')).slice().reverse();
+  $('stManual').innerHTML=(man.length?'<span class="text-xs text-slate-500 self-center">'+(filt?'Phiếu '+(day?'ngày '+dmy(day):'tháng '+(+mcur.slice(5))+'/'+mcur.slice(0,4))+' ('+man.length+'):':'Phiếu đã lập / đợt SX đã trừ:')+'</span>'+man.map(c=>c.src==='manual'?'<button type="button" class="btn-s !py-1 !px-3 text-xs" data-stopen="'+esc(c.id)+'">'+({in:'＋',out:'－',close:'✔'}[c.kind])+' '+esc(c.label)+' · '+dmy(c.date)+'</button>':'<span class="rounded-full px-3 py-1 text-xs" style="background:'+({in:'#EEF9F1',out:'#FFF1F1',close:'#FFF7D6'}[c.kind])+'">'+(c.src==='auto'?'⚙ ':'')+esc(c.label.replace(/\s+/g,' '))+' · '+dmy(c.date)+'</span>').join(''):(filt?'<span class="text-xs text-slate-500">Không có phiếu nào trong '+(day?'ngày này':'tháng này')+'.</span>':''));
   const list=T.items.filter(i=>(sxNameHit(i.name,q)||sxNameHit(i.code,q))&&(!$('stNeg').checked||bal[i.id]<-1e-9));
   const negSt=v=>v<-1e-9?' style="color:#DC2626;font-weight:700"':'';
   if(!T.items.length){ $('stTable').innerHTML='<tbody><tr><td class="text-slate-500 py-5">Chưa có dữ liệu. Bấm “📥 Nhập tồn từ file Excel” và chọn file có sheet “Nguyên liệu tinh dầu”.</td></tr></tbody>'; stRenderMap(); return; }
   if(full){
-    const kc={in:'#EEF9F1',out:'#FFF1F1',close:'#FFF7D6'};
-    $('stTable').innerHTML='<thead><tr><th>STT</th><th>Mã VT</th><th>Tên VT</th><th>ĐVT</th>'+cols.map(c=>'<th class="text-right !whitespace-normal min-w-[78px] text-xs" style="background:'+kc[c.kind]+'">'+esc(c.label)+(c.src==='auto'?' ⚙':'')+'</th>').join('')+'<th class="text-right" style="background:#FFF200">Tồn hiện tại</th></tr></thead><tbody>'+
-      list.map((i,k)=>'<tr><td>'+(k+1)+'</td><td class="text-xs">'+esc(i.code)+'</td><td class="!whitespace-normal min-w-[200px] font-medium">'+esc(i.name)+'</td><td class="text-xs">'+esc(i.unit)+'</td>'+cols.map(c=>{ const v=c.v[i.id]; return '<td class="num text-xs"'+(c.kind==='close'?' style="background:#FFFBEA"':'')+'>'+(v===undefined?'':stF(v)||'0')+'</td>'; }).join('')+'<td class="num font-bold"'+negSt(bal[i.id])+'>'+stF(bal[i.id])+'</td></tr>').join('')+'</tbody>';
+    const kc={in:'#EEF9F1',out:'#FFF1F1',close:'#FFF7D6'}, vc=filt?cols.filter(inView):cols;
+    $('stTable').innerHTML='<thead><tr><th>STT</th><th>Mã VT</th><th>Tên VT</th><th>ĐVT</th>'+vc.map(c=>'<th class="text-right !whitespace-normal min-w-[78px] text-xs" style="background:'+kc[c.kind]+'">'+esc(c.label)+(c.src==='auto'?' ⚙':'')+'</th>').join('')+'<th class="text-right" style="background:#FFF200">Tồn hiện tại</th></tr></thead><tbody>'+
+      list.map((i,k)=>'<tr><td>'+(k+1)+'</td><td class="text-xs">'+esc(i.code)+'</td><td class="!whitespace-normal min-w-[200px] font-medium">'+esc(i.name)+'</td><td class="text-xs">'+esc(i.unit)+'</td>'+vc.map(c=>{ const v=c.v[i.id]; return '<td class="num text-xs"'+(c.kind==='close'?' style="background:#FFFBEA"':'')+'>'+(v===undefined?'':stF(v)||'0')+'</td>'; }).join('')+'<td class="num font-bold"'+negSt(bal[i.id])+'>'+stF(bal[i.id])+'</td></tr>').join('')+'</tbody>';
+  }else if(mcur){
+    // xem theo tháng: tồn đầu tháng → nhập / xuất trong tháng → tồn cuối tháng
+    const before=cols.filter(c=>c.date&&c.date<mcur+'-01'), inM=cols.filter(c=>c.date.startsWith(mcur)), b0=stBalances(before).bal, b1=stBalances([...before,...inM]).bal;
+    const sumK=(i,k)=>inM.reduce((a,c)=>a+(c.kind===k?N(c.v[i.id]):0),0), ml='tháng '+(+mcur.slice(5))+'/'+mcur.slice(0,4);
+    const rows=list.filter(i=>!$('stNeg').checked||b1[i.id]<-1e-9);
+    $('stTable').innerHTML='<thead><tr><th>STT</th><th>Mã VT</th><th>Tên VT</th><th>ĐVT</th><th class="text-right">Tồn đầu '+ml+'</th><th class="text-right">Nhập trong tháng</th><th class="text-right">Xuất trong tháng</th><th class="text-right">Chốt kiểm kê</th><th class="text-right" style="background:#FFF200">Tồn cuối '+ml+'</th></tr></thead><tbody>'+
+      rows.map((i,k)=>{ const ck=inM.filter(c=>c.kind==='close'&&(c.src==='excel'||c.v[i.id]!==undefined)).pop(); return '<tr><td>'+(k+1)+'</td><td class="text-xs">'+esc(i.code)+'</td><td class="!whitespace-normal min-w-[220px] font-medium">'+esc(i.name)+(i.merged?'<br><span class="text-[11px] font-normal text-slate-500">gộp: '+esc(i.merged)+'</span>':'')+'</td><td class="text-xs">'+esc(i.unit)+'</td><td class="num"'+negSt(b0[i.id])+'>'+(stF(b0[i.id])||'0')+'</td><td class="num">'+stF(sumK(i,'in'))+'</td><td class="num">'+stF(sumK(i,'out'))+'</td><td class="num text-xs">'+(ck?(stF(ck.v[i.id]||0)||'0')+'<br><span class="text-slate-400">'+esc(ck.label.replace(/\s+/g,' '))+'</span>':'')+'</td><td class="num font-bold" style="background:#FFFBEB'+(b1[i.id]<-1e-9?';color:#DC2626':'')+'">'+(stF(b1[i.id])||'0')+'</td></tr>'; }).join('')+'</tbody>';
   }else{
     $('stTable').innerHTML='<thead><tr><th>STT</th><th>Mã VT</th><th>Tên VT</th><th>ĐVT</th><th class="text-right">Số chốt</th><th>Chốt</th><th class="text-right">Nhập sau chốt</th><th class="text-right">Xuất sau chốt</th><th class="text-right" style="background:#FFF200">Tồn hiện tại</th></tr></thead><tbody>'+
       list.map((i,k)=>{ const lc=lastClose[i.id]; let inn=0,out=0; cols.forEach((c,j)=>{ if(lc!==undefined&&j<=lc) return; const v=N(c.v[i.id]); if(c.kind==='in') inn+=v; else if(c.kind==='out') out+=v; });
@@ -4568,7 +4578,7 @@ $('sxNeedQ').addEventListener('input',()=>sxRenderNeed());
 ['sxYear','sxSumMonth','sxSumGroup'].forEach(id=>$(id).addEventListener('change',()=>{ if(id==='sxSumGroup') $('sxSumGroup').dataset.set='1'; sxRenderMat(); }));
 $('sxSumQ').addEventListener('input',()=>sxRenderMat());
 /* ---- tồn nguyên liệu: sự kiện ---- */
-['stQ','stNeg','stFull'].forEach(id=>$(id).addEventListener('input',()=>stRender()));
+['stQ','stNeg','stFull','stMonth','stDay'].forEach(id=>$(id).addEventListener('input',()=>stRender()));
 $('stNewIn').addEventListener('click',()=>stEditOpen(null,'in'));
 $('stNewOut').addEventListener('click',()=>stEditOpen(null,'out'));
 $('stNewChk').addEventListener('click',()=>stEditOpen(null,'close'));
