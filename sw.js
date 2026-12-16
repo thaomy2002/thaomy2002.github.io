@@ -2,7 +2,7 @@
    - Trang chính: luôn lấy bản mới nhất từ mạng; mất mạng thì mở bản đã lưu.
    - Biểu tượng, manifest: lấy bản đã lưu cho nhanh, cập nhật ngầm.
    - Không đụng tới Firebase / dữ liệu kế toán (khác tên miền, đi thẳng ra mạng). */
-const CACHE='hkd-app-v4';
+const CACHE='hkd-app-v5';
 // Đường dẫn tương đối: chạy được cả ở gốc tên miền (Netlify) lẫn thư mục con (GitHub Pages)
 const SHELL=['./','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon-32.png'];
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())); });
@@ -18,7 +18,7 @@ self.addEventListener('fetch',e=>{
   }
   if(req.method!=='GET'||url.origin!==self.location.origin) return;
   if(req.mode==='navigate'){
-    e.respondWith(fetch(req).then(res=>{ const copy=res.clone(); caches.open(CACHE).then(c=>c.put('./',copy)); return res; })
+    e.respondWith(fetch(req,{cache:'no-store'}).then(res=>{ const copy=res.clone(); caches.open(CACHE).then(c=>c.put('./',copy)); return res; })
       .catch(()=>caches.match('./').then(r=>r||new Response('Mất mạng – không mở được ứng dụng. Hãy kết nối Internet rồi thử lại.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}}))));
     return;
   }
