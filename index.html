@@ -5576,6 +5576,7 @@ const uiData=()=>{ if(!db.settings.ui) db.settings.ui=normUi(null); return db.se
 const UI_DEF=(()=>{ const nav=$('sideNav'), groups=[...nav.querySelectorAll(':scope > .grp')].map(g=>{ const h=g.querySelector('.grph');
   return {key:'g:'+g.dataset.grp,el:g,label:h.querySelector('.slabel').textContent,icon:h.querySelector('.sic').textContent,subs:[...g.querySelectorAll('.sub')].map(sb=>({key:'s:'+sb.dataset.tab+'|'+(sb.dataset.go||''),el:sb,label:sb.textContent}))}; });
   const bm=document.querySelector('#side .brandmark'), bn=bm&&bm.nextElementSibling; return {groups,mark:bm?bm.textContent:'TM',name:bn?bn.textContent:''}; })();
+const UI_PT={}; // tên trang gốc (để đổi tên menu thì tiêu đề trang đổi theo)
 const uiHex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), uiMix=(a,b,t)=>'#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('');
 function applyUi(){
   const U=uiData(), adm=isAdmin(), me=signedProfile?.uid||'', hideMine=new Set([...(U.hidden||[]),...(!adm&&U.perUser[me]||[])]);
@@ -5584,7 +5585,7 @@ function applyUi(){
   const gOrder=[...U.groupOrder.filter(k=>byKey.has(k)),...UI_DEF.groups.map(g=>g.key).filter(k=>!U.groupOrder.includes(k))];
   gOrder.forEach(k=>{ const g=byKey.get(k); nav.appendChild(g.el); const h=g.el.querySelector('.grph'); h.querySelector('.slabel').textContent=U.labels[k]||g.label; h.title=U.labels[k]||g.label; h.querySelector('.sic').textContent=U.icons[k]||g.icon;
     const sb=new Map(g.subs.map(x=>[x.key,x])), so=U.subOrder[k]||[], box=g.el.querySelector('.subs');
-    [...so.filter(x=>sb.has(x)),...g.subs.map(x=>x.key).filter(x=>!so.includes(x))].forEach(x=>{ const it=sb.get(x); box.appendChild(it.el); it.el.textContent=U.labels[x]||it.label; it.el.toggleAttribute('data-uihide',hideMine.has(x)||(x==='s:cai|page:giaodien'&&!adm)); });
+    [...so.filter(x=>sb.has(x)),...g.subs.map(x=>x.key).filter(x=>!so.includes(x))].forEach(x=>{ const it=sb.get(x); box.appendChild(it.el); it.el.textContent=U.labels[x]||it.label; { const m=x.match(/^s:(\w+)\|page:(\w+)$/); if(m&&PAGES[m[1]]&&PAGES[m[1]][m[2]]!==undefined){ if(!UI_PT[x]) UI_PT[x]=PAGES[m[1]][m[2]]; PAGES[m[1]][m[2]]=U.labels[x]||UI_PT[x]; } } it.el.toggleAttribute('data-uihide',hideMine.has(x)||(x==='s:cai|page:giaodien'&&!adm)); });
     g.el.toggleAttribute('data-uihide',hideMine.has(k)||g.subs.every(x=>x.el.hasAttribute('data-uihide'))); });
   // màu
   const root=document.documentElement, vars=['--acc','--acchover','--acctx','--accsoft','--accshadow','--link','--sideon','--sideontx','--sideic'];
