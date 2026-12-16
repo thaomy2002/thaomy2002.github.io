@@ -296,7 +296,7 @@
     </div>
     <div class="grp" data-grp="banggia">
       <button type="button" class="grph" aria-expanded="false" title="Bảng giá xuất hóa đơn"><span class="sic">🏷️</span><span class="slabel">Bảng giá xuất hóa đơn</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:bg_ctpls">Châu Thông → Hộ Phúc Linh</button><button type="button" class="sub" data-tab="kho" data-go="page:bg_hm">Hộ Hoàng My</button><button type="button" class="sub" data-tab="kho" data-go="page:bg_ndv">Hộ Nguyễn Đức Vũ</button><button type="button" class="sub" data-tab="kho" data-go="page:bg_master">Bảng giá Châu Thông (chuẩn)</button></div>
+      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:bg_ctpls">Châu Thông</button><button type="button" class="sub" data-tab="kho" data-go="page:bg_hm">Hộ Hoàng My</button><button type="button" class="sub" data-tab="kho" data-go="page:bg_ndv">Hộ Nguyễn Đức Vũ</button><button type="button" class="sub" data-tab="kho" data-go="page:bg_master">Bảng giá Châu Thông (chuẩn)</button></div>
     </div>
     <div class="grp" data-grp="tien">
       <button type="button" class="grph" aria-expanded="false" title="Thủ quỹ"><span class="sic">💰</span><span class="slabel">Thủ quỹ</span><span class="chev" aria-hidden="true">›</span></button>
@@ -576,7 +576,7 @@
         <div><h2 class="h2 mb-1" id="bgTitle">🏷️ Bảng giá xuất hóa đơn</h2><p class="text-[13px] text-slate-500" id="bgDesc"></p></div>
         <div class="flex flex-wrap gap-2"><button type="button" class="btn-s" id="bgImportList">📥 Nhập file Tổng hợp mã xuất HĐ</button><input type="file" id="bgListFile" accept=".xls,.xlsx" hidden><button type="button" class="btn-s" id="bgImportMaster">📥 Cập nhật bảng giá Châu Thông</button><input type="file" id="bgMasterFile" accept=".xls,.xlsx" hidden><button type="button" class="btn-s" id="bgExport">⬇ Xuất Excel</button></div>
       </div>
-      <div class="flex flex-wrap gap-2 mb-3" id="bgSubTabs" hidden><button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-bgsub="ct">Xuất cho Châu Thông</button><button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-bgsub="pls">Xuất cho Hộ Phúc Linh</button></div>
+      <div class="flex flex-wrap gap-2 mb-3" id="bgSubTabs" hidden><button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" id="bgSubCtPls" aria-pressed="true">Xuất cho Hộ Phúc Linh</button><button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-bgsub="ct">Xuất cho Châu Thông</button><button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-bgsub="pls">Xuất cho Hộ Phúc Linh</button></div>
       <div id="bgSum" class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3"></div>
       <div class="flex flex-wrap gap-2 items-end mb-2" id="bgTools">
         <div class="flex-1 min-w-[200px]"><label class="lbl" for="bgQ">Tìm sản phẩm</label><input id="bgQ" class="inp" placeholder="Tìm theo mã hoặc tên…"></div>
@@ -4394,7 +4394,7 @@ function showTab(name){
 }
 $('tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b) showTab(b.dataset.tab); });
 /* ===== Trang con trong một mục (Tồn kho): mỗi khoản là một trang riêng ===== */
-const PAGES={kho:{danhmuc:'Danh mục hàng hóa',nxt:'Nhập – Xuất – Tồn',sx_bom:'Định mức sản xuất',sx_need:'Nhập số lượng theo đợt',sx_mat:'Tổng quy đổi nguyên liệu',sx_stock:'Tồn nguyên liệu',sx_map:'Ghép nguyên liệu',workshop:'Nguyên liệu Workshop',bg_ctpls:'Bảng giá xuất HĐ: Châu Thông → Hộ Phúc Linh',bg_hm:'Bảng giá xuất HĐ: Hộ Hoàng My',bg_ndv:'Bảng giá xuất HĐ: Hộ Nguyễn Đức Vũ',bg_master:'Bảng giá Châu Thông (chuẩn)'},
+const PAGES={kho:{danhmuc:'Danh mục hàng hóa',nxt:'Nhập – Xuất – Tồn',sx_bom:'Định mức sản xuất',sx_need:'Nhập số lượng theo đợt',sx_mat:'Tổng quy đổi nguyên liệu',sx_stock:'Tồn nguyên liệu',sx_map:'Ghép nguyên liệu',workshop:'Nguyên liệu Workshop',bg_ctpls:'Bảng giá xuất HĐ: Châu Thông',bg_hm:'Bảng giá xuất HĐ: Hộ Hoàng My',bg_ndv:'Bảng giá xuất HĐ: Hộ Nguyễn Đức Vũ',bg_master:'Bảng giá Châu Thông (chuẩn)'},
   cai:{thongtin:'Thông tin & Thuế',taikhoan:'Tài khoản nội bộ',dulieu:'Dữ liệu & Nhật ký'}};
 const curPage={kho:'danhmuc',cai:'thongtin'};
 /* Trang con có dùng được không: trang bọc (.pgwrap) chỉ dùng được khi còn phần bên trong không bị ẩn (VD phần chỉ Admin thấy) */
@@ -5438,9 +5438,9 @@ const bgField=()=>bgView==='ctpls'?'ct':bgSub;
 function renderBg(){
   if(!$('bgCard')) return; const P=bgData(), canE=sxCan(), isM=bgView==='master';
   ['bgImportList','bgImportMaster'].forEach(id=>$(id).hidden=!canE);
-  const TT={ctpls:['🏷️ Châu Thông → Hộ Phúc Linh','Giá Châu Thông xuất hóa đơn cho Hộ Phúc Linh (tab “hàng td từ CT qua PLS”, cột A–D), so với giá Châu Thông đang bán ra (Giá bán 3).'],hm:['🏷️ Hộ Hoàng My','Giá Hộ Hoàng My xuất hóa đơn cho Châu Thông và cho Hộ Phúc Linh, so với giá Châu Thông đang bán ra (Giá bán 3).'],ndv:['🏷️ Hộ Nguyễn Đức Vũ','Giá Hộ Nguyễn Đức Vũ xuất hóa đơn cho Châu Thông và cho Hộ Phúc Linh, so với giá Châu Thông đang bán ra (Giá bán 3).'],master:['📒 Bảng giá Châu Thông (chuẩn)','Bảng giá Châu Thông đang bán ra — cột “Giá bán 3” là giá chuẩn để tính chênh lệch %. Cập nhật bằng file bảng giá.']}[bgView];
+  const TT={ctpls:['🏷️ Châu Thông','Giá Châu Thông xuất hóa đơn cho Hộ Phúc Linh (tab “hàng td từ CT qua PLS”, cột A–D), so với giá Châu Thông đang bán ra (Giá bán 3).'],hm:['🏷️ Hộ Hoàng My','Giá Hộ Hoàng My xuất hóa đơn cho Châu Thông và cho Hộ Phúc Linh, so với giá Châu Thông đang bán ra (Giá bán 3).'],ndv:['🏷️ Hộ Nguyễn Đức Vũ','Giá Hộ Nguyễn Đức Vũ xuất hóa đơn cho Châu Thông và cho Hộ Phúc Linh, so với giá Châu Thông đang bán ra (Giá bán 3).'],master:['📒 Bảng giá Châu Thông (chuẩn)','Bảng giá Châu Thông đang bán ra — cột “Giá bán 3” là giá chuẩn để tính chênh lệch %. Cập nhật bằng file bảng giá.']}[bgView];
   $('bgTitle').textContent=TT[0]; $('bgDesc').textContent=TT[1];
-  $('bgSubTabs').hidden=!(bgView==='hm'||bgView==='ndv'); document.querySelectorAll('[data-bgsub]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bgsub===bgSub));
+  $('bgSubTabs').hidden=isM; $('bgSubCtPls').hidden=bgView!=='ctpls'; document.querySelectorAll('[data-bgsub]').forEach(b=>{ b.hidden=bgView==='ctpls'; b.setAttribute('aria-pressed',b.dataset.bgsub===bgSub); });
   $('bgPctBox').hidden=isM; $('bgOffBox').hidden=isM; $('bgMiss').parentElement.hidden=isM; $('bgApply').hidden=!canE;
   const q=$('bgQ').value, tile=(t,v,sub,bg)=>'<div class="rounded-2xl p-3" style="background:'+bg+'"><p class="text-xs font-semibold text-slate-500">'+t+'</p><p class="text-xl font-bold tabular-nums">'+v+'</p>'+(sub?'<p class="text-xs text-slate-500">'+sub+'</p>':'')+'</div>';
   if(isM){ const R=P.master.rows.filter(r=>sxNameHit(r[1],q)||sxNameHit(r[0],q)||sxNameHit(r[4],q));
