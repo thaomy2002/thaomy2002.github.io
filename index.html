@@ -3047,7 +3047,8 @@ const BPAGE={bank:['🏦 Sổ tiền về','Tiền vào / ra từng tài khoản
   pos:['💳 Quẹt thẻ POS','Bill quẹt thẻ theo lô, đối chiếu với tiền về ngân hàng.'],
   quy:['💵 Tồn quỹ cuối ngày','Tài khoản ngân hàng tự tính từ Sổ tiền về (số dư đầu kỳ + tiền về đến hết ngày). Các khoản khác nhập tay.'],
   phieu:['🧾 Phiếu thu / chi','Lập, tìm, in và hủy phiếu thu – phiếu chi.'],
-  cash:['💵 Theo dõi tiền mặt','Theo dõi tồn đầu ngày, tổng thu, tổng chi và tồn cuối ngày của HKD Nguyễn Đức Vũ, HKD Hoàng My và Tiền mặt.'],\n  unc:['🏦 Tài khoản & UNC','Quản lý tài khoản trích tiền và tài khoản thụ hưởng để dùng khi lập Ủy nhiệm chi.']};
+  cash:['💵 Theo dõi tiền mặt','Theo dõi tồn đầu ngày, tổng thu, tổng chi và tồn cuối ngày của HKD Nguyễn Đức Vũ, HKD Hoàng My và Tiền mặt.'],
+  unc:['🏦 Tài khoản & UNC','Quản lý tài khoản trích tiền và tài khoản thụ hưởng để dùng khi lập Ủy nhiệm chi.']};
 function bPageUi(){  // mỗi mục Thủ quỹ là một trang riêng: tiêu đề, menu bên trái và thanh chọn trang trên điện thoại
   const P=BPAGE[blSub]||BPAGE.bank; $('bTitle').textContent=P[0]; $('bDesc').textContent=P[1];
   document.querySelectorAll('#bSubBar [data-bsub]').forEach(b=>b.setAttribute('aria-selected',b.dataset.bsub===blSub));
