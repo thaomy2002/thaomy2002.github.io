@@ -616,7 +616,7 @@
               <label class="lbl" for="uaBank">Ngân hàng</label>
               <input id="uaBank" class="inp" maxlength="100" placeholder="VD: VIETCOMBANK, BIDV, ACB..." required>
             </div>
-            <div><label class="lbl" for="uaBin">Mã BIN ngân hàng</label><input id="uaBin" class="inp" inputmode="numeric" maxlength="6" placeholder="VD: 970436 (dùng khi kiểm tra STK)"></div>
+            <div><label class="lbl" for="uaBin">Mã BIN ngân hàng</label><input id="uaBin" class="inp" inputmode="numeric" maxlength="6" placeholder="VD: 970436 (dùng khi kiểm tra STK)"><p class="text-xs text-slate-500 mt-1">Vietcombank tự điền BIN 970436.</p></div>
             <div>
               <label class="lbl" for="uaBranch">Chi nhánh</label>
               <input id="uaBranch" class="inp" maxlength="160" placeholder="Không bắt buộc">
@@ -2719,6 +2719,12 @@ async function uaLookup(record){
  if(payload.code!=='00'||!payload.accountName)throw new Error(payload.desc||'Không tìm thấy tài khoản hoặc ngân hàng chưa hỗ trợ.');
  return payload;
 }
+$('uaBank').addEventListener('change',()=>{
+ const bank=bNorm(S($('uaBank').value).trim()).replace(/\\s+/g,' ');
+ if(/\\b(VCB|VIETCOMBANK|NGAN HANG NGOAI THUONG VIET NAM)\\b/.test(bank)&&(!$('uaBin').value.trim()||$('uaBin').value.trim()==='970436')){
+  $('uaBin').value='970436';
+ }
+});
 $('uaLookupBtn').addEventListener('click',async()=>{
  const btn=$('uaLookupBtn');btn.disabled=true;$('uaLookupStatus').textContent='Đang kiểm tra số tài khoản…';$('uaLookupStatus').style.color='';
  try{
