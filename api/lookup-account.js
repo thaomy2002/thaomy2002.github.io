@@ -56,7 +56,7 @@ module.exports = async function handler(req, res) {
     return res.end();
   }
   if (req.method !== "POST") return send(res, 405, { message: "Chỉ hỗ trợ POST." });
-  if (!corsAllowed(origin)) return send(res, 403, { message: "Nguồn truy cập không được phép." });
+  if (origin && !corsAllowed(origin)) return send(res, 403, { message: "Nguồn truy cập không được phép." });
 
   try {
     const auth = String(req.headers.authorization || "");
