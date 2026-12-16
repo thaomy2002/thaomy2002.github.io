@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('hkd_theme_v2')||'peach'}catch(e){document.documentElement.dataset.theme='peach'}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Plus+Jakarta+Sans:wght@400..700&family=Nunito:wght@400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Plus+Jakarta+Sans:wght@400..700&family=Nunito:wght@400..800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
 <title>THẢO MY</title>
 <meta name="description" content="Sổ sách hóa đơn, tồn kho, tiền về và thuế – Hộ kinh doanh Phúc Linh">
 <meta property="og:type" content="website">
@@ -267,6 +267,73 @@
   .warn{background:#fffbeb;border-color:#fcd34d;color:#78350f}
   @media(max-width:767px){#tabs{border-radius:20px 20px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 22px -10px rgba(170,120,145,.45);background:#fff;border:1px solid var(--line);border-bottom:0}#tabs .tab{min-height:54px;line-height:1.25;padding:7px 2px;border-radius:14px}#tabs .tab br{display:block}main{padding-bottom:5.5rem}.tbl th,.tbl td{padding:8px 9px}}
 </style>
+<style>
+  /* Phong cách sang trọng (lấy cảm hứng từ trang nhà hàng cao cấp): giữ nguyên bảng màu.
+     Chữ có chân cho tiêu đề, nhãn in hoa giãn cách, đường kẻ mảnh, biểu tượng nét mảnh, chuyển trang mượt. */
+  :root{--serif:"Cormorant Garamond","Playfair Display",Georgia,"Times New Roman",serif;--shadow:none;--r-card:14px;--hair:1px solid var(--line)}
+  .ico{width:18px;height:18px;stroke-width:1.5;flex-shrink:0;display:inline-block;vertical-align:-3px}
+  .ico-in{width:16px;height:16px;margin-right:4px;vertical-align:-3px}
+  /* Chuyển trang mượt: nội dung hiện dần khi bấm qua lại */
+  @keyframes luxIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  main .card,main .kpi,#pageTitle{animation:luxIn .38s cubic-bezier(.22,.61,.36,1) both}
+  main .card:nth-child(2){animation-delay:.03s} main .card:nth-child(3){animation-delay:.06s} main .card:nth-child(n+4){animation-delay:.09s}
+  @media (prefers-reduced-motion:reduce){main .card,main .kpi,#pageTitle{animation:none}}
+  /* Bỏ hiệu ứng nảy */
+  .btn,.kpi,#side .tab,#tabs .tab{transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s!important}
+  .btn:hover:not(:disabled),.btn:active:not(:disabled),.kpi:hover,#side .tab:hover,#tabs .tab[aria-selected="true"]{transform:none!important}
+  /* Tiêu đề: chữ có chân, thanh mảnh */
+  #pageTitle{margin-right:auto;font-family:var(--serif)!important;font-size:30px!important;font-weight:500!important;letter-spacing:.005em;line-height:1.1;color:var(--ink)!important}
+  #pageTitle::before{content:"";display:block;width:28px;height:1px;background:var(--acc);margin-bottom:8px;filter:saturate(1.6) brightness(.85)}
+  .h2{font-family:var(--serif)!important;font-size:22px!important;font-weight:600!important;letter-spacing:.005em;line-height:1.2}
+  .appbrand h1,#side .slabel.font-bold{font-family:var(--serif)!important;font-weight:600!important;letter-spacing:.18em!important;font-size:21px!important}
+  #side .brandmark{font-family:var(--serif);font-weight:600!important;letter-spacing:.04em;border-radius:999px!important;width:36px;height:36px;font-size:15px;background:transparent!important;border:1px solid var(--ink);color:var(--ink)!important}
+  /* Nhãn: in hoa nhỏ, giãn cách */
+  .lbl{text-transform:uppercase;letter-spacing:.12em;font-size:11px!important;font-weight:600!important}
+  .tbl th{font-size:11px!important;text-transform:uppercase;letter-spacing:.12em;font-weight:600!important;background:transparent!important;border-bottom:1px solid var(--line2)!important;padding-top:12px!important;padding-bottom:12px!important}
+  .tbl td{padding-top:11px!important;padding-bottom:11px!important}
+  .kpi>div:first-child>p:first-child{text-transform:uppercase;letter-spacing:.12em;font-size:11px!important;font-weight:600!important}
+  /* Thẻ: phẳng, viền mảnh */
+  .card{border-radius:var(--r-card)!important;box-shadow:none!important;border:var(--hair)!important}
+  .mcard,.tblwrap,details.adv,.scopebox,.allres,.rolecard{border-radius:10px!important;box-shadow:none!important}
+  .kpi{border-radius:var(--r-card)!important;background:#fff!important;box-shadow:none!important;border:var(--hair)!important}
+  .kpi>p:nth-child(2),#dashRevenueValue,#pageTitle,.h2{font-variant-numeric:lining-nums tabular-nums!important}
+  .kpi>p:nth-child(2){font-family:var(--serif)!important;font-weight:600!important;font-size:30px!important;letter-spacing:.005em;line-height:1.15}
+  .kpi.kpi-hi{border-color:var(--acc)!important}
+  .kpi-ic{width:34px;height:34px;border-radius:999px;display:grid;place-items:center;border:1px solid var(--line2);color:var(--muted);flex-shrink:0}
+  .kpi-ic .ico{width:16px;height:16px}
+  #dashRevenueValue{font-family:var(--serif)!important;font-weight:600!important;font-size:38px!important}
+  /* Nút: viên thuốc, chữ giãn nhẹ */
+  .btn,.btn-p,.btn-s{border-radius:999px!important;letter-spacing:.02em}
+  .btn-p,.btn-p:hover:not(:disabled){box-shadow:none!important}
+  .btn-s{background:transparent!important;border-color:var(--line2)!important}
+  .btn-s:hover:not(:disabled){background:var(--accsoft)!important;border-color:var(--acc)!important;color:var(--acctx)!important}
+  .inp{border-radius:10px!important}
+  .inp:focus{box-shadow:0 0 0 3px var(--accsoft)!important}
+  #menuBtn{border-radius:999px!important;background:transparent!important}
+  /* Menu trái: chữ thoáng, mục đang chọn gạch chân mảnh */
+  #side{border-right:var(--hair)}
+  #side .shop{border-radius:10px!important;background:transparent!important}
+  #side .grp+.grp{margin-top:0!important;padding-top:0!important;border-top:0!important}
+  #side .grph{min-height:40px!important;border-radius:10px!important;font-weight:500!important;font-size:14px!important;padding:7px 10px!important;gap:12px!important}
+  #side .grph .sic,#side .tab .sic{width:20px!important;height:20px!important;background:transparent!important;border-radius:0!important;color:var(--muted)}
+  #side .grph.on{background:transparent!important;color:var(--ink)!important;font-weight:600!important}
+  #side .grph.on .sic{color:var(--ink)}
+  #side :is(.grph,.tab)[aria-selected="true"]{background:var(--sideon)!important}
+  #side :is(.grph,.tab)[aria-selected="true"] .sic{background:transparent!important;color:var(--sideontx)}
+  #side .tab{border-radius:10px!important;font-size:14px!important;padding:7px 10px!important}
+  #side .subs{border-left:1px solid var(--line2)!important;margin-left:40px!important}
+  #side .sub{border-radius:0!important;background:transparent!important;padding:7px 4px!important}
+  #side .sub[aria-current="true"]{background:transparent!important;color:var(--ink)!important;font-weight:600!important;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:var(--sideontx)}
+  /* Thanh dưới điện thoại: biểu tượng nét mảnh, mục chọn có gạch chân */
+  #tabs .tab .tico{width:21px;height:21px;margin:0 auto 3px;display:block}
+  #tabs .tab{font-weight:500!important;position:relative}
+  #tabs .tab[aria-selected="true"]{background:transparent!important;color:var(--ink)!important}
+  #tabs .tab[aria-selected="true"]::after{content:"";position:absolute;left:30%;right:30%;bottom:3px;height:2px;border-radius:2px;background:var(--sideontx)}
+  @media(max-width:767px){#tabs{border-radius:0!important;box-shadow:0 -1px 0 var(--line)!important;border-left:0!important;border-right:0!important}#pageTitle{font-size:26px!important}}
+  #alertBox,#lawBar{border-radius:10px!important}
+  /* Màn đăng nhập */
+  #loginForm h1{font-family:var(--serif)!important;font-size:30px!important;font-weight:500!important;letter-spacing:.01em}
+</style>
 </head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
 <script>try{if(localStorage.getItem('hkd_side_mini')==='1')document.body.classList.add('side-mini')}catch(e){}</script>
@@ -276,7 +343,7 @@
   <div class="shop mx-3 mb-1"><p id="sideShop" class="font-semibold text-sm truncate"></p><p id="sideMst" class="text-xs truncate" style="color:var(--muted)"></p></div>
   <nav id="sideNav" class="px-3 pb-3 flex-1" aria-label="Các mục">
     <div class="grp" data-grp="tong">
-      <button type="button" class="grph" aria-expanded="true" title="Tổng quan"><span class="sic">🏠</span><span class="slabel">Tổng quan</span><span class="chev" aria-hidden="true">›</span></button>
+      <button type="button" class="grph" aria-expanded="true" title="Tổng quan"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></span><span class="slabel">Tổng quan</span><span class="chev" aria-hidden="true">›</span></button>
       <div class="subs">
         <button type="button" class="sub" data-tab="tong" data-go="dashpage:revenue">Doanh thu hóa đơn thuế</button>
         <button type="button" class="sub" data-tab="tong" data-go="dashpage:funds">Tồn quỹ đầu ngày – cuối ngày</button>
@@ -284,31 +351,31 @@
       </div>
     </div>
     <div class="grp" data-grp="hoadon">
-      <button type="button" class="grph" aria-expanded="false" title="Hóa đơn"><span class="sic">🧾</span><span class="slabel">Hóa đơn</span><span class="chev" aria-hidden="true">›</span></button>
+      <button type="button" class="grph" aria-expanded="false" title="Hóa đơn"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></svg></span><span class="slabel">Hóa đơn</span><span class="chev" aria-hidden="true">›</span></button>
       <div class="subs"><button type="button" class="sub" data-tab="kiem">Kiểm kho trước khi xuất</button><button type="button" class="sub" data-tab="nhap">Nhập hóa đơn</button><button type="button" class="sub" data-tab="gdt">Hóa đơn đầu vào từ cổng thuế</button><button type="button" class="sub" data-tab="vao">Hóa đơn vào / ra</button><button type="button" class="sub" data-tab="doitac">Đối tác</button><button type="button" class="sub" data-tab="ktct">Kiểm tra hóa đơn, chứng từ</button></div>
     </div>
     <div class="grp" data-grp="kho">
-      <button type="button" class="grph" aria-expanded="false" title="Tồn kho Hộ Phúc Linh"><span class="sic">📦</span><span class="slabel">Tồn kho Hộ Phúc Linh</span><span class="chev" aria-hidden="true">›</span></button>
+      <button type="button" class="grph" aria-expanded="false" title="Tồn kho Hộ Phúc Linh"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></span><span class="slabel">Tồn kho Hộ Phúc Linh</span><span class="chev" aria-hidden="true">›</span></button>
       <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:danhmuc">Danh mục hàng hóa</button><button type="button" class="sub" data-tab="kho" data-go="page:nxt">Nhập – Xuất – Tồn</button></div>
     </div>
     <div class="grp" data-grp="khoct">
-      <button type="button" class="grph" aria-expanded="false" title="Tồn kho Châu Thông"><span class="sic">🏭</span><span class="slabel">Tồn kho Châu Thông</span><span class="chev" aria-hidden="true">›</span></button>
+      <button type="button" class="grph" aria-expanded="false" title="Tồn kho Châu Thông"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 16h.01"/><path d="M16 16h.01"/><path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path d="M8 16h.01"/></svg></span><span class="slabel">Tồn kho Châu Thông</span><span class="chev" aria-hidden="true">›</span></button>
       <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:sx_bom">Định mức sản xuất</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_need">Nhập số lượng theo đợt</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_mat">Tổng quy đổi nguyên liệu</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_stock">Tồn nguyên liệu</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_map">Ghép nguyên liệu</button><button type="button" class="sub" data-tab="kho" data-go="page:workshop">Nguyên liệu Workshop</button></div>
     </div>
     <div class="grp" data-grp="banggia">
-      <button type="button" class="grph" aria-expanded="false" title="Bảng giá xuất hóa đơn"><span class="sic">🏷️</span><span class="slabel">Bảng giá xuất hóa đơn</span><span class="chev" aria-hidden="true">›</span></button>
+      <button type="button" class="grph" aria-expanded="false" title="Bảng giá xuất hóa đơn"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span><span class="slabel">Bảng giá xuất hóa đơn</span><span class="chev" aria-hidden="true">›</span></button>
       <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:bg_ctpls">Châu Thông</button><button type="button" class="sub" data-tab="kho" data-go="page:bg_hm">Hộ Hoàng My</button><button type="button" class="sub" data-tab="kho" data-go="page:bg_ndv">Hộ Nguyễn Đức Vũ</button><button type="button" class="sub" data-tab="kho" data-go="page:bg_master">Bảng giá Châu Thông (chuẩn)</button></div>
     </div>
     <div class="grp" data-grp="tien">
-      <button type="button" class="grph" aria-expanded="false" title="Thủ quỹ"><span class="sic">💰</span><span class="slabel">Thủ quỹ</span><span class="chev" aria-hidden="true">›</span></button>
+      <button type="button" class="grph" aria-expanded="false" title="Thủ quỹ"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span><span class="slabel">Thủ quỹ</span><span class="chev" aria-hidden="true">›</span></button>
       <div class="subs"><button type="button" class="sub" data-tab="tien" data-go="bsub:bank">Sổ tiền về</button><button type="button" class="sub" data-tab="tien" data-go="bsub:pos">Quẹt thẻ POS</button><button type="button" class="sub" data-tab="tien" data-go="bsub:quy">Tồn quỹ cuối ngày</button><button type="button" class="sub" data-tab="tien" data-go="bsub:phieu">Phiếu thu / chi</button><button type="button" class="sub" data-tab="tien" data-go="bsub:cash">Theo dõi tiền mặt</button><button type="button" class="sub" data-tab="tien" data-go="bsub:account">Danh mục tài khoản</button><button type="button" class="sub" data-tab="tien" data-go="bsub:uncform">Mẫu UNC</button><button type="button" class="sub" data-tab="tien" data-go="bsub:unc">Bảng kê UNC</button></div>
     </div>
     <div class="grp" data-grp="cai">
-      <button type="button" class="grph" aria-expanded="false" title="Cài đặt"><span class="sic">⚙️</span><span class="slabel">Cài đặt</span><span class="chev" aria-hidden="true">›</span></button>
+      <button type="button" class="grph" aria-expanded="false" title="Cài đặt"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></span><span class="slabel">Cài đặt</span><span class="chev" aria-hidden="true">›</span></button>
       <div class="subs"><button type="button" class="sub" data-tab="cai" data-go="page:thongtin">Thông tin &amp; Thuế</button><button type="button" class="sub" data-tab="cai" data-go="page:taikhoan">Tài khoản nội bộ</button><button type="button" class="sub" data-tab="cai" data-go="page:dulieu">Dữ liệu &amp; Nhật ký</button><button type="button" class="sub" data-tab="cai" data-go="page:giaodien">Giao diện &amp; menu</button></div>
     </div>
   </nav>
-  <div class="px-3 pb-4"><button type="button" id="sideMini" class="tab" title="Thu gọn / mở rộng menu"><span class="sic">«</span><span class="slabel">Thu gọn</span></button></div>
+  <div class="px-3 pb-4"><button type="button" id="sideMini" class="tab" title="Thu gọn / mở rộng menu"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg></span><span class="slabel">Thu gọn</span></button></div>
 </aside>
 <div id="authGate" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
   <form id="loginForm" class="card w-full max-w-sm space-y-3">
@@ -330,19 +397,19 @@
     <div class="flex flex-wrap gap-2 items-center">
       <span id="currentUser" class="text-[13px] text-slate-500"></span><span id="cloudStatus" class="ml-2" role="status" aria-live="polite" data-st="busy"><span class="dot" aria-hidden="true"></span><span class="ntx">Đang kết nối…</span></span>
       <select id="themeSel" aria-label="Giao diện màu" title="Đổi giao diện màu"><option value="peach">🍑 Hồng đào</option><option value="mint">🌿 Bạc hà</option><option value="butter">🧈 Vàng bơ</option></select>
-      <button class="btn-s !px-3 !py-1.5 sm:!px-4 sm:!py-2" id="btnBackup" title="Sao lưu dữ liệu (JSON)">⬇<span class="hidden sm:inline">&nbsp;Sao lưu</span></button>
+      <button class="btn-s !px-3 !py-1.5 sm:!px-4 sm:!py-2" id="btnBackup" title="Sao lưu dữ liệu (JSON)"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /> </svg><span class="hidden sm:inline">&nbsp;Sao lưu</span></button>
       <button class="btn-s !px-3 !py-1.5 sm:!px-4 sm:!py-2" id="btnInstall" type="button" title="Cài web thành ứng dụng trên máy" hidden>📲 Cài app</button><button class="btn-s !px-3 !py-1.5 sm:!px-4 sm:!py-2" id="btnLogout" type="button">Đăng xuất</button>
       <input type="file" id="fileRestore" accept=".json,application/json" hidden>
     </div>
   </div>
   <nav id="tabs" aria-label="Điều hướng chính" class="appnav fixed bottom-0 inset-x-0 z-30 grid grid-cols-7 gap-1 p-1 md:static md:max-w-6xl md:mx-auto md:px-4 md:pb-3 md:pt-0">
-    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="tong">📊<br class="md:hidden"> Tổng quan</button>
-    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="kho">📦<br class="md:hidden"> Tồn kho</button>
-    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="kiem">🛒<br class="md:hidden"> Kiểm kho</button>
-    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="nhap">🧾<br class="md:hidden"> Nhập HĐ</button>
-    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="vao">📑<br class="md:hidden"> HĐ vào/ra</button>
-    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="tien">💰<br class="md:hidden"> Thủ quỹ</button>
-    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="cai">⚙️<br class="md:hidden"> Cài đặt</button>
+    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="tong"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg><br class="md:hidden"> Tổng quan</button>
+    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="kho"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg><br class="md:hidden"> Tồn kho</button>
+    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="kiem"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg><br class="md:hidden"> Kiểm kho</button>
+    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="nhap"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M4 11V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1"/><path d="M4 15h8"/><path d="m9 18 3-3-3-3"/></svg><br class="md:hidden"> Nhập HĐ</button>
+    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="vao"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/><path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z"/><path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1"/></svg><br class="md:hidden"> HĐ vào/ra</button>
+    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="tien"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg><br class="md:hidden"> Thủ quỹ</button>
+    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="cai"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg><br class="md:hidden"> Cài đặt</button>
   </nav>
 </header>
 
@@ -363,13 +430,13 @@
     <div id="alertBox" class="rounded-xl border p-4 text-sm" data-dash-page="revenue"></div>
     <div class="card" id="dashRevenueCard" data-dash-page="revenue">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div><h2 class="h2 mb-1">🧾 Doanh thu hóa đơn thuế – Hộ Phúc Linh</h2><p id="dashRevenuePeriod" class="text-xs text-slate-500">Hóa đơn đầu ra đã ghi sổ theo kỳ đang chọn.</p></div>
+        <div><h2 class="h2 mb-1">Doanh thu hóa đơn thuế – Hộ Phúc Linh</h2><p id="dashRevenuePeriod" class="text-xs text-slate-500">Hóa đơn đầu ra đã ghi sổ theo kỳ đang chọn.</p></div>
         <p id="dashRevenueValue" class="text-2xl sm:text-3xl font-bold tabular-nums" style="color:#15803d">0 đ</p>
       </div>
     </div>
     <div class="card" id="dashFundsCard" data-dash-page="funds" hidden>
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div><h2 class="h2 mb-1">💰 Tổng quỹ đầu ngày / cuối ngày</h2><p class="text-xs text-slate-500">Tổng hợp 3 tài khoản Vietcombank và các nguồn tiền nhập tay trong sổ Tồn quỹ cuối ngày.</p></div>
+        <div><h2 class="h2 mb-1">Tổng quỹ đầu ngày / cuối ngày</h2><p class="text-xs text-slate-500">Tổng hợp 3 tài khoản Vietcombank và các nguồn tiền nhập tay trong sổ Tồn quỹ cuối ngày.</p></div>
         <div class="flex flex-wrap items-end gap-2"><div><label class="lbl" for="dashFundDate">Ngày xem</label><input id="dashFundDate" type="date" class="inp !w-auto"></div><button type="button" class="btn-s" id="dashFundOpen">Mở sổ Tồn quỹ</button></div>
       </div>
       <div id="dashFundsStats" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3"></div>
@@ -378,7 +445,7 @@
     <div id="stats" class="grid grid-cols-2 lg:grid-cols-3 gap-3" data-dash-page="revenue"></div>
     <div class="card" id="watchCard" data-dash-page="stock" hidden>
       <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div><h2 class="h2 mb-1">📦 Cảnh báo tồn kho & kế hoạch bổ sung</h2><p class="text-[13px] text-slate-500">Theo dõi hàng âm / còn ít và xem tốc độ xuất để ước tính lượng cần bổ sung.</p></div>
+        <div><h2 class="h2 mb-1">Cảnh báo tồn kho & kế hoạch bổ sung</h2><p class="text-[13px] text-slate-500">Theo dõi hàng âm / còn ít và xem tốc độ xuất để ước tính lượng cần bổ sung.</p></div>
         <div class="flex flex-wrap gap-2" role="tablist" aria-label="Tồn kho và gợi ý nhập">
           <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-watch-tab="alerts" aria-pressed="true">⚠️ Cảnh báo tồn kho</button>
           <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-watch-tab="suggest" aria-pressed="false">📊 Trung bình xuất & gợi ý lấy thêm</button>
@@ -454,7 +521,7 @@
     </div>
     <div class="card" id="poCard" data-page="goiy" hidden>
       <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
-        <div><h2 class="h2 mb-1">📈 Gợi ý nhập hàng</h2><p class="text-[13px] text-slate-500">Dựa trên số lượng đã bán gần đây và tồn kho hiện tại, mỗi món nên nhập thêm bao nhiêu.</p></div>
+        <div><h2 class="h2 mb-1">Gợi ý nhập hàng</h2><p class="text-[13px] text-slate-500">Dựa trên số lượng đã bán gần đây và tồn kho hiện tại, mỗi món nên nhập thêm bao nhiêu.</p></div>
         <div class="flex flex-wrap gap-2"><button type="button" class="btn-s !py-1.5" id="poCopy">📋 Sao chép đơn đặt hàng</button><button type="button" class="btn-s !py-1.5" id="poExport">⬇ Xuất Excel</button></div>
       </div>
       <div class="flex flex-wrap items-end gap-3 mb-3">
@@ -590,7 +657,7 @@
     </div>
     <div class="card" id="wkCard" data-page="workshop">
       <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
-        <div><h2 class="h2 mb-1">🕯 Nguyên liệu Workshop Rana</h2><p class="text-[13px] text-slate-500">Nhập phiếu tiêu hao cho từng đơn / buổi Workshop và xem lại các phiếu đã lưu.</p></div>
+        <div><h2 class="h2 mb-1">Nguyên liệu Workshop Rana</h2><p class="text-[13px] text-slate-500">Nhập phiếu tiêu hao cho từng đơn / buổi Workshop và xem lại các phiếu đã lưu.</p></div>
         <div><button type="button" class="btn-p" id="wkNew">＋ Tạo phiếu tiêu hao</button></div>
       </div>
       <div class="flex flex-wrap gap-2 mb-3" role="tablist" aria-label="Các phần của nguyên liệu Workshop">
@@ -679,7 +746,7 @@
   <section id="tab-kiem" class="space-y-4" hidden>
     <div class="card" id="qcCard">
       <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
-        <div><h2 class="h2 mb-1">🛒 Kiểm kho trước khi xuất hóa đơn</h2><p class="text-[13px] text-slate-500">Gõ tên hoặc mã hàng, chọn hàng rồi nhập số lượng khách mua để xem kho còn đủ không.</p></div>
+        <div><h2 class="h2 mb-1">Kiểm kho trước khi xuất hóa đơn</h2><p class="text-[13px] text-slate-500">Gõ tên hoặc mã hàng, chọn hàng rồi nhập số lượng khách mua để xem kho còn đủ không.</p></div>
         <button type="button" class="btn-s !py-1.5" id="qcClear" hidden>Xóa giỏ</button>
       </div>
       <div class="relative">
@@ -691,7 +758,7 @@
     </div>
     <div class="card" id="dayCard">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div><h2 class="h2 mb-1">📤 Kiểm soát xuất trong ngày</h2><p class="text-[13px] text-slate-500">Tổng số lượng và mặt hàng đã xuất theo hóa đơn bán ra của ngày đã chọn.</p></div>
+        <div><h2 class="h2 mb-1">Kiểm soát xuất trong ngày</h2><p class="text-[13px] text-slate-500">Tổng số lượng và mặt hàng đã xuất theo hóa đơn bán ra của ngày đã chọn.</p></div>
         <div class="flex items-center gap-1"><button type="button" class="btn-s !px-2.5 !py-1.5" id="dPrev" title="Ngày trước">◀</button><input id="dDate" type="date" class="inp !w-auto !py-1.5"><button type="button" class="btn-s !px-2.5 !py-1.5" id="dNext" title="Ngày sau">▶</button><button type="button" class="btn-s !py-1.5" id="dToday">Hôm nay</button></div>
       </div>
       <div id="dSum" class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3"></div>
@@ -1244,7 +1311,7 @@
     <!-- GIAO DIỆN & MENU (chỉ Admin chỉnh, áp dụng cho mọi người) -->
     <div class="pgwrap space-y-4" data-page="giaodien">
     <section id="uiPanel" class="card space-y-5" hidden>
-      <div><h2 class="h2 mb-1">🎨 Giao diện &amp; menu</h2><p class="text-xs text-slate-500">Chỉ Admin chỉnh. Chỉnh xong áp dụng cho <b>tất cả tài khoản</b>; nhân viên không tự đổi được.</p></div>
+      <div><h2 class="h2 mb-1">Giao diện &amp; menu</h2><p class="text-xs text-slate-500">Chỉ Admin chỉnh. Chỉnh xong áp dụng cho <b>tất cả tài khoản</b>; nhân viên không tự đổi được.</p></div>
       <div class="rounded-2xl p-3 sm:p-4" style="background:var(--bg);border:1px solid var(--line)">
         <h3 class="font-bold mb-3">Màu sắc, cỡ chữ, logo</h3>
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -2113,21 +2180,21 @@ function renderOverview(){
   $('dashRevenueValue').textContent=money(sum('rev'));
   $('dashRevenuePeriod').textContent='Hóa đơn đầu ra đã ghi sổ · '+label;
   const kpis=[
-    {icon:'🧾',label:'Chi phí',value:sum('buy'),sub:'Hóa đơn đầu vào · '+label,color:'#2563eb',bg:'#dbeafe'},
-    {icon:'📦',label:'Giá trị tồn',value:value,sub:'Cuối '+label,color:'#d97706',bg:'#fef3c7'},
-    {icon:'🏛',label:'Thuế tạm tính',value:sum('total'),sub:`GTGT ${money(sum('vat'))} · TNCN ${money(sum('pit'))}`,dark:true}];
-  $('stats').innerHTML=kpis.map(k=>`<div class="kpi" style="${k.dark?'background:linear-gradient(160deg,var(--acc),#fff 85%);border-color:var(--acc)':''}">
-      <div class="flex items-center justify-between gap-2"><p class="text-xs sm:text-sm font-semibold text-slate-500">${k.label}</p><span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl grid place-items-center text-base shrink-0" style="background:${k.dark?'#fff':'#fff'}">${k.icon}</span></div>
+    {icon:'<svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></svg>',label:'Chi phí',value:sum('buy'),sub:'Hóa đơn đầu vào · '+label,color:'#2563eb',bg:'#dbeafe'},
+    {icon:'<svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg>',label:'Giá trị tồn',value:value,sub:'Cuối '+label,color:'#d97706',bg:'#fef3c7'},
+    {icon:'<svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></svg>',label:'Thuế tạm tính',value:sum('total'),sub:`GTGT ${money(sum('vat'))} · TNCN ${money(sum('pit'))}`,dark:true}];
+  $('stats').innerHTML=kpis.map(k=>`<div class="kpi${k.dark?' kpi-hi':''}">
+      <div class="flex items-center justify-between gap-2"><p class="text-xs sm:text-sm font-semibold text-slate-500">${k.label}</p><span class="kpi-ic">${k.icon}</span></div>
       <p class="text-lg sm:text-2xl font-bold tabular-nums break-words" style="color:var(--ink)">${money(k.value)}</p>
       <p class="text-[11px] sm:text-xs text-slate-500">${k.sub}</p></div>`).join('');
   dashboardFundRender();
   renderMonth();
   const old=y>=2026 && s.threshold<1e9;
   $('lawBar').hidden=!old;
-  $('lawBar').innerHTML=old?`⚠️ <b>Số thuế đang tính theo ngưỡng ${money(s.threshold)}, có thể cao hơn thực tế.</b> Từ 01/01/2026, ngưỡng không chịu thuế là 1 tỷ đồng/năm (NĐ 141/2026) và Thông tư 88/2021 đã được thay bằng Thông tư 152/2025. <button class="btn-p mt-2" data-act="preset26">Áp dụng quy định 2026</button>`:'';
+  $('lawBar').innerHTML=old?`<svg class="ico ico-in" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> <b>Số thuế đang tính theo ngưỡng ${money(s.threshold)}, có thể cao hơn thực tế.</b> Từ 01/01/2026, ngưỡng không chịu thuế là 1 tỷ đồng/năm (NĐ 141/2026) và Thông tư 88/2021 đã được thay bằng Thông tư 152/2025. <button class="btn-p mt-2" data-act="preset26">Áp dụng quy định 2026</button>`:'';
   const over=tax.total>s.threshold, box=$('alertBox');
   box.style.cssText=over?'background:#fef2f2;border-color:#fca5a5;color:#991b1b':'background:#f0fdf4;border-color:#86efac;color:#166534';
-  box.innerHTML=over?`⚠️ <b>Doanh thu năm ${y}: ${money(tax.total)}, đã vượt ngưỡng ${money(s.threshold)}.</b>`:`✅ Doanh thu năm ${y}: <b>${money(tax.total)}</b> / ngưỡng ${money(s.threshold)}.${s.prevOver?' Đang tính thuế do năm trước đã vượt ngưỡng.':' Chưa phát sinh thuế.'}`;
+  box.innerHTML=over?`<svg class="ico ico-in" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> <b>Doanh thu năm ${y}: ${money(tax.total)}, đã vượt ngưỡng ${money(s.threshold)}.</b>`:`<svg class="ico ico-in" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg> Doanh thu năm ${y}: <b>${money(tax.total)}</b> / ngưỡng ${money(s.threshold)}.${s.prevOver?' Đang tính thuế do năm trước đã vượt ngưỡng.':' Chưa phát sinh thuế.'}`;
   $('taxTitle').textContent=`Thuế tạm tính theo quý – năm ${y}`;
   const tot={}; for(const k of ['rev','buy','vatBase','vat','pitBase','pit','total']) tot[k]=tax.rows.reduce((a,r)=>a+r[k],0);
   const tr=(n,r,hl)=>`<tr style="${hl?'background:var(--lilac)':''}"><td class="font-semibold">${n}</td>${['rev','buy','vatBase','vat','pitBase','pit'].map(k=>`<td class="num">${money(r[k])}</td>`).join('')}<td class="num font-bold">${money(r.total)}</td></tr>`;
@@ -4835,8 +4902,8 @@ $('sideNav').addEventListener('click',e=>{
   const t=sideTarget(go,tab);
   if(t){ requestAnimationFrame(()=>{ t.scrollIntoView({behavior:'smooth',block:'start'}); t.classList.remove('flashgo'); void t.offsetWidth; t.classList.add('flashgo'); setTimeout(()=>t.classList.remove('flashgo'),1300); }); }
 });
-$('sideMini').addEventListener('click',()=>{ const on=document.body.classList.toggle('side-mini'); $('sideMini').querySelector('.sic').textContent=on?'»':'«'; try{ localStorage.setItem('hkd_side_mini',on?'1':'0'); }catch(_){} });
-if(document.body.classList.contains('side-mini')) $('sideMini').querySelector('.sic').textContent='»';
+$('sideMini').addEventListener('click',()=>{ const on=document.body.classList.toggle('side-mini'); $('sideMini').querySelector('.sic').innerHTML=on?'<svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg>':'<svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg>'; try{ localStorage.setItem('hkd_side_mini',on?'1':'0'); }catch(_){} });
+if(document.body.classList.contains('side-mini')) $('sideMini').querySelector('.sic').innerHTML='<svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg>';
 ['fYear','fQuarter'].forEach(i=>$(i).addEventListener('change',()=>{ renderOverview(); renderStock(); }));
 $('tab-vao').addEventListener('click',e=>{
   const t=e.target.closest('[data-htype]'); if(t){ hType=t.dataset.htype; return renderMonth(); }
@@ -6739,7 +6806,7 @@ function normUi(x){
 }
 const uiData=()=>{ if(!db.settings.ui) db.settings.ui=normUi(null); return db.settings.ui; };
 const UI_DEF=(()=>{ const nav=$('sideNav'), groups=[...nav.querySelectorAll(':scope > .grp')].map(g=>{ const h=g.querySelector('.grph');
-  return {key:'g:'+g.dataset.grp,el:g,label:h.querySelector('.slabel').textContent,icon:h.querySelector('.sic').textContent,subs:[...g.querySelectorAll('.sub')].map(sb=>({key:'s:'+sb.dataset.tab+'|'+(sb.dataset.go||''),el:sb,label:sb.textContent}))}; });
+  return {key:'g:'+g.dataset.grp,el:g,label:h.querySelector('.slabel').textContent,icon:h.querySelector('.sic').textContent,svg:h.querySelector('.sic').innerHTML,subs:[...g.querySelectorAll('.sub')].map(sb=>({key:'s:'+sb.dataset.tab+'|'+(sb.dataset.go||''),el:sb,label:sb.textContent}))}; });
   const bm=document.querySelector('#side .brandmark'), bn=bm&&bm.nextElementSibling; return {groups,mark:bm?bm.textContent:'TM',name:bn?bn.textContent:''}; })();
 const UI_PT={}; // tên trang gốc (để đổi tên menu thì tiêu đề trang đổi theo)
 const uiHex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), uiMix=(a,b,t)=>'#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('');
@@ -6748,7 +6815,7 @@ function applyUi(){
   // menu
   const nav=$('sideNav'), byKey=new Map(UI_DEF.groups.map(g=>[g.key,g]));
   const gOrder=[...U.groupOrder.filter(k=>byKey.has(k)),...UI_DEF.groups.map(g=>g.key).filter(k=>!U.groupOrder.includes(k))];
-  gOrder.forEach(k=>{ const g=byKey.get(k); nav.appendChild(g.el); const h=g.el.querySelector('.grph'); h.querySelector('.slabel').textContent=U.labels[k]||g.label; h.title=U.labels[k]||g.label; h.querySelector('.sic').textContent=U.icons[k]||g.icon;
+  gOrder.forEach(k=>{ const g=byKey.get(k); nav.appendChild(g.el); const h=g.el.querySelector('.grph'); h.querySelector('.slabel').textContent=U.labels[k]||g.label; h.title=U.labels[k]||g.label; { const ic=h.querySelector('.sic'); if(U.icons[k]) ic.textContent=U.icons[k]; else ic.innerHTML=g.svg; }
     const sb=new Map(g.subs.map(x=>[x.key,x])), so=U.subOrder[k]||[], box=g.el.querySelector('.subs');
     [...so.filter(x=>sb.has(x)),...g.subs.map(x=>x.key).filter(x=>!so.includes(x))].forEach(x=>{ const it=sb.get(x); box.appendChild(it.el); it.el.textContent=U.labels[x]||it.label; { const m=x.match(/^s:(\w+)\|page:(\w+)$/); if(m&&PAGES[m[1]]&&PAGES[m[1]][m[2]]!==undefined){ if(!UI_PT[x]) UI_PT[x]=PAGES[m[1]][m[2]]; PAGES[m[1]][m[2]]=U.labels[x]||UI_PT[x]; } } it.el.toggleAttribute('data-uihide',hideMine.has(x)||(x==='s:cai|page:giaodien'&&!adm)); });
     g.el.toggleAttribute('data-uihide',hideMine.has(k)||g.subs.every(x=>x.el.hasAttribute('data-uihide'))); });
