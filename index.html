@@ -275,11 +275,11 @@
     </div>
     <div class="grp" data-grp="kho">
       <button type="button" class="grph" aria-expanded="true" title="Tồn kho Hộ Phúc Linh"><span class="sic">📦</span><span class="slabel">Tồn kho Hộ Phúc Linh</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:canchuy">Cần chú ý</button><button type="button" class="sub" data-tab="kho" data-go="page:goiy">Gợi ý nhập hàng</button><button type="button" class="sub" data-tab="kho" data-go="page:danhmuc">Danh mục hàng hóa</button><button type="button" class="sub" data-tab="kho" data-go="page:nxt">Nhập – Xuất – Tồn</button></div>
+      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:danhmuc">Danh mục hàng hóa</button><button type="button" class="sub" data-tab="kho" data-go="page:nxt">Nhập – Xuất – Tồn</button><button type="button" class="sub" data-tab="kho" data-go="page:goiy">Gợi ý nhập hàng</button></div>
     </div>
     <div class="grp" data-grp="khoct">
       <button type="button" class="grph" aria-expanded="true" title="Tồn kho Châu Thông"><span class="sic">🏭</span><span class="slabel">Tồn kho Châu Thông</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:sx_bom">Định mức sản xuất</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_need">Nhập số lượng theo đợt</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_mat">Tổng quy đổi nguyên liệu</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_stock">Tồn nguyên liệu</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_map">Ghép nguyên liệu trừ tồn</button></div>
+      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:sx_bom">Định mức sản xuất</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_need">Nhập số lượng theo đợt</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_mat">Tổng quy đổi nguyên liệu</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_stock">Tồn nguyên liệu</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_map">Ghép nguyên liệu</button></div>
     </div>
     <div class="grp" data-grp="tien">
       <button type="button" class="grph" aria-expanded="true" title="Thủ quỹ"><span class="sic">💰</span><span class="slabel">Thủ quỹ</span><span class="chev" aria-hidden="true">›</span></button>
@@ -343,7 +343,36 @@
   <section id="tab-tong" class="space-y-4">
     <div id="lawBar" class="card warn text-sm"></div>
     <div id="alertBox" class="rounded-xl border p-4 text-sm"></div>
+    <div class="card" id="dashFundsCard">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div><h2 class="h2 mb-1">💰 Tổng quỹ đầu ngày / cuối ngày</h2><p class="text-xs text-slate-500">Tổng hợp 3 tài khoản Vietcombank và các nguồn tiền nhập tay trong sổ Tồn quỹ cuối ngày.</p></div>
+        <div class="flex flex-wrap items-end gap-2"><div><label class="lbl" for="dashFundDate">Ngày xem</label><input id="dashFundDate" type="date" class="inp !w-auto"></div><button type="button" class="btn-s" id="dashFundOpen">Mở sổ Tồn quỹ</button></div>
+      </div>
+      <div id="dashFundsStats" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3"></div>
+      <p id="dashFundNote" class="text-xs text-slate-500 mt-2" aria-live="polite"></p>
+    </div>
     <div id="stats" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    <div class="card" id="watchCard">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div><h2 class="h2 mb-1">🔎 Cần chú ý tồn kho</h2><p class="text-[13px] text-slate-500">Tách riêng hàng hóa Hộ Phúc Linh và nguyên liệu Châu Thông; món âm kho và món còn ít được báo riêng.</p></div>
+      </div>
+      <div class="grid gap-3 xl:grid-cols-2">
+        <section class="rounded-2xl p-3" style="background:#FFF9F6;border:1px solid var(--line)">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-bold">📦 Tồn kho Hộ Phúc Linh</h3><label class="lbl !mb-0 flex items-center gap-2">Báo còn ít dưới<input id="lowLim" type="number" min="1" class="inp !w-20 !py-1.5" value="5"></label></div>
+          <div class="grid gap-3 md:grid-cols-2">
+            <div class="rounded-xl p-3" style="background:#FFF5F7;border:1px solid #F8D5DD"><div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm" style="color:#B42343">⛔ Đang âm kho</h4><span id="wNegN" class="chip chip-bad"></span></div><ul id="wNeg" class="watch text-sm max-h-80 overflow-auto"></ul></div>
+            <div class="rounded-xl p-3" style="background:var(--butter);border:1px solid var(--butter2)"><div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm" style="color:var(--buttertx)">⚠️ Còn ít – cần nhập</h4><span id="wLowN" class="chip chip-new" style="background:#fff"></span></div><ul id="wLow" class="watch text-sm max-h-80 overflow-auto"></ul></div>
+          </div>
+        </section>
+        <section class="rounded-2xl p-3" style="background:#F7FAFF;border:1px solid #DCE7F7">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-bold">🏭 Tồn kho nguyên liệu Châu Thông</h3><label class="lbl !mb-0 flex items-center gap-2">Báo còn ít dưới<input id="lowLimCt" type="number" min="0" step="any" class="inp !w-20 !py-1.5" value="1"></label></div>
+          <div class="grid gap-3 md:grid-cols-2">
+            <div class="rounded-xl p-3" style="background:#FFF5F7;border:1px solid #F8D5DD"><div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm" style="color:#B42343">⛔ Đang âm kho</h4><span id="wCtNegN" class="chip chip-bad"></span></div><ul id="wCtNeg" class="watch text-sm max-h-80 overflow-auto"></ul></div>
+            <div class="rounded-xl p-3" style="background:var(--butter);border:1px solid var(--butter2)"><div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm" style="color:var(--buttertx)">⚠️ Còn ít – cần nhập</h4><span id="wCtLowN" class="chip chip-new" style="background:#fff"></span></div><ul id="wCtLow" class="watch text-sm max-h-80 overflow-auto"></ul></div>
+          </div>
+        </section>
+      </div>
+    </div>
     <div class="card">
       <h2 class="h2" id="taxTitle">Thuế tạm tính theo quý</h2>
       <div class="tblwrap"><table class="tbl" id="taxTable" data-stick="0"></table></div>
@@ -354,17 +383,7 @@
   <!-- 2. TỒN KHO -->
   <section id="tab-kho" class="space-y-4" hidden>
     <div class="pgbar md:hidden" role="tablist" aria-label="Các trang tồn kho">
-      <button type="button" class="pgb" data-pg="canchuy">👀 Cần chú ý</button><button type="button" class="pgb" data-pg="goiy">📈 Gợi ý nhập</button><button type="button" class="pgb" data-pg="danhmuc">🗂 Danh mục</button><button type="button" class="pgb" data-pg="nxt">📊 Nhập–Xuất–Tồn</button><button type="button" class="pgb" data-pg="sx_bom">🏭 Định mức</button><button type="button" class="pgb" data-pg="sx_need">✍️ Nhập đợt</button><button type="button" class="pgb" data-pg="sx_mat">🧮 Quy đổi</button><button type="button" class="pgb" data-pg="sx_stock">📦 Tồn NL</button><button type="button" class="pgb" data-pg="sx_map">🔗 Ghép NL</button>
-    </div>
-    <div class="card" id="watchCard" data-page="canchuy">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div><h2 class="h2 mb-1">👀 Cần chú ý</h2><p class="text-[13px] text-slate-500">Hàng đang âm kho và hàng còn ít cần lấy thêm, nhìn một lần là thấy.</p></div>
-        <label class="lbl !mb-0 flex items-center gap-2">Coi là “còn ít” khi tồn dưới<input id="lowLim" type="number" min="1" class="inp !w-20 !py-1.5" value="5"></label>
-      </div>
-      <div class="grid gap-3 lg:grid-cols-2">
-        <div class="rounded-2xl p-3" style="background:#FFF5F7;border:1px solid #F8D5DD"><div class="flex items-center justify-between mb-2"><h3 class="font-bold text-sm" style="color:#B42343">⛔ Đang âm kho</h3><span id="wNegN" class="chip chip-bad"></span></div><ul id="wNeg" class="watch text-sm max-h-80 overflow-auto"></ul></div>
-        <div class="rounded-2xl p-3" style="background:var(--butter);border:1px solid var(--butter2)"><div class="flex items-center justify-between mb-2"><h3 class="font-bold text-sm" style="color:var(--buttertx)">⚠️ Còn ít – cần lấy</h3><span id="wLowN" class="chip chip-new" style="background:#fff"></span></div><ul id="wLow" class="watch text-sm max-h-80 overflow-auto"></ul></div>
-      </div>
+      <button type="button" class="pgb" data-pg="danhmuc">🗂 Danh mục PL</button><button type="button" class="pgb" data-pg="nxt">📊 Nhập–Xuất–Tồn PL</button><button type="button" class="pgb" data-pg="goiy">📈 Gợi ý nhập PL</button><button type="button" class="pgb" data-pg="sx_bom">🏭 Định mức CT</button><button type="button" class="pgb" data-pg="sx_need">✍️ Nhập đợt CT</button><button type="button" class="pgb" data-pg="sx_mat">🧮 Quy đổi CT</button><button type="button" class="pgb" data-pg="sx_stock">📦 Tồn NL CT</button><button type="button" class="pgb" data-pg="sx_map">🔗 Ghép NL CT</button>
     </div>
     <div class="card" id="poCard" data-page="goiy">
       <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
@@ -1674,7 +1693,7 @@ function renderOverview(){
   const sel=q?[tax.rows[q-1]]:tax.rows, sum=k=>sel.reduce((a,r)=>a+r[k],0);
   const value=stockReport(y,q).reduce((a,r)=>a+r.value,0);
   const kpis=[
-    {icon:'💰',label:'Doanh thu',value:sum('rev'),sub:'Hóa đơn đầu ra · '+label,color:'#16a34a',bg:'#dcfce7'},
+    {icon:'💰',label:'Doanh thu hóa đơn thuế – Hộ Phúc Linh',value:sum('rev'),sub:'Hóa đơn đầu ra đã ghi sổ · '+label,color:'#16a34a',bg:'#dcfce7'},
     {icon:'🧾',label:'Chi phí',value:sum('buy'),sub:'Hóa đơn đầu vào · '+label,color:'#2563eb',bg:'#dbeafe'},
     {icon:'📦',label:'Giá trị tồn',value:value,sub:'Cuối '+label,color:'#d97706',bg:'#fef3c7'},
     {icon:'🏛',label:'Thuế tạm tính',value:sum('total'),sub:`GTGT ${money(sum('vat'))} · TNCN ${money(sum('pit'))}`,dark:true}];
@@ -1682,6 +1701,7 @@ function renderOverview(){
       <div class="flex items-center justify-between gap-2"><p class="text-xs sm:text-sm font-semibold text-slate-500">${k.label}</p><span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl grid place-items-center text-base shrink-0" style="background:${k.dark?'#fff':'#fff'}">${k.icon}</span></div>
       <p class="text-lg sm:text-2xl font-bold tabular-nums break-words" style="color:var(--ink)">${money(k.value)}</p>
       <p class="text-[11px] sm:text-xs text-slate-500">${k.sub}</p></div>`).join('');
+  dashboardFundRender();
   renderMonth();
   const old=y>=2026 && s.threshold<1e9;
   $('lawBar').hidden=!old;
@@ -2679,7 +2699,7 @@ function bCfgWatch(){
     const accounts=stored.map(a=>{const old=S(a.name).trim().toUpperCase();return {...a,name:(oldById[a.id]||[]).includes(old)?(labelById[a.id]||a.name):a.name};});
     bCfg={accounts,sources:Array.isArray(d?.sources)?d.sources.map(S).filter(Boolean):def.sources};
     if(!bCfg.accounts.some(a=>a.id==='main')) bCfg.accounts.unshift({id:'main',name:'Tài khoản chính'});
-    bAccFill(); if(blSub==='quy') quyRender(); vSourceFill(); if(blSub==='cash'&&!ctEditing) ctRender();
+    bAccFill(); if(blSub==='quy') quyRender(); vSourceFill(); if(blSub==='cash'&&!ctEditing) ctRender(); dashboardFundRender();
   },e=>console.warn('Không tải được danh sách tài khoản:',e));
 }
 function bAccFill(){ const c=bCfg||BCFG_DEF(), sel=$('bAcc'); sel.innerHTML=c.accounts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
@@ -2705,14 +2725,15 @@ function moneyWords(n){
 }
 /* ---------- Tồn quỹ cuối ngày ---------- */
 let qFund=null, qFundMonth='', qFundUnsub=null, qLedgers={}, qLedUnsub={}, qBusy=0, qDraft=null, qRaf=0;
+let dashPrevFund=null, dashPrevFundMonth='', dashPrevFundUnsub=null, dashPrevFundError='';
 const quySoon=()=>{ cancelAnimationFrame(qRaf); qRaf=requestAnimationFrame(quyRender); };
 function quyLoad(day){
   const m=day.slice(0,7);
   if(qFundMonth!==m){ if(qFundUnsub) qFundUnsub(); Object.values(qLedUnsub).forEach(f=>f()); qLedUnsub={}; qFundMonth=m; qFund=null; qLedgers={};
-    qFundUnsub=fbStore.collection('bankLedgers').doc('fund_'+m).onSnapshot(s=>{ qFund=s.exists?s.data():{days:{}}; quyRender(); },e=>{ console.error(e); $('qNote').textContent='Không tải được tồn quỹ: '+viErr(e); }); }
+    qFundUnsub=fbStore.collection('bankLedgers').doc('fund_'+m).onSnapshot(s=>{ qFund=s.exists?s.data():{days:{}}; quyRender(); dashboardFundRender(); },e=>{ console.error(e); $('qNote').textContent='Không tải được tồn quỹ: '+viErr(e); dashboardFundRender(); }); }
   for(const a of (bCfg||BCFG_DEF()).accounts){ const id=ledId(a.id,m); if(qLedgers[id]!==undefined) continue; qLedgers[id]=null;
     // Theo dõi trực tiếp: sổ của tài khoản nào thay đổi (máy này hay máy khác) thì số dư tự nhảy theo
-    qLedUnsub[id]=fbStore.collection('bankLedgers').doc(id).onSnapshot(s=>{ qLedgers[id]=s.exists?normLedger(s.data(),m):'none'; quySoon(); },e=>{ console.error(e); qLedgers[id]='err'; quySoon(); }); }
+    qLedUnsub[id]=fbStore.collection('bankLedgers').doc(id).onSnapshot(s=>{ qLedgers[id]=s.exists?normLedger(s.data(),m):'none'; quySoon(); dashboardFundRender(); },e=>{ console.error(e); qLedgers[id]='err'; quySoon(); dashboardFundRender(); }); }
 }
 function quyBank(acc,day){
   const m=day.slice(0,7), id=ledId(acc,m);
@@ -2723,6 +2744,62 @@ function quyBank(acc,day){
   const v=(L.open||0)+L.rows.reduce((a,r)=>a+(r.date&&r.date<=day&&!isBlank(r.bank)?r.bank:0),0);
   return {v,txt:fmtN(v)+' đ',noOpen:isBlank(L.open)};
 }
+function dashPrevFundLoad(day){
+  const prev=addDays(day,-1), pm=prev.slice(0,7);
+  if(pm===day.slice(0,7)) return qFund?.days||null;
+  if(dashPrevFundMonth!==pm){
+    if(dashPrevFundUnsub) dashPrevFundUnsub();
+    dashPrevFundMonth=pm; dashPrevFund=null; dashPrevFundError='';
+    dashPrevFundUnsub=fbStore.collection('bankLedgers').doc('fund_'+pm).onSnapshot(s=>{
+      dashPrevFund=s.exists?s.data():{days:{}};
+      dashboardFundRender();
+    },e=>{
+      console.error(e); dashPrevFundError=viErr(e); dashPrevFund={days:{}};
+      dashboardFundRender();
+    });
+  }
+  return dashPrevFund?.days||null;
+}
+function dashboardFundRender(){
+  if(!$('dashFundsStats')) return;
+  const dateEl=$('dashFundDate'), day=dateEl.value||today();
+  if(!dateEl.value) dateEl.value=day;
+  if(!fbStore||!signedProfile){ $('dashFundsStats').innerHTML='<div class="text-sm text-slate-500">Đăng nhập để xem số dư quỹ.</div>'; $('dashFundNote').textContent=''; return; }
+  bCfgWatch(); quyLoad(day);
+  const prev=addDays(day,-1), accounts=(bCfg||BCFG_DEF()).accounts, sources=(bCfg||BCFG_DEF()).sources;
+  const prevDays=dashPrevFundLoad(day), todayEntry=qFund?.days?.[day]||{};
+  let opening=0, closing=0;
+  const missOpen=[], missClose=[];
+  for(const a of accounts){
+    const L=qLedgers[ledId(a.id,day.slice(0,7))];
+    if(L===null||L===undefined){missOpen.push(a.name+' (đang tải)');missClose.push(a.name+' (đang tải)');continue;}
+    if(L==='err'){missOpen.push(a.name+' (không tải được)');missClose.push(a.name+' (không tải được)');continue;}
+    if(L==='none'){missOpen.push(a.name+' (chưa có sổ)');missClose.push(a.name+' (chưa có sổ)');continue;}
+    if(isBlank(L.open)){missOpen.push(a.name+' (thiếu số dư đầu kỳ)');missClose.push(a.name+' (thiếu số dư đầu kỳ)');continue;}
+    const base=+L.open||0;
+    opening+=base+L.rows.reduce((n,r)=>n+(r.date&&r.date<day&&!isBlank(r.bank)?(+r.bank||0):0),0);
+    closing+=base+L.rows.reduce((n,r)=>n+(r.date&&r.date<=day&&!isBlank(r.bank)?(+r.bank||0):0),0);
+  }
+  for(const s of sources){
+    const ov=prevDays?.[prev]?.[s], cv=todayEntry[s];
+    if(typeof ov==='number'&&Number.isFinite(ov)) opening+=ov; else missOpen.push(s+' (chưa lưu số dư cuối ngày '+dmy(prev)+')');
+    if(typeof cv==='number'&&Number.isFinite(cv)) closing+=cv; else missClose.push(s+' (chưa lưu số dư cuối ngày '+dmy(day)+')');
+  }
+  const tile=(label,value,complete,bg,icon)=>`<div class="rounded-2xl p-4" style="background:${bg};border:1px solid var(--line)"><div class="flex items-center justify-between gap-2"><p class="text-sm font-semibold text-slate-600">${label}</p><span class="text-lg">${icon}</span></div><p class="text-xl sm:text-2xl font-bold tabular-nums mt-1">${complete?fmtN(value)+' đ':'Chưa đủ dữ liệu'}</p></div>`;
+  $('dashFundsStats').innerHTML=tile('Tổng quỹ đầu ngày',opening,!missOpen.length,'var(--peach)','🌅')+tile('Tổng quỹ cuối ngày',closing,!missClose.length,'var(--mint)','🌙');
+  const parts=[];
+  if(missOpen.length) parts.push('Đầu ngày còn thiếu: '+missOpen.slice(0,4).join(', ')+(missOpen.length>4?' và '+(missOpen.length-4)+' khoản khác':'')+'.');
+  if(missClose.length) parts.push('Cuối ngày còn thiếu: '+missClose.slice(0,4).join(', ')+(missClose.length>4?' và '+(missClose.length-4)+' khoản khác':'')+'.');
+  if(!parts.length) parts.push('Số dư ngân hàng tính từ Sổ tiền về; các nguồn tiền nhập tay lấy theo số dư cuối ngày hôm trước và ngày đang chọn.');
+  if(dashPrevFundError) parts.push('Không tải được số dư nguồn tiền tháng trước: '+dashPrevFundError);
+  $('dashFundNote').textContent=parts.join(' ');
+}
+$('dashFundDate').addEventListener('change',dashboardFundRender);
+$('dashFundOpen').addEventListener('click',()=>{
+  const day=$('dashFundDate').value||today();
+  showTab('tien'); blSub='quy'; $('qDay').value=day; renderBank();
+});
+
 function quyRender(){
   if(blSub!=='quy'||$('bQuy').hidden) return;
   if(!$('qDay').value) $('qDay').value=today();
@@ -3951,19 +4028,37 @@ function poCalc(){
   return {rows,win,lead,cover,listOnly};
 }
 /* ===== Cần chú ý: âm kho & còn ít ===== */
-try{ const v=localStorage.getItem('hkd_low'); if(v) $('lowLim').value=v; }catch(_){}
+try{ const v=localStorage.getItem('hkd_low'); if(v) $('lowLim').value=v; const ct=localStorage.getItem('hkd_low_ct'); if(ct!==null) $('lowLimCt').value=ct; }catch(_){}
 $('lowLim').addEventListener('input',()=>{ try{localStorage.setItem('hkd_low',$('lowLim').value);}catch(_){} renderWatch(); });
+$('lowLimCt').addEventListener('input',()=>{ try{localStorage.setItem('hkd_low_ct',$('lowLimCt').value);}catch(_){} renderWatch(); });
 function renderWatch(){
-  if(!$('wNeg')) return;
-  const lim=Math.max(1,+$('lowLim').value||5), from=addDays(today(),-29), sold=new Map();
+  if(!$('wNeg')||!$('wCtNeg')) return;
+  const limPL=Math.max(1,+$('lowLim').value||5), limCT=Math.max(0,+$('lowLimCt').value||1);
+  const from=addDays(today(),-29), sold=new Map();
   for(const i of db.invoices) if(i.type==='ra'&&i.post&&i.date>=from) for(const l of i.items) if(l.pid&&l.kind!=='ck') sold.set(l.pid,(sold.get(l.pid)||0)+l.qty*l.factor);
+
+  // Hộ Phúc Linh: thành phẩm / hàng hóa theo sổ hóa đơn.
   const rows=stockReport(9999,0).filter(r=>!r.p.service);
   const neg=rows.filter(r=>r.end<0).sort((a,b)=>a.end-b.end);
-  const low=rows.filter(r=>r.end>=0&&r.end<lim&&(r.end>0||sold.get(r.p.id))).sort((a,b)=>a.end-b.end||(sold.get(b.p.id)||0)-(sold.get(a.p.id)||0));
-  const li=(r,c)=>{ const q=sold.get(r.p.id)||0; return `<li><span class="min-w-0 truncate" title="${esc(r.p.code)} – ${esc(r.p.name)}">${esc(r.p.name)} <span class="text-xs text-slate-500">${esc(r.p.code)}</span></span><span class="shrink-0 tabular-nums"><b style="color:${c}">${qnum(r.end)}</b> <span class="text-xs text-slate-500">${esc(r.p.unit)}${q?` · bán ${qnum(q)}/30 ngày`:''}</span></span></li>`; };
+  const low=rows.filter(r=>r.end>=0&&r.end<limPL&&(r.end>0||sold.get(r.p.id))).sort((a,b)=>a.end-b.end||(sold.get(b.p.id)||0)-(sold.get(a.p.id)||0));
+  const li=(r,color)=>`<li><span class="min-w-0 truncate" title="${esc(r.p.code)} – ${esc(r.p.name)}">${esc(r.p.name)} <span class="text-xs text-slate-500">${esc(r.p.code)}</span></span><span class="shrink-0 tabular-nums"><b style="color:${color}">${qnum(r.end)}</b> <span class="text-xs text-slate-500">${esc(r.p.unit)}${(sold.get(r.p.id)||0)?` · bán ${qnum(sold.get(r.p.id)||0)}/30 ngày`:''}</span></span></li>`;
   $('wNeg').innerHTML=neg.length?neg.map(r=>li(r,'#B42343')).join(''):'<li class="text-slate-500">Không có hàng âm kho 👍</li>';
   $('wLow').innerHTML=low.length?low.map(r=>li(r,'#7A5B00')).join(''):'<li class="text-slate-500">Không có hàng sắp hết 👍</li>';
   $('wNegN').textContent=neg.length+' món'; $('wLowN').textContent=low.length+' món';
+
+  // Châu Thông: nguyên liệu từ sổ Tồn nguyên liệu, gồm cả lượng tự trừ theo đợt sản xuất.
+  const T=stData(), cols=stAllCols(), balances=stBalances(cols).bal;
+  if(!T.items.length){
+    $('wCtNeg').innerHTML='<li class="text-slate-500">Chưa nhập dữ liệu Tồn nguyên liệu Châu Thông.</li>';
+    $('wCtLow').innerHTML='<li class="text-slate-500">Chưa có dữ liệu để cảnh báo.</li>';
+    $('wCtNegN').textContent='—'; $('wCtLowN').textContent='—'; return;
+  }
+  const ctNeg=T.items.filter(i=>(balances[i.id]||0)<-1e-9).sort((a,b)=>(balances[a.id]||0)-(balances[b.id]||0));
+  const ctLow=T.items.filter(i=>(balances[i.id]||0)>=-1e-9&&(balances[i.id]||0)<=limCT).sort((a,b)=>(balances[a.id]||0)-(balances[b.id]||0));
+  const ctLi=(i,color)=>`<li><span class="min-w-0 truncate" title="${esc(i.code)} – ${esc(i.name)}">${esc(i.name)} <span class="text-xs text-slate-500">${esc(i.code||'')}</span>${i.merged?` <span class="text-xs text-slate-400">(gộp nhiều lô)</span>`:''}</span><span class="shrink-0 tabular-nums"><b style="color:${color}">${sxFmt(balances[i.id]||0,4)}</b> <span class="text-xs text-slate-500">${esc(i.unit||'')}</span></span></li>`;
+  $('wCtNeg').innerHTML=ctNeg.length?ctNeg.map(i=>ctLi(i,'#B42343')).join(''):'<li class="text-slate-500">Không có nguyên liệu âm kho 👍</li>';
+  $('wCtLow').innerHTML=ctLow.length?ctLow.map(i=>ctLi(i,'#7A5B00')).join(''):'<li class="text-slate-500">Không có nguyên liệu còn ít 👍</li>';
+  $('wCtNegN').textContent=ctNeg.length+' nguyên liệu'; $('wCtLowN').textContent=ctLow.length+' nguyên liệu';
 }
 /* ===== Kiểm soát xuất trong ngày ===== */
 function renderDay(){
@@ -4116,9 +4211,9 @@ function showTab(name){
 }
 $('tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(b) showTab(b.dataset.tab); });
 /* ===== Trang con trong một mục (Tồn kho): mỗi khoản là một trang riêng ===== */
-const PAGES={kho:{canchuy:'Cần chú ý',goiy:'Gợi ý nhập hàng',danhmuc:'Danh mục hàng hóa',nxt:'Nhập – Xuất – Tồn',sx_bom:'Định mức sản xuất',sx_need:'Nhập số lượng theo đợt',sx_mat:'Tổng quy đổi nguyên liệu',sx_stock:'Tồn nguyên liệu',sx_map:'Ghép nguyên liệu trừ tồn'},
+const PAGES={kho:{danhmuc:'Danh mục hàng hóa',nxt:'Nhập – Xuất – Tồn',goiy:'Gợi ý nhập hàng',sx_bom:'Định mức sản xuất',sx_need:'Nhập số lượng theo đợt',sx_mat:'Tổng quy đổi nguyên liệu',sx_stock:'Tồn nguyên liệu',sx_map:'Ghép nguyên liệu'},
   cai:{thongtin:'Thông tin & Thuế',taikhoan:'Tài khoản nội bộ',dulieu:'Dữ liệu & Nhật ký'}};
-const curPage={kho:'canchuy',cai:'thongtin'};
+const curPage={kho:'danhmuc',cai:'thongtin'};
 /* Trang con có dùng được không: trang bọc (.pgwrap) chỉ dùng được khi còn phần bên trong không bị ẩn (VD phần chỉ Admin thấy) */
 const pageUsable=(tab,pg)=>[...$('tab-'+tab).querySelectorAll(`[data-page~="${pg}"]`)].some(el=>!el.classList.contains('pgwrap')||[...el.children].some(c=>!c.hidden));
 function setPage(tab,pg){
