@@ -1370,6 +1370,7 @@ try{firebase.initializeApp(firebaseConfig);fbAuth=firebase.auth();fbStore=fireba
 const VI_CHARS=/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
 function viErr(err){
   const code=String(err?.code||''), msg=String(err?.message||err||''), m=code+' '+msg;
+  if(err?.gdt) return msg;  // lỗi từ cổng thuế đã được viết sẵn tiếng Việt
   if(/app ?check/i.test(m)) return 'Firebase chặn yêu cầu vì ứng dụng chưa được xác minh (App Check). Cần chỉnh phần App Check trong Firebase Console.';
   if(/invalid-credential|wrong-password|user-not-found|invalid-email/i.test(m)) return 'Tên đăng nhập hoặc mật khẩu không đúng.';
   if(/email-already-in-use/i.test(m)) return 'Tên đăng nhập này đã có người dùng, hãy chọn tên khác.';
@@ -4836,7 +4837,10 @@ let gdtToken='', gdtBusy=false, gdtCapWait=null;
 async function gdtCall(body){
   let r; try{ r=await fetch(GDT_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}); }catch(_){ throw new Error('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.'); }
   let j={}; try{ j=await r.json(); }catch(_){}
-  if(!r.ok){ const e=new Error(j.error||('Lỗi '+r.status)); e.status=r.status; throw e; }
+  if(!r.ok){ let m=j.error||('Lỗi '+r.status);
+    // 429 = gọi quá nhiều lần liền (cổng thuế hoặc Netlify chặn tạm), không phải hết gói
+    if(r.status===429||/\b429\b|too many|quá nhiều/i.test(m)) m='Cổng thuế đang tạm chặn vì gọi quá nhiều lần liền. Chờ khoảng 5–10 phút rồi bấm lại nhé.';
+    const e=new Error(m); e.status=r.status; e.gdt=true; throw e; }
   return j;
 }
 const gdtSt=t=>{ $('gdtStatus').innerHTML=t; };
