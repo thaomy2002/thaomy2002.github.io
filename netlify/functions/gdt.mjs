@@ -79,7 +79,7 @@ export default async (req) => {
 
     if (b.action === "list") {
       if (!isDate(b.from) || !isDate(b.to)) return json(400, { error: "Ngày không hợp lệ" }, okOrigin);
-      const q = new URLSearchParams({ sort: "tdlap:desc", size: "50", search: `tdlap=ge=${b.from}T00:00:00;tdlap=le=${b.to}T23:59:59` });
+      const q = new URLSearchParams({ sort: "tdlap:desc", size: "50", search: `tdlap=ge=${b.from}T00:00:00;tdlap=le=${b.to}T23:59:59` + ([5, 6, 8].includes(+b.ttxly) ? `;ttxly==${+b.ttxly}` : "") });
       if (b.state) q.set("state", str(b.state, 2000));
       const headers = { ...auth, action: ACTION_LIST };
       if (src === "sco-query") {
@@ -100,6 +100,17 @@ export default async (req) => {
       const buf = Buffer.from(await r.arrayBuffer());
       if (buf.length > 5e6) return json(502, { error: "File XML quá lớn" }, okOrigin);
       return json(200, { type: r.headers.get("content-type") || "", b64: buf.toString("base64") }, okOrigin);
+    }
+
+    if (b.action === "detail") {
+      const q = new URLSearchParams({ nbmst: str(b.nbmst, 20), khmshdon: str(String(b.khmshdon ?? ""), 5), khhdon: str(b.khhdon, 20), shdon: str(String(b.shdon ?? ""), 20) });
+      const r = await call(`${BASE}/api/${src}/invoices/detail?${q}`, { headers: auth });
+      if (!r.ok) return json(r.status === 401 || r.status === 403 ? 401 : 502, { error: (await errorText(r)) || "Cổng thuế báo lỗi " + r.status }, okOrigin);
+      const text = await r.text();
+      if (text.length > 3e6) return json(502, { error: "Dữ liệu hóa đơn quá lớn" }, okOrigin);
+      let d;
+      try { d = JSON.parse(text); } catch (_) { return json(502, { error: "Cổng thuế trả dữ liệu lạ" }, okOrigin); }
+      return json(200, { detail: d }, okOrigin);
     }
 
     return json(400, { error: "Yêu cầu không hợp lệ" }, okOrigin);
