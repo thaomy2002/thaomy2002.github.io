@@ -533,9 +533,11 @@ body:has(#authGate:not([hidden])) :is(#side,#tabs,header.appbar,main){display:no
 </style>
 <style id="dealerCompactStyles">
 #dealerSummaryTable{table-layout:fixed;width:100%}
-#dealerSummaryTable th,#dealerSummaryTable td{padding:4px 5px!important;font-size:11px!important;line-height:1.2}
-#dealerSummaryTable th:first-child,#dealerSummaryTable td:first-child{width:155px;min-width:155px}
-#dealerSummaryTable th:not(:first-child),#dealerSummaryTable td:not(:first-child){width:82px;min-width:82px;max-width:82px;white-space:nowrap}
+#dealerSummaryTable th,#dealerSummaryTable td{padding:5px 6px!important;font-size:12px!important;line-height:1.28;letter-spacing:.01em}
+#dealerSummaryTable th:first-child,#dealerSummaryTable td:first-child{width:175px;min-width:175px}
+#dealerSummaryTable th:not(:first-child),#dealerSummaryTable td:not(:first-child){width:84px;min-width:84px;max-width:84px;white-space:nowrap}
+#dealerSummaryTable tbody tr{height:26px}
+#dealerSummaryTable thead th{font-size:11.5px!important;font-weight:700}
 #dealerSummaryTable td:first-child{white-space:normal}
 #dealerKpis .kpi{padding:10px 12px}
 #dealerKpis .kpi p:last-child{overflow-wrap:anywhere}
@@ -5320,7 +5322,7 @@ function dealerRender(){
     list.forEach(d=>{
       const arr=months.map(m=>dealerTotalFor(d.id,m));arr.forEach((v,i)=>{sums[i]+=v;grand[i]+=v;});
       const total=arr.reduce((a,b)=>a+b,0);
-      html+='<tr><td style="min-width:155px;white-space:normal"><b>'+esc(d.name)+'</b>'+(d.active===false?' <span class="text-xs text-slate-400">(ngưng)</span>':'')+'</td>'+arr.map(v=>'<td class="num">'+(v?cellMoney(v):'–')+'</td>').join('')+'<td class="num font-semibold">'+(total?cellMoney(total):'–')+'</td></tr>';
+      html+='<tr><td style="min-width:175px;white-space:normal"><b>'+esc(d.name)+'</b>'+(d.active===false?' <span class="text-xs text-slate-400">(ngưng)</span>':'')+'</td>'+arr.map(v=>'<td class="num">'+(v?cellMoney(v):'–')+'</td>').join('')+'<td class="num font-semibold">'+(total?cellMoney(total):'–')+'</td></tr>';
     });
     const groupTotal=sums.reduce((a,b)=>a+b,0);
     html+='<tr style="background:var(--lilac)"><td class="font-semibold">Tổng '+esc(dealerGroupName(group))+'</td>'+sums.map(v=>'<td class="num font-semibold">'+(v?cellMoney(v):'–')+'</td>').join('')+'<td class="num font-bold">'+(groupTotal?cellMoney(groupTotal):'–')+'</td></tr>';
