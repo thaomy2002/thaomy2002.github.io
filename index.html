@@ -1786,6 +1786,10 @@ function applyUiPermissions(){
   // Người chỉ được xem: ẩn hẳn các nút/form dùng để nhập
   $('hVin').hidden=!can('invoices','create'); 
   $('pForm').hidden=!(can('inventory','create')||can('inventory','edit'));
+  if($('dealerEntryForm')) $('dealerEntryForm').hidden=!(can('dealerRevenue','create')||can('dealerRevenue','edit'));
+  if($('dealerManageBtn')) $('dealerManageBtn').hidden=!(can('dealerRevenue','create')||can('dealerRevenue','edit'));
+  if($('dealerImportBtn')) $('dealerImportBtn').hidden=!can('dealerRevenue','create');
+  if($('dealerMasterForm')) $('dealerMasterForm').hidden=!(can('dealerRevenue','create')||can('dealerRevenue','edit'));
 }
 
 async function loginWithEmail(e){e.preventDefault();const btn=$('loginForm').querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Đang đăng nhập…';showLoginError('');try{if(!fbAuth)throw new Error('Firebase chưa khởi tạo.');const em=checkLoginInput($('loginEmail').value);await fbAuth.signInWithEmailAndPassword(em,$('loginPassword').value);try{localStorage.setItem('hkd_last_login',$('loginEmail').value.trim().toLowerCase());}catch(_){}}catch(err){console.error(err);showLoginError('Đăng nhập thất bại: '+viErr(err));}finally{btn.disabled=false;btn.textContent='Đăng nhập';}}
