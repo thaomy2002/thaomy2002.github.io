@@ -531,6 +531,14 @@
 body:has(#authGate:not([hidden])) :is(#side,#tabs,header.appbar,main){display:none!important}
 [data-style="tuoi"] #authGate:not([hidden]){background:rgba(255,255,255,.18)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 </style>
+<style id="dealerCompactStyles">
+#dealerSummaryTable th,#dealerSummaryTable td{padding:5px 7px!important;font-size:12px!important;line-height:1.25}
+#dealerSummaryTable th:first-child,#dealerSummaryTable td:first-child{min-width:155px}
+#dealerSummaryTable th:not(:first-child),#dealerSummaryTable td:not(:first-child){min-width:66px;white-space:nowrap}
+#dealerSummaryTable td:first-child{white-space:normal}
+#dealerKpis .kpi{padding:10px 12px}
+#dealerKpis .kpi p:last-child{overflow-wrap:anywhere}
+</style>
 </head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
 <div id="bgPhoto" aria-hidden="true"></div>
@@ -1233,7 +1241,7 @@ body:has(#authGate:not([hidden])) :is(#side,#tabs,header.appbar,main){display:no
         <div class="flex flex-wrap items-end justify-between gap-3 mb-3">
           <div></div>
           <div class="flex flex-wrap gap-2 items-end"><div><label class="lbl" for="qDay">Ngày</label><input id="qDay" type="date" class="inp"></div>
-            <button type="button" class="btn-s" id="qPrev" title="Chép số nhập tay của ngày trước">↺ Lấy số hôm trước</button><button type="button" class="btn-p" id="qSave">Lưu ngày</button></div>
+            <button type="button" class="btn-s" id="qPrev" title="Đã chuyển sang tự động tổng hợp từ Phiếu thu / chi" hidden>↺ Lấy số hôm trước</button><button type="button" class="btn-p" id="qSave" hidden>Lưu ngày</button></div>
         </div>
         <div class="tblwrap"><table class="tbl" id="qTable"></table></div>
         <p id="qNote" class="text-xs text-slate-500 mt-2"></p>
@@ -1436,16 +1444,18 @@ body:has(#authGate:not([hidden])) :is(#side,#tabs,header.appbar,main){display:no
         <div class="flex flex-wrap items-end gap-2">
           <div><label class="lbl" for="dealerYear">Năm</label><select id="dealerYear" class="inp !w-auto"></select></div>
           <button type="button" class="btn-s" id="dealerManageBtn">👥 Quản lý đại lý</button>
+          <button type="button" class="btn-p" id="dealerSeedBtn">⬆ Nạp số đã gửi · 2026</button>
           <button type="button" class="btn-s" id="dealerImportBtn">📥 Nhập Excel</button><input type="file" id="dealerImportFile" accept=".xlsx,.xls" hidden>
           <button type="button" class="btn-s" id="dealerExportBtn">⬇ Xuất Excel</button>
         </div>
       </div>
       <div id="dealerKpis" class="grid grid-cols-2 lg:grid-cols-5 gap-2"></div>
       <p id="dealerStatus" class="text-xs text-slate-500" role="status" aria-live="polite">Đang kết nối dữ liệu…</p>
+      <p id="dealerSeedNote" class="text-xs text-slate-500" role="status" aria-live="polite"></p>
     </div>
     <div class="card space-y-3">
       <div><h3 class="h2 !mb-0">Tổng hợp doanh thu theo đại lý × tháng</h3><p class="text-xs text-slate-500 mt-1">Tự cộng các khoản cùng đại lý trong tháng; đại lý mới sẽ tự xuất hiện sau khi thêm vào danh mục.</p></div>
-      <div class="tblwrap overflow-x-auto"><table class="tbl" id="dealerSummaryTable" data-stick="0"></table></div>
+      <div class="tblwrap overflow-x-auto" style="max-height:68vh;overflow:auto"><table class="tbl" id="dealerSummaryTable" data-stick="0"></table></div>
       <p class="text-xs text-slate-500">Nhóm gồm Siêu thị, Sân bay, Đại lý và Khác. Các đại lý được lưu riêng, có thể thêm mới bất cứ lúc nào.</p>
     </div>
     <div class="card space-y-3">
@@ -3635,39 +3645,40 @@ function dashPrevFundLoad(day){
   return dashPrevFund?.days||null;
 }
 function dashboardFundRender(){
-  if(!$('dashFundsStats')) return;
-  if(!can('bank','view')){ $('dashFundsCard').hidden=true; return; }
+  if(!$('dashFundsStats'))return;
+  if(!can('bank','view')){$('dashFundsCard').hidden=true;return;}
   $('dashFundsCard').hidden=false;
-  const dateEl=$('dashFundDate'), day=dateEl.value||today();
-  if(!dateEl.value) dateEl.value=day;
-  if(!fbStore||!signedProfile){ $('dashFundsStats').innerHTML='<div class="text-sm text-slate-500">Đăng nhập để xem số dư quỹ.</div>'; $('dashFundNote').textContent=''; return; }
-  bCfgWatch(); quyLoad(day);
-  const prev=addDays(day,-1), accounts=(bCfg||BCFG_DEF()).accounts, sources=(bCfg||BCFG_DEF()).sources;
-  const prevDays=dashPrevFundLoad(day), todayEntry=qFund?.days?.[day]||{};
-  let opening=0, closing=0;
-  const missOpen=[], missClose=[];
+  const dateEl=$('dashFundDate'),day=dateEl.value||today();
+  if(!dateEl.value)dateEl.value=day;
+  if(!fbStore||!signedProfile){$('dashFundsStats').innerHTML='<div class="text-sm text-slate-500">Đăng nhập để xem số dư quỹ.</div>';$('dashFundNote').textContent='';return;}
+  bCfgWatch();quyLoad(day);ctWatch();ctLoadVoucherYears(day);
+  const accounts=(bCfg||BCFG_DEF()).accounts,sources=ctSources();
+  let opening=0,closing=0;
+  const missOpen=[],missClose=[];
   for(const a of accounts){
     const r=quyBank(a.id,day);
     if(r.v==null||r.opening==null){
-      const why=r.txt==='Đang tải…'||r.txt.startsWith('Đang lấy')?'đang lấy số dư tháng trước':r.txt==='Không tải được'?'không tải được sổ':'chưa có số dư đầu kỳ hợp lệ';
-      missOpen.push(a.name+' ('+why+')'); missClose.push(a.name+' ('+why+')'); continue;
-    }
-    opening+=r.opening; closing+=r.v;
+      const why=r.txt==='Đang tải…'||String(r.txt||'').startsWith('Đang lấy')?'đang tải sổ hoặc số dư tháng trước':r.txt==='Không tải được'?'không tải được sổ':'chưa có số dư đầu kỳ hợp lệ';
+      missOpen.push(a.name+' ('+why+')');missClose.push(a.name+' ('+why+')');
+    }else{opening+=r.opening;closing+=r.v;}
   }
-  for(const s of sources){
-    const ov=prevDays?.[prev]?.[s], cv=todayEntry[s];
-    if(typeof ov==='number'&&Number.isFinite(ov)) opening+=ov; else missOpen.push(s+' (chưa lưu số dư cuối ngày '+dmy(prev)+')');
-    if(typeof cv==='number'&&Number.isFinite(cv)) closing+=cv; else missClose.push(s+' (chưa lưu số dư cuối ngày '+dmy(day)+')');
+  for(const source of sources){
+    const r=ctBalanceForDay(source,day);
+    if(!r){
+      const why=!ctTrack?'đang tải dữ liệu tiền mặt':!ctTrack.startDate?'chưa thiết lập số dư đầu kỳ':'chưa có số dư nguồn hoặc đang tải phiếu';
+      missOpen.push(source+' ('+why+')');missClose.push(source+' ('+why+')');
+    }else{opening+=r.open;closing+=r.close;}
   }
-  const tile=(label,value,complete,bg,icon)=>`<div class="rounded-2xl p-4" style="background:${bg};border:1px solid var(--line)"><div class="flex items-center justify-between gap-2"><p class="text-sm font-semibold text-slate-600">${label}</p><span class="text-lg">${icon}</span></div><p class="text-xl sm:text-2xl font-bold tabular-nums mt-1">${complete?fmtN(value)+' đ':'Chưa đủ dữ liệu'}</p></div>`;
+  const tile=(label,value,complete,bg,icon)=>'<div class="rounded-2xl p-4" style="background:'+bg+';border:1px solid var(--line)"><div class="flex items-center justify-between gap-2"><p class="text-sm font-semibold text-slate-600">'+label+'</p><span class="text-lg">'+icon+'</span></div><p class="text-xl sm:text-2xl font-bold tabular-nums mt-1">'+(complete?fmtN(value)+' đ':'Chưa đủ dữ liệu')+'</p></div>';
   $('dashFundsStats').innerHTML=tile('Tổng quỹ đầu ngày',opening,!missOpen.length,'var(--peach)','🌅')+tile('Tổng quỹ cuối ngày',closing,!missClose.length,'var(--mint)','🌙');
   const parts=[];
-  if(missOpen.length) parts.push('Đầu ngày còn thiếu: '+missOpen.slice(0,4).join(', ')+(missOpen.length>4?' và '+(missOpen.length-4)+' khoản khác':'')+'.');
-  if(missClose.length) parts.push('Cuối ngày còn thiếu: '+missClose.slice(0,4).join(', ')+(missClose.length>4?' và '+(missClose.length-4)+' khoản khác':'')+'.');
-  if(!parts.length) parts.push('Số dư ngân hàng tính từ Sổ tiền về; các nguồn tiền nhập tay lấy theo số dư cuối ngày hôm trước và ngày đang chọn.');
-  if(dashPrevFundError) parts.push('Không tải được số dư nguồn tiền tháng trước: '+dashPrevFundError);
+  if(missOpen.length)parts.push('Đầu ngày còn thiếu: '+missOpen.slice(0,4).join(', ')+(missOpen.length>4?' và '+(missOpen.length-4)+' khoản khác':'')+'.');
+  if(missClose.length)parts.push('Cuối ngày còn thiếu: '+missClose.slice(0,4).join(', ')+(missClose.length>4?' và '+(missClose.length-4)+' khoản khác':'')+'.');
+  if(!parts.length)parts.push('3 tài khoản ngân hàng lấy trực tiếp từ Sổ tiền về; tiền mặt và các nguồn HKD lấy cùng công thức số dư đầu kỳ + Phiếu thu − Phiếu chi.');
+  if(ctTrack&&!ctTrack.startDate)parts.push('Cần thiết lập số dư đầu kỳ tại Thủ quỹ → Theo dõi tiền mặt hằng ngày.');
   $('dashFundNote').textContent=parts.join(' ');
 }
+
 $('dashFundDate').addEventListener('change',dashboardFundRender);
 $('dashFundOpen').addEventListener('click',()=>{
   const day=$('dashFundDate').value||today();
@@ -3675,29 +3686,41 @@ $('dashFundOpen').addEventListener('click',()=>{
 });
 
 function quyRender(){
-  if(blSub!=='quy'||$('bQuy').hidden) return;
-  if(!$('qDay').value) $('qDay').value=today();
-  const day=$('qDay').value; quyLoad(day);
-  const c=bCfg||BCFG_DEF(), ro=!canBankEdit();
-  if(qDraft&&qDraft.day!==day) qDraft=null;
-  const vals=qDraft?qDraft.vals:(qFund?.days?.[day]||{});  // số đang gõ dở không bị mất khi số dư ngân hàng tự cập nhật
-  const focusSrc=document.activeElement?.classList?.contains('qin')?document.activeElement.dataset.src:null;
-  let total=0, miss=[];
-  const bankRows=c.accounts.map(a=>{ const r=quyBank(a.id,day); if(r.v!=null) total+=r.v; if(r.noOpen) miss.push(a.name);
-    return `<tr><td class="font-semibold">🏦 ${esc(a.name)}</td><td class="num">${esc(r.txt)}</td><td class="text-xs text-slate-500">${r.inherited?'Kế thừa cuối tháng trước':'Tự động từ Sổ tiền về'}</td></tr>`; }).join('');
-  const srcRows=c.sources.map((s,i)=>{ const v=vals[s]; if(typeof v==='number') total+=v;
-    return `<tr><td class="font-semibold">${/mặt/i.test(s)?'💵':'👛'} ${esc(s)}</td><td><input class="inp text-right qin" data-src="${esc(s)}" inputmode="decimal" value="${typeof v==='number'?fmtN(v):esc(v??'')}" placeholder="Nhập số tiền" ${ro?'disabled':''} style="max-width:12rem;margin-left:auto"></td><td class="text-xs text-slate-500">Nhập tay</td></tr>`; }).join('');
-  $('qTable').innerHTML=`<thead><tr><th>Khoản tiền</th><th class="text-right">Số tiền cuối ngày</th><th>Nguồn số liệu</th></tr></thead><tbody>${bankRows}${srcRows}
-    <tr style="background:var(--accsoft)"><td class="font-bold">TỔNG TỒN QUỸ ${dmy(day)}</td><td class="num font-bold text-lg" id="qTotal">${fmtN(total)} đ</td><td></td></tr></tbody>`;
-  const saved=qFund?.days?.[day];
-  $('qNote').textContent=(saved?`Đã lưu lúc ${saved._at?new Date(saved._at).toLocaleString('vi-VN'):''}${saved._by?' · '+saved._by:''}. `:'Ngày này chưa lưu số nhập tay. ')
-    +(miss.length?`⚠️ ${miss.join(', ')} chưa có số dư đầu kỳ hợp lệ từ tháng trước; tổng quỹ chưa đầy đủ.`:'');
-  quyTotal(); if(focusSrc){ const f=[...document.querySelectorAll('#qTable .qin')].find(i=>i.dataset.src===focusSrc); if(f){ f.focus(); const n=f.value.length; f.setSelectionRange?.(n,n); } }
-  $('qSave').disabled=ro; $('qPrev').disabled=ro; $('qCfgWrap').hidden=!isAdmin(); if(isAdmin()&&!$('qCfgWrap').open) cfgFill();
+  if(blSub!=='quy'||$('bQuy').hidden)return;
+  if(!$('qDay').value)$('qDay').value=today();
+  const day=$('qDay').value;quyLoad(day);ctWatch();ctLoadVoucherYears(day);
+  const c=bCfg||BCFG_DEF(),bankRows=[],missing=[];
+  for(const a of c.accounts){
+    const r=quyBank(a.id,day),id=ledId(a.id,day.slice(0,7));
+    const L=a.id===blOpenAcc&&day.slice(0,7)===blMonth&&bl?bl:qLedgers[id];
+    if(r.v==null||r.opening==null){missing.push(a.name);bankRows.push({name:a.name,open:null,inc:null,out:null,close:null,source:r.txt||'Đang tải sổ'});continue;}
+    let inc=0,out=0;
+    if(L&&L!=='none'&&L!=='err')L.rows.filter(x=>x.date===day&&!isBlank(x.bank)).forEach(x=>{const v=Number(x.bank)||0;if(v>=0)inc+=v;else out+=Math.abs(v);});
+    bankRows.push({name:a.name,open:r.opening,inc,out,close:r.v,source:r.inherited?'Kế thừa cuối tháng trước':'Sổ tiền về'});
+  }
+  const waitYears=ctTrack?.startDate?Array.from({length:Number(day.slice(0,4))-Number(ctTrack.startDate.slice(0,4))+1},(_,i)=>String(Number(ctTrack.startDate.slice(0,4))+i)).filter(y=>ctVoucherDocs[y]===null||ctVoucherDocs[y]===undefined):[];
+  const cashRows=ctSources().map(source=>{
+    const r=ctBalanceForDay(source,day);
+    if(!r){missing.push(source);return{name:source,open:null,inc:null,out:null,close:null,source:!ctTrack?'Đang tải tiền mặt':!ctTrack.startDate?'Chưa thiết lập số dư đầu kỳ':waitYears.length?'Đang tải Phiếu thu / chi':'Thiếu số dư đầu kỳ'};}
+    return{name:source,open:r.open,inc:r.inc,out:r.out,close:r.close,source:'Phiếu thu / chi'};
+  });
+  const rows=[...bankRows,...cashRows],complete=rows.every(r=>r.close!==null);
+  const total=k=>complete?rows.reduce((n,r)=>n+(r[k]||0),0):null;
+  const moneyCell=v=>v===null?'Chưa đủ dữ liệu':fmtN(v)+' đ';
+  const red=v=>v!==null&&v<0?' style="color:#B42343"':'';
+  $('qTable').innerHTML='<thead><tr><th>Khoản tiền</th><th class="text-right">Tồn đầu ngày</th><th class="text-right">Tiền vào</th><th class="text-right">Tiền ra</th><th class="text-right">Tồn cuối ngày</th><th>Nguồn số liệu</th></tr></thead><tbody>'+
+    rows.map(r=>'<tr'+(r.close!==null&&r.close<0?' style="background:#FFF5F7"':'')+'><td class="font-semibold">'+(String(r.name).toLowerCase().includes('vietcombank')?'🏦 ':'💵 ')+esc(r.name)+'</td><td class="num">'+moneyCell(r.open)+'</td><td class="num">'+moneyCell(r.inc)+'</td><td class="num">'+moneyCell(r.out)+'</td><td class="num font-bold"'+red(r.close)+'>'+moneyCell(r.close)+'</td><td class="text-xs text-slate-500">'+esc(r.source)+'</td></tr>').join('')+
+    '<tr style="background:var(--accsoft)"><td class="font-bold">TỔNG TỒN QUỸ '+dmy(day)+'</td><td class="num font-bold">'+moneyCell(total('open'))+'</td><td class="num font-bold">'+moneyCell(total('inc'))+'</td><td class="num font-bold">'+moneyCell(total('out'))+'</td><td class="num font-bold text-lg">'+moneyCell(total('close'))+'</td><td></td></tr></tbody>';
+  const notes=[];
+  if(missing.length)notes.push('Chưa đủ số liệu: '+missing.join(', ')+'.');
+  if(!ctTrack?.startDate)notes.push('Thiết lập số dư tiền mặt tại Thủ quỹ → Theo dõi tiền mặt hằng ngày.');
+  if(waitYears.length)notes.push('Đang tải Phiếu thu / chi năm '+waitYears.join(', ')+'.');
+  if(!notes.length)notes.push('Ngân hàng lấy từ Sổ tiền về; tiền mặt tự cộng Phiếu thu và trừ Phiếu chi. Số liệu tự đồng bộ, không cần lưu lặp mỗi ngày.');
+  $('qNote').textContent=notes.join(' ');
+  $('qSave').hidden=true;$('qPrev').hidden=true;$('qSave').disabled=true;$('qPrev').disabled=true;
+  $('qCfgWrap').hidden=!isAdmin();if(isAdmin()&&!$('qCfgWrap').open)cfgFill();
 }
-function quyTotal(){ let t=0; const c=bCfg||BCFG_DEF(), day=$('qDay').value;
-  c.accounts.forEach(a=>{ const r=quyBank(a.id,day); if(r.v!=null) t+=r.v; }); document.querySelectorAll('#qTable .qin').forEach(i=>{ const v=moneyIn(i.value); if(v!=null) t+=v; });
-  $('qTotal').textContent=fmtN(t)+' đ'; }
+
 $('qDay').addEventListener('change',quyRender);
 $('qTable').addEventListener('input',e=>{ if(e.target.classList.contains('qin')){ const vals={}; document.querySelectorAll('#qTable .qin').forEach(i=>{ const n=moneyIn(i.value); vals[i.dataset.src]=n!=null&&i!==e.target?n:i.value; }); qDraft={day:$('qDay').value,vals}; } quyTotal(); });
 $('qTable').addEventListener('change',e=>{ if(e.target.classList.contains('qin')){ const v=moneyIn(e.target.value); if(v!=null) e.target.value=fmtN(v); } });
@@ -4254,7 +4277,7 @@ const ctNorm=s=>bNorm(S(s).trim()).replace(/\s+/g,' ');
 function ctMatchSource(v,source){const x=ctNorm(v);return [source,...(CT_ALIASES[source]||[])].map(ctNorm).includes(x);}
 function ctWatch(){
  if(ctTrackUnsub)return;
- ctTrackUnsub=fbStore.collection('bankLedgers').doc('cashTrack_main').onSnapshot(s=>{ctTrack=s.exists?s.data():{};ctRender();},e=>{$('ctNote').textContent='Không tải được số dư đầu kỳ: '+viErr(e);});
+ ctTrackUnsub=fbStore.collection('bankLedgers').doc('cashTrack_main').onSnapshot(s=>{ctTrack=s.exists?s.data():{};ctRender();if(ctTrack?.startDate)ctLoadVoucherYears($('ctDay').value||today());quySoon();dashboardFundRender();},e=>{$('ctNote').textContent='Không tải được số dư đầu kỳ: '+viErr(e);dashboardFundRender();});
 }
 function ctLoadVoucherYears(day){
  const anchor=ctTrack?.startDate;if(!anchor)return;
@@ -4262,10 +4285,33 @@ function ctLoadVoucherYears(day){
  for(let y=first;y<=last;y++){
   const key=String(y);if(ctVoucherUnsubs[key])continue;
   ctVoucherDocs[key]=null;
-  ctVoucherUnsubs[key]=fbStore.collection('bankLedgers').doc('vouchers_'+key).onSnapshot(s=>{ctVoucherDocs[key]=s.exists?s.data():{list:[]};ctRender();},e=>{$('ctNote').textContent='Không tải được Phiếu thu / chi năm '+key+': '+viErr(e);});
+  ctVoucherUnsubs[key]=fbStore.collection('bankLedgers').doc('vouchers_'+key).onSnapshot(s=>{ctVoucherDocs[key]=s.exists?s.data():{list:[]};ctRender();quySoon();dashboardFundRender();},e=>{$('ctNote').textContent='Không tải được Phiếu thu / chi năm '+key+': '+viErr(e);dashboardFundRender();});
  }
 }
 function ctAllVouchers(){return Object.values(ctVoucherDocs).flatMap(d=>d?.list||[]);}
+function ctSourceOpening(source,opening=ctTrack?.opening||{}){
+ const key=Object.keys(opening||{}).find(k=>ctMatchSource(k,source));
+ if(key===undefined||opening[key]===null||opening[key]===undefined||opening[key]==='')return null;
+ const n=Number(opening[key]);return Number.isFinite(n)?n:null;
+}
+function ctBalanceForDay(source,day){
+ const anchor=ctTrack?.startDate;
+ if(!anchor||day<anchor)return null;
+ for(let y=+anchor.slice(0,4);y<=+day.slice(0,4);y++){
+  const doc=ctVoucherDocs[String(y)];
+  if(doc===null||doc===undefined)return null;
+ }
+ const base=ctSourceOpening(source,ctTrack?.opening||{});
+ if(base===null)return null;
+ let open=base,inc=0,out=0,count=0;
+ ctAllVouchers().filter(v=>v.status!=='huy'&&v.date>=anchor&&v.date<=day&&ctMatchSource(v.source,source)).forEach(v=>{
+  const amount=Number(v.amount)||0;count++;
+  if(v.date<day)open+=(v.type==='thu'?1:-1)*amount;
+  else if(v.date===day){if(v.type==='thu')inc+=amount;else out+=amount;}
+ });
+ return {open,inc,out,close:open+inc-out,count};
+}
+
 function ctDaily(source,day){
  const rows=ctAllVouchers().filter(v=>v.status!=='huy'&&v.date===day&&ctMatchSource(v.source,source));
  return {inc:rows.filter(v=>v.type==='thu').reduce((n,v)=>n+(+v.amount||0),0),out:rows.filter(v=>v.type==='chi').reduce((n,v)=>n+(+v.amount||0),0),count:rows.length};
@@ -4276,7 +4322,7 @@ async function ctBalanceAt(source,day){
   const tr=ctTrack&&ctTrack.startDate?ctTrack:(await fbStore.collection('bankLedgers').doc('cashTrack_main').get()).data();
   const anchor=tr?.startDate; if(!anchor||day<anchor) return null;
   const src=ctSources().find(x=>ctMatchSource(source,x)); if(!src) return null;
-  let bal=+(tr.opening||{})[src]||0;
+  let bal=ctSourceOpening(src,tr.opening||{}); if(bal===null)return null;
   for(let y=+anchor.slice(0,4);y<=+day.slice(0,4);y++){ const k=String(y);
     const d=ctVoucherDocs[k]||(await fbStore.collection('bankLedgers').doc('vouchers_'+k).get()).data()||{list:[]};
     (d.list||[]).filter(v=>v.status!=='huy'&&v.date>=anchor&&v.date<=day&&ctMatchSource(v.source,src)).forEach(v=>bal+=(v.type==='thu'?1:-1)*(+v.amount||0)); }
@@ -4300,27 +4346,27 @@ function ctRender(){
  if(blSub!=='cash'||$('bCash').hidden||!fbStore)return;
  const day=$('ctDay').value||today();ctWatch();
  $('ctWarn').hidden=true;
- if(ctTrack===null){ $('ctSetup').hidden=true; $('ctEdit').hidden=true; $('ctTable').innerHTML='<tbody><tr><td>Đang tải dữ liệu…</td></tr></tbody>'; $('ctNote').textContent=''; return; }
- const anchor=ctTrack?.startDate||'',opening=ctTrack?.opening||{};
- if(!anchor){ if($('ctSetup').hidden||ctEditing) ctSetupShow(false); $('ctTable').innerHTML='<tbody><tr><td>Nhập số dư ban đầu ở khung phía trên rồi bấm “Lưu số dư đầu kỳ”.</td></tr></tbody>';$('ctNote').textContent='Chưa thiết lập số dư đầu kỳ.';return;}
- if(!ctEditing){ $('ctSetup').hidden=true; $('ctEdit').hidden=!canBankEdit(); }
+ if(ctTrack===null){$('ctSetup').hidden=true;$('ctEdit').hidden=true;$('ctTable').innerHTML='<tbody><tr><td>Đang tải dữ liệu…</td></tr></tbody>';$('ctNote').textContent='';return;}
+ const anchor=ctTrack?.startDate||'';
+ if(!anchor){if($('ctSetup').hidden||ctEditing)ctSetupShow(false);$('ctTable').innerHTML='<tbody><tr><td>Nhập số dư ban đầu cho từng nguồn tiền ở khung phía trên rồi bấm “Lưu số dư đầu kỳ”.</td></tr></tbody>';$('ctNote').textContent='Chưa thiết lập số dư đầu kỳ.';return;}
+ if(!ctEditing){$('ctSetup').hidden=true;$('ctEdit').hidden=!canBankEdit();}
  if(day<anchor){$('ctTable').innerHTML='<tbody><tr><td>Ngày đang chọn nằm trước ngày bắt đầu theo dõi ('+dmy(anchor)+').</td></tr></tbody>';$('ctNote').textContent='Chọn ngày từ '+dmy(anchor)+' trở đi.';return;}
  ctLoadVoucherYears(day);
- const years=[];for(let y=+anchor.slice(0,4);y<=+day.slice(0,4);y++)years.push(String(y));
- if(years.some(y=>ctVoucherDocs[y]===null||ctVoucherDocs[y]===undefined)){$('ctTable').innerHTML='<tbody><tr><td>Đang tải Phiếu thu / chi…</td></tr></tbody>';return;}
- const all=ctAllVouchers();
- const rows=ctSources().map(source=>{
-  let open=+opening[source]||0;
-  all.filter(v=>v.status!=='huy'&&v.date>=anchor&&v.date<day&&ctMatchSource(v.source,source)).forEach(v=>open+=(v.type==='thu'?1:-1)*(+v.amount||0));
-  const d=ctDaily(source,day),close=open+d.inc-d.out;
-  return {source,open,inc:d.inc,out:d.out,close,count:d.count};
- });
- const total=k=>rows.reduce((n,r)=>n+r[k],0), red=v=>v<0?' style="color:#B42343"':'';
- $('ctTable').innerHTML='<thead><tr><th>Nguồn tiền</th><th class="text-right">Tồn đầu ngày</th><th class="text-right">Tổng thu</th><th class="text-right">Tổng chi</th><th class="text-right">Tồn cuối ngày</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(r.close<0?' style="background:#FFF5F7"':'')+'><td class="font-semibold">'+esc(r.source)+(r.close<0?' <span class="badge" style="background:#FDE2E7;color:#B42343">Âm quỹ</span>':'')+'</td><td class="num"'+red(r.open)+'>'+fmtN(r.open)+' đ</td><td class="num">'+fmtN(r.inc)+' đ</td><td class="num">'+fmtN(r.out)+' đ</td><td class="num font-bold"'+red(r.close)+'>'+fmtN(r.close)+' đ</td></tr>').join('')+'<tr style="background:var(--accsoft)"><td class="font-bold">TỔNG CỘNG</td><td class="num font-bold"'+red(total('open'))+'>'+fmtN(total('open'))+' đ</td><td class="num font-bold">'+fmtN(total('inc'))+' đ</td><td class="num font-bold">'+fmtN(total('out'))+' đ</td><td class="num font-bold"'+red(total('close'))+'>'+fmtN(total('close'))+' đ</td></tr></tbody>';
- const neg=rows.filter(r=>r.close<0);
- if(neg.length){ $('ctWarn').hidden=false; $('ctWarn').textContent='⚠️ Âm quỹ cuối ngày '+dmy(day)+': '+neg.map(r=>r.source+' '+fmtN(r.close)+' đ').join(' · ')+'. Kiểm tra lại phiếu chi, phiếu thu còn thiếu hoặc số dư đầu kỳ.'; }
- $('ctNote').textContent='Ngày bắt đầu: '+dmy(anchor)+' · Tổng hợp '+rows.reduce((n,r)=>n+r.count,0)+' phiếu hợp lệ trong ngày. Tự cập nhật khi Phiếu thu / chi thay đổi.';
+ const waiting=[];for(let y=+anchor.slice(0,4);y<=+day.slice(0,4);y++)if(ctVoucherDocs[String(y)]===null||ctVoucherDocs[String(y)]===undefined)waiting.push(String(y));
+ if(waiting.length){$('ctTable').innerHTML='<tbody><tr><td>Đang tải Phiếu thu / chi năm '+waiting.join(', ')+'…</td></tr></tbody>';return;}
+ const rows=ctSources().map(source=>({source,...(ctBalanceForDay(source,day)||{open:null,inc:null,out:null,close:null,count:0})}));
+ const missing=rows.filter(r=>r.close===null);
+ const total=k=>missing.length?null:rows.reduce((n,r)=>n+(r[k]||0),0);
+ const moneyCell=v=>v===null?'Chưa đủ dữ liệu':fmtN(v)+' đ';
+ const red=v=>v!==null&&v<0?' style="color:#B42343"':'';
+ $('ctTable').innerHTML='<thead><tr><th>Nguồn tiền</th><th class="text-right">Tồn đầu ngày</th><th class="text-right">Tổng thu</th><th class="text-right">Tổng chi</th><th class="text-right">Tồn cuối ngày</th></tr></thead><tbody>'+
+ rows.map(r=>'<tr'+(r.close!==null&&r.close<0?' style="background:#FFF5F7"':'')+'><td class="font-semibold">'+esc(r.source)+(r.close!==null&&r.close<0?' <span class="badge" style="background:#FDE2E7;color:#B42343">Âm quỹ</span>':'')+'</td><td class="num"'+red(r.open)+'>'+moneyCell(r.open)+'</td><td class="num">'+moneyCell(r.inc)+'</td><td class="num">'+moneyCell(r.out)+'</td><td class="num font-bold"'+red(r.close)+'>'+moneyCell(r.close)+'</td></tr>').join('')+
+ '<tr style="background:var(--accsoft)"><td class="font-bold">TỔNG CỘNG</td><td class="num font-bold">'+moneyCell(total('open'))+'</td><td class="num font-bold">'+moneyCell(total('inc'))+'</td><td class="num font-bold">'+moneyCell(total('out'))+'</td><td class="num font-bold">'+moneyCell(total('close'))+'</td></tr></tbody>';
+ const neg=rows.filter(r=>r.close!==null&&r.close<0);
+ if(neg.length){$('ctWarn').hidden=false;$('ctWarn').textContent='⚠️ Âm quỹ cuối ngày '+dmy(day)+': '+neg.map(r=>r.source+' '+fmtN(r.close)+' đ').join(' · ')+'. Kiểm tra lại phiếu chi, phiếu thu hoặc số dư đầu kỳ.';}
+ $('ctNote').textContent='Ngày bắt đầu: '+dmy(anchor)+' · Tự cập nhật theo Phiếu thu / chi còn hiệu lực. '+(missing.length?'Thiếu số dư đầu kỳ cho: '+missing.map(r=>r.source).join(', ')+'.':'Đã tính đủ các nguồn tiền.');
 }
+
 async function ctSaveOpening(){
  if(!canBankEdit())return toast('Bạn chưa có quyền thiết lập số dư.',true);
  const day=$('ctStart').value;if(!day)return toast('Chọn ngày bắt đầu theo dõi.',true);
@@ -5184,7 +5230,7 @@ const DEALER_DEFAULTS=[
 {id:'d_taseco_hue',name:'TASECO HUẾ',group:'airport',active:true},{id:'d_taseco_noibai',name:'TASECO NỘI BÀI',group:'airport',active:true},{id:'d_taseco_saigon',name:'TASECO SÀI GÒN',group:'airport',active:true},{id:'d_taseco_danang',name:'TASECO ĐÀ NẴNG',group:'airport',active:true},{id:'d_taseco_phuquoc',name:'TASECO PHÚ QUỐC',group:'airport',active:true},{id:'d_taseco_nhatrang',name:'TASECO NHA TRANG',group:'airport',active:true},{id:'d_pl_hanoi',name:'PHÚC LINH HÀ NỘI',group:'airport',active:true},{id:'d_pl_danang',name:'PHÚC LINH ĐÀ NẴNG',group:'airport',active:true},{id:'d_hk_hanoi',name:'HÀNG KHÔNG HÀ NỘI',group:'airport',active:true},{id:'d_hai_tran',name:'HẢI TRẦN',group:'airport',active:true},{id:'d_long_thanh',name:'LONG THÀNH',group:'airport',active:true},{id:'d_ht_nhatrang',name:'H.T NHA TRANG',group:'airport',active:true},{id:'d_nam_sao',name:'NĂM SAO',group:'airport',active:true},{id:'d_tre_viet',name:'TRE VIỆT',group:'airport',active:true},{id:'d_dang_cap_viet',name:'ĐẲNG CẤP VIỆT',group:'airport',active:true},{id:'d_song_viet_hue',name:'SÓNG VIỆT HUẾ',group:'airport',active:true},{id:'d_duy_anh',name:'DUY ANH',group:'airport',active:true},{id:'d_asg',name:'ASG',group:'airport',active:true},{id:'d_sassco',name:'SASSCO',group:'airport',active:true},{id:'d_bau_troi_xanh',name:'BẦU TRỜI XANH',group:'airport',active:true},{id:'d_aal',name:'AAL',group:'airport',active:true},
 {id:'d_viet_y_pq',name:'VIỆT Ý PHÚ QUỐC',group:'agency',active:true},{id:'d_viet_y_nt',name:'VIỆT Ý NHA TRANG',group:'agency',active:true},{id:'d_bao_tang_dn',name:'BẢO TÀNG ĐÀ NẴNG',group:'agency',active:true},{id:'d_nam_trung_viet',name:'NAM TRUNG VIỆT',group:'agency',active:true},{id:'d_intimex',name:'INTIMEX',group:'agency',active:true},{id:'d_scent_shop',name:'THE SCENT SHOP',group:'agency',active:true},{id:'d_atz',name:'ATZ',group:'agency',active:true},{id:'d_pl_mien_nam',name:'PHÚC LINH MIỀN NAM',group:'agency',active:true},{id:'d_rana_villa',name:'RANA VILLA',group:'other',active:true}
 ];
-let dealerMaster=DEALER_DEFAULTS.map(x=>({...x})), dealerEntries=[], dealerCfgUnsub=null, dealerEntriesUnsub=null, dealerYearOpen=null, dealerConfigCreating=false, dealerEntryBusy=false;
+let dealerMaster=DEALER_DEFAULTS.map(x=>({...x})), dealerEntries=[], dealerCfgUnsub=null, dealerEntriesUnsub=null, dealerYearOpen=null, dealerConfigCreating=false, dealerEntryBusy=false, dealerSeedBusy=false;
 const dealerCol=()=>fbStore.collection('dealerRevenue');
 const dealerMoney=n=>(Math.round((Number(n)||0)*100)/100).toLocaleString('vi-VN')+' ₫';
 const dealerGroupName=g=>(DEALER_GROUPS.find(x=>x[0]===g)||DEALER_GROUPS[3])[1];
@@ -5465,6 +5511,90 @@ async function dealerImport(file){
   if(!$('dealerYear').querySelector('option[value="'+year+'"]')){const o=document.createElement('option');o.value=String(year);o.textContent='Năm '+year;$('dealerYear').appendChild(o);}
   $('dealerYear').value=String(year);dealerEntriesStart();$('dealerImportNote').textContent='Đã nhập '+fresh.length+' khoản · '+dealerMoney(fresh.reduce((a,e)=>a+e.netAmount,0))+' trước thuế. Dữ liệu cũ được giữ nguyên.';toast('Đã nhập dữ liệu doanh thu đại lý từ Excel.');
 }
+async function dealerSeed2026(){
+  if(dealerSeedBusy)return;
+  if(!fbStore||!signedProfile)return toast('Đăng nhập trước khi nạp doanh thu đại lý.',true);
+  if(!can('dealerRevenue','create'))return toast('Tài khoản chưa có quyền thêm doanh thu đại lý.',true);
+  const btn=$('dealerSeedBtn'),note=$('dealerSeedNote');
+  dealerSeedBusy=true;if(btn)btn.disabled=true;
+  try{
+    note.textContent='Đang đọc dữ liệu gốc đã gửi…';
+    const response=await fetch('data/dealer_revenue_2026.json?v=20261217',{cache:'no-store'});
+    if(!response.ok)throw new Error('Không tải được bộ dữ liệu gốc (HTTP '+response.status+').');
+    const src=await response.json();
+    if(src.year!==2026||!Array.isArray(src.rows)||!Array.isArray(src.dealers)||src.rows.length!==src.entryCount)throw new Error('Bộ dữ liệu nguồn không hợp lệ.');
+    const entries=src.rows.map(row=>{
+      const month=Number(row[0]),dealer=src.dealers[Number(row[1])],amount=Number(row[2]),cell=String(row[3]||'');
+      if(!dealer||!Number.isInteger(month)||month<1||month>12||!Number.isFinite(amount)||amount<0||!cell)throw new Error('Có dòng nguồn chưa hợp lệ: '+cell);
+      return {year:2026,month,dealerName:dealer[0],group:dealer[1],sourceCode:'',description:'Nguồn: '+src.source+' · sheet '+src.sheet+' · ô '+cell,amount,divisor:1,netAmount:amount,importKey:'xlsx:'+src.source+':'+cell};
+    });
+    const detailTotal=entries.reduce((n,e)=>n+e.amount,0);
+    if(entries.length!==226||Math.abs(detailTotal-Number(src.detailTotal))>0.02)throw new Error('Số lượng hoặc tổng số liệu nguồn không khớp. Đã dừng để bảo vệ sổ.');
+    note.textContent='Đang kiểm tra dữ liệu đã có trong sổ năm 2026…';
+    const snap=await dealerCol().where('year','==',2026).get();
+    const existing=new Map(snap.docs.map(d=>[d.data().importKey,{id:d.id,data:d.data()}]).filter(x=>x[0]));
+    const toAdd=[],toNormalize=[];
+    entries.forEach(e=>{
+      const old=existing.get(e.importKey);
+      if(!old)toAdd.push(e);
+      else if(Number(old.data.divisor||1)!==1)toNormalize.push({id:old.id,entry:e});
+    });
+    const master=dealerMaster.slice(),byName=new Map(master.map(d=>[dealerNormName(d.name),d]));
+    src.dealers.forEach(([name,group])=>{
+      const key=dealerNormName(name);
+      if(!byName.has(key)){
+        const d={id:'d_'+uid(),name,group:DEALER_GROUPS.some(g=>g[0]===group)?group:'other',active:true};
+        master.push(d);byName.set(key,d);
+      }
+    });
+    entries.forEach(e=>{
+      const match=byName.get(dealerNormName(e.dealerName));
+      if(!match)throw new Error('Chưa ghép được đại lý: '+e.dealerName);
+      e.dealerId=match.id;e.dealerName=match.name;e.group=match.group;
+    });
+    const villaNov=entries.find(e=>e.dealerName==='RANA VILLA'&&e.month===11)?.amount||0;
+    const gap=detailTotal-Number(src.sourceTotal||0);
+    const gapText=Math.abs(gap)>1
+      ?'\\nLưu ý: tổng chi tiết cao hơn dòng Tổng công ty trong Excel '+dealerMoney(gap)+'. Trong đó RANA VILLA tháng 11: '+dealerMoney(villaNov)+' chưa được cộng vào dòng tổng gốc.'
+      :'';
+    const preview='Nguồn: '+src.source+' · năm 2026\\n226 khoản chi tiết · '+src.dealers.length+' đại lý\\nTổng doanh thu trước thuế theo từng dòng: '+dealerMoney(detailTotal)+'\\nKhông chia thêm 1,08 hoặc 1,10.'+gapText+
+      '\\n\\nSẽ thêm mới: '+toAdd.length+' khoản.'+(toNormalize.length?'\\nChuẩn hóa '+toNormalize.length+' khoản nhập trước đây về số trước thuế và hệ số 1.':'')+
+      '\\nDòng đã nhập đúng sẽ giữ nguyên. Không xóa dữ liệu khác. Tiếp tục?';
+    if(!toAdd.length&&!toNormalize.length){
+      note.textContent='Đủ 226 khoản đã có trong sổ và đều dùng hệ số 1. Không có dòng nào cần nạp thêm.';
+      return toast('Doanh thu đại lý 2026 đã được nạp đủ.');
+    }
+    if(!confirm(preview)){note.textContent='Đã hủy nạp dữ liệu; sổ không thay đổi.';return;}
+    await dealerCol().doc('_config').set({dealers:master,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid},{merge:true});
+    for(let i=0;i<toAdd.length;i+=400){
+      const batch=fbStore.batch();
+      toAdd.slice(i,i+400).forEach(e=>{
+        const ref=dealerCol().doc('dr_'+uid());
+        batch.set(ref,{...e,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:signedProfile.uid,updatedBy:signedProfile.uid});
+      });
+      await batch.commit();
+    }
+    for(let i=0;i<toNormalize.length;i+=400){
+      const batch=fbStore.batch();
+      toNormalize.slice(i,i+400).forEach(x=>batch.update(dealerCol().doc(x.id),{
+        amount:x.entry.amount,divisor:1,netAmount:x.entry.amount,description:x.entry.description,
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid
+      }));
+      await batch.commit();
+    }
+    await writeAudit('Nạp doanh thu đại lý 2026',src.entryCount+' khoản · '+dealerMoney(detailTotal)+' trước thuế · thêm '+toAdd.length+' · chuẩn hóa '+toNormalize.length);
+    if(!$('dealerYear').querySelector('option[value="2026"]')){
+      const o=document.createElement('option');o.value='2026';o.textContent='Năm 2026';$('dealerYear').appendChild(o);
+    }
+    $('dealerYear').value='2026';dealerEntriesStart();dealerFillAgents();dealerRender();
+    note.textContent='Đã xử lý xong 226 khoản · thêm '+toAdd.length+' · chuẩn hóa '+toNormalize.length+' · tổng trước thuế '+dealerMoney(detailTotal)+'.';
+    toast('Đã cập nhật doanh thu đại lý 2026.');
+  }catch(e){
+    console.error(e);note.textContent='Chưa nạp được: '+viErr(e);toast('Không nạp được doanh thu đại lý: '+viErr(e),true);
+  }finally{dealerSeedBusy=false;if(btn)btn.disabled=false;}
+}
+$('dealerSeedBtn').addEventListener('click',dealerSeed2026);
+
 $('dealerYear').addEventListener('change',()=>{dealerEntriesStart();});
 $('dealerMonth').addEventListener('change',()=>dealerRenderEntries());
 $('dealerEntryAmount').addEventListener('input',dealerPreview);
