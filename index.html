@@ -1116,6 +1116,48 @@ header.appbar{font-size:13px}
 }
 </style>
 
+
+<style id="dealer-money-centered">
+/* Cột doanh thu và các khoản tiền: căn giữa đồng nhất, chữ rõ vừa phải. */
+#dealerSummaryTable th.num,
+#dealerSummaryTable td.num,
+#dealerSummaryDetailTable th.num,
+#dealerSummaryDetailTable td.num{
+  text-align:center!important;
+  vertical-align:middle!important;
+  font-family:var(--font-number)!important;
+  font-variant-numeric:tabular-nums lining-nums!important;
+  font-feature-settings:"tnum" 1,"lnum" 1!important;
+  font-size:12.5px!important;
+  font-weight:650!important;
+  letter-spacing:0!important;
+  color:#514956!important;
+}
+#dealerSummaryTable .dealer-group-total td.num{
+  text-align:center!important;
+  font-weight:700!important;
+  color:#514956!important;
+}
+#dealerSummaryTable .dealer-grand-total td.num{
+  text-align:center!important;
+  font-weight:700!important;
+  color:#41654F!important;
+}
+#dealerSummaryTable th.num,
+#dealerSummaryDetailTable th.num{
+  font-weight:650!important;color:#675C6A!important;
+}
+#dealerSummaryTable .dealer-value-primary,
+#dealerSummaryTable .dealer-year-total,
+#dealerSummaryTable .dealer-month-value,
+#dealerSummaryDetailTable td:last-child{
+  text-align:center!important;
+  font-weight:650!important;
+  color:#514956!important;
+  background:transparent!important;
+}
+</style>
+
 </head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
 <div id="bgPhoto" aria-hidden="true"></div>
