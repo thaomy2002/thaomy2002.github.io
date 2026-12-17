@@ -867,6 +867,78 @@ header.appbar{font-size:13px}
   display:inline-block;margin:2px 4px 2px 0;font-size:10.5px;white-space:normal
 }
 </style>
+
+<style id="treasury-compact-statement-rows">
+/* Màn hình nhỏ: một giao dịch hiển thị thành một hàng ngang như sao kê. */
+#tab-tien #bRowsMobile{width:100%;min-width:0}
+#tab-tien .treasury-row-card{
+  display:grid!important;
+  grid-template-columns:82px minmax(0,1fr) 166px;
+  grid-template-areas:"head desc money" "same desc net" "more more more" "actions actions actions";
+  align-items:start;column-gap:9px;row-gap:7px;
+  min-width:0;padding:10px 9px!important;margin:0 0 8px;
+  border:1px solid #E8DDE7;border-radius:11px;background:#fff;
+}
+#tab-tien .treasury-row-head{
+  grid-area:head;display:grid;grid-template-columns:minmax(0,1fr);
+  gap:6px;padding:0 0 3px;border:0;min-width:0;
+}
+#tab-tien .treasury-row-head>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+#tab-tien .treasury-row-head b{font-size:11.5px;line-height:1.3;overflow-wrap:anywhere}
+#tab-tien .treasury-eyebrow{font-size:8.5px;letter-spacing:.045em;line-height:1.25}
+#tab-tien .treasury-row-code b{font-size:10.5px;color:#754B6B}
+#tab-tien .treasury-same-code{grid-area:same;margin:0;padding:0;font-size:9px;line-height:1.25;overflow-wrap:anywhere}
+#tab-tien .treasury-description{grid-area:desc;display:block;min-width:0;margin:0}
+#tab-tien .treasury-description .treasury-field-label{font-size:10px;margin:0 0 3px}
+#tab-tien .treasury-description .ci-multiline{
+  width:100%;min-width:0;min-height:32px!important;height:34px;
+  padding:5px 6px!important;font-size:12px!important;line-height:1.4!important;
+}
+#tab-tien .treasury-money-grid{
+  grid-area:money;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:5px;margin:0;min-width:0;
+}
+#tab-tien .treasury-money-grid label{min-width:0}
+#tab-tien .treasury-money-grid .treasury-field-label{font-size:9px;line-height:1.2;margin-bottom:2px}
+#tab-tien .treasury-money-grid .ci{
+  min-width:0!important;width:100%;min-height:31px!important;height:31px;
+  padding:4px 4px!important;font-size:11px!important;text-align:right;
+}
+#tab-tien .treasury-net-row{
+  grid-area:net;display:flex;align-items:center;justify-content:space-between;
+  gap:5px;margin:0;padding:6px 7px;border-radius:8px;min-width:0;
+}
+#tab-tien .treasury-net-row b{font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+#tab-tien .treasury-net-row .badge{font-size:9px!important;white-space:normal}
+#tab-tien .treasury-more{
+  grid-area:more;min-width:0;border-top:1px solid #F0E8EF;padding-top:6px;
+}
+#tab-tien .treasury-more summary{font-size:10.5px;font-weight:750;color:#756579;cursor:pointer}
+#tab-tien .treasury-more-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px;min-width:0;
+}
+#tab-tien .treasury-more-grid label{min-width:0}
+#tab-tien .treasury-more-grid .treasury-field-label{font-size:9.5px;margin-bottom:3px}
+#tab-tien .treasury-more-grid .ci{width:100%;min-width:0!important;min-height:32px!important;padding:4px 5px!important;font-size:11px!important}
+#tab-tien .treasury-row-actions{
+  grid-area:actions;display:flex;flex-wrap:wrap;gap:6px;min-width:0;padding-top:2px;
+}
+#tab-tien .treasury-row-actions button{font-size:10.5px!important;min-height:30px}
+@media(max-width:600px){
+  #tab-tien .treasury-row-card{
+    grid-template-columns:52px minmax(0,1fr) 128px;
+    column-gap:6px;row-gap:6px;padding:9px 7px!important;
+  }
+  #tab-tien .treasury-row-head b{font-size:10.5px}
+  #tab-tien .treasury-row-code b{font-size:9.5px}
+  #tab-tien .treasury-money-grid{gap:4px}
+  #tab-tien .treasury-money-grid .ci{font-size:10.5px!important;padding-left:2px!important;padding-right:2px!important}
+  #tab-tien .treasury-more-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:370px){
+  #tab-tien .treasury-row-card{grid-template-columns:48px minmax(0,1fr) 120px}
+}
+</style>
 </head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
 <div id="bgPhoto" aria-hidden="true"></div>
@@ -1567,8 +1639,8 @@ header.appbar{font-size:13px}
         </div>
         <p id="bQInfo" class="text-xs text-slate-500 mb-2" hidden></p>
         <div id="bAllRes" class="allres" hidden></div>
-        <div class="tblwrap hidden md:block"><table class="tbl" id="bTable" data-stick="0"></table></div>
-        <div id="bRowsMobile" class="md:hidden space-y-3"></div>
+        <div class="tblwrap hidden 2xl:block"><table class="tbl" id="bTable" data-stick="0"></table></div>
+        <div id="bRowsMobile" class="2xl:hidden space-y-2"></div>
       </div>
       <div id="bQuy" class="pt-3" hidden>
         <div class="flex flex-wrap items-end justify-between gap-3 mb-3">
