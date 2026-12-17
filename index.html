@@ -2513,8 +2513,7 @@ main .tblwrap{
       </form>
       <div class="card lg:col-span-3 flex flex-col justify-center gap-2" aria-label="Thông tin cấu hình thuế">
         <h2 class="h2 !mb-0">Thiết lập thuế</h2>
-        <p class="text-sm text-slate-600">Ngưỡng doanh thu và tỷ lệ thuế đang dùng được giữ trong cấu hình hệ thống để các màn hình tính toán tiếp tục sử dụng.</p>
-        <p class="text-sm text-slate-500">Không cần chỉnh tại đây. Khi có thay đổi quy định, phần thiết lập sẽ được cập nhật sau khi kiểm tra căn cứ áp dụng.</p>
+        <p class="text-sm text-slate-600">Ngưỡng doanh thu và tỷ lệ thuế hiện tại được giữ trong hệ thống để phục vụ tính toán; không cần chỉnh tại đây.</p>
       </div>
     </div>
 
@@ -2559,7 +2558,7 @@ main .tblwrap{
     <!-- GIAO DIỆN & MENU (chỉ Admin chỉnh, áp dụng cho mọi người) -->
     <div class="pgwrap space-y-4" data-page="giaodien">
     <section id="uiPanel" class="card space-y-5" hidden>
-      <div><h2 class="h2 mb-1">Giao diện &amp; menu</h2><p class="text-xs text-slate-500">Chỉ Admin chỉnh. Chỉnh xong áp dụng cho <b>tất cả tài khoản</b>; nhân viên không tự đổi được.</p></div>
+      <div><h2 class="h2 mb-1">Giao diện &amp; menu</h2><p class="text-xs text-slate-500">Chỉ Admin được chỉnh. Thay đổi áp dụng cho <b>tất cả tài khoản</b>.</p></div>
       <div class="rounded-2xl p-3 sm:p-4" style="background:var(--bg);border:1px solid var(--line)">
         <h3 class="font-bold mb-3">Màu sắc, cỡ chữ, logo</h3>
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -2572,7 +2571,7 @@ main .tblwrap{
           <div><label class="lbl" for="uiBrandMark">Chữ trong ô logo</label><input id="uiBrandMark" class="inp" maxlength="3" placeholder="TM"></div>
         </div>
         <div class="flex flex-wrap items-center gap-3 mt-3"><span class="brandmark w-12 h-12 rounded-xl grid place-items-center font-bold overflow-hidden" id="uiLogoPrev">TM</span><button type="button" class="btn-s" id="uiLogoBtn">🖼 Tải logo (ảnh)</button><input type="file" id="uiLogoFile" accept="image/*" hidden><button type="button" class="btn-s" id="uiLogoDel">Bỏ logo ảnh</button><span class="text-xs text-slate-500">Ảnh vuông, app tự thu nhỏ còn 96×96.</span><label class="text-sm flex items-center gap-2 ml-auto"><input type="checkbox" id="uiShowShop"> Hiện tên hộ &amp; MST dưới logo</label></div>
-        <p class="text-sm mt-3 p-3 rounded-xl" id="uiFontPrev" style="background:#fff;border:1px solid var(--line)">Xem thử: Hộ kinh doanh — Tinh dầu oải hương 10ml · 1.234.567 đ · ĂÂĐÊÔƠƯ ăâđêôơư</p>
+        <p class="text-sm mt-3 p-3 rounded-xl" id="uiFontPrev" style="background:#fff;border:1px solid var(--line)">Xem thử: Thảo My — Tinh dầu oải hương 10ml · 1.234.567 đ · Đặng Thị Thuỳ · Cửa hàng Phúc Linh</p>
       </div>
       <div class="rounded-2xl p-3 sm:p-4" style="background:var(--bg);border:1px solid var(--line)">
         <div class="flex flex-wrap items-center gap-2 mb-2"><h3 class="font-bold mr-auto">Menu bên trái (cho tất cả mọi người)</h3><button type="button" class="btn-s !py-1.5" id="uiMenuReset">↺ Khôi phục mặc định</button></div>
@@ -3767,7 +3766,7 @@ function renderReview(){
     return `<tr><td class="!whitespace-normal">${esc(l.name)}<div class="mt-1">${st}</div></td><td class="num">${qnum(l.qty)} ${esc(l.unit)}${l.factor!==1?`<div class="text-xs text-slate-500">= ${qnum(qty)} ĐVT kho</div>`:''}</td><td class="num">${money(l.price)}</td><td class="num">${money(l.amount)}</td><td class="num whitespace-nowrap">${before} → ${after}</td></tr>`;
   }).join('');
   const newCount=lines.filter(l=>l.pid==='+'&&l.kind!=='ck').length;
-  box.innerHTML=`<h3 class="font-bold text-blue-950 mb-2">👀 Xem trước trước khi lưu</h3>
+  box.innerHTML=`<h3 class="font-bold text-blue-950 mb-2">👀 Xem trước khi lưu</h3>
   <div class="grid md:grid-cols-5 gap-3">
     ${draft.img?`<div class="md:col-span-2"><img id="iReviewImg" src="${esc(draft.img)}" alt="Ảnh hóa đơn" class="w-full rounded-lg border bg-white cursor-zoom-in" title="Bấm để phóng to"><p class="text-xs text-slate-500 mt-1">Bấm vào ảnh để phóng to, so từng dòng với bảng bên cạnh.</p></div>`:''}
     <div class="${draft.img?'md:col-span-3':'md:col-span-5'} space-y-2 min-w-0">
