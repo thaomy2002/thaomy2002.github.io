@@ -1,175 +1,587 @@
+
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ==================================================
+    // 1. AUTHENTICATION
+    // ==================================================
+
     function signedIn() {
       return request.auth != null;
     }
 
-    function profilePath() {
+    function userPath() {
       return /databases/$(database)/documents/users/$(request.auth.uid);
     }
 
-    function hasProfile() {
-      return signedIn() && exists(profilePath());
-    }
-
     function activeUser() {
-      return hasProfile() && get(profilePath()).data.active == true;
+      return signedIn()
+        && exists(userPath())
+        && get(userPath()).data.active == true;
     }
 
-    function isAdmin() {
-      return activeUser() && get(profilePath()).data.role == 'admin';
+    function profile() {
+      return get(userPath()).data;
     }
 
-    // Phân quyền dùng đúng cấu trúc users/{uid}.permissions của ứng dụng.
-    function hasPermission(module, action) {
-      return isAdmin() || (
-        activeUser() &&
-        get(profilePath()).data.permissions is map &&
-        module in get(profilePath()).data.permissions &&
-        get(profilePath()).data.permissions[module] is map &&
-        action in get(profilePath()).data.permissions[module] &&
-        get(profilePath()).data.permissions[module][action] == true
+    function admin() {
+      return activeUser()
+        && profile().get('role', '') == 'admin';
+    }
+
+    // ==================================================
+    // 2. PERMISSIONS
+    // ==================================================
+
+    // Quyền không được cấp mặc định là false.
+    function permitted(module, action) {
+      return admin() || (
+        activeUser()
+        && profile().get('permissions', {}) is map
+        && profile().get('permissions', {}).get(module, {}) is map
+        && profile().get('permissions', {})
+          .get(module, {})
+          .get(action, false) == true
       );
     }
 
-    // Các trang cần snapshot sổ chung: hóa đơn, tồn kho, dashboard hoặc sao lưu.
-    function canReadBookData() {
-      return isAdmin() ||
-        hasPermission('invoices', 'view') ||
-        hasPermission('inventory', 'view') ||
-        hasPermission('dashboard', 'view') ||
-        hasPermission('reports', 'view');
+    function canReadBook() {
+      return permitted('invoices', 'view')
+        || permitted('inventory', 'view')
+        || permitted('dashboard', 'view')
+        || permitted('reports', 'view');
     }
 
-    function canWriteBook() {
-      return isAdmin() ||
-        hasPermission('invoices', 'create') ||
-        hasPermission('invoices', 'edit') ||
-        hasPermission('invoices', 'delete') ||
-        hasPermission('inventory', 'create') ||
-        hasPermission('inventory', 'edit') ||
-        hasPermission('inventory', 'delete') ||
-        hasPermission('settings', 'edit');
+    function canReadInvoices() {
+      return canReadBook();
     }
 
-    // App giữ khóa sổ kế toán trong tối đa 120 giây rồi mới cho thiết bị khác lấy khóa.
-    function canAcquireBookLock() {
-      return resource.data.get('lockUid', '') == '' ||
-        (
-          resource.data.keys().hasAny(['lockAt']) &&
-          request.time > resource.data.lockAt + duration.value(120, 's')
-        );
+    function canReadInvoiceImages() {
+      return canReadInvoices()
+        || permitted('invoices', 'create')
+        || permitted('invoices', 'edit');
     }
 
-    function validBookMetaUpdate() {
-      let changed = request.resource.data.diff(resource.data).affectedKeys();
-      let oldRevision = resource.data.get('revision', 0);
-      let newRevision = request.resource.data.get('revision', 0);
+    // Chỉ quyền sửa dữ liệu kế toán chung mới được giữ khóa.
+    // Quyền ngân hàng không được tự động cấp quyền sửa sổ hóa đơn/kho.
+    function canEditSharedBook() {
+      return admin()
+        || permitted('settings', 'edit')
+        || permitted('inventory', 'create')
+        || permitted('inventory', 'edit')
+        || permitted('inventory', 'delete')
+        || permitted('invoices', 'create')
+        || permitted('invoices', 'edit')
+        || permitted('invoices', 'delete');
+    }
 
-      return activeUser() &&
-        canWriteBook() &&
-        changed.hasOnly(['lockUid', 'lockAt', 'revision', 'updatedAt', 'updatedBy']) &&
-        (
-          // Nhận khóa trước khi ghi dữ liệu.
+    function canWriteBank() {
+      return permitted('bank', 'create')
+        || permitted('bank', 'edit');
+    }
+
+    function isBankAdminDocument(id) {
+      return id == '_config'
+        || id == 'unc_accounts_v1';
+    }
+
+    function isLegacyReadOnlyDocument(id) {
+      return id == 'unc_workbench_v1';
+    }
+
+
+    // ==================================================
+    // 3. USER ACCOUNT VALIDATION
+    // ==================================================
+
+    function validNewUser() {
+      return request.resource.data.keys().hasAll([
+          'username',
+          'email',
+          'displayName',
+          'role',
+          'active',
+          'permissions',
+          'createdBy',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'username',
+          'email',
+          'displayName',
+          'role',
+          'active',
+          'permissions',
+          'createdBy',
+          'createdAt'
+        ])
+        && request.resource.data.username is string
+        && request.resource.data.email is string
+        && request.resource.data.displayName is string
+        && request.resource.data.role in ['admin', 'employee']
+        && request.resource.data.active is bool
+        && request.resource.data.permissions is map
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // Admin sửa tài khoản người khác.
+    function validOtherUserUpdate(uid) {
+      return admin()
+        && uid != request.auth.uid
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            'displayName',
+            'active',
+            'role',
+            'permissions',
+            'updatedAt',
+            'updatedBy'
+          ])
+        && request.resource.data.displayName is string
+        && request.resource.data.active is bool
+        && request.resource.data.role in ['admin', 'employee']
+        && request.resource.data.permissions is map
+        && request.resource.data.get('email', '')
+          == resource.data.get('email', '')
+        && request.resource.data.get('username', '')
+          == resource.data.get('username', '')
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid;
+    }
+
+    // Admin chỉ được đổi tên/email đăng nhập của chính mình.
+    function validAdminSelfRename(uid) {
+      return admin()
+        && uid == request.auth.uid
+        && resource.data.role == 'admin'
+        && resource.data.active == true
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            'username',
+            'email',
+            'updatedAt'
+          ])
+        && request.resource.data.username is string
+        && request.resource.data.email is string
+        && request.resource.data.updatedAt == request.time;
+    }
+
+
+    // ==================================================
+    // 4. USERS
+    // ==================================================
+
+    match /users/{uid} {
+
+      // Người dùng chỉ xem hồ sơ của chính mình.
+      // Admin được xem hồ sơ của tất cả tài khoản.
+      allow get: if (
+        signedIn() && request.auth.uid == uid
+      ) || admin();
+
+      allow list: if admin();
+
+      // Admin tạo nhân viên hoặc Admin khác.
+      allow create: if admin()
+        && validNewUser();
+
+      // Admin chỉnh sửa tài khoản khác.
+      // Admin chỉ được đổi username/email của chính mình.
+      allow update: if validOtherUserUpdate(uid)
+        || validAdminSelfRename(uid);
+
+      // Không cho xóa tài khoản trực tiếp.
+      allow delete: if false;
+    }
+
+
+    // ==================================================
+    // 5. ACCOUNTING META - KHÓA ĐỒNG BỘ DỮ LIỆU
+    // ==================================================
+
+    function validMetaLockUpdate() {
+
+      let oldLock = resource.data.get('lockUid', '');
+      let newLock = request.resource.data.get('lockUid', '');
+
+      let oldRevision = resource.data.get('revision', -1);
+      let newRevision = request.resource.data.get('revision', -1);
+
+      let oldLockAt = resource.data.get('lockAt', null);
+      let newLockAt = request.resource.data.get('lockAt', null);
+
+      let changed = request.resource.data
+        .diff(resource.data)
+        .affectedKeys();
+
+      return canEditSharedBook()
+
+        && resource.data.get('organization', '')
+          == 'Hộ Kinh Doanh Phúc Linh'
+
+        && request.resource.data.get('organization', '')
+          == resource.data.get('organization', '')
+
+        && oldLock is string
+        && newLock is string
+
+        && oldRevision is int
+        && newRevision is int
+        && oldRevision >= 0
+
+        // Chỉ được thay đổi các trường điều khiển khóa.
+        && changed.hasOnly([
+          'lockUid',
+          'lockAt',
+          'revision',
+          'updatedAt',
+          'updatedBy'
+        ])
+
+        && (
+
+          // --------------------------------------------
+          // A. LẤY KHÓA
+          // --------------------------------------------
+
           (
-            request.resource.data.get('lockUid', '') == request.auth.uid &&
-            newRevision == oldRevision &&
-            request.resource.data.get('lockAt', null) == request.time &&
-            canAcquireBookLock()
-          ) ||
-          // Nhả khóa và tăng revision sau khi ghi thành công.
+            newLock == request.auth.uid
+            && newRevision == oldRevision
+            && newLockAt == request.time
+
+            && (
+              // Chưa có người giữ khóa.
+              oldLock == ''
+
+              // Chính người này đang giữ khóa.
+              || oldLock == request.auth.uid
+
+              // Khóa của người khác đã hết hạn 2 phút.
+              || (
+                oldLock != ''
+                && oldLockAt is timestamp
+                && oldLockAt
+                  < request.time - duration.value(2, 'm')
+              )
+            )
+
+            // Không thay đổi thông tin phiên bản khi lấy khóa.
+            && request.resource.data.get('updatedAt', null)
+              == resource.data.get('updatedAt', null)
+
+            && request.resource.data.get('updatedBy', '')
+              == resource.data.get('updatedBy', '')
+          )
+
+          ||
+
+          // --------------------------------------------
+          // B. GIẢI PHÓNG KHÓA
+          // --------------------------------------------
+
           (
-            resource.data.get('lockUid', '') == request.auth.uid &&
-            request.resource.data.get('lockUid', '') == '' &&
-            newRevision == oldRevision + 1 &&
-            request.resource.data.get('updatedBy', '') == request.auth.uid &&
-            request.resource.data.get('updatedAt', null) == request.time &&
-            !request.resource.data.keys().hasAny(['lockAt'])
+            oldLock == request.auth.uid
+            && newLock == ''
+            && newLockAt == null
+
+            && (
+
+              // Giải phóng khóa khi lưu thất bại.
+              (
+                newRevision == oldRevision
+
+                && request.resource.data.get('updatedAt', null)
+                  == resource.data.get('updatedAt', null)
+
+                && request.resource.data.get('updatedBy', '')
+                  == resource.data.get('updatedBy', '')
+              )
+
+              ||
+
+              // Giải phóng khóa sau khi lưu thành công.
+              (
+                newRevision == oldRevision + 1
+
+                && request.resource.data.get('updatedAt', null)
+                  == request.time
+
+                && request.resource.data.get('updatedBy', '')
+                  == request.auth.uid
+              )
+            )
           )
         );
     }
 
-    match /users/{uid} {
-      // Nhân viên được đọc hồ sơ của chính mình để kiểm tra trạng thái kích hoạt.
-      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow list: if isAdmin();
-      allow create, update, delete: if isAdmin();
-    }
+    match /accountingMeta/{id} {
 
-    // Sổ kế toán dùng chung. App hiện tải snapshot chung sau khi đăng nhập;
-    // quyền ghi vẫn được giới hạn riêng theo từng phân hệ.
-    match /accountingSettings/{docId} {
       allow read: if activeUser();
-      allow create, update: if docId == 'main' && hasPermission('settings', 'edit');
-      allow delete: if isAdmin();
+
+      // Chỉ Admin khởi tạo dữ liệu chung.
+      allow create: if admin()
+        && id == 'current'
+        && request.resource.data.keys().hasAll([
+          'revision',
+          'lockUid',
+          'updatedAt',
+          'updatedBy',
+          'organization'
+        ])
+        && request.resource.data.organization
+          == 'Hộ Kinh Doanh Phúc Linh'
+        && request.resource.data.revision is int
+        && request.resource.data.revision >= 0
+        && request.resource.data.lockUid == ''
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+
+      // Nhân viên chỉ được lấy và giải phóng khóa hợp lệ.
+      allow update: if id == 'current'
+        && validMetaLockUpdate();
+
+      allow delete: if false;
     }
 
-    match /accountingProducts/{productId} {
-      allow read: if canReadBookData();
-      allow create: if hasPermission('inventory', 'create');
-      allow update: if hasPermission('inventory', 'edit');
-      allow delete: if hasPermission('inventory', 'delete');
-    }
 
-    match /accountingInvoices/{invoiceId} {
-      allow read: if canReadBookData();
-      allow create: if hasPermission('invoices', 'create');
-      allow update: if hasPermission('invoices', 'edit');
-      allow delete: if hasPermission('invoices', 'delete');
-    }
+    // ==================================================
+    // 6. ACCOUNTING SETTINGS
+    // ==================================================
 
-    match /accountingImages/{imageId} {
-      allow read: if hasPermission('invoices', 'view');
-      allow create: if hasPermission('invoices', 'create') || hasPermission('invoices', 'edit');
-      allow update: if hasPermission('invoices', 'edit');
-      // Đổi hoặc xóa ảnh khi sửa hóa đơn; xóa hóa đơn cần quyền xóa hóa đơn.
-      allow delete: if hasPermission('invoices', 'edit') || hasPermission('invoices', 'delete');
-    }
+    match /accountingSettings/{id} {
 
-    match /accountingMeta/{metaId} {
+      // Web cần đọc cấu hình để khởi tạo phiên làm việc.
       allow read: if activeUser();
-      allow create: if metaId == 'current' && isAdmin();
-      allow update: if metaId == 'current' && validBookMetaUpdate();
-      allow delete: if isAdmin();
+
+      // Chỉ người có quyền chỉnh cài đặt.
+      allow create, update: if id == 'main'
+        && permitted('settings', 'edit');
+
+      allow delete: if false;
     }
 
-    match /bankLedgers/{ledgerId} {
-      // Bảng tiền về/phiếu thu-chi chỉ dành cho người có quyền xem Thủ quỹ.
-      allow read: if hasPermission('bank', 'view');
-      allow create: if ledgerId == '_config'
-        ? isAdmin()
-        : hasPermission('bank', 'create');
-      allow update: if ledgerId == '_config'
-        ? isAdmin()
-        : hasPermission('bank', 'edit');
-      allow delete: if ledgerId == '_config'
-        ? isAdmin()
-        : hasPermission('bank', 'delete');
+
+    // ==================================================
+    // 7. ACCOUNTING PRODUCTS - HÀNG HÓA / TỒN KHO
+    // ==================================================
+
+    match /accountingProducts/{id} {
+
+      allow read: if activeUser()
+        && canReadBook();
+
+      allow create: if permitted('inventory', 'create');
+
+      allow update: if permitted('inventory', 'edit');
+
+      allow delete: if permitted('inventory', 'delete');
     }
 
-    // Doanh thu đại lý: tách riêng khỏi sổ hóa đơn và sổ tiền về.
-    // _config lưu danh mục đại lý; các tài liệu còn lại lưu từng khoản doanh thu theo năm/tháng.
-    match /dealerRevenue/{docId} {
-      allow read: if hasPermission('dealerRevenue', 'view');
-      allow create: if hasPermission('dealerRevenue', 'create');
-      allow update: if hasPermission('dealerRevenue', 'edit') ||
-        (docId == '_config' && hasPermission('dealerRevenue', 'create'));
-      allow delete: if hasPermission('dealerRevenue', 'delete');
+
+    // ==================================================
+    // 8. ACCOUNTING INVOICES - HÓA ĐƠN
+    // ==================================================
+
+    match /accountingInvoices/{id} {
+
+      allow read: if activeUser()
+        && canReadInvoices();
+
+      allow create: if permitted('invoices', 'create');
+
+      allow update: if permitted('invoices', 'edit');
+
+      allow delete: if permitted('invoices', 'delete');
+    }
+
+
+    // ==================================================
+    // 9. ACCOUNTING IMAGES - ẢNH CHỨNG TỪ
+    // ==================================================
+
+    match /accountingImages/{id} {
+
+      allow read: if activeUser()
+        && canReadInvoiceImages();
+
+      // Ảnh được lưu riêng, không ghi đè ảnh cũ.
+      allow create: if (
+          permitted('invoices', 'create')
+          || permitted('invoices', 'edit')
+        )
+        && request.resource.data.keys().hasAll([
+          'data',
+          'createdAt',
+          'createdBy'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'data',
+          'createdAt',
+          'createdBy'
+        ])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() <= 900000
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if false;
+
+      // Khi sửa/xóa hóa đơn, có thể dọn ảnh cũ.
+      allow delete: if permitted('invoices', 'edit')
+        || permitted('invoices', 'delete');
+    }
+
+
+    // ==================================================
+    // 10. BANK LEDGERS - SỔ TIỀN VỀ / NGÂN HÀNG
+    // ==================================================
+
+    match /bankLedgers/{id} {
+
+      // Các tài khoản có quyền xem ngân hàng được đọc sổ.
+      allow read: if permitted('bank', 'view');
+
+      // Danh mục cấu hình ngân hàng và danh mục tài khoản UNC
+      // chỉ Admin được tạo/sửa.
+      //
+      // unc_workbench_v1 là dữ liệu cũ, chỉ dùng đọc/chuyển đổi.
+      //
+      // Những tài liệu còn lại:
+      // sổ tháng, tồn quỹ, phiếu thu/chi, UNC...
+      // được thao tác theo quyền ngân hàng.
+
+      allow create, update: if (
+
+        (
+          isBankAdminDocument(id)
+          && admin()
+        )
+
+        ||
+
+        (
+          !isBankAdminDocument(id)
+          && !isLegacyReadOnlyDocument(id)
+          && canWriteBank()
+        )
+      );
+
+      // Chỉ được xóa dữ liệu sổ theo quyền xóa ngân hàng.
+      // Không xóa các danh mục cấu hình quan trọng.
+      allow delete: if !isBankAdminDocument(id)
+        && !isLegacyReadOnlyDocument(id)
+        && permitted('bank', 'delete');
+    }
+
+
+    // ==================================================
+    // 11. DEALER REVENUE - DOANH THU ĐẠI LÝ
+    // ==================================================
+
+    match /dealerRevenue/{id} {
+
+      // Người được cấp quyền xem doanh thu đại lý được đọc danh mục
+      // và các khoản doanh thu theo năm.
+      allow read: if permitted('dealerRevenue', 'view');
+
+      // Thêm khoản doanh thu hoặc khởi tạo danh mục đại lý.
+      allow create: if permitted('dealerRevenue', 'create');
+
+      // Sửa khoản doanh thu. Với _config, người có quyền thêm cũng
+      // được cập nhật danh mục để có thể thêm đại lý mới.
+      allow update: if permitted('dealerRevenue', 'edit')
+        || (id == '_config' && permitted('dealerRevenue', 'create'));
+
+      // Xóa từng khoản doanh thu chỉ khi có quyền xóa riêng.
+      allow delete: if permitted('dealerRevenue', 'delete');
+    }
+
+
+    // ==================================================
+    // 12. AUDIT LOGS - NHẬT KÝ THAO TÁC
+    // ==================================================
+
+    function validAuditActorName() {
+      return request.resource.data.actorName
+          == profile().get('displayName', '')
+        || request.resource.data.actorName
+          == profile().get('username', '')
+        || request.resource.data.actorName
+          == profile().get('email', '');
     }
 
     match /auditLogs/{logId} {
-      allow read: if isAdmin();
-      allow create: if activeUser() &&
-        request.resource.data.actorUid == request.auth.uid;
+
+      // Nhân viên đang hoạt động được tạo nhật ký của chính mình.
+      allow create: if activeUser()
+
+        && request.resource.data.keys().hasAll([
+          'action',
+          'detail',
+          'actorUid',
+          'actorName',
+          'actorEmail',
+          'before',
+          'after',
+          'createdAt'
+        ])
+
+        && request.resource.data.keys().hasOnly([
+          'action',
+          'detail',
+          'actorUid',
+          'actorName',
+          'actorEmail',
+          'before',
+          'after',
+          'createdAt'
+        ])
+
+        && request.resource.data.actorUid == request.auth.uid
+
+        && request.resource.data.actorName is string
+        && validAuditActorName()
+
+        && request.resource.data.actorEmail is string
+        && request.resource.data.actorEmail
+          == profile().get('email', '')
+
+        && request.resource.data.action is string
+        && request.resource.data.action.size() <= 100
+
+        && request.resource.data.detail is string
+        && request.resource.data.detail.size() <= 500
+
+        && request.resource.data.before is string
+        && request.resource.data.before.size() <= 1200
+
+        && request.resource.data.after is string
+        && request.resource.data.after.size() <= 1200
+
+        // Thời gian phải do máy chủ ghi nhận.
+        && request.resource.data.createdAt == request.time;
+
+      // Chỉ Admin được đọc lịch sử toàn hệ thống.
+      allow read: if admin();
+
+      // Nhật ký không được chỉnh sửa hoặc xóa.
       allow update, delete: if false;
     }
 
-    // Mọi collection chưa khai báo ở trên đều mặc định bị từ chối.
+
+    // ==================================================
+    // 13. DEFAULT DENY
+    // ==================================================
+
+    // Mọi collection khác mặc định bị từ chối.
     match /{document=**} {
       allow read, write: if false;
     }
+
   }
 }
