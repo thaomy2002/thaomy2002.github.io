@@ -710,6 +710,110 @@ main input.inp,main select.inp,main textarea.inp{font-size:14px;line-height:1.4}
  #tab-tien .treasury-net-row b{font-size:17px}
  #tab-tien .treasury-more-grid .ci{min-height:40px}
 }
+</style>
+<style id="site-readable-type-system">
+:root{--font-ui:"Inter","Segoe UI",Roboto,Arial,sans-serif;--font-number:"Arial","Segoe UI",sans-serif;--text-main:#403547;--text-body:#554A5D;--text-muted:#827587;--text-heading:#34273B}
+html{font-size:16px;text-rendering:optimizeLegibility}
+body,button,input,select,textarea{font-family:var(--font-ui)!important;-webkit-font-smoothing:antialiased;text-size-adjust:100%}
+body{font-size:14px!important;line-height:1.5!important;color:var(--text-body)!important}
+main{font-size:14px;line-height:1.5}
+main :is(p,li,dd,dt){line-height:1.5}
+main strong,main b{font-weight:750}
+#pageTitle{font-size:clamp(23px,2vw,29px)!important;line-height:1.18!important;font-weight:750!important;letter-spacing:-.025em!important;color:var(--text-heading)!important}
+main .h2,main h2.h2{font-size:clamp(18px,1.55vw,21px)!important;line-height:1.25!important;font-weight:760!important;letter-spacing:-.018em!important;color:var(--text-heading)!important}
+main h3:not(.h2){font-size:15px;line-height:1.3;font-weight:750;color:#483A50}
+main h4{font-size:14px;line-height:1.35;font-weight:750;color:#4C3E53}
+main .lbl,.lbl{display:block;font-size:12px!important;line-height:1.35!important;font-weight:750!important;letter-spacing:.015em;color:#675A6D!important;margin-bottom:5px}
+main .text-xs{font-size:12px!important;line-height:1.45!important}
+main .text-\[11px\]{font-size:11px!important;line-height:1.4!important}
+main .text-\[10px\]{font-size:10px!important;line-height:1.35!important}
+main .text-sm{line-height:1.48}
+main .inp,main input.inp,main select.inp,main textarea.inp,main .ci,main input.ci,main select.ci,main textarea.ci{font-size:14px!important;line-height:1.4!important;font-weight:550;color:#46394C}
+main .inp::placeholder,main .ci::placeholder{font-size:13px;color:#9A8E9D;opacity:1}
+main .btn,main .btn-p,main .btn-s,main button{letter-spacing:0;font-weight:650}
+main .btn-p{font-weight:750}
+main .badge{font-size:11px!important;line-height:1.35!important;font-weight:750!important;padding:4px 9px}
+main .kpi{padding:14px 16px;gap:7px}
+main .kpi p:first-child{font-size:11px!important;line-height:1.35!important;font-weight:750!important;letter-spacing:.035em;color:#766A7A!important}
+main .kpi p:last-child{font-size:clamp(18px,1.7vw,23px)!important;line-height:1.2!important;font-weight:850!important;letter-spacing:-.025em;color:#35283D!important}
+main .kpi .text-xs{font-size:11px!important}
+main .tbl{font-size:13px!important;line-height:1.45!important;border-collapse:separate;border-spacing:0}
+main .tbl th{font-size:11.5px!important;line-height:1.35!important;font-weight:850!important;letter-spacing:.025em;color:#66596B!important;background:#F8F5F8!important;padding:11px 10px!important;border-bottom:2px solid #E9E0E9!important;vertical-align:bottom}
+main .tbl td{font-size:13px!important;line-height:1.45!important;font-weight:500;color:#514556;padding:10px 10px!important;vertical-align:middle}
+main .tbl td b,main .tbl td strong{font-weight:800;color:#3E3145}
+main .tbl td.num,main .tbl th.num,main .num,main .tabular-nums{font-family:var(--font-number)!important;font-variant-numeric:tabular-nums lining-nums!important;font-feature-settings:"tnum" 1,"lnum" 1;letter-spacing:-.015em}
+main .tbl td.num{font-size:13px!important;font-weight:650;color:#413448}
+main .tbl td.font-semibold,main .tbl td.font-bold,main .tbl td.font-extrabold{font-weight:800!important}
+main .tbl tbody tr:has(>td.font-bold) td{border-top:1px solid #DCD0DD}
+main .tblwrap{border-radius:13px;border-color:#E8DFE8}
+main .card{border-radius:15px}
+main .card>.h2:first-child,main .card>div:first-child>.h2{margin-bottom:10px}
+main :is(.rounded-xl,.rounded-2xl) :is(.text-slate-500,.text-slate-600){line-height:1.45}
+#side .tab{font-size:14px!important;font-weight:650!important;line-height:1.35}
+#side .grph{font-size:13px!important;font-weight:800!important;letter-spacing:.015em}
+#side .sub{font-size:12.5px!important;font-weight:550!important}
+#tabs .tab{font-size:11.5px;font-weight:750}
+header.appbar{font-size:13px}
+
+/* Sổ tiền về: ô diễn giải thực sự là vùng nhập nhiều dòng */
+#tab-tien #bTable{min-width:1480px;table-layout:auto}
+#tab-tien #bTable th:nth-child(3),#tab-tien #bTable td:nth-child(3){width:320px;min-width:290px;max-width:370px;white-space:normal!important;vertical-align:top}
+#tab-tien #bTable td:nth-child(3){padding:8px!important;background:#FFFCF9}
+#tab-tien #bTable td:nth-child(3) .ci-multiline,
+#tab-tien .treasury-description .ci-multiline{
+ display:block!important;width:100%!important;min-width:0!important;max-width:none!important;
+ height:auto!important;min-height:92px!important;max-height:260px!important;resize:vertical!important;
+ white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:normal!important;
+ padding:9px 10px!important;border:1px solid #E9E0E9!important;border-radius:9px!important;
+ background:#fff!important;color:#45384A!important;font-size:13px!important;line-height:1.5!important;font-weight:550!important
+}
+#tab-tien #bTable td:nth-child(3) .ci-multiline:focus,
+#tab-tien .treasury-description .ci-multiline:focus{border-color:var(--acc)!important;box-shadow:0 0 0 2px rgba(220,160,140,.16)!important}
+#tab-tien #bTable td:nth-child(3) .ci-multiline:disabled,
+#tab-tien .treasury-description .ci-multiline:disabled{opacity:1;color:#514556;background:#FBF9FB!important}
+#tab-tien #bTable td:nth-child(7),#tab-tien #bTable td:nth-child(8){font-weight:800;color:#3C3044}
+#tab-tien #bTable td:nth-child(7){color:#8A3B26}
+#tab-tien #bKpi>div{padding:13px 14px;border-radius:14px}
+#tab-tien #bKpi>div p:first-child{font-size:11px!important;font-weight:750!important;letter-spacing:.025em;color:#756879}
+#tab-tien #bKpi>div p:last-child{font-size:clamp(17px,1.45vw,21px)!important;font-weight:850!important;line-height:1.2;color:#35283D}
+#tab-tien #bKpi>div:last-child{background:linear-gradient(145deg,#E4F6EE,#fff 90%);border-color:#B8E3D0}
+#tab-tien #bKpi>div:nth-child(4){background:#FFF5EF;border-color:#F1D8C9}
+#tab-tien #bTable td:nth-child(14){white-space:normal;min-width:140px}
+#tab-tien #bTable td:last-child{white-space:nowrap}
+#tab-tien #qTable td:last-child,#tab-tien #ctTable td:last-child{font-weight:800}
+@media(min-width:768px){
+ main{padding-left:clamp(18px,2vw,30px);padding-right:clamp(18px,2vw,30px)}
+ main .card{padding:clamp(15px,1.35vw,22px)}
+ main .tbl th{padding:12px 11px!important}
+ main .tbl td{padding:11px 11px!important}
+}
+@media(max-width:767px){
+ body{font-size:14px!important}
+ main{padding-left:12px!important;padding-right:12px!important;font-size:13.5px!important}
+ #pageTitle{font-size:22px!important;line-height:1.2!important}
+ main .h2,main h2.h2{font-size:18px!important;line-height:1.28!important}
+ main h3:not(.h2){font-size:14px!important}
+ main .lbl,.lbl{font-size:11.5px!important}
+ main .text-xs{font-size:11.5px!important}
+ main .tbl th{font-size:11px!important;padding:9px 8px!important}
+ main .tbl td{font-size:12px!important;padding:9px 8px!important}
+ main .tbl td.num{font-size:12px!important}
+ main .kpi{padding:11px 12px}
+ main .kpi p:first-child{font-size:10px!important}
+ main .kpi p:last-child{font-size:18px!important}
+ main .inp,main .ci,main textarea{font-size:14px!important;min-height:39px}
+ main .badge{font-size:10.5px!important}
+ #tab-tien #bTable{min-width:1320px}
+ #tab-tien #bTable td:nth-child(3){min-width:255px;width:255px}
+ #tab-tien #bTable td:nth-child(3) .ci-multiline,
+ #tab-tien .treasury-description .ci-multiline{min-height:100px!important;font-size:13px!important}
+ #tab-tien #bKpi>div{padding:10px!important}
+ #tab-tien #bKpi>div p:first-child{font-size:9.5px!important}
+ #tab-tien #bKpi>div p:last-child{font-size:16px!important}
+ #side .tab{font-size:14px!important}
+ #side .sub{font-size:13px!important}
+}
+@media(prefers-reduced-motion:reduce){main .card,main .kpi,#pageTitle{animation:none!important}}
 </style></head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
 <div id="bgPhoto" aria-hidden="true"></div>
@@ -1399,7 +1503,7 @@ main input.inp,main select.inp,main textarea.inp{font-size:14px;line-height:1.4}
           <button type="button" class="btn-s" id="bImport" title="Nhận cả file sao kê VCB lẫn file Google Sheet sổ tiền về đang dùng (tải về dạng .xlsx)">📥 Tải sao kê VCB / file Sheet (Excel)</button>
           <input type="file" id="bFile" accept=".xlsx,.xls,.csv" hidden>
         </div>
-        <p class="text-xs text-slate-500 mb-2">💡 Mỗi chuyển khoản hoặc mỗi lần tiền thẻ POS về là 1 dòng (Tổng thu, Phí thẻ tách riêng). Một khoản tiền về cho nhiều hóa đơn: bấm <b>↳ Tách</b> để thêm dòng cùng Mã GD, chỉ nhập “Tiền về Bank” ở dòng đầu. Trạng thái tự cộng Thực nhận theo Mã GD rồi so với Tiền về Bank → <b>Khớp ✓</b>. Thực nhận = Tổng thu − Chi chính − Phí.</p>
+        <p class="text-xs text-slate-500 mb-2">💡 Mỗi chuyển khoản hoặc mỗi lần tiền thẻ POS về là 1 dòng (Tổng thu, Phí thẻ tách riêng). Ô “Nội dung diễn giải” có thể nhập nhiều dòng để dễ đọc. Một khoản tiền về cho nhiều hóa đơn: bấm <b>↳ Tách</b> để thêm dòng cùng Mã GD, chỉ nhập “Tiền về Bank” ở dòng đầu. Trạng thái tự cộng Thực nhận theo Mã GD rồi so với Tiền về Bank → <b>Khớp ✓</b>. Thực nhận = Tổng thu − Chi chính − Phí.</p>
         <button type="button" id="bMiss" class="missbar" hidden></button>
         <div class="bsearch">
           <input id="bQ" class="inp" type="search" placeholder="🔎 Tìm số tiền, tên người chuyển, nội dung, mã GD, số HĐ…" aria-label="Tìm trong sổ tiền về">
@@ -4981,7 +5085,7 @@ function renderBank(){
   // Sổ tiền về
   const F=bFilter(), shown=[];
   const rows=bl.rows.map((r,i)=>{ if(F.on&&!bMatch(r,F)) return ''; shown.push(r); const c=bc[i], same=i>0&&r.code&&bl.rows[i-1].code===r.code;
-    return `<tr style="${same?'background:#f8fafc':''}"><td>${ci('rows',i,'date',r.date,'date')}</td><td style="${same?'border-left:3px solid #93c5fd':''}">${ci('rows',i,'code',r.code,'text','style="min-width:7.5rem"')}</td><td>${ciArea('rows',i,'desc',r.desc,'aria-label="Nội dung diễn giải"')}</td>
+    return `<tr style="${same?'background:#f8fafc':''}"><td>${ci('rows',i,'date',r.date,'date')}</td><td style="${same?'border-left:3px solid #93c5fd':''}">${ci('rows',i,'code',r.code,'text','style="min-width:7.5rem"')}</td><td>${ciArea('rows',i,'desc',r.desc,'aria-label="Nội dung diễn giải" placeholder="Nhập nội dung; có thể xuống dòng…"')}</td>
     <td>${ci('rows',i,'gross',r.gross,'num','style="min-width:7rem;text-align:right"')}</td><td>${ci('rows',i,'cost',r.cost,'num','style="min-width:6rem;text-align:right"')}</td><td>${ci('rows',i,'fee',r.fee,'num','style="min-width:6rem;text-align:right"')}</td>
     <td class="num font-semibold">${c.net===null?'':fmtN(c.net)}</td><td>${ci('rows',i,'bank',r.bank,'num','style="min-width:7rem;text-align:right"')}</td><td>${stBadge(c.st)}</td>
     <td>${ci('rows',i,'pt',r.pt,'text','style="width:4.5rem"')}</td><td>${ci('rows',i,'pc',r.pc,'text','style="width:4.5rem"')}</td><td style="${!r.inv&&isIncome(r)?'background:#fffbeb':r.inv&&!r.ok?'background:var(--lilac)':''}">${ci('rows',i,'inv',r.inv,'text','style="width:6rem;font-weight:600" placeholder="'+(isIncome(r)?'Chưa có':'')+'"')}${r.src==='auto'?`<label class="flex items-center gap-1 px-1.5 text-[11px] text-blue-800 cursor-pointer" title="${esc(r.why)}"><input type="checkbox" class="accent-green-700" data-tbl="rows" data-r="${i}" data-k="ok" ${r.ok?'checked':''} ${ro?'disabled':''}>${r.ok?'Đã xác nhận':'🤖 Chờ xác nhận'}</label>`:''}</td><td>${ci('rows',i,'channel',r.channel,'text','style="min-width:7rem"')}</td><td>${ci('rows',i,'note',r.note,'text','style="min-width:7rem"')}</td>
@@ -4996,7 +5100,7 @@ function renderBank(){
     return '<article class="treasury-row-card">'+
       '<div class="treasury-row-head"><div><span class="treasury-eyebrow">NGÀY GIAO DỊCH</span><b>'+dmy(r.date)+'</b></div><div class="treasury-row-code"><span class="treasury-eyebrow">MÃ GD / NGUỒN</span><b>'+esc(r.code||'Chưa có mã')+'</b></div></div>'+
       (same?'<div class="treasury-same-code">↳ Cùng mã giao dịch với dòng phía trên</div>':'')+
-      '<label class="treasury-description"><span class="treasury-field-label">Nội dung diễn giải</span>'+ciArea('rows',i,'desc',r.desc,'aria-label="Nội dung diễn giải"')+'</label>'+
+      '<label class="treasury-description"><span class="treasury-field-label">Nội dung diễn giải</span>'+ciArea('rows',i,'desc',r.desc,'aria-label="Nội dung diễn giải" placeholder="Nhập nội dung; có thể xuống dòng…"')+'</label>'+
       '<div class="treasury-money-grid">'+
         '<label><span class="treasury-field-label">Tổng thu</span>'+ci('rows',i,'gross',r.gross,'num','placeholder="0"')+'</label>'+
         '<label><span class="treasury-field-label">Chi chính</span>'+ci('rows',i,'cost',r.cost,'num','placeholder="0"')+'</label>'+
