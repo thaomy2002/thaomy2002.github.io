@@ -1477,6 +1477,93 @@ main .tblwrap{
 }
 </style>
 
+
+<style id="sx-bom-readable-sticky">
+/* Bảng định mức: tên nguyên liệu không bị cắt, giữ nhận diện sản phẩm khi cuộn. */
+#sxBomView .sx-bom-wrap{
+  position:relative!important;max-width:100%;overflow:auto!important;
+  overscroll-behavior:contain;scrollbar-gutter:stable;
+  border:1px solid #E7DFE8!important;border-radius:12px!important;
+  background:#fff;
+}
+#sxBomView #sxTable{
+  width:max-content!important;min-width:100%!important;table-layout:fixed!important;
+  border-collapse:separate!important;border-spacing:0!important;
+  font-family:var(--font-ui,"Google Sans",system-ui,sans-serif)!important;
+}
+#sxBomView #sxTable th,
+#sxBomView #sxTable td{
+  box-sizing:border-box;vertical-align:middle!important;
+  border-bottom:1px solid #EEE9EF!important;
+}
+#sxBomView #sxTable thead th{
+  position:sticky!important;top:0!important;z-index:4!important;
+  height:auto!important;min-height:66px;padding:10px 9px!important;
+  background:#F7F4F8!important;color:#5E5363!important;
+  font-size:12px!important;line-height:1.35!important;
+  font-weight:650!important;letter-spacing:0!important;
+  white-space:normal!important;text-align:left!important;
+  border-bottom:1px solid #DED5E1!important;
+  box-shadow:0 1px 0 rgba(75,55,80,.04);
+}
+#sxBomView #sxTable thead th:first-child,
+#sxBomView #sxTable thead th:nth-child(3){text-align:center!important}
+#sxBomView #sxTable th:nth-child(1),
+#sxBomView #sxTable td:nth-child(1){width:52px!important;min-width:52px!important;max-width:52px!important}
+#sxBomView #sxTable th:nth-child(2),
+#sxBomView #sxTable td:nth-child(2){width:235px!important;min-width:235px!important;max-width:235px!important}
+#sxBomView #sxTable th:nth-child(3),
+#sxBomView #sxTable td:nth-child(3){width:72px!important;min-width:72px!important;max-width:72px!important}
+#sxBomView #sxTable th:nth-child(n+4),
+#sxBomView #sxTable td:nth-child(n+4){width:148px!important;min-width:148px!important;max-width:148px!important}
+#sxBomView #sxTable thead .sx-material-head{padding:10px 11px!important}
+#sxBomView #sxTable .sx-material-name{
+  display:block;white-space:normal!important;overflow:visible!important;
+  overflow-wrap:anywhere;word-break:normal;font-size:12.5px!important;
+  line-height:1.35!important;font-weight:650!important;color:#514657!important;
+}
+#sxBomView #sxTable .sx-material-unit{
+  display:block;margin-top:4px;font-size:11px!important;line-height:1.2!important;
+  font-weight:500!important;color:#8A7E8D!important;
+}
+#sxBomView #sxTable tbody td{
+  height:43px;padding:8px 10px!important;
+  background:#fff;color:#514956;font-size:12.5px!important;
+  font-weight:500!important;white-space:normal!important;
+}
+#sxBomView #sxTable tbody tr:nth-child(even) td{background:#FCFAFC}
+#sxBomView #sxTable tbody tr:hover td{background:#F7F3F8}
+#sxBomView #sxTable tbody td:first-child,
+#sxBomView #sxTable tbody td:nth-child(3){text-align:center!important;color:#746979!important}
+#sxBomView #sxTable tbody td:nth-child(2){font-size:13px!important;font-weight:600!important}
+#sxBomView #sxTable tbody td:nth-child(2) button{
+  white-space:normal!important;line-height:1.4!important;font-size:13px!important;
+  font-weight:650!important;color:#8D4E3E!important;
+}
+#sxBomView #sxTable tbody td:nth-child(2) span{
+  display:block;margin-top:3px;line-height:1.25!important;
+}
+#sxBomView #sxTable tbody td:nth-child(n+4){
+  text-align:center!important;font-variant-numeric:tabular-nums lining-nums!important;
+  font-size:12.5px!important;
+}
+#sxBomView #sxTable tbody td.stk{
+  position:sticky!important;z-index:3!important;background:#fff!important;
+  box-shadow:1px 0 0 #E9E1EA;
+}
+#sxBomView #sxTable tbody tr:nth-child(even) td.stk{background:#FCFAFC!important}
+#sxBomView #sxTable tbody tr:hover td.stk{background:#F7F3F8!important}
+#sxBomView #sxTable thead th.stk{
+  position:sticky!important;top:0!important;z-index:7!important;
+  background:#F1ECF3!important;
+  box-shadow:1px 0 0 #E1D7E4;
+}
+#sxBomView #sxTable .stk-last{box-shadow:3px 0 6px -4px rgba(65,45,70,.28)!important}
+#sxBomView .sx-bom-wrap::-webkit-scrollbar{width:9px;height:9px}
+#sxBomView .sx-bom-wrap::-webkit-scrollbar-thumb{background:#D9CEDB;border-radius:9px}
+#sxBomView .sx-bom-wrap::-webkit-scrollbar-track{background:#F8F5F8}
+</style>
+
 </head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
 <div id="bgPhoto" aria-hidden="true"></div>
@@ -1746,7 +1833,7 @@ main .tblwrap{
       <div id="sxBomView">
         <p class="text-sm text-slate-600 mb-2">Mỗi dòng là 1 sản phẩm, mỗi cột là lượng nguyên liệu cho <b>1 sản phẩm</b> (giống sheet “Định mức nước hoa” / “Dự tính SX - CT”). Chọn nhóm để xem riêng. Bấm tên sản phẩm để sửa.</p>
         <div class="flex flex-wrap gap-2 mb-2 items-center"><input id="sxQ" class="inp !w-auto flex-1 min-w-[200px]" placeholder="Tìm sản phẩm hoặc nguyên liệu…"><select id="sxGroup" class="inp !w-auto"></select><label class="text-sm flex items-center gap-2"><input type="checkbox" id="sxNoMatch"> Chưa khớp mã hàng</label><span id="sxCount" class="text-xs text-slate-500 ml-auto"></span></div>
-        <div class="tblwrap" style="max-height:75vh;overflow:auto"><table class="tbl" id="sxTable" data-stick="1"></table></div>
+        <div class="tblwrap sx-bom-wrap" style="max-height:72vh;overflow:auto"><table class="tbl" id="sxTable" data-stick="0,1,2"></table></div>
         <details class="mt-3"><summary class="cursor-pointer text-sm font-semibold">⚙ Sửa tên / đơn vị nguyên liệu</summary>
           <div class="tblwrap mt-2"><table class="tbl" id="sxMatTable" data-stick="0"></table></div>
           <button type="button" class="btn-s mt-2" id="sxMatAdd">＋ Thêm nguyên vật liệu</button>
@@ -7989,7 +8076,7 @@ function sxFilterBoms(){
   const D=sxData(), q=sxKey($('sxQ').value), g=$('sxGroup').value, nm=$('sxNoMatch').checked;
   const qq=$('sxQ').value; return D.boms.filter(b=>(!g||b.group===g)&&(!nm||!db.products.some(p=>p.id===b.pid))&&(sxNameHit(b.name,qq)||b.items.some(i=>sxNameHit(sxMat(i.m)?.name,qq))));
 }
-const sxHead=m=>'<th class="text-right !whitespace-normal align-bottom" style="min-width:84px;max-width:110px;font-size:11.5px;line-height:1.25" title="'+esc(m.name)+'"><span class="clamp3">'+esc(m.name)+'</span><span class="block text-[10px] font-normal">'+esc(m.unit)+'</span></th>';
+const sxHead=m=>'<th class="sx-material-head" title="'+esc(m.name)+'"><span class="sx-material-name">'+esc(m.name)+'</span><span class="sx-material-unit">'+esc(m.unit)+'</span></th>';
 /* 1) Bảng định mức: dòng = sản phẩm, cột = nguyên liệu, ô = lượng cho 1 sản phẩm */
 function sxRenderBom(){
   const D=sxData(), list=sxFilterBoms();
