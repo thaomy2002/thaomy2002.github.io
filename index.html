@@ -538,6 +538,8 @@ body:has(#authGate:not([hidden])) :is(#side,#tabs,header.appbar,main){display:no
 #dealerSummaryTable tbody tr{height:30px}
 #dealerKpis .kpi{padding:10px 12px}
 #dealerKpis .kpi p:last-child{overflow-wrap:anywhere}
+#dealerSummaryKpis .kpi{padding:10px 12px;min-width:0}
+#dealerSummaryKpis .kpi p:last-child{overflow-wrap:anywhere}
 #dealerMonthSummaryTable th,#dealerMonthSummaryTable td{padding:9px 10px!important}
 #dealerEntriesTable th,#dealerEntriesTable td,#dealerSummaryDetailTable th,#dealerSummaryDetailTable td{white-space:normal}
 .dealer-mobile-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--shadow);min-width:0}
@@ -1515,7 +1517,7 @@ body:has(#authGate:not([hidden])) :is(#side,#tabs,header.appbar,main){display:no
           <div><label class="lbl" for="dealerSummaryAgent">Đại lý</label><select id="dealerSummaryAgent" class="inp"><option value="">Tất cả đại lý</option></select></div>
           <div><label class="lbl" for="dealerSummarySearch">Tìm nhanh</label><input id="dealerSummarySearch" class="inp" type="search" placeholder="Tên đại lý, mã nguồn, diễn giải…"></div>
         </div>
-        <div id="dealerSummaryKpis" class="grid grid-cols-2 lg:grid-cols-3 gap-2"></div>
+        <div id="dealerSummaryKpis" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2"></div>
         <div class="tblwrap overflow-x-auto hidden md:block" style="max-height:68vh;overflow:auto"><table class="tbl" id="dealerSummaryTable" data-stick="0"></table></div>
         <div id="dealerSummaryCards" class="md:hidden space-y-3"></div>
         <p class="text-xs text-slate-500">Đơn vị: đồng. Khi chọn một tháng, bảng chỉ hiển thị doanh thu của tháng đó; khi chọn tất cả tháng, bảng hiển thị từng tháng và tổng năm.</p>
@@ -5416,8 +5418,16 @@ function dealerRenderSummary(){
   dealers.sort((a,b)=>DEALER_GROUPS.findIndex(g=>g[0]===a.group)-DEALER_GROUPS.findIndex(g=>g[0]===b.group)||a.name.localeCompare(b.name));
   const total=records.reduce((a,e)=>a+dealerNet(e),0);
   const dealerCount=new Set(records.map(e=>e.dealerId).filter(Boolean)).size;
+  const groupTotals=DEALER_GROUPS.map(([key,label])=>({
+    key,label,
+    total:records.reduce((sum,e)=>{
+      const group=byId.get(e.dealerId)?.group||e.group||'other';
+      return sum+(group===key?dealerNet(e):0);
+    },0)
+  }));
   $('dealerSummaryKpis').innerHTML=[
     '<div class="kpi"><p class="text-xs text-slate-500">TỔNG DOANH THU TRƯỚC THUẾ</p><p class="text-xl font-extrabold tabular-nums">'+dealerMoney(total)+'</p></div>',
+    ...groupTotals.map(g=>'<div class="kpi"><p class="text-xs text-slate-500">TỔNG '+esc(g.label).toUpperCase()+'</p><p class="text-lg font-extrabold tabular-nums">'+dealerMoney(g.total)+'</p></div>'),
     '<div class="kpi"><p class="text-xs text-slate-500">ĐẠI LÝ CÓ PHÁT SINH</p><p class="text-xl font-extrabold tabular-nums">'+dealerCount+'</p></div>',
     '<div class="kpi"><p class="text-xs text-slate-500">SỐ KHOẢN CHI TIẾT</p><p class="text-xl font-extrabold tabular-nums">'+records.length+'</p></div>'
   ].join('');
@@ -5455,7 +5465,10 @@ function dealerRenderSummary(){
     const groupTotal=groupSums.reduce((a,b)=>a+b,0);
     if(selectedMonth)html+='<tr style="background:var(--lilac)"><td colspan="2" class="font-semibold">Tổng '+esc(label)+'</td><td class="num font-bold">'+cellMoney(groupTotal)+'</td></tr>';
     else html+='<tr style="background:var(--lilac)"><td class="font-semibold">Tổng '+esc(label)+'</td>'+groupSums.map(v=>'<td class="num font-semibold">'+cellMoney(v)+'</td>').join('')+'<td class="num font-bold">'+cellMoney(groupTotal)+'</td></tr>';
-    mobileGroups.push('<section class="space-y-2"><h4 class="font-bold text-sm">'+esc(label)+'</h4>'+groupCards.join('')+'</section>');
+    const groupSubtotalCard=selectedMonth
+      ?'<div class="dealer-mobile-card" style="background:var(--lilac)"><div class="dealer-subtle font-semibold">TỔNG '+esc(label).toUpperCase()+' · THÁNG '+selectedMonth+'</div><p class="text-lg font-extrabold tabular-nums mt-1">'+dealerMoney(groupTotal)+'</p></div>'
+      :'<div class="dealer-mobile-card" style="background:var(--lilac)"><div class="dealer-subtle font-semibold">TỔNG '+esc(label).toUpperCase()+'</div><div class="dealer-month-grid">'+groupSums.map((v,i)=>'<div class="dealer-month-cell"><small>T'+(i+1)+'</small><b>'+cellMoney(v)+'</b></div>').join('')+'</div><div class="flex items-center justify-between gap-2 mt-3 pt-2 border-t" style="border-color:var(--line)"><span class="dealer-subtle">Tổng năm</span><b class="text-sm tabular-nums">'+dealerMoney(groupTotal)+'</b></div></div>';
+    mobileGroups.push('<section class="space-y-2"><h4 class="font-bold text-sm">'+esc(label)+'</h4>'+groupCards.join('')+groupSubtotalCard+'</section>');
   });
   if(hasRows){
     const grandTotal=grand.reduce((a,b)=>a+b,0);
