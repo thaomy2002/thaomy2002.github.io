@@ -5039,12 +5039,13 @@ function qcSuggest(){
   box.hidden=false;
 }
 function qcSaveInvoice(){
+  try{
   if(!can('invoices','create')) return toast('Tài khoản chưa được cấp quyền thêm hóa đơn.',true);
   if(!qcCart.length) return toast('Chưa có sản phẩm trong giỏ.',true);
   const no=$('qcInvoiceNo')?.value.trim()||'';
   const date=$('qcInvoiceDate')?.value||today();
   if(!no) return toast('Nhập số hóa đơn trước khi lưu.',true);
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return toast('Ngày hóa đơn chưa hợp lệ.',true);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return toast('Ngày hóa đơn chưa hợp lệ.',true);
   const hit=db.invoices.find(i=>i.type==='ra'&&noKey(i.no)===noKey(no)&&i.date===date);
   if(hit) return toast('Số hóa đơn này đã có trong sổ ngày '+dmy(date)+'. Hãy kiểm tra lại để tránh lưu trùng.',true);
   const items=qcCart.map(x=>{
@@ -5061,6 +5062,7 @@ function qcSaveInvoice(){
   if(!commit(()=>{db.invoices=nextInvoices;},'Đã lưu hóa đơn bán ra số '+no+' · '+money(total))) return;
   qcCart=[];qcSave();qcInvoiceNo='';qcInvoiceDate=today();
   renderQc();renderDay();
+  }catch(e){console.error(e);toast('Không tạo được hóa đơn: '+viErr(e),true);}
 }
 function qcAdd(pid){
   const p=db.products.find(x=>x.id===pid); if(!p) return;
