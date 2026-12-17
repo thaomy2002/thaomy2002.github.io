@@ -2500,31 +2500,22 @@ main .tblwrap{
       <p class="text-xs text-slate-500 mt-2">Điền đúng mã số thuế để khi đọc XML, ứng dụng tự nhận ra hóa đơn đầu vào hay đầu ra.</p>
         <a class="btn-s w-full" href="https://hoadondientu.gdt.gov.vn" target="_blank" rel="noopener noreferrer">🔎 Tra cứu HĐĐT Tổng cục Thuế ↗</a>
       </div>
-      <form id="sForm" class="card lg:col-span-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h2 class="h2 !mb-0">Cài đặt Thông tư &amp; Thuế suất</h2>
-          <div class="flex flex-wrap gap-2"><button type="button" class="btn-p !py-1.5" data-act="preset26">Áp dụng quy định 2026</button><button type="button" class="btn-s !py-1.5" data-act="preset88">Về TT 88 / 100 triệu</button></div>
-        </div>
-        <div class="grid gap-3">
-          <div><label class="lbl" for="sLaw">Tên Thông tư / Nghị định đang áp dụng</label><input id="sLaw" class="inp" required></div>
-          <div><label class="lbl" for="sThreshold">Ngưỡng doanh thu chịu thuế/năm (VNĐ)</label><input id="sThreshold" type="number" min="0" step="any" class="inp" required><p id="sThresholdHint" class="text-xs text-slate-500 mt-1"></p></div>
-        </div>
-        <h3 class="font-bold text-sm mt-4 mb-2">Tỷ lệ thuế theo ngành nghề</h3>
-        <div id="indRows" class="space-y-2"></div>
-        <button type="button" class="btn-s mt-2" data-act="addInd">+ Thêm ngành nghề</button>
-        <details class="adv mt-4">
-          <summary>⚙️ Tùy chỉnh thuế nâng cao</summary>
-          <div class="grid sm:grid-cols-2 gap-3 mt-3">
-            <div><label class="lbl" for="sDefInd">Ngành nghề mặc định</label><select id="sDefInd" class="inp"></select></div>
-            <div><label class="lbl" for="sPitMode">Khi vượt ngưỡng, TNCN tính trên</label><select id="sPitMode" class="inp"><option value="all">Toàn bộ doanh thu</option><option value="excess">Phần doanh thu vượt ngưỡng</option></select></div>
-            <div><label class="lbl" for="sCross">Quý đầu tiên vượt ngưỡng, tính trên</label><select id="sCross" class="inp"><option value="cum">Lũy kế từ đầu năm</option><option value="q">Chỉ doanh thu quý đó</option></select></div>
-            <div><label class="lbl" for="sCut">Giảm thuế TNCN (%)</label><input id="sCut" type="number" min="0" max="100" step="any" class="inp"></div>
-            <div class="grid grid-cols-2 gap-2 sm:col-span-2"><div><label class="lbl" for="sCutFrom">Giảm từ năm</label><input id="sCutFrom" type="number" class="inp"></div><div><label class="lbl" for="sCutTo">đến năm</label><input id="sCutTo" type="number" class="inp"></div></div>
-          </div>
-          <label class="flex gap-2 text-sm mt-3"><input type="checkbox" id="sPrevOver"> Năm trước đã vượt ngưỡng (tính thuế ngay từ đầu năm)</label>
-        </details>
-        <div class="mt-4 flex flex-wrap items-center gap-3"><button class="btn-p">Lưu cài đặt</button><p class="text-xs text-slate-500">Áp dụng cho mọi năm trong sổ.</p></div>
+      <form id="sForm" class="card lg:col-span-3" hidden aria-hidden="true">
+        <input id="sLaw" type="hidden">
+        <input id="sThreshold" type="hidden">
+        <p id="sThresholdHint" hidden></p>
+        <div id="indRows" hidden></div>
+        <select id="sDefInd" hidden></select>
+        <select id="sPitMode" hidden><option value="all">all</option><option value="excess">excess</option></select>
+        <select id="sCross" hidden><option value="cum">cum</option><option value="q">q</option></select>
+        <input id="sCut" type="hidden"><input id="sCutFrom" type="hidden"><input id="sCutTo" type="hidden">
+        <input id="sPrevOver" type="checkbox" hidden>
       </form>
+      <div class="card lg:col-span-3 flex flex-col justify-center gap-2" aria-label="Thông tin cấu hình thuế">
+        <h2 class="h2 !mb-0">Thiết lập thuế</h2>
+        <p class="text-sm text-slate-600">Ngưỡng doanh thu và tỷ lệ thuế đang dùng được giữ trong cấu hình hệ thống để các màn hình tính toán tiếp tục sử dụng.</p>
+        <p class="text-sm text-slate-500">Không cần chỉnh tại đây. Khi có thay đổi quy định, phần thiết lập sẽ được cập nhật sau khi kiểm tra căn cứ áp dụng.</p>
+      </div>
     </div>
 
     <!-- TAB 2: TÀI KHOẢN NỘI BỘ (chỉ Admin) -->
