@@ -1310,6 +1310,51 @@ main .tblwrap{
 }
 </style>
 
+
+<style id="treasury-money-column-guides">
+/* Sổ tiền về: nhấn nhẹ số tiền và chia khối cột tiền bằng đường dọc mảnh. */
+#tab-tien #bTable th:nth-child(4),
+#tab-tien #bTable th:nth-child(5),
+#tab-tien #bTable th:nth-child(6),
+#tab-tien #bTable th:nth-child(7),
+#tab-tien #bTable th:nth-child(8),
+#tab-tien #bTable td:nth-child(4),
+#tab-tien #bTable td:nth-child(5),
+#tab-tien #bTable td:nth-child(6),
+#tab-tien #bTable td:nth-child(7),
+#tab-tien #bTable td:nth-child(8){
+  border-left:1px solid #EEE9EF!important;
+  vertical-align:middle!important;
+}
+#tab-tien #bTable th:nth-child(4),
+#tab-tien #bTable td:nth-child(4){border-left:1px solid #E5DDE7!important}
+#tab-tien #bTable th:nth-child(8),
+#tab-tien #bTable td:nth-child(8){border-right:1px solid #E5DDE7!important}
+#tab-tien #bTable th:nth-child(n+4):nth-child(-n+8){
+  background:#FAF8FB!important;
+}
+#tab-tien #bTable td:nth-child(n+4):nth-child(-n+8){
+  background-color:#FEFDFE;
+}
+#tab-tien #bTable td:nth-child(4) .ci,
+#tab-tien #bTable td:nth-child(5) .ci,
+#tab-tien #bTable td:nth-child(6) .ci,
+#tab-tien #bTable td:nth-child(8) .ci{
+  font-weight:600!important;color:#514956!important;
+  font-size:12.5px!important;
+  font-variant-numeric:tabular-nums lining-nums!important;
+}
+#tab-tien #bTable td:nth-child(7){
+  font-weight:650!important;color:#514956!important;
+  font-variant-numeric:tabular-nums lining-nums!important;
+}
+#tab-tien #bTable td.treasury-net-cell.net-positive{color:#47745B!important}
+#tab-tien #bTable td.treasury-net-cell.net-negative{color:#A85B58!important}
+#tab-tien #bTable tbody tr:hover td:nth-child(n+4):nth-child(-n+8){
+  background-color:#FBF8FC!important;
+}
+</style>
+
 </head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
 <div id="bgPhoto" aria-hidden="true"></div>
