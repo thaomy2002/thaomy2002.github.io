@@ -1203,6 +1203,111 @@ header.appbar{font-size:13px}
 #dealerSummaryDetailTable td:last-child{
   font-weight:550!important;color:#514956!important;
 }
+
+
+/* ===== HỆ THỐNG GIAO DIỆN CHUNG TOÀN WEBSITE =====
+   Chỉ chuẩn hóa cách trình bày; không thay đổi cấu trúc, dữ liệu hay nghiệp vụ.
+*/
+main{
+  color:var(--ink);
+  font-family:var(--font-ui,"Google Sans","Plus Jakarta Sans",system-ui,sans-serif);
+}
+main .card,
+main .kpi,
+main .mcard,
+main .tblwrap{
+  border-color:var(--line)!important;
+  border-radius:14px!important;
+}
+main .card{
+  background:#fff;
+  box-shadow:var(--shadow);
+}
+main .h2{
+  margin-bottom:12px!important;
+  color:var(--ink)!important;
+  font-family:var(--font-ui,"Google Sans","Plus Jakarta Sans",system-ui,sans-serif)!important;
+  font-size:17px!important;
+  font-weight:600!important;
+  line-height:1.35!important;
+  letter-spacing:0!important;
+}
+main .lbl{
+  color:var(--muted)!important;
+  font-size:12px!important;
+  font-weight:550!important;
+  letter-spacing:0!important;
+  text-transform:none!important;
+}
+main .inp,
+main .ci,
+main select,
+main textarea{
+  font-family:var(--font-ui,"Google Sans","Plus Jakarta Sans",system-ui,sans-serif);
+  color:var(--ink);
+  line-height:1.4;
+}
+main .inp{font-size:13px!important;min-height:38px}
+main .ci{font-size:13px!important}
+main .btn{
+  font-family:var(--font-ui,"Google Sans","Plus Jakarta Sans",system-ui,sans-serif);
+  font-size:13px!important;
+  font-weight:600!important;
+  letter-spacing:0!important;
+  transform:none;
+}
+main .btn:hover:not(:disabled),
+main .btn:active:not(:disabled){transform:none!important}
+main .tbl{
+  width:100%;
+  color:var(--ink);
+  font-size:12.5px!important;
+  font-variant-numeric:tabular-nums lining-nums;
+}
+main .tbl th{
+  padding:10px 11px!important;
+  color:#756979!important;
+  background:#FCFAF9!important;
+  border-bottom:1px solid var(--line2)!important;
+  font-size:11.5px!important;
+  font-weight:600!important;
+  letter-spacing:0!important;
+  text-transform:none!important;
+  vertical-align:middle!important;
+}
+main .tbl td{
+  padding:9px 11px!important;
+  color:#514956;
+  border-bottom:1px solid #F1EBEF!important;
+  font-size:12.5px!important;
+  font-weight:450;
+  line-height:1.4;
+  vertical-align:middle!important;
+}
+main .tbl tbody tr:last-child td{border-bottom:0!important}
+main .tbl tbody tr:hover td{background:var(--rowhover)}
+/* Các cột số tiền/số liệu dùng chung cách căn giữa để bảng cân đối. */
+main .tbl th.num,
+main .tbl td.num{
+  text-align:center!important;
+  vertical-align:middle!important;
+  font-variant-numeric:tabular-nums lining-nums!important;
+  font-feature-settings:"tnum" 1,"lnum" 1!important;
+}
+/* Ô nhập số trong bảng đi theo cách căn của cột. */
+main .tbl td.num input,
+main .tbl td.num .ci,
+main .tbl td.num textarea{text-align:center!important}
+main .tblwrap{
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+@media(max-width:767px){
+  main .h2{font-size:16px!important}
+  main .tbl th{padding:8px 9px!important;font-size:11px!important}
+  main .tbl td{padding:8px 9px!important;font-size:12px!important}
+  main .inp{font-size:14px!important}
+}
 </style>
 
 </head>
