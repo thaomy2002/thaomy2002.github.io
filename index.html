@@ -5399,7 +5399,8 @@ function dealerRenderSummary(){
   ].join('');
 
   const months=selectedMonth?[selectedMonth]:Array.from({length:12},(_,i)=>i+1);
-  const cellMoney=n=>Math.round((Number(n)||0)*100)/100?Math.round((Number(n)||0)*100/100).toLocaleString('vi-VN'):'–';
+  const cellMoney=n=>{const v=Math.round((Number(n)||0)*100)/100;return v?v.toLocaleString('vi-VN',{maximumFractionDigits:2}):'–';};
+  const grandLabel=(selectedAgent||query)?'TỔNG THEO BỘ LỌC':'TỔNG CÔNG TY';
   const colCount=selectedMonth?3:14;
   let html='<thead><tr><th style="min-width:175px">Đại lý</th>';
   if(selectedMonth)html+='<th>Nhóm</th><th class="num">Doanh thu T'+selectedMonth+'</th>';
@@ -5428,8 +5429,8 @@ function dealerRenderSummary(){
   });
   if(hasRows){
     const grandTotal=grand.reduce((a,b)=>a+b,0);
-    if(selectedMonth)html+='<tr style="background:var(--mint);font-weight:800"><td colspan="2">TỔNG CÔNG TY</td><td class="num">'+cellMoney(grandTotal)+'</td></tr>';
-    else html+='<tr style="background:var(--mint);font-weight:800"><td>TỔNG CÔNG TY</td>'+grand.map(v=>'<td class="num">'+cellMoney(v)+'</td>').join('')+'<td class="num">'+cellMoney(grandTotal)+'</td></tr>';
+    if(selectedMonth)html+='<tr style="background:var(--mint);font-weight:800"><td colspan="2">'+grandLabel+'</td><td class="num">'+cellMoney(grandTotal)+'</td></tr>';
+    else html+='<tr style="background:var(--mint);font-weight:800"><td>'+grandLabel+'</td>'+grand.map(v=>'<td class="num">'+cellMoney(v)+'</td>').join('')+'<td class="num">'+cellMoney(grandTotal)+'</td></tr>';
   }else html+='<tr><td colspan="'+colCount+'" class="text-center text-slate-500 py-5">Chưa có dữ liệu phù hợp với bộ lọc.</td></tr>';
   html+='</tbody>';
   $('dealerSummaryTable').innerHTML=html;
