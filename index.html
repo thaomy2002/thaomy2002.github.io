@@ -532,15 +532,27 @@ body:has(#authGate:not([hidden])) :is(#side,#tabs,header.appbar,main){display:no
 [data-style="tuoi"] #authGate:not([hidden]){background:rgba(255,255,255,.18)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 </style>
 <style id="dealerCompactStyles">
-#dealerSummaryTable{table-layout:fixed;width:100%}
-#dealerSummaryTable th,#dealerSummaryTable td{padding:5px 6px!important;font-size:12px!important;line-height:1.28;letter-spacing:.01em}
-#dealerSummaryTable th:first-child,#dealerSummaryTable td:first-child{width:175px;min-width:175px}
-#dealerSummaryTable th:not(:first-child),#dealerSummaryTable td:not(:first-child){width:84px;min-width:84px;max-width:84px;white-space:nowrap}
-#dealerSummaryTable tbody tr{height:26px}
-#dealerSummaryTable thead th{font-size:11.5px!important;font-weight:700}
-#dealerSummaryTable td:first-child{white-space:normal}
+#dealerSummaryTable{table-layout:auto;width:100%;min-width:1120px}
+#dealerSummaryTable th,#dealerSummaryTable td{padding:7px 8px!important;font-size:12.5px!important;line-height:1.35}
+#dealerSummaryTable th:first-child,#dealerSummaryTable td:first-child{min-width:175px}
+#dealerSummaryTable tbody tr{height:30px}
 #dealerKpis .kpi{padding:10px 12px}
 #dealerKpis .kpi p:last-child{overflow-wrap:anywhere}
+#dealerMonthSummaryTable th,#dealerMonthSummaryTable td{padding:9px 10px!important}
+#dealerEntriesTable th,#dealerEntriesTable td,#dealerSummaryDetailTable th,#dealerSummaryDetailTable td{white-space:normal}
+.dealer-mobile-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--shadow);min-width:0}
+.dealer-month-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.dealer-month-cell{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:7px 5px;min-width:0;text-align:center}
+.dealer-month-cell small{display:block;color:var(--muted);font-size:11px}
+.dealer-month-cell b{display:block;font-size:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.dealer-mobile-card .dealer-subtle{color:var(--muted);font-size:12px}
+@media(max-width:767px){
+  #dealerMonthSummaryCards,#dealerEntriesCards,#dealerSummaryCards,#dealerSummaryDetailCards{display:flex;flex-direction:column;gap:8px}
+  #dealerKpis{grid-template-columns:1fr 1fr}
+  #dealerKpis .kpi:first-child{grid-column:1/-1}
+  #dealerSummaryKpis{grid-template-columns:1fr 1fr}
+  #dealerSummaryKpis .kpi:first-child{grid-column:1/-1}
+}
 </style>
 </head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
@@ -582,7 +594,7 @@ body:has(#authGate:not([hidden])) :is(#side,#tabs,header.appbar,main){display:no
     </div>
     <div class="grp" data-grp="dealer">
       <button type="button" class="grph" aria-expanded="false" title="Doanh thu đại lý"><span class="sic">📈</span><span class="slabel">Doanh thu đại lý</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="dealer">Theo tháng &amp; bảng tổng hợp doanh thu</button></div>
+      <div class="subs"><button type="button" class="sub" data-tab="dealer" data-go="page:month">Doanh thu theo tháng</button><button type="button" class="sub" data-tab="dealer" data-go="page:summary">Bảng tổng hợp</button></div>
     </div>
     <div class="grp" data-grp="cai">
       <button type="button" class="grph" aria-expanded="false" title="Cài đặt"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></span><span class="slabel">Cài đặt</span><span class="chev" aria-hidden="true">›</span></button>
@@ -1456,18 +1468,19 @@ body:has(#authGate:not([hidden])) :is(#side,#tabs,header.appbar,main){display:no
       <p id="dealerSeedNote" class="text-xs text-slate-500" role="status" aria-live="polite"></p>
     </div>
 
-    <div class="flex flex-wrap gap-2" role="tablist" aria-label="Cách xem doanh thu đại lý">
-      <button type="button" id="dealerMonthlyTab" class="btn-p" role="tab" aria-selected="true">📅 Theo tháng</button>
-      <button type="button" id="dealerSummaryTab" class="btn-s" role="tab" aria-selected="false">📊 Bảng tổng hợp</button>
-    </div>
-
-    <div id="dealerMonthView" class="space-y-4">
+    <div id="dealerMonthView" class="space-y-4" data-page="month">
       <div class="card space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div><h3 class="h2 !mb-0">Doanh thu trong tháng</h3><p class="text-xs text-slate-500 mt-1">Chọn tháng để xem, nhập hoặc chỉnh sửa các khoản doanh thu.</p></div>
           <div><label class="lbl" for="dealerMonth">Tháng xem / nhập</label><select id="dealerMonth" class="inp !w-auto"></select></div>
         </div>
         <div id="dealerKpis" class="grid grid-cols-2 lg:grid-cols-3 gap-2"></div>
+      </div>
+
+      <div class="card space-y-3">
+        <div><h3 class="h2 !mb-0">Tổng doanh thu theo đại lý trong tháng</h3><p class="text-xs text-slate-500 mt-1">Mỗi đại lý một dòng, dễ xem nhanh tổng doanh thu trước thuế của tháng đang chọn.</p></div>
+        <div class="tblwrap overflow-x-auto hidden md:block"><table class="tbl" id="dealerMonthSummaryTable" data-stick="0"></table></div>
+        <div id="dealerMonthSummaryCards" class="md:hidden space-y-2"></div>
       </div>
 
       <div class="card space-y-3">
@@ -1489,11 +1502,12 @@ body:has(#authGate:not([hidden])) :is(#side,#tabs,header.appbar,main){display:no
           <p id="dealerEntryMessage" class="text-sm" role="status"></p>
         </form>
         <div class="flex flex-wrap justify-between items-center gap-2"><h4 class="font-bold">Danh sách khoản trong tháng</h4><span id="dealerMonthTotal" class="text-sm font-semibold"></span></div>
-        <div class="tblwrap overflow-x-auto"><table class="tbl" id="dealerEntriesTable" data-stick="0"></table></div>
+        <div class="tblwrap overflow-x-auto hidden md:block"><table class="tbl" id="dealerEntriesTable" data-stick="0"></table></div>
+        <div id="dealerEntriesCards" class="md:hidden space-y-2"></div>
       </div>
     </div>
 
-    <div id="dealerSummaryView" class="space-y-4" hidden>
+    <div id="dealerSummaryView" class="space-y-4" data-page="summary">
       <div class="card space-y-3">
         <div><h3 class="h2 !mb-0">Bảng tổng hợp doanh thu</h3><p class="text-xs text-slate-500 mt-1">Lọc theo tháng hoặc đại lý để xem doanh thu trước thuế; chọn “Tất cả tháng” để xem bảng 12 tháng và tổng năm.</p></div>
         <div class="grid sm:grid-cols-3 gap-3">
@@ -1502,12 +1516,14 @@ body:has(#authGate:not([hidden])) :is(#side,#tabs,header.appbar,main){display:no
           <div><label class="lbl" for="dealerSummarySearch">Tìm nhanh</label><input id="dealerSummarySearch" class="inp" type="search" placeholder="Tên đại lý, mã nguồn, diễn giải…"></div>
         </div>
         <div id="dealerSummaryKpis" class="grid grid-cols-2 lg:grid-cols-3 gap-2"></div>
-        <div class="tblwrap overflow-x-auto" style="max-height:68vh;overflow:auto"><table class="tbl" id="dealerSummaryTable" data-stick="0"></table></div>
+        <div class="tblwrap overflow-x-auto hidden md:block" style="max-height:68vh;overflow:auto"><table class="tbl" id="dealerSummaryTable" data-stick="0"></table></div>
+        <div id="dealerSummaryCards" class="md:hidden space-y-3"></div>
         <p class="text-xs text-slate-500">Đơn vị: đồng. Khi chọn một tháng, bảng chỉ hiển thị doanh thu của tháng đó; khi chọn tất cả tháng, bảng hiển thị từng tháng và tổng năm.</p>
       </div>
       <div class="card space-y-3">
         <div><h3 class="h2 !mb-0">Các khoản chi tiết theo bộ lọc</h3><p class="text-xs text-slate-500 mt-1">Danh sách bên dưới khớp với tháng, đại lý và từ khóa đang chọn ở phía trên.</p></div>
-        <div class="tblwrap overflow-x-auto"><table class="tbl" id="dealerSummaryDetailTable" data-stick="0"></table></div>
+        <div class="tblwrap overflow-x-auto hidden md:block"><table class="tbl" id="dealerSummaryDetailTable" data-stick="0"></table></div>
+        <div id="dealerSummaryDetailCards" class="md:hidden space-y-2"></div>
       </div>
     </div>
 
@@ -5306,7 +5322,6 @@ function dealerEntriesStart(){
 function dealerOpen(){
   if(!fbStore){dealerSetStatus('Chưa kết nối máy chủ dữ liệu.',true);return;}
   if(!$('dealerYear').options.length)dealerYearOptions();
-  dealerSetView(dealerView,false);
   dealerCfgStart();dealerEntriesStart();dealerFillAgents();dealerRender();
 }
 function dealerFillAgents(){
@@ -5325,21 +5340,6 @@ function dealerAllDealers(){
   const ids=new Set(out.map(x=>x.id));
   dealerEntries.forEach(e=>{if(!ids.has(e.dealerId)){out.push({id:e.dealerId,name:e.dealerName||'Đại lý chưa phân loại',group:e.group||'other',active:false});ids.add(e.dealerId);}});
   return out;
-}
-let dealerView='month';
-function dealerSetView(view,renderNow=true){
-  dealerView=view==='summary'?'summary':'month';
-  const isSummary=dealerView==='summary';
-  $('dealerMonthView').hidden=isSummary;
-  $('dealerSummaryView').hidden=!isSummary;
-  $('dealerMonthlyTab').className=isSummary?'btn-s':'btn-p';
-  $('dealerSummaryTab').className=isSummary?'btn-p':'btn-s';
-  $('dealerMonthlyTab').setAttribute('aria-selected',String(!isSummary));
-  $('dealerSummaryTab').setAttribute('aria-selected',String(isSummary));
-  if(renderNow&&!$('tab-dealer').hidden){
-    if(isSummary)dealerRenderSummary();
-    else dealerRenderEntries();
-  }
 }
 function dealerFillSummaryAgents(){
   const sel=$('dealerSummaryAgent');
@@ -5360,10 +5360,34 @@ function dealerRender(){
     '<div class="kpi"><p class="text-xs text-slate-500">ĐẠI LÝ CÓ PHÁT SINH</p><p class="text-xl font-extrabold tabular-nums">'+agents.size+'</p></div>',
     '<div class="kpi"><p class="text-xs text-slate-500">SỐ KHOẢN DOANH THU</p><p class="text-xl font-extrabold tabular-nums">'+monthEntries.length+'</p></div>'
   ].join('');
+  dealerRenderMonthSummary();
   dealerRenderEntries();
   dealerMasterRender();
   dealerFillSummaryAgents();
   dealerRenderSummary();
+}
+function dealerRenderMonthSummary(){
+  const month=Number($('dealerMonth').value)||Number(today().slice(5,7));
+  const rows=dealerEntries.filter(e=>Number(e.month)===month);
+  const by=new Map();
+  rows.forEach(e=>{
+    const key=e.dealerId||e.dealerName||'unknown';
+    if(!by.has(key))by.set(key,{id:key,name:dealerMaster.find(d=>d.id===e.dealerId)?.name||e.dealerName||'Đại lý cũ',count:0,total:0});
+    const x=by.get(key);x.count++;x.total+=dealerNet(e);
+  });
+  const list=[...by.values()].sort((a,b)=>a.name.localeCompare(b.name));
+  const total=list.reduce((a,x)=>a+x.total,0);
+  if(!list.length){
+    $('dealerMonthSummaryTable').innerHTML='<tbody><tr><td class="text-center text-slate-500 py-5">Tháng này chưa có doanh thu.</td></tr></tbody>';
+    $('dealerMonthSummaryCards').innerHTML='<div class="dealer-mobile-card text-sm text-slate-500 text-center">Tháng này chưa có doanh thu.</div>';
+    return;
+  }
+  let h='<thead><tr><th>Đại lý</th><th class="num">Số khoản</th><th class="num">Doanh thu trước thuế</th></tr></thead><tbody>';
+  list.forEach(x=>h+='<tr><td style="white-space:normal"><b>'+esc(x.name)+'</b></td><td class="num">'+x.count+'</td><td class="num font-semibold">'+dealerMoney(x.total)+'</td></tr>');
+  h+='<tr style="background:var(--mint);font-weight:800"><td>TỔNG THÁNG '+month+'</td><td class="num">'+rows.length+'</td><td class="num">'+dealerMoney(total)+'</td></tr></tbody>';
+  $('dealerMonthSummaryTable').innerHTML=h;
+  $('dealerMonthSummaryCards').innerHTML=list.map(x=>'<div class="dealer-mobile-card"><div class="flex items-start justify-between gap-2"><b class="min-w-0">'+esc(x.name)+'</b><span class="dealer-subtle whitespace-nowrap">'+x.count+' khoản</span></div><p class="text-lg font-extrabold tabular-nums mt-2">'+dealerMoney(x.total)+'</p><p class="dealer-subtle">Doanh thu trước thuế</p></div>').join('')+
+    '<div class="dealer-mobile-card" style="background:var(--mint)"><div class="dealer-subtle">TỔNG THÁNG '+month+'</div><p class="text-xl font-extrabold tabular-nums mt-1">'+dealerMoney(total)+'</p><p class="dealer-subtle">'+rows.length+' khoản doanh thu</p></div>';
 }
 function dealerRenderSummary(){
   if(!$('tab-dealer')||$('tab-dealer').hidden)return;
@@ -5408,36 +5432,45 @@ function dealerRenderSummary(){
   html+='</tr></thead><tbody>';
   const grand=Array(months.length).fill(0);
   let hasRows=false;
+  const mobileGroups=[];
   DEALER_GROUPS.forEach(([group,label])=>{
     const list=dealers.filter(d=>d.group===group);
     if(!list.length)return;
     hasRows=true;
     html+='<tr style="background:var(--accsoft)"><td colspan="'+colCount+'" class="font-bold">'+esc(label)+'</td></tr>';
     const groupSums=Array(months.length).fill(0);
+    const groupCards=[];
     list.forEach(d=>{
       const arr=months.map(m=>records.filter(e=>e.dealerId===d.id&&Number(e.month)===m).reduce((a,e)=>a+dealerNet(e),0));
       arr.forEach((v,i)=>{groupSums[i]+=v;grand[i]+=v;});
+      const yearTotal=arr.reduce((a,b)=>a+b,0);
       if(selectedMonth){
         html+='<tr><td style="white-space:normal"><b>'+esc(d.name)+'</b>'+(d.active===false?' <span class="text-xs text-slate-400">(ngưng)</span>':'')+'</td><td>'+esc(dealerGroupName(d.group))+'</td><td class="num font-semibold">'+cellMoney(arr[0])+'</td></tr>';
+        groupCards.push('<div class="dealer-mobile-card"><div class="flex items-start justify-between gap-2"><b class="min-w-0">'+esc(d.name)+'</b><span class="dealer-subtle">T'+selectedMonth+'</span></div><p class="text-lg font-extrabold tabular-nums mt-2">'+dealerMoney(arr[0])+'</p><p class="dealer-subtle">Doanh thu trước thuế</p></div>');
       }else{
-        html+='<tr><td style="white-space:normal"><b>'+esc(d.name)+'</b>'+(d.active===false?' <span class="text-xs text-slate-400">(ngưng)</span>':'')+'</td>'+arr.map(v=>'<td class="num">'+cellMoney(v)+'</td>').join('')+'<td class="num font-semibold">'+cellMoney(arr.reduce((a,b)=>a+b,0))+'</td></tr>';
+        html+='<tr><td style="white-space:normal"><b>'+esc(d.name)+'</b>'+(d.active===false?' <span class="text-xs text-slate-400">(ngưng)</span>':'')+'</td>'+arr.map(v=>'<td class="num">'+cellMoney(v)+'</td>').join('')+'<td class="num font-semibold">'+cellMoney(yearTotal)+'</td></tr>';
+        groupCards.push('<div class="dealer-mobile-card"><div class="flex items-start justify-between gap-2"><b class="min-w-0">'+esc(d.name)+'</b><span class="dealer-subtle">'+esc(dealerGroupName(d.group))+'</span></div><div class="dealer-month-grid">'+arr.map((v,i)=>'<div class="dealer-month-cell"><small>T'+(i+1)+'</small><b>'+cellMoney(v)+'</b></div>').join('')+'</div><div class="flex items-center justify-between gap-2 mt-3 pt-2 border-t" style="border-color:var(--line)"><span class="dealer-subtle">Tổng năm</span><b class="text-sm tabular-nums">'+dealerMoney(yearTotal)+'</b></div></div>');
       }
     });
     const groupTotal=groupSums.reduce((a,b)=>a+b,0);
     if(selectedMonth)html+='<tr style="background:var(--lilac)"><td colspan="2" class="font-semibold">Tổng '+esc(label)+'</td><td class="num font-bold">'+cellMoney(groupTotal)+'</td></tr>';
     else html+='<tr style="background:var(--lilac)"><td class="font-semibold">Tổng '+esc(label)+'</td>'+groupSums.map(v=>'<td class="num font-semibold">'+cellMoney(v)+'</td>').join('')+'<td class="num font-bold">'+cellMoney(groupTotal)+'</td></tr>';
+    mobileGroups.push('<section class="space-y-2"><h4 class="font-bold text-sm">'+esc(label)+'</h4>'+groupCards.join('')+'</section>');
   });
   if(hasRows){
     const grandTotal=grand.reduce((a,b)=>a+b,0);
     if(selectedMonth)html+='<tr style="background:var(--mint);font-weight:800"><td colspan="2">'+grandLabel+'</td><td class="num">'+cellMoney(grandTotal)+'</td></tr>';
     else html+='<tr style="background:var(--mint);font-weight:800"><td>'+grandLabel+'</td>'+grand.map(v=>'<td class="num">'+cellMoney(v)+'</td>').join('')+'<td class="num">'+cellMoney(grandTotal)+'</td></tr>';
+    mobileGroups.push('<div class="dealer-mobile-card" style="background:var(--mint)"><div class="dealer-subtle">'+grandLabel+'</div><p class="text-xl font-extrabold tabular-nums mt-1">'+dealerMoney(grandTotal)+'</p><p class="dealer-subtle">Theo bộ lọc hiện tại</p></div>');
   }else html+='<tr><td colspan="'+colCount+'" class="text-center text-slate-500 py-5">Chưa có dữ liệu phù hợp với bộ lọc.</td></tr>';
   html+='</tbody>';
   $('dealerSummaryTable').innerHTML=html;
+  $('dealerSummaryCards').innerHTML=hasRows?mobileGroups.join(''):'<div class="dealer-mobile-card text-center text-sm text-slate-500">Chưa có dữ liệu phù hợp với bộ lọc.</div>';
 
   const detailRows=records.slice().sort((a,b)=>(Number(a.month)-Number(b.month))||(byId.get(a.dealerId)?.name||a.dealerName||'').localeCompare(byId.get(b.dealerId)?.name||b.dealerName||'')||String(a.sourceCode||'').localeCompare(String(b.sourceCode||'')));
   if(!detailRows.length){
     $('dealerSummaryDetailTable').innerHTML='<tbody><tr><td class="text-center text-slate-500 py-5">Không có khoản chi tiết phù hợp.</td></tr></tbody>';
+    $('dealerSummaryDetailCards').innerHTML='<div class="dealer-mobile-card text-center text-sm text-slate-500">Không có khoản chi tiết phù hợp.</div>';
     return;
   }
   let detail='<thead><tr><th>Tháng</th><th>Nhóm</th><th>Đại lý</th><th>Mã nguồn</th><th style="min-width:240px">Diễn giải</th><th class="num">Số tiền nhập</th><th class="num">Hệ số</th><th class="num">Doanh thu trước thuế</th></tr></thead><tbody>';
@@ -5446,6 +5479,13 @@ function dealerRenderSummary(){
     detail+='<tr><td>T'+Number(e.month)+'</td><td>'+esc(dealerGroupName(d?.group||e.group))+'</td><td style="white-space:normal"><b>'+esc(name)+'</b></td><td style="white-space:normal">'+esc(e.sourceCode||'')+'</td><td style="min-width:240px;white-space:pre-wrap;overflow-wrap:anywhere">'+esc(e.description||'')+'</td><td class="num">'+dealerMoney(e.amount)+'</td><td class="num">'+(Number(e.divisor)===1?'Không chia':'÷ '+String(e.divisor).replace('.',','))+'</td><td class="num font-semibold">'+dealerMoney(dealerNet(e))+'</td></tr>';
   });
   detail+='</tbody>';$('dealerSummaryDetailTable').innerHTML=detail;
+  $('dealerSummaryDetailCards').innerHTML=detailRows.map(e=>{
+    const d=byId.get(e.dealerId),name=d?.name||e.dealerName||'Đại lý cũ';
+    return '<div class="dealer-mobile-card"><div class="flex items-start justify-between gap-2"><b class="min-w-0">'+esc(name)+'</b><span class="dealer-subtle whitespace-nowrap">Tháng '+Number(e.month)+'</span></div>'+
+      '<p class="dealer-subtle mt-2">'+esc(dealerGroupName(d?.group||e.group))+(e.sourceCode?' · '+esc(e.sourceCode):'')+'</p>'+
+      (e.description?'<p class="text-sm mt-2 whitespace-pre-wrap break-words">'+esc(e.description)+'</p>':'')+
+      '<div class="flex items-end justify-between gap-2 mt-3 pt-2 border-t" style="border-color:var(--line)"><div><p class="dealer-subtle">Doanh thu trước thuế</p><b class="text-base tabular-nums">'+dealerMoney(dealerNet(e))+'</b></div><span class="dealer-subtle text-right">Số nhập: '+dealerMoney(e.amount)+'<br>Hệ số: '+(Number(e.divisor)===1?'Không chia':'÷ '+String(e.divisor).replace('.',','))+'</span></div></div>';
+  }).join('');
 }
 function dealerRenderEntries(){
   const month=Number($('dealerMonth').value)||Number(today().slice(5,7));
@@ -5456,13 +5496,24 @@ function dealerRenderEntries(){
   });
   const total=rows.reduce((a,e)=>a+dealerNet(e),0);
   $('dealerMonthTotal').textContent='Tổng trước thuế: '+dealerMoney(total);
-  if(!rows.length){$('dealerEntriesTable').innerHTML='<tbody><tr><td>Chưa có khoản doanh thu trong tháng này.</td></tr></tbody>';return;}
+  if(!rows.length){
+    $('dealerEntriesTable').innerHTML='<tbody><tr><td>Chưa có khoản doanh thu trong tháng này.</td></tr></tbody>';
+    $('dealerEntriesCards').innerHTML='<div class="dealer-mobile-card text-sm text-slate-500 text-center">Chưa có khoản doanh thu trong tháng này.</div>';
+    return;
+  }
   let h='<thead><tr><th>Đại lý</th><th>Mã nguồn</th><th style="min-width:270px">Diễn giải đầy đủ</th><th class="num">Số tiền nhập</th><th class="num">Hệ số</th><th class="num">Doanh thu trước thuế</th><th>Thao tác</th></tr></thead><tbody>';
   rows.forEach(e=>{
     const d=dealerMaster.find(x=>x.id===e.dealerId),name=d?.name||e.dealerName||'Đại lý cũ';
     h+='<tr><td style="min-width:150px;white-space:normal"><b>'+esc(name)+'</b></td><td style="min-width:125px;white-space:normal">'+esc(e.sourceCode||'')+'</td><td style="min-width:270px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5">'+esc(e.description||'')+'</td><td class="num">'+dealerMoney(e.amount)+'</td><td class="num">'+(Number(e.divisor)===1?'Không chia':'÷ '+String(e.divisor).replace('.',','))+'</td><td class="num font-semibold">'+dealerMoney(dealerNet(e))+'</td><td style="min-width:110px"><div class="flex gap-1"><button type="button" class="btn-s !px-2 !py-1" data-dealer-edit="'+esc(e.id)+'" '+(can('dealerRevenue','edit')?'':'hidden')+'>Sửa</button><button type="button" class="del" data-dealer-delete="'+esc(e.id)+'" '+(can('dealerRevenue','delete')?'':'hidden')+'>Xóa</button></div></td></tr>';
   });
   h+='</tbody>';$('dealerEntriesTable').innerHTML=h;
+  $('dealerEntriesCards').innerHTML=rows.map(e=>{
+    const d=dealerMaster.find(x=>x.id===e.dealerId),name=d?.name||e.dealerName||'Đại lý cũ';
+    return '<div class="dealer-mobile-card"><div class="flex items-start justify-between gap-2"><b class="min-w-0">'+esc(name)+'</b><span class="dealer-subtle">'+esc(e.sourceCode||'')+'</span></div>'+
+      (e.description?'<p class="text-sm mt-2 whitespace-pre-wrap break-words">'+esc(e.description)+'</p>':'')+
+      '<div class="grid grid-cols-2 gap-2 mt-3 pt-2 border-t" style="border-color:var(--line)"><div><p class="dealer-subtle">Số tiền nhập</p><b class="tabular-nums">'+dealerMoney(e.amount)+'</b></div><div><p class="dealer-subtle">Doanh thu trước thuế</p><b class="tabular-nums">'+dealerMoney(dealerNet(e))+'</b></div></div>'+
+      '<div class="flex items-center justify-between gap-2 mt-3"><span class="dealer-subtle">Hệ số: '+(Number(e.divisor)===1?'Không chia':'÷ '+String(e.divisor).replace('.',','))+'</span><div class="flex gap-2"><button type="button" class="btn-s !px-3 !py-1" data-dealer-edit="'+esc(e.id)+'" '+(can('dealerRevenue','edit')?'':'hidden')+'>Sửa</button><button type="button" class="del" data-dealer-delete="'+esc(e.id)+'" '+(can('dealerRevenue','delete')?'':'hidden')+'>Xóa</button></div></div></div>';
+  }).join('');
 }
 function dealerMasterRender(){
   const el=$('dealerMasterTable');if(!el)return;
@@ -5725,8 +5776,6 @@ $('dealerMonth').addEventListener('change',()=>dealerRender());
 $('dealerSummaryMonth').addEventListener('change',dealerRenderSummary);
 $('dealerSummaryAgent').addEventListener('change',dealerRenderSummary);
 $('dealerSummarySearch').addEventListener('input',dealerRenderSummary);
-$('dealerMonthlyTab').addEventListener('click',()=>dealerSetView('month'));
-$('dealerSummaryTab').addEventListener('click',()=>dealerSetView('summary'));
 $('dealerEntryAmount').addEventListener('input',dealerPreview);
 $('dealerEntryDivisor').addEventListener('change',dealerPreview);
 $('dealerEntryForm').addEventListener('submit',dealerSaveEntry);
@@ -5744,8 +5793,9 @@ dealerClearEntry();dealerClearMaster();
 
 /* ===== Trang con trong một mục (Tồn kho): mỗi khoản là một trang riêng ===== */
 const PAGES={kho:{danhmuc:'Danh mục hàng hóa',nxt:'Nhập – Xuất – Tồn',sx_bom:'Định mức sản xuất',sx_need:'Nhập số lượng theo đợt',sx_mat:'Tổng quy đổi nguyên liệu',sx_stock:'Tồn nguyên liệu',sx_map:'Ghép nguyên liệu',workshop:'Nguyên liệu Workshop',bg_ctpls:'Bảng giá xuất HĐ: Châu Thông',bg_hm:'Bảng giá xuất HĐ: Hộ Hoàng My',bg_ndv:'Bảng giá xuất HĐ: Hộ Nguyễn Đức Vũ',bg_master:'Bảng giá Châu Thông (chuẩn)'},
+  dealer:{month:'Doanh thu theo tháng',summary:'Bảng tổng hợp'},
   cai:{thongtin:'Thông tin & Thuế',taikhoan:'Tài khoản nội bộ',dulieu:'Dữ liệu & Nhật ký',giaodien:'Giao diện & menu'}};
-const curPage={kho:'danhmuc',cai:'thongtin'};
+const curPage={kho:'danhmuc',dealer:'month',cai:'thongtin'};
 /* Trang con có dùng được không: trang bọc (.pgwrap) chỉ dùng được khi còn phần bên trong không bị ẩn (VD phần chỉ Admin thấy) */
 const pageUsable=(tab,pg)=>[...$('tab-'+tab).querySelectorAll(`[data-page~="${pg}"]`)].some(el=>!el.classList.contains('pgwrap')||[...el.children].some(c=>!c.hidden));
 function setPage(tab,pg){
@@ -5765,6 +5815,7 @@ function setPage(tab,pg){
       $('periodBar').hidden=pg!=='nxt'||$('nMode').value!=='ky';  // chọn năm/kỳ chỉ cần cho bảng Nhập – Xuất – Tồn khi xem theo năm/quý
       if(pg==='nxt') renderStock();
     }
+    if(tab==='dealer') dealerRender();
   }
 }
 document.querySelectorAll('.pgbar').forEach(bar=>bar.addEventListener('click',e=>{ const b=e.target.closest('.pgb'); if(b){ setPage(bar.closest('section').id.slice(4),b.dataset.pg); window.scrollTo(0,0); } }));
