@@ -5450,25 +5450,27 @@ function dealerRenderSummary(){
     html+='<tr style="background:var(--accsoft)"><td colspan="'+colCount+'" class="font-bold">'+esc(label)+'</td></tr>';
     const groupSums=Array(months.length).fill(0);
     const groupCards=[];
+    let groupRows='';
     list.forEach(d=>{
       const arr=months.map(m=>records.filter(e=>e.dealerId===d.id&&Number(e.month)===m).reduce((a,e)=>a+dealerNet(e),0));
       arr.forEach((v,i)=>{groupSums[i]+=v;grand[i]+=v;});
       const yearTotal=arr.reduce((a,b)=>a+b,0);
       if(selectedMonth){
-        html+='<tr><td style="white-space:normal"><b>'+esc(d.name)+'</b>'+(d.active===false?' <span class="text-xs text-slate-400">(ngưng)</span>':'')+'</td><td>'+esc(dealerGroupName(d.group))+'</td><td class="num font-semibold">'+cellMoney(arr[0])+'</td></tr>';
+        groupRows+='<tr><td style="white-space:normal"><b>'+esc(d.name)+'</b>'+(d.active===false?' <span class="text-xs text-slate-400">(ngưng)</span>':'')+'</td><td>'+esc(dealerGroupName(d.group))+'</td><td class="num font-semibold">'+cellMoney(arr[0])+'</td></tr>';
         groupCards.push('<div class="dealer-mobile-card"><div class="flex items-start justify-between gap-2"><b class="min-w-0">'+esc(d.name)+'</b><span class="dealer-subtle">T'+selectedMonth+'</span></div><p class="text-lg font-extrabold tabular-nums mt-2">'+dealerMoney(arr[0])+'</p><p class="dealer-subtle">Doanh thu trước thuế</p></div>');
       }else{
-        html+='<tr><td style="white-space:normal"><b>'+esc(d.name)+'</b>'+(d.active===false?' <span class="text-xs text-slate-400">(ngưng)</span>':'')+'</td>'+arr.map(v=>'<td class="num">'+cellMoney(v)+'</td>').join('')+'<td class="num font-semibold">'+cellMoney(yearTotal)+'</td></tr>';
+        groupRows+='<tr><td style="white-space:normal"><b>'+esc(d.name)+'</b>'+(d.active===false?' <span class="text-xs text-slate-400">(ngưng)</span>':'')+'</td>'+arr.map(v=>'<td class="num">'+cellMoney(v)+'</td>').join('')+'<td class="num font-semibold">'+cellMoney(yearTotal)+'</td></tr>';
         groupCards.push('<div class="dealer-mobile-card"><div class="flex items-start justify-between gap-2"><b class="min-w-0">'+esc(d.name)+'</b><span class="dealer-subtle">'+esc(dealerGroupName(d.group))+'</span></div><div class="dealer-month-grid">'+arr.map((v,i)=>'<div class="dealer-month-cell"><small>T'+(i+1)+'</small><b>'+cellMoney(v)+'</b></div>').join('')+'</div><div class="flex items-center justify-between gap-2 mt-3 pt-2 border-t" style="border-color:var(--line)"><span class="dealer-subtle">Tổng năm</span><b class="text-sm tabular-nums">'+dealerMoney(yearTotal)+'</b></div></div>');
       }
     });
     const groupTotal=groupSums.reduce((a,b)=>a+b,0);
-    if(selectedMonth)html+='<tr style="background:var(--lilac)"><td colspan="2" class="font-semibold">Tổng '+esc(label)+'</td><td class="num font-bold">'+cellMoney(groupTotal)+'</td></tr>';
-    else html+='<tr style="background:var(--lilac)"><td class="font-semibold">Tổng '+esc(label)+'</td>'+groupSums.map(v=>'<td class="num font-semibold">'+cellMoney(v)+'</td>').join('')+'<td class="num font-bold">'+cellMoney(groupTotal)+'</td></tr>';
+    if(selectedMonth)html+='<tr style="background:var(--lilac)"><td colspan="2" class="font-semibold">TỔNG '+esc(label).toUpperCase()+'</td><td class="num font-bold">'+cellMoney(groupTotal)+'</td></tr>';
+    else html+='<tr style="background:var(--lilac)"><td class="font-semibold">TỔNG '+esc(label).toUpperCase()+'</td>'+groupSums.map(v=>'<td class="num font-semibold">'+cellMoney(v)+'</td>').join('')+'<td class="num font-bold">'+cellMoney(groupTotal)+'</td></tr>';
+    html+=groupRows;
     const groupSubtotalCard=selectedMonth
       ?'<div class="dealer-mobile-card" style="background:var(--lilac)"><div class="dealer-subtle font-semibold">TỔNG '+esc(label).toUpperCase()+' · THÁNG '+selectedMonth+'</div><p class="text-lg font-extrabold tabular-nums mt-1">'+dealerMoney(groupTotal)+'</p></div>'
       :'<div class="dealer-mobile-card" style="background:var(--lilac)"><div class="dealer-subtle font-semibold">TỔNG '+esc(label).toUpperCase()+'</div><div class="dealer-month-grid">'+groupSums.map((v,i)=>'<div class="dealer-month-cell"><small>T'+(i+1)+'</small><b>'+cellMoney(v)+'</b></div>').join('')+'</div><div class="flex items-center justify-between gap-2 mt-3 pt-2 border-t" style="border-color:var(--line)"><span class="dealer-subtle">Tổng năm</span><b class="text-sm tabular-nums">'+dealerMoney(groupTotal)+'</b></div></div>';
-    mobileGroups.push('<section class="space-y-2"><h4 class="font-bold text-sm">'+esc(label)+'</h4>'+groupCards.join('')+groupSubtotalCard+'</section>');
+    mobileGroups.push('<section class="space-y-2"><h4 class="font-bold text-sm">'+esc(label)+'</h4>'+groupSubtotalCard+groupCards.join('')+'</section>');
   });
   if(hasRows){
     const grandTotal=grand.reduce((a,b)=>a+b,0);
