@@ -528,6 +528,8 @@
   }
 @media(max-width:767px){.appbrand{display:grid!important;grid-template-columns:40px auto;column-gap:10px;align-items:center}.appbrand::before{grid-row:1/3}.appbrand h1{white-space:nowrap;line-height:1.1}.appbrand #shopName{font-size:12px!important;line-height:1.2;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header.appbar{padding-top:10px!important;padding-bottom:10px!important}header.appbar .btn-s{font-size:14px}}
 @media(max-width:767px){[data-style="tuoi"] #side{background:rgba(255,255,255,.86)!important}#mascotWrap{width:96px!important;height:96px!important}}
+body:has(#authGate:not([hidden])) :is(#side,#tabs,header.appbar,main){display:none!important}
+[data-style="tuoi"] #authGate:not([hidden]){background:rgba(255,255,255,.18)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 </style>
 </head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
