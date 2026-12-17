@@ -762,7 +762,7 @@ header.appbar{font-size:13px}
 #tab-tien #bTable td:nth-child(3) .ci-multiline,
 #tab-tien .treasury-description .ci-multiline{
  display:block!important;width:100%!important;min-width:0!important;max-width:none!important;
- height:auto!important;min-height:92px!important;max-height:260px!important;resize:vertical!important;
+ height:auto;min-height:42px!important;max-height:none!important;resize:none!important;
  white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:normal!important;
  padding:9px 10px!important;border:1px solid #E9E0E9!important;border-radius:9px!important;
  background:#fff!important;color:#45384A!important;font-size:13px!important;line-height:1.5!important;font-weight:550!important
@@ -939,6 +939,45 @@ header.appbar{font-size:13px}
   #tab-tien .treasury-row-card{grid-template-columns:48px minmax(0,1fr) 120px}
 }
 </style>
+
+<style id="treasury-statement-readable">
+/* Sổ tiền về: giữ dạng bảng sao kê, chỉ ô diễn giải tự tăng chiều cao theo nội dung. */
+#tab-tien #bTable td:nth-child(3) .ci-multiline,
+#tab-tien #bRowsMobile .ci-multiline{
+  display:block!important;box-sizing:border-box;width:100%!important;min-width:0!important;max-width:100%!important;
+  height:34px;min-height:42px!important;max-height:none!important;
+  resize:none!important;overflow:hidden!important;
+  white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:normal!important;
+  padding:7px 8px!important;border-radius:7px!important;
+  font-size:12.5px!important;line-height:1.45!important;font-weight:400!important;
+  color:#514956!important;
+}
+/* Giảm độ đậm để bảng dễ đọc hơn, không làm mất phân cấp thông tin. */
+#tab-tien #bTable th{
+  font-size:11.5px!important;font-weight:650!important;letter-spacing:0!important;color:#756979!important;
+}
+#tab-tien #bTable td{
+  font-size:12.5px!important;font-weight:400!important;color:#514956!important;
+}
+#tab-tien #bTable td .ci{
+  font-size:12.5px!important;font-weight:400!important;color:#514956!important;
+}
+#tab-tien #bTable td.num,
+#tab-tien #bTable td:nth-child(7){
+  font-weight:550!important;color:#514956!important;
+}
+#tab-tien #bTable td.font-semibold,
+#tab-tien #bTable td.font-bold,
+#tab-tien #bTable td strong,
+#tab-tien #bTable td b{
+  font-weight:600!important;
+}
+#tab-tien #bTable td:nth-child(7){color:#526D60!important}
+#tab-tien #bTable td:nth-child(9) .badge{font-weight:550!important}
+#tab-tien .treasury-row-head b,
+#tab-tien .treasury-net-row b{font-weight:600!important}
+</style>
+
 </head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
 <div id="bgPhoto" aria-hidden="true"></div>
