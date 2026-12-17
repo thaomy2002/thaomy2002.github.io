@@ -1432,7 +1432,7 @@ body:has(#authGate:not([hidden])) :is(#side,#tabs,header.appbar,main){display:no
   <section id="tab-dealer" class="space-y-4" hidden>
     <div class="card space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div><h2 class="h2 mb-1">Doanh thu đại lý</h2><p class="text-xs text-slate-500">Tổng hợp theo đại lý và tháng. Số trên bảng là doanh thu tính trước thuế sau khi áp dụng hệ số chia của từng khoản.</p></div>
+        <div><h2 class="h2 mb-1">Doanh thu đại lý</h2><p class="text-xs text-slate-500">Tổng hợp theo đại lý và tháng. Số trong file Excel đã là doanh thu trước thuế nên được giữ nguyên, không chia thêm.</p></div>
         <div class="flex flex-wrap items-end gap-2">
           <div><label class="lbl" for="dealerYear">Năm</label><select id="dealerYear" class="inp !w-auto"></select></div>
           <button type="button" class="btn-s" id="dealerManageBtn">👥 Quản lý đại lý</button>
@@ -1440,7 +1440,7 @@ body:has(#authGate:not([hidden])) :is(#side,#tabs,header.appbar,main){display:no
           <button type="button" class="btn-s" id="dealerExportBtn">⬇ Xuất Excel</button>
         </div>
       </div>
-      <div id="dealerKpis" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+      <div id="dealerKpis" class="grid grid-cols-2 lg:grid-cols-5 gap-2"></div>
       <p id="dealerStatus" class="text-xs text-slate-500" role="status" aria-live="polite">Đang kết nối dữ liệu…</p>
     </div>
     <div class="card space-y-3">
@@ -5256,10 +5256,10 @@ function dealerRender(){
   const all=dealerAllDealers();
   const activeRows=all.filter(d=>d.active!==false||dealerEntries.some(e=>e.dealerId===d.id));
   const yearly=dealerEntries.reduce((a,e)=>a+dealerNet(e),0);
+  const groupSums=DEALER_GROUPS.map(([key,label])=>({key,label,total:dealerEntries.filter(e=>(e.group||dealerMaster.find(d=>d.id===e.dealerId)?.group||'other')===key).reduce((a,e)=>a+dealerNet(e),0)}));
   $('dealerKpis').innerHTML=[
-    '<div class="kpi"><p class="text-xs text-slate-500">Tổng doanh thu trước thuế · '+year+'</p><p class="text-xl font-bold tabular-nums">'+dealerMoney(yearly)+'</p></div>',
-    '<div class="kpi"><p class="text-xs text-slate-500">Đại lý đang hoạt động</p><p class="text-xl font-bold">'+dealerMaster.filter(x=>x.active!==false).length+'</p></div>',
-    '<div class="kpi"><p class="text-xs text-slate-500">Số khoản đã ghi nhận</p><p class="text-xl font-bold">'+dealerEntries.length+'</p></div>'
+    '<div class="kpi col-span-2 lg:col-span-1"><p class="text-xs text-slate-500">TỔNG TOÀN HỆ THỐNG · '+year+'</p><p class="text-2xl font-extrabold tabular-nums">'+dealerMoney(yearly)+'</p></div>',
+    ...groupSums.map(g=>'<div class="kpi"><p class="text-xs text-slate-500">Tổng '+esc(g.label)+'</p><p class="text-lg font-bold tabular-nums">'+dealerMoney(g.total)+'</p></div>')
   ].join('');
   const months=Array.from({length:12},(_,i)=>i+1), groupOrder=DEALER_GROUPS.map(x=>x[0]);
   let html='<thead><tr><th style="min-width:190px">Nhóm / Đại lý</th>'+months.map(m=>'<th class="num">T'+m+'</th>').join('')+'<th class="num">Cả năm</th></tr></thead><tbody>';
@@ -5434,17 +5434,14 @@ async function dealerImport(file){
     const dm=dealers.find(x=>dealerNormName(x.name)===key);
     months.forEach(mc=>{
       const cell=getCell(r,mc.col);if(!cell||cell.v===undefined||cell.v===null||cell.v==='')return;
+      // File nguồn đã thể hiện doanh thu trước thuế (kể cả ô có công thức).
+      // Giữ nguyên giá trị hiển thị trong Excel, không chia 1,08 hoặc 1,10 lần nữa.
       let amount=Number(cell.v),divisor=1;
-      if(cell.f){
-        const fm=String(cell.f).replace(/^=/,'').replace(/\s/g,'');
-        const dmch=/^(.+?)\/(1\.08|1\.1)$/.exec(fm);
-        if(dmch){const n=dealerSimpleMath(dmch[1]);if(n!==null){amount=n;divisor=Number(dmch[2]);}}
-      }
       if(!Number.isFinite(amount)||amount===0)return;
       const address=XLSX.utils.encode_cell({r:r,c:mc.col});
       const ym=String(getCell(0,13)?.v||'');
       const year=(/20\d{2}/.exec(ym)||[])[0]||$('dealerYear').value;
-      entries.push({year:Number(year),month:mc.month,dealerId:dm.id,dealerName:dm.name,group:dm.group,sourceCode:'IMPORT EXCEL',description:'Nhập từ file '+file.name+' · ô '+address,amount:amount,divisor:divisor,netAmount:amount/divisor,importKey:'xlsx:'+file.name+':'+address});
+      entries.push({year:Number(year),month:mc.month,dealerId:dm.id,dealerName:dm.name,group:dm.group,sourceCode:'IMPORT EXCEL',description:'Nhập từ file '+file.name+' · ô '+address,amount:amount,divisor:1,netAmount:amount,importKey:'xlsx:'+file.name+':'+address});
     });
   }
   if(!entries.length)throw new Error('Không tìm thấy số tiền chi tiết theo đại lý trong file.');
@@ -5453,7 +5450,12 @@ async function dealerImport(file){
   const keys=new Set(existing.docs.map(d=>d.data().importKey).filter(Boolean));
   const fresh=entries.filter(e=>!keys.has(e.importKey));
   if(!fresh.length){$('dealerImportNote').textContent='File này đã được nhập trước đó; không thêm dòng trùng.';return;}
-  if(!confirm('Đọc được '+entries.length+' khoản của năm '+year+'. Có '+fresh.length+' khoản mới chưa nhập. Tiếp tục thêm vào sổ?\n\nDữ liệu đang có sẽ KHÔNG bị xóa hoặc ghi đè. Dòng đã nhập trước đó sẽ được bỏ qua.'))return;
+  const detailTotal=entries.reduce((a,e)=>a+e.netAmount,0);
+  const sourceGrandCell=getCell(38,13),sourceGrandLabel=String(getCell(38,0)?.v||'').toUpperCase();
+  const sourceGrand=sourceGrandLabel.includes('TỔNG CÔNG TY')&&Number.isFinite(Number(sourceGrandCell?.v))?Number(sourceGrandCell.v):null;
+  const totalGap=sourceGrand===null?0:detailTotal-sourceGrand;
+  const totalWarning=Math.abs(totalGap)>1?'\n\n⚠️ Tổng cộng từ các dòng chi tiết là '+dealerMoney(detailTotal)+', lệch '+dealerMoney(totalGap)+' so với ô TỔNG CÔNG TY trong file. Tui sẽ cộng theo từng đại lý để không bỏ sót RANA VILLA tháng 11.':'';
+  if(!confirm('Đọc được '+entries.length+' khoản của năm '+year+'. Có '+fresh.length+' khoản mới chưa nhập.\nTổng trước thuế theo chi tiết: '+dealerMoney(detailTotal)+'.\nCác số được giữ nguyên, không chia thêm hệ số.'+totalWarning+'\n\nTiếp tục thêm vào sổ? Dữ liệu đang có KHÔNG bị xóa hoặc ghi đè; dòng có mã nhập trùng sẽ được bỏ qua.'))return;
   const master=dealerMaster.slice(),map=new Map(master.map(x=>[dealerNormName(x.name),x]));
   dealers.forEach(d=>{if(!map.has(dealerNormName(d.name))){master.push(d);map.set(dealerNormName(d.name),d);}});
   fresh.forEach(e=>{const match=map.get(dealerNormName(e.dealerName));if(match){e.dealerId=match.id;e.dealerName=match.name;e.group=match.group;}});
@@ -5461,7 +5463,7 @@ async function dealerImport(file){
   for(let i=0;i<fresh.length;i+=400){const batch=fbStore.batch();fresh.slice(i,i+400).forEach(e=>{const id='dr_'+uid();batch.set(dealerCol().doc(id),{...e,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:signedProfile.uid,updatedBy:signedProfile.uid});});await batch.commit();}
   await writeAudit('Nhập Excel doanh thu đại lý','Năm '+year+' · thêm '+fresh.length+' khoản từ '+file.name);
   if(!$('dealerYear').querySelector('option[value="'+year+'"]')){const o=document.createElement('option');o.value=String(year);o.textContent='Năm '+year;$('dealerYear').appendChild(o);}
-  $('dealerYear').value=String(year);dealerEntriesStart();$('dealerImportNote').textContent='Đã nhập '+fresh.length+' khoản. Dữ liệu cũ được giữ nguyên.';toast('Đã nhập dữ liệu doanh thu đại lý từ Excel.');
+  $('dealerYear').value=String(year);dealerEntriesStart();$('dealerImportNote').textContent='Đã nhập '+fresh.length+' khoản · '+dealerMoney(fresh.reduce((a,e)=>a+e.netAmount,0))+' trước thuế. Dữ liệu cũ được giữ nguyên.';toast('Đã nhập dữ liệu doanh thu đại lý từ Excel.');
 }
 $('dealerYear').addEventListener('change',()=>{dealerEntriesStart();});
 $('dealerMonth').addEventListener('change',()=>dealerRenderEntries());
