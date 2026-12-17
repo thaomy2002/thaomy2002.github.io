@@ -1388,6 +1388,95 @@ main .tblwrap{
 #tab-tien #bKpi .treasury-kpi-value{font-family:var(--font-number,var(--font-ui))!important;font-weight:650!important}
 </style>
 
+
+<style id="treasury-balanced-readonly-table">
+/* Bảng tiền về: cân lại độ rộng ô, hiển thị như sao kê đã lưu; sửa qua nút Sửa. */
+#tab-tien .tblwrap:has(#bTable){width:100%;max-width:100%;overflow-x:auto!important}
+#tab-tien #bTable{
+  width:100%!important;min-width:1450px!important;max-width:none!important;
+  table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important;
+}
+#tab-tien #bTable th,#tab-tien #bTable td{
+  box-sizing:border-box;min-width:0!important;max-width:none!important;
+  vertical-align:middle!important;overflow-wrap:normal;
+}
+#tab-tien #bTable th{
+  padding:11px 7px!important;text-align:center!important;
+  white-space:normal!important;font-size:12.5px!important;line-height:1.3!important;
+  font-weight:650!important;letter-spacing:0!important;color:#625969!important;
+  background:#F8F6F8!important;border-bottom:1px solid #E8E1E9!important;
+}
+#tab-tien #bTable td{
+  padding:10px 8px!important;text-align:left;
+  white-space:normal!important;font-size:12.5px!important;line-height:1.45!important;
+  font-weight:500!important;color:#514956!important;
+  border-bottom:1px solid #EEE9EF!important;
+}
+#tab-tien #bTable tbody tr:nth-child(even) td{background-color:#FFFCFE}
+#tab-tien #bTable tbody tr:hover td{background-color:#FBF8FC}
+#tab-tien #bTable th:nth-child(1),#tab-tien #bTable td:nth-child(1){width:8%}
+#tab-tien #bTable th:nth-child(2),#tab-tien #bTable td:nth-child(2){width:8%}
+#tab-tien #bTable th:nth-child(3),#tab-tien #bTable td:nth-child(3){width:18%}
+#tab-tien #bTable th:nth-child(4),#tab-tien #bTable td:nth-child(4){width:7%}
+#tab-tien #bTable th:nth-child(5),#tab-tien #bTable td:nth-child(5){width:6%}
+#tab-tien #bTable th:nth-child(6),#tab-tien #bTable td:nth-child(6){width:4.5%}
+#tab-tien #bTable th:nth-child(7),#tab-tien #bTable td:nth-child(7){width:7%}
+#tab-tien #bTable th:nth-child(8),#tab-tien #bTable td:nth-child(8){width:7%}
+#tab-tien #bTable th:nth-child(9),#tab-tien #bTable td:nth-child(9){width:5.5%}
+#tab-tien #bTable th:nth-child(10),#tab-tien #bTable td:nth-child(10){width:4%}
+#tab-tien #bTable th:nth-child(11),#tab-tien #bTable td:nth-child(11){width:4%}
+#tab-tien #bTable th:nth-child(12),#tab-tien #bTable td:nth-child(12){width:5%}
+#tab-tien #bTable th:nth-child(13),#tab-tien #bTable td:nth-child(13){width:5.5%}
+#tab-tien #bTable th:nth-child(14),#tab-tien #bTable td:nth-child(14){width:3.5%}
+#tab-tien #bTable th:nth-child(15),#tab-tien #bTable td:nth-child(15){width:6.5%}
+#tab-tien #bTable .bank-date-cell{text-align:center!important;white-space:nowrap}
+#tab-tien #bTable .bank-code-cell{text-align:center!important}
+#tab-tien #bTable .bank-desc-cell{padding:8px 9px!important;vertical-align:middle!important}
+#tab-tien #bTable .bank-description-text{
+  display:block;width:100%;box-sizing:border-box;padding:7px 9px;
+  border:1px solid #E9E2EA;border-radius:8px;background:#fff;
+  color:#514956;font-family:var(--font-ui,"Google Sans",system-ui,sans-serif);
+  font-size:12.5px;line-height:1.48;font-weight:500;
+  white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;
+}
+#tab-tien #bTable .bank-readonly{display:inline-block;max-width:100%;padding:2px 3px}
+#tab-tien #bTable .bank-date{font-variant-numeric:tabular-nums}
+#tab-tien #bTable .bank-money-cell{
+  text-align:right!important;white-space:nowrap!important;
+  font-family:var(--font-number,var(--font-ui))!important;
+  font-variant-numeric:tabular-nums lining-nums!important;
+  font-feature-settings:"tnum" 1,"lnum" 1!important;
+  font-size:12.5px!important;font-weight:650!important;color:#4D4552!important;
+}
+#tab-tien #bTable .bank-money-cell .bank-amount{padding:2px 1px}
+#tab-tien #bTable .bank-money-cell.treasury-net-cell{font-weight:700!important}
+#tab-tien #bTable .bank-money-cell.net-positive{color:#47745B!important}
+#tab-tien #bTable .bank-money-cell.net-negative{color:#A85B58!important}
+#tab-tien #bTable .bank-money-cell.net-empty{color:#9A909F!important}
+#tab-tien #bTable .bank-status-cell,#tab-tien #bTable .bank-ref-cell,
+#tab-tien #bTable .bank-invoice-cell{text-align:center!important}
+#tab-tien #bTable .bank-invoice-cell .bank-invoice-value{white-space:nowrap}
+#tab-tien #bTable .bank-auto-confirm{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:10.5px;white-space:normal}
+#tab-tien #bTable .bank-text-cell{font-size:12px!important;color:#625969!important}
+#tab-tien #bTable .bank-actions-cell{white-space:normal!important;text-align:center!important}
+#tab-tien #bTable .bank-row-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 7px}
+#tab-tien #bTable .bank-row-actions button{font-size:11px!important;font-weight:550!important;margin:0!important;white-space:nowrap}
+#tab-tien #bRowsMobile .treasury-view-value,
+#tab-tien #bRowsMobile .treasury-view-description{
+  display:block;min-width:0;padding:7px 8px;border:1px solid #E9E2EA;
+  border-radius:8px;background:#fff;color:#514956;font-size:12.5px;
+  line-height:1.45;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+#tab-tien #bRowsMobile .treasury-view-money{
+  text-align:right;font-weight:650;font-variant-numeric:tabular-nums;
+}
+#tab-tien #bRowsMobile .treasury-auto-value{display:flex;align-items:center;gap:6px;font-size:11px}
+#brForm #brDesc{font-family:var(--font-ui,"Google Sans",system-ui,sans-serif)!important;font-size:14px!important;line-height:1.5!important;font-weight:500!important}
+@media(max-width:767px){
+ #tab-tien .tblwrap:has(#bTable){overflow-x:auto!important}
+}
+</style>
+
 </head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
 <div id="bgPhoto" aria-hidden="true"></div>
@@ -2566,7 +2655,7 @@ main .tblwrap{
     <div class="grid sm:grid-cols-2 gap-3">
       <div><label class="lbl" for="brDate">Ngày *</label><input id="brDate" type="date" class="inp" required></div>
       <div><label class="lbl" for="brGross" id="brGrossLbl">Số tiền thu *</label><input id="brGross" class="inp text-right font-semibold" inputmode="decimal" placeholder="VD: 2.350.000 hoặc 2tr35"><p class="text-xs text-slate-500 mt-1" id="brGrossHint"></p></div>
-      <div class="sm:col-span-2"><label class="lbl" for="brDesc">Người chuyển / Nội dung</label><input id="brDesc" class="inp" placeholder="VD: TRAN THI BICH chuyển tiền mua trầm"></div>
+      <div class="sm:col-span-2"><label class="lbl" for="brDesc">Người chuyển / Nội dung</label><textarea id="brDesc" class="inp" rows="2" style="min-height:64px;resize:vertical" placeholder="Nhập tên người chuyển / nội dung; có thể xuống dòng"></textarea></div>
       <div id="brCostWrap"><label class="lbl" for="brCost">Chi chính (hàng / dịch vụ)</label><input id="brCost" class="inp text-right" inputmode="decimal" placeholder="0"></div>
       <div><label class="lbl" for="brFee">Phí (UNC / POS / ship)</label><input id="brFee" class="inp text-right" inputmode="decimal" placeholder="0"></div>
       <div><label class="lbl" for="brBank">Tiền về Bank (đối soát)</label><input id="brBank" class="inp text-right" inputmode="decimal"><p class="text-xs text-slate-500 mt-1">Tự điền = Thực nhận. Để trống nếu chưa thấy tiền về.</p></div>
@@ -5662,36 +5751,60 @@ function renderBank(){
     +k('Số dư đầu kỳ',isBlank(opening)?'Chưa đủ dữ liệu':money(opening))+k('Số dư cuối kỳ',isBlank(T.end)?'Chưa đủ dữ liệu':money(T.end));
   // Sổ tiền về
   const F=bFilter(), shown=[];
-  const rows=bl.rows.map((r,i)=>{ if(F.on&&!bMatch(r,F)) return ''; shown.push(r); const c=bc[i], same=i>0&&r.code&&bl.rows[i-1].code===r.code;
-    return `<tr style="${same?'background:#f8fafc':''}"><td>${ci('rows',i,'date',r.date,'date')}</td><td style="${same?'border-left:3px solid #93c5fd':''}">${ci('rows',i,'code',r.code,'text','style="min-width:7.5rem"')}</td><td>${ciArea('rows',i,'desc',r.desc,'aria-label="Nội dung diễn giải" placeholder="Nhập nội dung; có thể xuống dòng…"')}</td>
-    <td>${ci('rows',i,'gross',r.gross,'num','style="min-width:7rem;text-align:right"')}</td><td>${ci('rows',i,'cost',r.cost,'num','style="min-width:6rem;text-align:right"')}</td><td>${ci('rows',i,'fee',r.fee,'num','style="min-width:6rem;text-align:right"')}</td>
-    <td class="num treasury-net-cell ${c.net===null?'net-empty':c.net<0?'net-negative':c.net>0?'net-positive':'net-zero'}">${c.net===null?'':fmtN(c.net)}</td><td>${ci('rows',i,'bank',r.bank,'num','style="min-width:7rem;text-align:right"')}</td><td>${stBadge(c.st)}</td>
-    <td>${ci('rows',i,'pt',r.pt,'text','style="width:4.5rem"')}</td><td>${ci('rows',i,'pc',r.pc,'text','style="width:4.5rem"')}</td><td style="${!r.inv&&isIncome(r)?'background:#fffbeb':r.inv&&!r.ok?'background:var(--lilac)':''}">${ci('rows',i,'inv',r.inv,'text','style="width:6rem;font-weight:600" placeholder="'+(isIncome(r)?'Chưa có':'')+'"')}${r.src==='auto'?`<label class="flex items-center gap-1 px-1.5 text-[11px] text-blue-800 cursor-pointer" title="${esc(r.why)}"><input type="checkbox" class="accent-green-700" data-tbl="rows" data-r="${i}" data-k="ok" ${r.ok?'checked':''} ${ro?'disabled':''}>${r.ok?'Đã xác nhận':'🤖 Chờ xác nhận'}</label>`:''}</td><td>${ci('rows',i,'channel',r.channel,'text','style="min-width:7rem"')}</td><td>${ci('rows',i,'note',r.note,'text','style="min-width:7rem"')}</td>
-    <td class="whitespace-nowrap">${ro?'':`<button type="button" class="lnk" data-bact="editRow" data-i="${i}" title="Sửa dòng này trong bảng nhập">✎ Sửa</button>${r.pt||r.pc?'':`<button type="button" class="lnk" data-bact="voucher" data-i="${i}" title="Lập phiếu thu/chi cho khoản này">🧾 Phiếu</button>`}<button type="button" class="lnk" data-bact="split" data-i="${i}" title="Thêm dòng cùng Mã GD ngay bên dưới (tách 1 khoản tiền về cho nhiều hóa đơn)">↳ Tách</button><button type="button" class="del" data-bact="delRow" data-i="${i}">Xóa</button>`}</td></tr>`; }).join('');
+  const viewCell=(v,cls='',empty='—')=>`<span class="bank-readonly ${cls}">${esc(v??'')||empty}</span>`;
+  const viewAmount=v=>`<span class="bank-readonly bank-amount">${isBlank(v)?'':esc(fmtN(v))}</span>`;
+  const rows=bl.rows.map((r,i)=>{
+    if(F.on&&!bMatch(r,F)) return '';
+    shown.push(r);
+    const c=bc[i], same=i>0&&r.code&&bl.rows[i-1].code===r.code;
+    const invoiceCell=r.src==='auto'
+      ? `<label class="bank-auto-confirm" title="${esc(r.why)}"><input type="checkbox" data-tbl="rows" data-r="${i}" data-k="ok" ${r.ok?'checked':''} ${ro?'disabled':''}><span>${r.ok?'Đã xác nhận':'Chờ xác nhận'}</span></label>`
+      : viewCell(r.inv,'bank-invoice-value',isIncome(r)?'Chưa có':'—');
+    const actions=ro?'':`<div class="bank-row-actions">
+      <button type="button" class="lnk" data-bact="editRow" data-i="${i}" title="Sửa khoản này">✎ Sửa</button>
+      ${r.pt||r.pc?'':`<button type="button" class="lnk" data-bact="voucher" data-i="${i}" title="Lập phiếu thu/chi">🧾 Phiếu</button>`}
+      <button type="button" class="lnk" data-bact="split" data-i="${i}" title="Tách một khoản tiền về cho nhiều hóa đơn">↳ Tách</button>
+      <button type="button" class="del" data-bact="delRow" data-i="${i}">Xóa</button>
+    </div>`;
+    return `<tr class="${same?'bank-same-code':''}">
+      <td class="bank-date-cell">${viewCell(dmy(r.date),'bank-date')}</td>
+      <td class="bank-code-cell">${viewCell(r.code,'bank-code')}</td>
+      <td class="bank-desc-cell"><div class="bank-description-text">${esc(r.desc||'—')}</div></td>
+      <td class="bank-money-cell">${viewAmount(r.gross)}</td>
+      <td class="bank-money-cell">${viewAmount(r.cost)}</td>
+      <td class="bank-money-cell">${viewAmount(r.fee)}</td>
+      <td class="bank-money-cell treasury-net-cell ${c.net===null?'net-empty':c.net<0?'net-negative':c.net>0?'net-positive':'net-zero'}">${c.net===null?'':esc(fmtN(c.net))}</td>
+      <td class="bank-money-cell">${viewAmount(r.bank)}</td>
+      <td class="bank-status-cell">${stBadge(c.st)||'—'}</td>
+      <td class="bank-ref-cell">${viewCell(r.pt,'')}</td>
+      <td class="bank-ref-cell">${viewCell(r.pc,'')}</td>
+      <td class="bank-invoice-cell" style="${!r.inv&&isIncome(r)?'background:#fffbeb':r.inv&&!r.ok?'background:var(--lilac)':''}">${invoiceCell}</td>
+      <td class="bank-text-cell">${viewCell(r.channel,'')}</td>
+      <td class="bank-text-cell">${viewCell(r.note,'')}</td>
+      <td class="bank-actions-cell">${actions}</td>
+    </tr>`;
+  }).join('');
   bMissUi(); bQInfoUi(F,shown);
   $('bTable').innerHTML=table([['Ngày'],['Mã GD / Nguồn'],['Nội dung diễn giải'],['Tổng thu',1],['Chi chính',1],['Phí',1],['Thực nhận',1],['Tiền về Bank',1],['Trạng thái'],['Phiếu thu'],['Phiếu chi'],['Số HĐ'],['Kênh / Cửa hàng'],['Ghi chú'],['']],rows,'Chưa có dòng nào. Bấm “+ Thêm dòng” hoặc “Tải sao kê VCB”.');
 
   const mobileRows=bl.rows.map((r,i)=>{
     if(F.on&&!bMatch(r,F))return '';
     const c=bc[i],same=i>0&&r.code&&bl.rows[i-1].code===r.code;
-    const actions=ro?'':'<div class="treasury-row-actions"><button type="button" class="btn-s !py-2 !px-3" data-bact="editRow" data-i="'+i+'">✎ Sửa</button>'+(r.pt||r.pc?'':'<button type="button" class="btn-s !py-2 !px-3" data-bact="voucher" data-i="'+i+'">🧾 Lập phiếu</button>')+'<button type="button" class="btn-s !py-2 !px-3" data-bact="split" data-i="'+i+'">↳ Tách dòng</button><button type="button" class="del !px-2" data-bact="delRow" data-i="'+i+'">Xóa</button></div>';
+    const val=(x,empty='—')=>esc(x??'')||empty;
+    const field=(label,x,empty='—')=>'<label><span class="treasury-field-label">'+label+'</span><span class="treasury-view-value">'+val(x,empty)+'</span></label>';
+    const moneyField=(label,x)=>'<label><span class="treasury-field-label">'+label+'</span><span class="treasury-view-value treasury-view-money">'+(isBlank(x)?'':esc(fmtN(x)))+'</span></label>';
+    const actions=ro?'':'<div class="treasury-row-actions"><button type="button" class="btn-s !py-2 !px-3" data-bact="editRow" data-i="'+i+'">✎ Sửa</button>'+(r.pt||r.pc?'':'<button type="button" class="btn-s !py-2 !px-3" data-bact="voucher" data-i="'+i+'">🧾 Phiếu</button>')+'<button type="button" class="btn-s !py-2 !px-3" data-bact="split" data-i="'+i+'">↳ Tách</button><button type="button" class="del !px-2" data-bact="delRow" data-i="'+i+'">Xóa</button></div>';
+    const autoInv=r.src==='auto'
+      ?'<label><span class="treasury-field-label">Số hóa đơn</span><span class="treasury-auto-value"><input type="checkbox" data-tbl="rows" data-r="'+i+'" data-k="ok" '+(r.ok?'checked':'')+' '+(ro?'disabled':'')+'> '+(r.ok?'Đã xác nhận':'Chờ xác nhận')+'</span></label>'
+      :field('Số hóa đơn',r.inv,isIncome(r)?'Chưa có':'—');
     return '<article class="treasury-row-card">'+
-      '<div class="treasury-row-head"><div><span class="treasury-eyebrow">NGÀY GIAO DỊCH</span><b>'+dmy(r.date)+'</b></div><div class="treasury-row-code"><span class="treasury-eyebrow">MÃ GD / NGUỒN</span><b>'+esc(r.code||'Chưa có mã')+'</b></div></div>'+
+      '<div class="treasury-row-head"><div><span class="treasury-eyebrow">NGÀY GIAO DỊCH</span><b>'+val(dmy(r.date))+'</b></div><div class="treasury-row-code"><span class="treasury-eyebrow">MÃ GD / NGUỒN</span><b>'+val(r.code,'Chưa có mã')+'</b></div></div>'+
       (same?'<div class="treasury-same-code">↳ Cùng mã giao dịch với dòng phía trên</div>':'')+
-      '<label class="treasury-description"><span class="treasury-field-label">Nội dung diễn giải</span>'+ciArea('rows',i,'desc',r.desc,'aria-label="Nội dung diễn giải" placeholder="Nhập nội dung; có thể xuống dòng…"')+'</label>'+
-      '<div class="treasury-money-grid">'+
-        '<label><span class="treasury-field-label">Tổng thu</span>'+ci('rows',i,'gross',r.gross,'num','placeholder="0"')+'</label>'+
-        '<label><span class="treasury-field-label">Chi chính</span>'+ci('rows',i,'cost',r.cost,'num','placeholder="0"')+'</label>'+
-        '<label><span class="treasury-field-label">Phí</span>'+ci('rows',i,'fee',r.fee,'num','placeholder="0"')+'</label>'+
-        '<label><span class="treasury-field-label">Tiền về Bank</span>'+ci('rows',i,'bank',r.bank,'num','placeholder="0"')+'</label>'+
-      '</div>'+
+      '<div class="treasury-description"><span class="treasury-field-label">Nội dung diễn giải</span><div class="treasury-view-description">'+val(r.desc)+'</div></div>'+
+      '<div class="treasury-money-grid">'+moneyField('Tổng thu',r.gross)+moneyField('Chi chính',r.cost)+moneyField('Phí',r.fee)+moneyField('Tiền về Bank',r.bank)+'</div>'+
       '<div class="treasury-net-row"><div><span class="treasury-eyebrow">THỰC NHẬN</span><b class="'+(c.net===null?'net-empty':c.net<0?'net-negative':c.net>0?'net-positive':'net-zero')+'">'+(c.net===null?'—':fmtN(c.net)+' đ')+'</b></div><div class="treasury-status">'+stBadge(c.st)+'</div></div>'+
       '<details class="treasury-more"><summary>Thông tin đối soát &amp; ghi chú</summary><div class="treasury-more-grid">'+
-        '<label><span class="treasury-field-label">Số hóa đơn</span>'+ci('rows',i,'inv',r.inv,'text','placeholder="Số HĐ"')+(r.src==='auto'?'<small class="text-xs text-blue-700">🤖 '+esc(r.why||'Chờ xác nhận')+'</small>':'')+'</label>'+
-        '<label><span class="treasury-field-label">Phiếu thu</span>'+ci('rows',i,'pt',r.pt,'text','placeholder="Số phiếu"')+'</label>'+
-        '<label><span class="treasury-field-label">Phiếu chi</span>'+ci('rows',i,'pc',r.pc,'text','placeholder="Số phiếu"')+'</label>'+
-        '<label><span class="treasury-field-label">Kênh / Cửa hàng</span>'+ci('rows',i,'channel',r.channel,'text','placeholder="Kênh / cửa hàng"')+'</label>'+
-        '<label class="treasury-note-field"><span class="treasury-field-label">Ghi chú</span>'+ci('rows',i,'note',r.note,'text','placeholder="Ghi chú thêm"')+'</label>'+
+        autoInv+field('Phiếu thu',r.pt)+field('Phiếu chi',r.pc)+field('Kênh / Cửa hàng',r.channel)+field('Ghi chú',r.note)+
       '</div></details>'+actions+'</article>';
   }).join('');
   $('bRowsMobile').innerHTML=mobileRows||'<div class="treasury-empty">Không có giao dịch phù hợp bộ lọc.</div>';
