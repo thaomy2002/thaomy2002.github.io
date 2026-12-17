@@ -5288,7 +5288,12 @@ function dealerPreview(){
 }
 function dealerEditEntry(id){
   const e=dealerEntries.find(x=>x.id===id);if(!e||!can('dealerRevenue','edit'))return;
-  $('dealerEntryId').value=e.id;$('dealerEntryAgent').value=e.dealerId||'';$('dealerEntrySource').value=e.sourceCode||'';
+  $('dealerEntryId').value=e.id;
+  const oldAgent=dealerMaster.find(x=>x.id===e.dealerId);
+  if(oldAgent&&oldAgent.active===false&&!Array.from($('dealerEntryAgent').options).some(o=>o.value===oldAgent.id)){
+    const opt=document.createElement('option');opt.value=oldAgent.id;opt.textContent=oldAgent.name+' · Ngưng hoạt động';$('dealerEntryAgent').appendChild(opt);
+  }
+  $('dealerEntryAgent').value=e.dealerId||'';$('dealerEntrySource').value=e.sourceCode||'';
   $('dealerEntryDesc').value=e.description||'';$('dealerEntryAmount').value=e.amount??'';$('dealerEntryDivisor').value=String(e.divisor||1);
   $('dealerMonth').value=String(e.month);$('dealerEntryTitle').textContent='✏️ Đang sửa khoản doanh thu';$('dealerEntrySave').textContent='Lưu thay đổi';$('dealerEntryCancel').hidden=false;
   $('dealerEntryMessage').textContent='Đang sửa dòng đã lưu. Bấm “Hủy sửa” để thoát chế độ sửa.';
@@ -5395,6 +5400,7 @@ async function dealerImport(file){
     if(b.toUpperCase().includes('TỔNG ĐẠI LÝ')||b.toUpperCase().includes('TONG DAI LY')){afterAgencyTotal=true;continue;}
     if(!b||b.toUpperCase().startsWith('TỔNG')||b.toUpperCase().startsWith('TONG'))continue;
     const dealerGroup=afterAgencyTotal?'other':group;
+    if(afterAgencyTotal)afterAgencyTotal=false;
     const key=dealerNormName(b);if(!seen.has(key)){seen.add(key);dealers.push({id:'d_'+uid(),name:b,group:dealerGroup,active:true});}
     const dm=dealers.find(x=>dealerNormName(x.name)===key);
     months.forEach(mc=>{
