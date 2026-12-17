@@ -150,6 +150,16 @@ service cloud.firestore {
         : hasPermission('bank', 'delete');
     }
 
+    // Doanh thu đại lý: tách riêng khỏi sổ hóa đơn và sổ tiền về.
+    // _config lưu danh mục đại lý; các tài liệu còn lại lưu từng khoản doanh thu theo năm/tháng.
+    match /dealerRevenue/{docId} {
+      allow read: if hasPermission('dealerRevenue', 'view');
+      allow create: if hasPermission('dealerRevenue', 'create');
+      allow update: if hasPermission('dealerRevenue', 'edit') ||
+        (docId == '_config' && hasPermission('dealerRevenue', 'create'));
+      allow delete: if hasPermission('dealerRevenue', 'delete');
+    }
+
     match /auditLogs/{logId} {
       allow read: if isAdmin();
       allow create: if activeUser() &&
