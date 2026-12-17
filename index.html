@@ -502,6 +502,35 @@
   [data-style="tuoi"] #authGate{background:transparent!important}
   [data-style="tuoi"] #authGate .card,[data-style="tuoi"] #loginForm{background:rgba(255,255,255,.88)!important;box-shadow:var(--soft)!important;border-radius:22px!important}
 </style>
+<style>
+  /* Kính mờ cho mọi khung (kiểu Pastel) */
+  [data-style="tuoi"]{--glass:rgba(255,255,255,.58);--glass2:rgba(255,255,255,.72);--glassline:rgba(255,255,255,.75)}
+  [data-style="tuoi"] :is(main .card,#stats .kpi,.mcard,.tblwrap,details.adv,.scopebox,.allres,.rolecard,.dz-item,#alertBox,#lawBar,#authGate .card,#loginForm){-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border:1px solid var(--glassline)!important}
+  [data-style="tuoi"] :is(main .card,.mcard,details.adv,.scopebox,.allres,.rolecard,#authGate .card,#loginForm){background:var(--glass)!important}
+  [data-style="tuoi"] .tblwrap{background:var(--glass2)!important}
+  [data-style="tuoi"] .tbl th,[data-style="tuoi"] .tbl td.stk{background:rgba(255,255,255,.55)!important}
+  [data-style="tuoi"] #stats .kpi:nth-child(3n+1){background:rgba(255,227,216,.68)!important}
+  [data-style="tuoi"] #stats .kpi:nth-child(3n+2){background:rgba(226,246,238,.68)!important}
+  [data-style="tuoi"] #stats .kpi:nth-child(3n){background:rgba(255,244,204,.68)!important}
+  [data-style="tuoi"] .inp{background:rgba(255,255,255,.7)!important}
+  [data-style="tuoi"] .btn-s{background:rgba(255,255,255,.7)!important}
+  [data-style="tuoi"] #side{background:rgba(255,255,255,.45)!important;-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3)}
+  [data-style="tuoi"] header.appbar{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);background:rgba(255,255,255,.35)!important}
+  /* Điện thoại: bỏ thanh menu dưới (đã có nút ☰ mở menu trái), logo bé mèo trên đầu trang */
+  @media(max-width:767px){
+    #tabs{display:none!important}
+    body{padding-bottom:24px!important}
+    header.appbar{position:sticky;top:0;z-index:30}
+    .appbrand{display:flex;align-items:center;gap:10px}
+    .appbrand::before{content:"";width:40px;height:40px;flex-shrink:0;border-radius:999px;background:#FFF4EA url("icons/meo-vi-tien.png") center 6px/34px auto no-repeat;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--acc)}
+    .appbrand h1{font-size:19px!important;line-height:1.1}
+    #side{width:82vw!important;max-width:320px}
+  }
+@media(max-width:767px){.appbrand{display:grid!important;grid-template-columns:40px auto;column-gap:10px;align-items:center}.appbrand::before{grid-row:1/3}.appbrand h1{white-space:nowrap;line-height:1.1}.appbrand #shopName{font-size:12px!important;line-height:1.2;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header.appbar{padding-top:10px!important;padding-bottom:10px!important}header.appbar .btn-s{font-size:14px}}
+@media(max-width:767px){[data-style="tuoi"] #side{background:rgba(255,255,255,.86)!important}#mascotWrap{width:96px!important;height:96px!important}}
+body:has(#authGate:not([hidden])) :is(#side,#tabs,header.appbar,main){display:none!important}
+[data-style="tuoi"] #authGate:not([hidden]){background:rgba(255,255,255,.18)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+</style>
 </head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
 <div id="bgPhoto" aria-hidden="true"></div>
