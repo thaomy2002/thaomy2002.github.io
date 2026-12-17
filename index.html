@@ -1158,6 +1158,53 @@ header.appbar{font-size:13px}
 }
 </style>
 
+
+<style id="dealer-balanced-type">
+/* Mức chữ theo ảnh tham chiếu: thanh, rõ, chỉ nhấn nhẹ tiêu đề và tổng. */
+#dealerSummaryTable th,
+#dealerSummaryDetailTable th{
+  font-size:12px!important;font-weight:600!important;letter-spacing:0!important;
+  color:#625967!important;
+}
+#dealerSummaryTable td,
+#dealerSummaryDetailTable td{
+  font-size:12.5px!important;font-weight:450!important;color:#514956!important;
+  vertical-align:middle!important;
+}
+#dealerSummaryTable th.num,
+#dealerSummaryTable td.num,
+#dealerSummaryDetailTable th.num,
+#dealerSummaryDetailTable td.num{
+  text-align:center!important;font-weight:550!important;
+  font-variant-numeric:tabular-nums lining-nums!important;
+  font-feature-settings:"tnum" 1,"lnum" 1!important;
+  color:#514956!important;
+}
+#dealerSummaryTable td:first-child b,
+#dealerSummaryDetailTable td b{
+  font-weight:550!important;color:#49404D!important;
+}
+#dealerSummaryTable .dealer-group-total td{
+  font-weight:600!important;color:#554B5A!important;
+  background:#F5F4F1!important;
+}
+#dealerSummaryTable .dealer-group-total td.num{
+  font-weight:600!important;text-align:center!important;color:#514956!important;
+}
+#dealerSummaryTable .dealer-grand-total td{
+  font-weight:650!important;color:#466A55!important;background:#EDF5F0!important;
+}
+#dealerSummaryTable .dealer-grand-total td.num{
+  font-weight:650!important;text-align:center!important;color:#466A55!important;
+}
+#dealerSummaryTable .dealer-value-primary,
+#dealerSummaryTable .dealer-year-total,
+#dealerSummaryTable .dealer-month-value,
+#dealerSummaryDetailTable td:last-child{
+  font-weight:550!important;color:#514956!important;
+}
+</style>
+
 </head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
 <div id="bgPhoto" aria-hidden="true"></div>
