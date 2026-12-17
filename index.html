@@ -5784,7 +5784,7 @@ $('dealerManageBtn').addEventListener('click',()=>{if(!can('dealerRevenue','view
 $('dealerManagerClose').addEventListener('click',()=>{$('dealerManagerCard').hidden=true;dealerClearMaster();});
 $('dealerMasterForm').addEventListener('submit',dealerSaveMaster);
 $('dealerMasterCancel').addEventListener('click',dealerClearMaster);
-$('dealerEntriesTable').addEventListener('click',e=>{const edit=e.target.closest('[data-dealer-edit]'),del=e.target.closest('[data-dealer-delete]');if(edit)dealerEditEntry(edit.dataset.dealerEdit);if(del)dealerDeleteEntry(del.dataset.dealerDelete);});
+$('tab-dealer').addEventListener('click',e=>{const edit=e.target.closest('[data-dealer-edit]'),del=e.target.closest('[data-dealer-delete]');if(edit)dealerEditEntry(edit.dataset.dealerEdit);if(del)dealerDeleteEntry(del.dataset.dealerDelete);});
 $('dealerMasterTable').addEventListener('click',e=>{const b=e.target.closest('[data-dealer-master-edit]');if(b)dealerEditMaster(b.dataset.dealerMasterEdit);});
 $('dealerExportBtn').addEventListener('click',dealerExport);
 $('dealerImportBtn').addEventListener('click',()=>{if(!can('dealerRevenue','create'))return toast('Tài khoản chưa có quyền nhập Excel.',true);$('dealerImportFile').click();});
