@@ -620,6 +620,96 @@ body:has(#authGate:not([hidden])) :is(#side,#tabs,header.appbar,main){display:no
  .dealer-month-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  .dealer-month-cell b{font-size:12px}
 }
+</style>
+<style id="app-readable-typography">
+main{font-size:15px;line-height:1.5}
+main .h2{font-size:clamp(19px,1.5vw,23px)!important;line-height:1.25!important;font-weight:700!important;letter-spacing:-.012em!important;margin-bottom:10px}
+main h3:not(.h2){font-size:16px;line-height:1.35;font-weight:750}
+main .lbl{font-size:12px!important;line-height:1.35;font-weight:750!important;letter-spacing:.025em;color:#6F6074!important;margin-bottom:5px}
+main .text-xs{line-height:1.5}
+main .text-sm{line-height:1.5}
+main .tbl th{font-size:12px!important;font-weight:800!important;letter-spacing:.025em;color:#65576A!important;padding:11px 10px!important}
+main .tbl td{font-size:13px;line-height:1.45}
+main .kpi p:first-child{font-size:10px!important;letter-spacing:.05em;font-weight:800!important;line-height:1.35}
+main .kpi p:last-child{font-size:clamp(18px,1.7vw,24px);font-weight:850;line-height:1.2;letter-spacing:-.025em}
+main input.inp,main select.inp,main textarea.inp{font-size:14px;line-height:1.4}
+#tab-tien #bTitle{font-size:20px;font-weight:800;line-height:1.25;letter-spacing:-.015em}
+#tab-tien #bDesc{font-size:13px;line-height:1.55;max-width:70ch;color:#766A7A}
+#tab-tien #bStatus{font-size:12px;font-weight:600}
+#tab-tien #bKpi>div{background:#fff;border:1px solid #E9DFE8;border-radius:13px;padding:13px 14px;min-width:0}
+#tab-tien #bKpi>div p:first-child{font-size:10px;font-weight:800;letter-spacing:.045em;color:#786B7C;line-height:1.4}
+#tab-tien #bKpi>div p:last-child{font-size:clamp(17px,1.5vw,21px);font-weight:900;line-height:1.25;color:#352A3B;overflow-wrap:anywhere}
+#tab-tien #bKpi>div:last-child{background:linear-gradient(145deg,#E4F6EE,#fff 90%);border-color:#B8E3D0}
+#tab-tien #bKpi>div:nth-child(4){background:#FFF5EF;border-color:#F1D8C9}
+#tab-tien .bsearch .inp{min-height:42px}
+#tab-tien .bqchip{font-size:12px;font-weight:650}
+#tab-tien .tblwrap{border-radius:13px;border-color:#E9DFE8}
+#tab-tien #bTable{min-width:1480px;table-layout:auto}
+#tab-tien #bTable thead th{position:sticky;top:0;z-index:2;background:#FBF8FC}
+#tab-tien #bTable tbody tr:nth-child(even) td{background-color:#FFFCFE}
+#tab-tien #bTable tbody tr:hover td{background-color:#FFF4EE}
+#tab-tien #bTable td{padding:8px 7px!important;vertical-align:top}
+#tab-tien #bTable th:nth-child(3),#tab-tien #bTable td:nth-child(3){width:320px;min-width:290px;max-width:370px;white-space:normal!important}
+#tab-tien #bTable td:nth-child(3){background:#FFFCF9}
+#tab-tien .ci{font-size:13px!important;line-height:1.4;min-height:34px;border:1px solid transparent;border-radius:8px;padding:7px 8px}
+#tab-tien .ci:focus{border-color:#D7B8C9;box-shadow:0 0 0 2px rgba(215,184,201,.2)}
+#tab-tien .ci-multiline{display:block;width:100%;min-width:0;min-height:78px;max-height:220px;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5!important;background:#fff;border:1px solid #EDE3EA;border-radius:9px;padding:9px 10px;font-size:13px!important}
+#tab-tien .ci-multiline:disabled{opacity:1;color:#44394A;background:#FBF9FB}
+#tab-tien #bTable td:nth-child(3) .ci-multiline{min-height:82px}
+#tab-tien #bTable td:nth-child(2) .ci{min-width:120px}
+#tab-tien #bTable td:nth-child(1) .ci{min-width:112px}
+#tab-tien #bTable td:nth-child(4),#tab-tien #bTable td:nth-child(5),#tab-tien #bTable td:nth-child(6),#tab-tien #bTable td:nth-child(7),#tab-tien #bTable td:nth-child(8){min-width:116px}
+#tab-tien #bTable td:nth-child(7){font-weight:850;color:#265F4D;background:#F2FAF5}
+#tab-tien #bTable td:nth-child(9){min-width:105px}
+#tab-tien #bTable td:nth-child(15){min-width:145px}
+#tab-tien .treasury-row-card{background:#fff;border:1px solid #E8DDE7;border-radius:15px;padding:13px;box-shadow:0 3px 12px -10px rgba(75,48,69,.35);min-width:0}
+#tab-tien .treasury-row-head{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px;padding-bottom:10px;border-bottom:1px solid #F0E8EF}
+#tab-tien .treasury-row-head>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+#tab-tien .treasury-row-head b{font-size:14px;line-height:1.3;color:#3D3044;overflow-wrap:anywhere}
+#tab-tien .treasury-eyebrow{font-size:9px;line-height:1.3;letter-spacing:.08em;font-weight:850;color:#887A8B}
+#tab-tien .treasury-row-code b{color:#754B6B}
+#tab-tien .treasury-same-code{font-size:11px;color:#76677A;padding:6px 0}
+#tab-tien .treasury-description{display:block;margin-top:11px}
+#tab-tien .treasury-field-label{display:block;font-size:11px;line-height:1.4;font-weight:800;color:#6C5D70;margin-bottom:5px}
+#tab-tien .treasury-money-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:11px}
+#tab-tien .treasury-money-grid label,#tab-tien .treasury-more-grid label{display:block;min-width:0}
+#tab-tien .treasury-money-grid .ci{width:100%;text-align:right;font-weight:750;font-variant-numeric:tabular-nums;background:#FAF8FB;border:1px solid #EEE6EF}
+#tab-tien .treasury-net-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:11px;padding:10px 11px;border-radius:10px;background:#EFF8F3;border:1px solid #D5EDE1}
+#tab-tien .treasury-net-row>div:first-child{display:flex;flex-direction:column;gap:2px}
+#tab-tien .treasury-net-row b{font-size:18px;line-height:1.25;font-weight:950;color:#23644C;font-variant-numeric:tabular-nums}
+#tab-tien .treasury-status{max-width:45%;text-align:right}
+#tab-tien .treasury-more{margin-top:10px;border-top:1px solid #F0E8EF;padding-top:9px}
+#tab-tien .treasury-more summary{cursor:pointer;font-size:12px;font-weight:750;color:#725B70}
+#tab-tien .treasury-more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:11px}
+#tab-tien .treasury-more-grid .ci{width:100%;min-width:0;background:#FAF8FB;border:1px solid #EEE6EF}
+#tab-tien .treasury-note-field{grid-column:1/-1}
+#tab-tien .treasury-row-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid #F0E8EF}
+#tab-tien .treasury-empty{padding:24px 12px;text-align:center;color:#827487;font-size:13px;background:#fff;border:1px dashed #E6DAE5;border-radius:13px}
+@media(min-width:768px){
+ #tab-tien #bKpi{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+ #tab-tien #bTable td:nth-child(3) .ci-multiline{min-height:92px}
+ #tab-tien .treasury-row-card{max-width:860px}
+}
+@media(max-width:767px){
+ main{font-size:14px}
+ main .h2{font-size:19px!important;margin-bottom:8px}
+ main h3:not(.h2){font-size:15px}
+ main .lbl{font-size:11px!important}
+ main .tbl th{font-size:11px!important}
+ main .tbl td{font-size:12px}
+ #tab-tien #bTitle{font-size:19px}
+ #tab-tien #bDesc{font-size:12px}
+ #tab-tien #bKpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #tab-tien #bKpi>div{padding:10px;border-radius:12px}
+ #tab-tien #bKpi>div p:last-child{font-size:16px}
+ #tab-tien #bKpi>div p:first-child{font-size:9px}
+ #tab-tien #bTable{min-width:1320px}
+ #tab-tien .treasury-row-card{padding:12px}
+ #tab-tien .treasury-row-head b{font-size:13px}
+ #tab-tien .treasury-money-grid .ci{min-height:40px;font-size:14px!important}
+ #tab-tien .treasury-net-row b{font-size:17px}
+ #tab-tien .treasury-more-grid .ci{min-height:40px}
+}
 </style></head>
 <body class="text-slate-800 pb-24 md:pb-10 has-side">
 <div id="bgPhoto" aria-hidden="true"></div>
@@ -1320,7 +1410,8 @@ body:has(#authGate:not([hidden])) :is(#side,#tabs,header.appbar,main){display:no
         </div>
         <p id="bQInfo" class="text-xs text-slate-500 mb-2" hidden></p>
         <div id="bAllRes" class="allres" hidden></div>
-        <div class="tblwrap"><table class="tbl" id="bTable" data-stick="0"></table></div>
+        <div class="tblwrap hidden md:block"><table class="tbl" id="bTable" data-stick="0"></table></div>
+        <div id="bRowsMobile" class="md:hidden space-y-3"></div>
       </div>
       <div id="bQuy" class="pt-3" hidden>
         <div class="flex flex-wrap items-end justify-between gap-3 mb-3">
@@ -3686,6 +3777,7 @@ async function blSwitch(m,acc=blAcc){
 
 /* ----- Hiển thị ----- */
 const ci=(tbl,i,k,v,type,extra)=>`<input class="ci" data-tbl="${tbl}" data-r="${i}" data-k="${k}" ${type==='num'?'inputmode="decimal"':`type="${type||'text'}"`} value="${esc(type==='num'?fmtN(v):v)}" ${extra||''} ${canBankEdit()?'':'disabled'}>`;
+const ciArea=(tbl,i,k,v,extra='')=>`<textarea class="ci ci-multiline" rows="3" data-tbl="${tbl}" data-r="${i}" data-k="${k}" ${extra} ${canBankEdit()?'':'disabled'}>${esc(v||'')}</textarea>`;
 const cardSel=(tbl,i,v)=>`<select class="ci" style="min-width:6.5rem" data-tbl="${tbl}" data-r="${i}" data-k="card" ${canBankEdit()?'':'disabled'}><option value=""></option>${[...new Set([...CARD_TYPES,v].filter(Boolean))].map(c=>`<option ${c===v?'selected':''}>${esc(c)}</option>`).join('')}</select>`;
 const stBadge=s=>!s?'':s.startsWith('Khớp')?`<span class="badge b-out">${esc(s)}</span>`:s.startsWith('⏳')?`<span class="badge b-new">${esc(s)}</span>`:s.startsWith('Lệch')?`<span class="badge b-cancel">${esc(s)}</span>`:`<span class="badge b-muted">${esc(s)}</span>`;
 /* ===== Nhiều tài khoản ngân hàng, Tồn quỹ cuối ngày, Phiếu thu / chi =====
@@ -4877,7 +4969,7 @@ function renderBank(){
   $('bKpi').hidden=!ledgerView; $('bStatus').hidden=!ledgerView; if(!ledgerView) $('bPic').hidden=true;
   if(blSub==='quy') quyRender(); if(blSub==='phieu') vRender(); if(blSub==='cash') ctRender(); if(blSub==='account') uaRender(); if(blSub==='unc') ucRender(); if(blSub==='uncform') ufRender();
   const ro=!canBankEdit(); ['bAddRow','bAddBill','bImport','bVin','bPicBtn'].forEach(id=>$(id).disabled=ro); $('bOpen').disabled=ro;
-  if(!bl){ $('bKpi').innerHTML=''; $('bTable').innerHTML=''; $('bBills').innerHTML=''; $('bLots').innerHTML=''; $('bPosSum').innerHTML=''; return; }
+  if(!bl){ $('bKpi').innerHTML=''; $('bTable').innerHTML=''; $('bRowsMobile').innerHTML=''; $('bBills').innerHTML=''; $('bLots').innerHTML=''; $('bPosSum').innerHTML=''; return; }
   const opening=blOpenValue(bl,blOpenAcc||blAcc,blMonth);
   if(document.activeElement!==$('bOpen')) $('bOpen').value=isBlank(opening)?'':fmtN(opening);
   blOpenHint();
@@ -4889,13 +4981,39 @@ function renderBank(){
   // Sổ tiền về
   const F=bFilter(), shown=[];
   const rows=bl.rows.map((r,i)=>{ if(F.on&&!bMatch(r,F)) return ''; shown.push(r); const c=bc[i], same=i>0&&r.code&&bl.rows[i-1].code===r.code;
-    return `<tr style="${same?'background:#f8fafc':''}"><td>${ci('rows',i,'date',r.date,'date')}</td><td style="${same?'border-left:3px solid #93c5fd':''}">${ci('rows',i,'code',r.code,'text','style="min-width:7.5rem"')}</td><td>${ci('rows',i,'desc',r.desc,'text',`style="min-width:16rem" title="${esc(r.desc)}"`)}</td>
+    return `<tr style="${same?'background:#f8fafc':''}"><td>${ci('rows',i,'date',r.date,'date')}</td><td style="${same?'border-left:3px solid #93c5fd':''}">${ci('rows',i,'code',r.code,'text','style="min-width:7.5rem"')}</td><td>${ciArea('rows',i,'desc',r.desc,'aria-label="Nội dung diễn giải"')}</td>
     <td>${ci('rows',i,'gross',r.gross,'num','style="min-width:7rem;text-align:right"')}</td><td>${ci('rows',i,'cost',r.cost,'num','style="min-width:6rem;text-align:right"')}</td><td>${ci('rows',i,'fee',r.fee,'num','style="min-width:6rem;text-align:right"')}</td>
     <td class="num font-semibold">${c.net===null?'':fmtN(c.net)}</td><td>${ci('rows',i,'bank',r.bank,'num','style="min-width:7rem;text-align:right"')}</td><td>${stBadge(c.st)}</td>
     <td>${ci('rows',i,'pt',r.pt,'text','style="width:4.5rem"')}</td><td>${ci('rows',i,'pc',r.pc,'text','style="width:4.5rem"')}</td><td style="${!r.inv&&isIncome(r)?'background:#fffbeb':r.inv&&!r.ok?'background:var(--lilac)':''}">${ci('rows',i,'inv',r.inv,'text','style="width:6rem;font-weight:600" placeholder="'+(isIncome(r)?'Chưa có':'')+'"')}${r.src==='auto'?`<label class="flex items-center gap-1 px-1.5 text-[11px] text-blue-800 cursor-pointer" title="${esc(r.why)}"><input type="checkbox" class="accent-green-700" data-tbl="rows" data-r="${i}" data-k="ok" ${r.ok?'checked':''} ${ro?'disabled':''}>${r.ok?'Đã xác nhận':'🤖 Chờ xác nhận'}</label>`:''}</td><td>${ci('rows',i,'channel',r.channel,'text','style="min-width:7rem"')}</td><td>${ci('rows',i,'note',r.note,'text','style="min-width:7rem"')}</td>
     <td class="whitespace-nowrap">${ro?'':`<button type="button" class="lnk" data-bact="editRow" data-i="${i}" title="Sửa dòng này trong bảng nhập">✎ Sửa</button>${r.pt||r.pc?'':`<button type="button" class="lnk" data-bact="voucher" data-i="${i}" title="Lập phiếu thu/chi cho khoản này">🧾 Phiếu</button>`}<button type="button" class="lnk" data-bact="split" data-i="${i}" title="Thêm dòng cùng Mã GD ngay bên dưới (tách 1 khoản tiền về cho nhiều hóa đơn)">↳ Tách</button><button type="button" class="del" data-bact="delRow" data-i="${i}">Xóa</button>`}</td></tr>`; }).join('');
   bMissUi(); bQInfoUi(F,shown);
   $('bTable').innerHTML=table([['Ngày'],['Mã GD / Nguồn'],['Nội dung diễn giải'],['Tổng thu',1],['Chi chính',1],['Phí',1],['Thực nhận',1],['Tiền về Bank',1],['Trạng thái'],['Phiếu thu'],['Phiếu chi'],['Số HĐ'],['Kênh / Cửa hàng'],['Ghi chú'],['']],rows,'Chưa có dòng nào. Bấm “+ Thêm dòng” hoặc “Tải sao kê VCB”.');
+
+  const mobileRows=bl.rows.map((r,i)=>{
+    if(F.on&&!bMatch(r,F))return '';
+    const c=bc[i],same=i>0&&r.code&&bl.rows[i-1].code===r.code;
+    const actions=ro?'':'<div class="treasury-row-actions"><button type="button" class="btn-s !py-2 !px-3" data-bact="editRow" data-i="'+i+'">✎ Sửa</button>'+(r.pt||r.pc?'':'<button type="button" class="btn-s !py-2 !px-3" data-bact="voucher" data-i="'+i+'">🧾 Lập phiếu</button>')+'<button type="button" class="btn-s !py-2 !px-3" data-bact="split" data-i="'+i+'">↳ Tách dòng</button><button type="button" class="del !px-2" data-bact="delRow" data-i="'+i+'">Xóa</button></div>';
+    return '<article class="treasury-row-card">'+
+      '<div class="treasury-row-head"><div><span class="treasury-eyebrow">NGÀY GIAO DỊCH</span><b>'+dmy(r.date)+'</b></div><div class="treasury-row-code"><span class="treasury-eyebrow">MÃ GD / NGUỒN</span><b>'+esc(r.code||'Chưa có mã')+'</b></div></div>'+
+      (same?'<div class="treasury-same-code">↳ Cùng mã giao dịch với dòng phía trên</div>':'')+
+      '<label class="treasury-description"><span class="treasury-field-label">Nội dung diễn giải</span>'+ciArea('rows',i,'desc',r.desc,'aria-label="Nội dung diễn giải"')+'</label>'+
+      '<div class="treasury-money-grid">'+
+        '<label><span class="treasury-field-label">Tổng thu</span>'+ci('rows',i,'gross',r.gross,'num','placeholder="0"')+'</label>'+
+        '<label><span class="treasury-field-label">Chi chính</span>'+ci('rows',i,'cost',r.cost,'num','placeholder="0"')+'</label>'+
+        '<label><span class="treasury-field-label">Phí</span>'+ci('rows',i,'fee',r.fee,'num','placeholder="0"')+'</label>'+
+        '<label><span class="treasury-field-label">Tiền về Bank</span>'+ci('rows',i,'bank',r.bank,'num','placeholder="0"')+'</label>'+
+      '</div>'+
+      '<div class="treasury-net-row"><div><span class="treasury-eyebrow">THỰC NHẬN</span><b>'+(c.net===null?'—':fmtN(c.net)+' đ')+'</b></div><div class="treasury-status">'+stBadge(c.st)+'</div></div>'+
+      '<details class="treasury-more"><summary>Thông tin đối soát &amp; ghi chú</summary><div class="treasury-more-grid">'+
+        '<label><span class="treasury-field-label">Số hóa đơn</span>'+ci('rows',i,'inv',r.inv,'text','placeholder="Số HĐ"')+(r.src==='auto'?'<small class="text-xs text-blue-700">🤖 '+esc(r.why||'Chờ xác nhận')+'</small>':'')+'</label>'+
+        '<label><span class="treasury-field-label">Phiếu thu</span>'+ci('rows',i,'pt',r.pt,'text','placeholder="Số phiếu"')+'</label>'+
+        '<label><span class="treasury-field-label">Phiếu chi</span>'+ci('rows',i,'pc',r.pc,'text','placeholder="Số phiếu"')+'</label>'+
+        '<label><span class="treasury-field-label">Kênh / Cửa hàng</span>'+ci('rows',i,'channel',r.channel,'text','placeholder="Kênh / cửa hàng"')+'</label>'+
+        '<label class="treasury-note-field"><span class="treasury-field-label">Ghi chú</span>'+ci('rows',i,'note',r.note,'text','placeholder="Ghi chú thêm"')+'</label>'+
+      '</div></details>'+actions+'</article>';
+  }).join('');
+  $('bRowsMobile').innerHTML=mobileRows||'<div class="treasury-empty">Không có giao dịch phù hợp bộ lọc.</div>';
+
   // Quẹt thẻ
   const P=posCalc(bl,bc);
   const brs=P.bills.map((x,i)=>`<tr><td class="text-slate-500">${i+1}</td><td>${ci('bills',i,'date',x.b.date,'date')}</td><td>${ci('bills',i,'batch',x.b.batch,'text','style="width:6rem"')}</td><td>${cardSel('bills',i,x.b.card)}</td><td>${ci('bills',i,'amount',x.b.amount,'num','style="min-width:7rem;text-align:right"')}</td>
