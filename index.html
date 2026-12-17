@@ -815,6 +815,22 @@ header.appbar{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){main .card,main .kpi,#pageTitle{animation:none!important}}
 </style>
+<style id="kpi-subline-fix">
+/* Dòng mô tả nhỏ dưới con số trong thẻ tổng hợp (VD "Hóa đơn đầu vào · Năm 2026") giữ cỡ nhỏ, không bị phóng to như con số */
+main .kpi:not(#_a) > p:last-child:not(:nth-child(-n+2)){font-size:12.5px!important;font-weight:500!important;letter-spacing:0!important;font-family:inherit!important;line-height:1.35!important;color:var(--muted)!important}
+</style>
+<style id="font-sang">
+/* Font "Sang trọng" (Admin chọn ở Giao diện & menu): giống kiểu chữ của bố cục Sang trọng, dùng được với mọi bố cục và màu */
+html.font-sang{--serif:"Be Vietnam Pro","Google Sans",system-ui,sans-serif}
+html.font-sang:not(#_a):not(#_b) :is(#pageTitle,.appbrand h1,#side .slabel.font-bold,.kpi>p:nth-child(2),#dashRevenueValue,#loginForm h1){font-family:"Be Vietnam Pro","Google Sans",system-ui,sans-serif!important}
+html.font-sang:not(#_a):not(#_b) #pageTitle{font-size:34px!important;font-weight:700!important;letter-spacing:-.025em!important}
+html.font-sang:not(#_a):not(#_b) #side .slabel.font-bold,html.font-sang:not(#_a):not(#_b) .appbrand h1{font-size:18px!important;font-weight:800!important;letter-spacing:.14em!important}
+html.font-sang:not(#_a):not(#_b) .h2{font-family:"Google Sans",system-ui,sans-serif!important;font-weight:700!important;letter-spacing:-.018em!important}
+html.font-sang:not(#_a):not(#_b) :is(.kpi>p:nth-child(2),#dashRevenueValue){font-weight:800!important;letter-spacing:-.02em!important}
+html.font-sang:not(#_a):not(#_b) #loginForm h1{font-weight:700!important;letter-spacing:-.02em!important}
+html.font-sang:not(#_a):not(#_b) .lbl{letter-spacing:.01em!important}
+@media(max-width:767px){html.font-sang:not(#_a):not(#_b) #pageTitle{font-size:26px!important}}
+</style>
 <style id="fx-style">
 /* ===== Hiệu ứng động (Admin chỉnh ở Cài đặt › Giao diện & menu) ===== */
 html.fx-on body{background:transparent!important} html.fx-on{background:var(--bg)}
@@ -9139,7 +9155,7 @@ $('bgExport').addEventListener('click',()=>{
 });
 window.__bgReady=true;
 /* ================= GIAO DIỆN & MENU (Admin chỉnh, áp dụng cho mọi người) ================= */
-function uiFonts(){ return [['Google Sans','Google Sans (mặc định)'],['Be Vietnam Pro','Be Vietnam Pro'],['Nunito','Nunito (tròn mềm)'],['Quicksand','Quicksand (dễ thương)'],['Plus Jakarta Sans','Plus Jakarta Sans'],['Inter','Inter'],['Roboto','Roboto'],['Montserrat','Montserrat'],['Lexend','Lexend (dễ đọc)'],['Mulish','Mulish'],['Lora','Lora (có chân)'],['Noto Serif','Noto Serif (có chân)']]; }
+function uiFonts(){ return [['Google Sans','Google Sans (mặc định)'],['Sang trọng','✨ Sang trọng (giống bố cục Sang trọng)'],['Be Vietnam Pro','Be Vietnam Pro'],['Nunito','Nunito (tròn mềm)'],['Quicksand','Quicksand (dễ thương)'],['Plus Jakarta Sans','Plus Jakarta Sans'],['Inter','Inter'],['Roboto','Roboto'],['Montserrat','Montserrat'],['Lexend','Lexend (dễ đọc)'],['Mulish','Mulish'],['Lora','Lora (có chân)'],['Noto Serif','Noto Serif (có chân)']]; }
 function normUi(x){
   x=x&&typeof x==='object'?x:{}; const strMap=o=>{ const r={}; if(o&&typeof o==='object') for(const [k,v] of Object.entries(o)) if(S(v).trim()) r[S(k)]=S(v).trim().slice(0,60); return r; };
   const arr=a=>Array.isArray(a)?a.map(S).filter(Boolean):[];
@@ -9175,7 +9191,10 @@ function applyUi(){
   if($('themeSel')){ $('themeSel').hidden=true; }
   root.style.zoom=U.font&&U.font!==100?(U.font/100):'';
   // font chữ
-  const fam=U.family||'Google Sans';
+  const fam0=U.family||'Google Sans', sang=fam0==='Sang trọng', fam=sang?'Google Sans':fam0;
+  // "Sang trọng": tiêu đề và con số dùng Be Vietnam Pro to, đậm như bố cục Sang trọng; chữ thường giữ Google Sans
+  document.documentElement.classList.toggle('font-sang',sang);
+  if(sang&&!document.getElementById('uiFontLink-BeVietnamPro')){ const l=document.createElement('link'); l.rel='stylesheet'; l.id='uiFontLink-BeVietnamPro'; l.href='https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap'; document.head.appendChild(l); }
   if(fam!=='Google Sans'&&!document.getElementById('uiFontLink-'+fam.replace(/\s+/g,''))){ const l=document.createElement('link'); l.rel='stylesheet'; l.id='uiFontLink-'+fam.replace(/\s+/g,''); l.href='https://fonts.googleapis.com/css2?family='+fam.replace(/\s+/g,'+')+':wght@400;500;600;700&display=swap'; document.head.appendChild(l); }
   document.body.style.fontFamily=fam==='Google Sans'?'':'"'+fam+'","Google Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
   const shop=document.querySelector('#side .shop'); if(shop) shop.hidden=!U.showShop;
