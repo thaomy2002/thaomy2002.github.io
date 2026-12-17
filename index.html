@@ -1532,7 +1532,7 @@ main .tblwrap{
     <p class="text-sm text-slate-600">Đăng nhập bằng tài khoản đã được cấp.</p>
     <div><label class="lbl" for="loginEmail">Tên đăng nhập</label><input id="loginEmail" type="text" class="inp" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Tên đăng nhập hoặc email" required></div>
     <div><label class="lbl" for="loginPassword">Mật khẩu</label><input id="loginPassword" type="password" class="inp" autocomplete="current-password" required></div>
-    <button class="btn-p w-full" type="submit">Đăng nhập</button>
+    <button class="btn-p w-full" type="button" id="loginSubmit">Đăng nhập</button>
     <p class="text-right -mt-1"><button type="button" id="btnForgot" class="text-sm underline" style="color:var(--link)">Quên mật khẩu?</button></p>
     <p id="loginError" class="text-sm text-red-700" role="alert"></p>
     <p class="text-xs text-slate-500">Đăng nhập để sử dụng dữ liệu kế toán chung của Hộ Kinh Doanh Phúc Linh.</p>
@@ -2774,7 +2774,9 @@ function applyUiPermissions(){
 }
 
 async function loginWithEmail(e){e.preventDefault();const btn=$('loginForm').querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Đang đăng nhập…';showLoginError('');try{if(!fbAuth)throw new Error('Firebase chưa khởi tạo.');const em=checkLoginInput($('loginEmail').value);await fbAuth.signInWithEmailAndPassword(em,$('loginPassword').value);try{localStorage.setItem('hkd_last_login',$('loginEmail').value.trim().toLowerCase());}catch(_){}}catch(err){console.error(err);showLoginError('Đăng nhập thất bại: '+viErr(err));}finally{btn.disabled=false;btn.textContent='Đăng nhập';}}
-$('loginForm').addEventListener('submit',loginWithEmail);
+// Chỉ đăng nhập khi bấm nút; Enter trong ô mật khẩu không tự gửi form.
+$('loginForm').addEventListener('submit',e=>e.preventDefault());
+$('loginSubmit').addEventListener('click',loginWithEmail);
 /* Đổi tên đăng nhập Admin hiện tại sang thaomy, giữ nguyên UID, mật khẩu và dữ liệu */
 const ADMIN_LOGIN_NAME='thaomy';
 const ADMIN_LOGIN_EMAIL=toLoginEmail(ADMIN_LOGIN_NAME);
