@@ -5719,9 +5719,11 @@ function ucPageHtml(r,payer){
   f+=F(296,199,551,241,r.detail,'l n',ucFit(r.detail,10.5,8,255,3));
  }
  // Canh gần đầy nửa trang A4, chừa lề in an toàn và căn giữa cả ngang lẫn dọc.
- const k=Math.min(200/(T.w*0.35278),146/(T.h*0.35278));
+ // In thêm khoảng 5 mm xuống dưới so với bản trước; thu chiều cao một chút
+ // để giữ trọn gạch viền trong vùng in an toàn của nửa trang A4.
+ const k=Math.min(200/(T.w*0.35278),138/(T.h*0.35278));
  const pageW=210/25.4*72, pageH=148.2/25.4*72;
- const left=((pageW-T.w*k)/2), top=((pageH-T.h*k)/2);
+ const left=((pageW-T.w*k)/2), top=((pageH-T.h*k)/2)+(1/25.4*72);
  return '<section class="unc-page"><div class="unc-sheet" style="left:'+left.toFixed(2)+'pt;top:'+top.toFixed(2)+'pt;width:'+T.w+'pt;height:'+T.h+'pt;transform:scale('+k.toFixed(4)+')"><img src="'+base+'" alt="" style="position:absolute;left:0;top:0;width:'+T.w+'pt;height:'+T.h+'pt">'+f+'</div></section>';
 }
 function ucPrintRows(list,opt={}){
