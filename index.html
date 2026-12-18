@@ -5687,7 +5687,7 @@ const UC_PRINT_CSS=[
  '.a4:last-child{page-break-after:auto;break-after:auto}',
  '.unc-page{width:210mm;height:148.2mm;padding:5mm;overflow:hidden;position:relative}',
  '.unc-page+.unc-page{border-top:.3mm dashed #999}',
- '.unc-page>.unc-sheet{left:5mm;top:5mm}',
+ '.unc-page>.unc-sheet{left:0;top:0}',
  '.unc-sheet{position:absolute;left:0;top:0;transform-origin:0 0;background-repeat:no-repeat;font-family:"Times New Roman",Times,serif;color:#000}',
  '.f{position:absolute;display:flex;align-items:center;line-height:1.12;overflow:hidden;font-weight:bold}',
  '.f.c{justify-content:center;text-align:center}.f.r{justify-content:flex-end;text-align:right}.f.l{justify-content:flex-start;text-align:left}',
@@ -5718,8 +5718,11 @@ function ucPageHtml(r,payer){
   f+=F(112,266,283,283,r.bank,'c',11);
   f+=F(296,199,551,241,r.detail,'l n',ucFit(r.detail,10.5,8,255,3));
  }
- const k=Math.min(200/(T.w*0.35278),138/(T.h*0.35278));
- return '<section class="unc-page"><div class="unc-sheet" style="width:'+T.w+'pt;height:'+T.h+'pt;transform:scale('+k.toFixed(4)+')"><img src="'+base+'" alt="" style="position:absolute;left:0;top:0;width:'+T.w+'pt;height:'+T.h+'pt">'+f+'</div></section>';
+ // Canh gần đầy nửa trang A4, chừa lề in an toàn và căn giữa cả ngang lẫn dọc.
+ const k=Math.min(200/(T.w*0.35278),146/(T.h*0.35278));
+ const pageW=210/25.4*72, pageH=148.2/25.4*72;
+ const left=((pageW-T.w*k)/2), top=((pageH-T.h*k)/2);
+ return '<section class="unc-page"><div class="unc-sheet" style="left:'+left.toFixed(2)+'pt;top:'+top.toFixed(2)+'pt;width:'+T.w+'pt;height:'+T.h+'pt;transform:scale('+k.toFixed(4)+')"><img src="'+base+'" alt="" style="position:absolute;left:0;top:0;width:'+T.w+'pt;height:'+T.h+'pt">'+f+'</div></section>';
 }
 function ucPrintRows(list,opt={}){
  if(!opt.html){
