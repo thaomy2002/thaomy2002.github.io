@@ -9090,16 +9090,28 @@ function renderBg(){
   $('bgSum').innerHTML=tile('Số mặt hàng',L.rows.length,L.file?esc(L.file):'','var(--peach)')+tile('Khớp giá Châu Thông',matched+' / '+L.rows.length,matched<L.rows.length?(L.rows.length-matched)+' chưa khớp — chọn tay':'','var(--mint)')+tile('Chênh lệch trung bình',avg===null?'—':bgPctFmt(avg),'so với Giá bán 3','var(--lilac)')+tile('Lệch khác '+bgPctFmt(pct),rows.filter(offs).length,'dòng','var(--butter)');
   const show=rows.filter(x=>(sxNameHit(x.r.name,q)||sxNameHit(x.r.code,q))&&(!$('bgMiss').checked||!x.mt)&&(!$('bgOff').checked||offs(x)));
   if(!L.rows.length){ $('bgTable').innerHTML='<tbody><tr><td class="text-slate-500 py-5">Chưa có dữ liệu. Bấm “📥 Nhập file Tổng hợp mã xuất HĐ”.</td></tr></tbody>'; $('bgNote').textContent=''; return; }
-  const I=bgIndex(), opts=bgRows().map(m=>'<option value="'+esc(I.keyOf(m))+'">'+esc((m[4]?m[4]+' · ':'')+m[1]+' ('+m[2]+') · '+bgFmt(m[3]))+'</option>').join('');
+  // Chỉ dựng danh mục lựa chọn khi người dùng bấm đổi mã ở một dòng cụ thể.
+  const editing=show.some(x=>!!x.r._edit), I=editing?bgIndex():null;
+  const opts=editing?bgRows().map(m=>'<option value="'+esc(I.keyOf(m))+'">'+esc((m[4]?m[4]+' · ':'')+m[1]+' ('+m[2]+') · '+bgFmt(m[3]))+'</option>').join(''):'';
   $('bgTable').innerHTML='<thead><tr><th>STT</th><th>Mã</th><th>Tên sản phẩm</th><th>ĐVT</th><th class="text-right" style="background:#FFF4CC">Giá xuất HĐ</th><th class="text-right">Giá bán CT</th><th class="text-right">Chênh lệch %</th></tr></thead><tbody>'+
     show.map((x,k)=>{ const r=x.r;
-      const ctCell=x.mt&&!r._edit?'<span title="'+esc((x.mt.m[4]||x.mt.m[0])+' · '+x.mt.m[1]+' ('+x.mt.m[2]+')')+'">'+bgFmt(x.gb3)+'</span>'+(canE?' <button type="button" class="text-[11px] underline text-slate-400" data-bgchg="'+esc(r.id)+'" title="Đổi mã khớp">đổi</button>':''):'<select class="inp !py-1 text-xs max-w-[260px]" data-pick="1" data-bgref="'+esc(r.id)+'" '+(canE?'':'disabled')+'><option value="">— Chưa khớp: bấm để tìm —</option>'+opts.replace('value="'+esc(x.mt?x.mt.k:'~')+'"','value="'+esc(x.mt?x.mt.k:'~')+'" selected')+'</select>';
+      let ctCell='';
+      if(r._edit){
+        ctCell='<select class="inp !py-1 text-xs max-w-[260px]" data-pick="1" data-bgref="'+esc(r.id)+'" '+(canE?'':'disabled')+'><option value="">— Chưa khớp: bấm để tìm —</option>'+opts+'</select>';
+      }else if(x.mt){
+        ctCell='<span title="'+esc((x.mt.m[4]||x.mt.m[0])+' · '+x.mt.m[1]+' ('+x.mt.m[2]+')')+'">'+bgFmt(x.gb3)+'</span>'+(canE?' <button type="button" class="text-[11px] underline text-slate-400" data-bgchg="'+esc(r.id)+'" title="Đổi mã khớp">đổi</button>':'');
+      }else{
+        ctCell='<span class="text-xs text-slate-400">Chưa khớp</span>'+(canE?' <button type="button" class="text-[11px] underline text-blue-700" data-bgchg="'+esc(r.id)+'" title="Chọn mã Châu Thông">chọn mã</button>':'');
+      }
       return '<tr><td>'+(k+1)+'</td><td class="text-xs">'+esc(r.code)+'</td><td class="!whitespace-normal min-w-[220px] font-medium">'+esc(r.name)+'</td><td class="text-xs">'+esc(r.unit)+'</td><td style="background:#FFFBEB"><input class="inp !py-1 text-right tabular-nums w-28" data-bgp="'+esc(r.id)+'" inputmode="decimal" value="'+(x.v===null||x.v===undefined?'':bgFmt(x.v))+'" '+(canE?'':'disabled')+'></td><td class="num">'+ctCell+'</td><td class="num font-bold"'+(x.diff===null?'':' style="color:'+(x.diff<0?'#DC2626':offs(x)?'#B45309':'#047857')+'"')+'>'+(x.diff===null?'':bgPctFmt(x.diff))+'</td></tr>'; }).join('')+'</tbody>';
   $('bgNote').innerHTML='Chênh lệch % = Giá xuất HĐ ÷ Giá bán CT (Giá bán 3) − 1. <span style="color:#047857">Xanh</span> = đúng % đã đặt, <span style="color:#B45309">cam</span> = lệch khác % đã đặt, <span style="color:#DC2626">đỏ</span> = thấp hơn giá Châu Thông. Dòng chưa có giá thì để trống. “Áp giá theo %” đổi Giá xuất HĐ của các dòng đang hiện = Giá bán CT × (1 + %), làm tròn đồng. Rê chuột lên giá CT để xem mã khớp.';
 }
 function bgRowById(id){ return bgData().lists[bgView].rows.find(r=>r.id===id); }
 document.querySelectorAll('[data-bgsub]').forEach(b=>b.addEventListener('click',()=>{ bgSub=b.dataset.bgsub; renderBg(); }));
-['bgQ','bgMiss','bgOff'].forEach(id=>$(id).addEventListener('input',()=>renderBg()));
+let bgRenderTimer=null;
+const bgScheduleRender=()=>{ clearTimeout(bgRenderTimer); bgRenderTimer=setTimeout(()=>{ if(!$('bgCard').hidden) renderBg(); },120); };
+$('bgQ').addEventListener('input',bgScheduleRender);
+['bgMiss','bgOff'].forEach(id=>$(id).addEventListener('change',()=>renderBg()));
 $('bgPct').addEventListener('change',()=>{ if(!sxCan()) return; const v=N(S($('bgPct').value).replace(',','.')), f=bgField(), view=bgView; commit(()=>{ bgData().lists[view].pct[f]=v; },'Đặt % nâng giá '+view+'/'+f+': '+v+'%'); });
 $('bgTable').addEventListener('change',e=>{
   if(!sxCan()) return; const pi=e.target.closest('[data-bgp]'), rf=e.target.closest('[data-bgref]'), view=bgView, f=bgField();
