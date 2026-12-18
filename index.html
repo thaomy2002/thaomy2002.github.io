@@ -5692,9 +5692,11 @@ const UC_PRINT_CSS=[
  '.f{position:absolute;display:flex;align-items:center;line-height:1.12;overflow:hidden;font-weight:bold}',
  '.f.c{justify-content:center;text-align:center}.f.r{justify-content:flex-end;text-align:right}.f.l{justify-content:flex-start;text-align:left}',
  '.f.top{align-items:flex-start}.f.i{font-style:italic}.f.n{font-weight:normal}.f.w{background:#fff}',
+ '.f.unc-words{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center!important;white-space:normal!important;padding:0 2pt}',
+ '.f.unc-words span{display:block;width:100%;max-width:100%;text-align:center!important;white-space:normal!important;line-height:1.12;margin:0 auto}',
  '.unc-sheet,.f{-webkit-print-color-adjust:exact;print-color-adjust:exact}'
 ].join('');
-function ucFmtNum(n){ return Math.round(n||0).toLocaleString('en-US'); }   // như Excel: 5,184,000
+function ucFmtNum(n){ return Math.round(n||0).toLocaleString('vi-VN'); }   // 5.184.000
 function ucFit(text,maxPt,minPt,boxW,lines){ // thu nhỏ chữ khi tên/nội dung quá dài
  const len=S(text).length||1; let f=maxPt; while(f>minPt&&len*f*0.52>boxW*lines) f-=0.5; return f;
 }
@@ -5711,7 +5713,8 @@ function ucPageHtml(r,payer){
   f+=F(112,114,283,149,payer.name,'c',ucFit(payer.name,11,8,171,2));
   f+=F(112,157,283,173,payer.bank||'VIETCOMBANK','c',11);
   f+=F(372,93,459.5,107,ucFmtNum(amount),'r',11);
-  f+=F(295,135,484,177,words,'c top i',ucFit(words,11,8.5,189,2));
+  const wordsSize=ucFit(words,11,8.5,189,2);
+  f+='<div class="f unc-words i" style="left:'+(295-T.x)+'pt;top:'+(135-T.y)+'pt;width:'+(484-295)+'pt;height:'+(177-135)+'pt;font-size:'+wordsSize+'pt"><span>'+esc(S(words))+'</span></div>';
   f+=F(532,89,552,111,feeIn?'✓':'','c',12)+F(532,111,552,133.5,feeIn?'':'✓','c',12);
   f+=F(112,201,283,217,r.number,'c',11);
   f+=F(112,223,283,259,r.name,'c',ucFit(r.name,12,8,171,2));
@@ -5721,7 +5724,7 @@ function ucPageHtml(r,payer){
  // Canh gần đầy nửa trang A4, chừa lề in an toàn và căn giữa cả ngang lẫn dọc.
  // In thêm khoảng 5 mm xuống dưới so với bản trước; thu chiều cao một chút
  // để giữ trọn gạch viền trong vùng in an toàn của nửa trang A4.
- const k=Math.min(200/(T.w*0.35278),138/(T.h*0.35278));
+ const k=Math.min(200/(T.w*0.35278),138/(T.h*0.35278))*0.985;
  const pageW=210/25.4*72, pageH=148.2/25.4*72;
  const left=((pageW-T.w*k)/2), top=((pageH-T.h*k)/2)+(1/25.4*72);
  return '<section class="unc-page"><div class="unc-sheet" style="left:'+left.toFixed(2)+'pt;top:'+top.toFixed(2)+'pt;width:'+T.w+'pt;height:'+T.h+'pt;transform:scale('+k.toFixed(4)+')"><img src="'+base+'" alt="" style="position:absolute;left:0;top:0;width:'+T.w+'pt;height:'+T.h+'pt">'+f+'</div></section>';
