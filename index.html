@@ -2938,6 +2938,7 @@ main .tblwrap{
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div><label class="lbl" for="dealerTrackDate">Ngày đại lý gửi *</label><input id="dealerTrackDate" class="inp" type="date" required></div>
             <div><label class="lbl" for="dealerTrackAgent">Tên đại lý *</label><select id="dealerTrackAgent" class="inp" required></select></div>
+            <div><label class="lbl" for="dealerTrackTotalAmount">Tổng tiền</label><input id="dealerTrackTotalAmount" class="inp tabular-nums" type="number" min="0" step="1" inputmode="numeric" placeholder="Nhập số tiền (đ)"><p class="text-xs text-slate-500 mt-1">Có thể để trống nếu chưa có số tiền.</p></div>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="submit" class="btn-p" id="dealerTrackSave">Lưu báo cáo</button>
@@ -2951,7 +2952,7 @@ main .tblwrap{
           <span id="dealerTrackCount" class="text-xs text-slate-500"></span>
         </div>
         <div class="tblwrap overflow-x-auto hidden md:block">
-          <table class="tbl min-w-[1180px]" id="dealerTrackTable" data-stick="0"></table>
+          <table class="tbl min-w-[1280px]" id="dealerTrackTable" data-stick="0"></table>
         </div>
         <div id="dealerTrackCards" class="md:hidden space-y-2"></div>
       </div>
@@ -7415,6 +7416,7 @@ function dealerTrackOpen(){
 function dealerTrackClear(){
   $('dealerTrackId').value='';
   $('dealerTrackDate').value=today();
+  $('dealerTrackTotalAmount').value='';
   $('dealerTrackFormTitle').textContent='＋ Ghi nhận đại lý gửi báo cáo';
   $('dealerTrackSave').textContent='Lưu báo cáo';
   $('dealerTrackCancel').hidden=true;
@@ -7440,23 +7442,24 @@ function dealerTrackRender(){
   $('dealerTrackCount').textContent=rows.length+' báo cáo trong kỳ';
   const statusCell=(row,key,label)=>'<td class="text-center"><label class="inline-flex items-center justify-center gap-1"><input type="checkbox" data-track-check="'+key+'" data-track-id="'+esc(row.id)+'" aria-label="'+esc(label)+' – '+esc(row.dealerName||'')+'" '+(row[key]===true?'checked':'')+' '+(!can('dealerRevenue','edit')?'disabled':'')+'><span class="sr-only">'+esc(label)+'</span></label></td>';
   $('dealerTrackTable').innerHTML=
-    '<thead><tr><th>Ngày đại lý gửi</th><th>Tên đại lý</th>'+
+    '<thead><tr><th>Ngày đại lý gửi</th><th>Tên đại lý</th><th class="text-right">Tổng tiền</th>'+
     DEALER_TRACK_STEPS.map(([,label])=>'<th class="text-center">'+esc(label)+'</th>').join('')+
     '<th>Tiến độ</th><th>Thao tác</th></tr></thead><tbody>'+
     (rows.length?rows.map(row=>{
       const done=DEALER_TRACK_STEPS.filter(([k])=>row[k]===true).length;
-      return '<tr><td class="tabular-nums whitespace-nowrap">'+esc(row.receivedDate||'')+'</td><td class="font-semibold">'+esc(row.dealerName||'')+'</td>'+
+      const amountText=row.totalAmount===null||row.totalAmount===undefined||row.totalAmount===''?'–':dealerMoney(row.totalAmount);
+      return '<tr><td class="tabular-nums whitespace-nowrap">'+esc(row.receivedDate||'')+'</td><td class="font-semibold">'+esc(row.dealerName||'')+'</td><td class="text-right font-semibold tabular-nums whitespace-nowrap">'+amountText+'</td>'+
         DEALER_TRACK_STEPS.map(([key,label])=>statusCell(row,key,label)).join('')+
         '<td class="font-semibold tabular-nums">'+done+'/5</td><td class="whitespace-nowrap">'+
         '<button type="button" class="btn-s !py-1 !px-2 text-xs" data-track-edit="'+esc(row.id)+'" '+(!can('dealerRevenue','edit')?'disabled':'')+'>Sửa</button> '+
         (can('dealerRevenue','delete')?'<button type="button" class="btn-s !py-1 !px-2 text-xs" data-track-delete="'+esc(row.id)+'">Xóa</button>':'')+
         '</td></tr>';
-    }).join(''):'<tr><td colspan="9" class="text-center text-slate-500 py-5">Chưa có báo cáo trong tháng này.</td></tr>')+
+    }).join(''):'<tr><td colspan="10" class="text-center text-slate-500 py-5">Chưa có báo cáo trong tháng này.</td></tr>')+
     '</tbody>';
   $('dealerTrackCards').innerHTML=rows.length?rows.map(row=>{
     const done=DEALER_TRACK_STEPS.filter(([k])=>row[k]===true).length;
     return '<div class="rounded-xl border p-3 space-y-3" style="border-color:var(--line2)">'+
-      '<div class="flex items-start justify-between gap-2"><div><p class="font-bold">'+esc(row.dealerName||'')+'</p><p class="text-xs text-slate-500 mt-1">Ngày gửi: '+esc(row.receivedDate||'')+'</p></div><span class="rounded-lg px-2 py-1 text-xs font-bold" style="background:var(--accsoft)">'+done+'/5 bước</span></div>'+
+      '<div class="flex items-start justify-between gap-2"><div><p class="font-bold">'+esc(row.dealerName||'')+'</p><p class="text-xs text-slate-500 mt-1">Ngày gửi: '+esc(row.receivedDate||'')+'</p><p class="text-sm font-semibold tabular-nums mt-1">Tổng tiền: '+(row.totalAmount===null||row.totalAmount===undefined||row.totalAmount===''?'Chưa ghi':dealerMoney(row.totalAmount))+'</p></div><span class="rounded-lg px-2 py-1 text-xs font-bold" style="background:var(--accsoft)">'+done+'/5 bước</span></div>'+
       '<div class="grid grid-cols-2 gap-2">'+DEALER_TRACK_STEPS.map(([key,label])=>'<label class="flex items-center gap-2 text-sm"><input type="checkbox" data-track-check="'+key+'" data-track-id="'+esc(row.id)+'" '+(row[key]===true?'checked':'')+' '+(!can('dealerRevenue','edit')?'disabled':'')+'> '+esc(label)+'</label>').join('')+'</div>'+
       '<div class="flex gap-2"><button type="button" class="btn-s !py-1.5" data-track-edit="'+esc(row.id)+'" '+(!can('dealerRevenue','edit')?'disabled':'')+'>Sửa</button>'+
       (can('dealerRevenue','delete')?'<button type="button" class="btn-s !py-1.5" data-track-delete="'+esc(row.id)+'">Xóa</button>':'')+'</div></div>';
@@ -7469,6 +7472,7 @@ function dealerTrackEdit(id){
   const row=dealerTrackRows.find(x=>x.id===id);if(!row)return;
   $('dealerTrackId').value=id;
   $('dealerTrackDate').value=row.receivedDate||today();
+  $('dealerTrackTotalAmount').value=row.totalAmount===null||row.totalAmount===undefined?'':String(row.totalAmount);
   dealerTrackFillAgents();
   if(row.dealerId&&!Array.from($('dealerTrackAgent').options).some(o=>o.value===row.dealerId)){
     const opt=document.createElement('option');opt.value=row.dealerId;opt.textContent=row.dealerName||'Đại lý cũ';$('dealerTrackAgent').appendChild(opt);
@@ -7484,12 +7488,15 @@ function dealerTrackEdit(id){
 async function dealerTrackSave(e){
   e.preventDefault();if(dealerTrackSaving)return;
   const id=$('dealerTrackId').value, receivedDate=$('dealerTrackDate').value, dealerId=$('dealerTrackAgent').value;
+  const amountRaw=$('dealerTrackTotalAmount').value.trim();
+  const totalAmount=amountRaw===''?null:Number(amountRaw);
   const agent=dealerMaster.find(x=>x.id===dealerId);
   if(!receivedDate||!dealerId||!agent){toast('Chọn ngày nhận và tên đại lý trước khi lưu.',true);return;}
+  if(amountRaw!==''&&(!Number.isFinite(totalAmount)||totalAmount<0)){toast('Tổng tiền phải là số không âm.',true);$('dealerTrackTotalAmount').focus();return;}
   const creating=!id;
   if(creating?!can('dealerRevenue','create'):!can('dealerRevenue','edit')){toast('Tài khoản chưa được cấp quyền lưu hồ sơ đại lý.',true);return;}
   const btn=$('dealerTrackSave');dealerTrackSaving=true;btn.disabled=true;
-  const payload={receivedDate,dealerId,dealerName:agent.name,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid};
+  const payload={receivedDate,dealerId,dealerName:agent.name,totalAmount,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid};
   try{
     if(id)await dealerCol().doc(id).update(payload);
     else{
