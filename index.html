@@ -1935,7 +1935,7 @@ main .tblwrap{
     </div>
     <div class="grp" data-grp="dealer">
       <button type="button" class="grph" aria-expanded="false" title="Doanh thu đại lý"><span class="sic">📈</span><span class="slabel">Doanh thu đại lý</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="dealer" data-go="page:month">Tổng hợp doanh thu tháng</button><button type="button" class="sub" data-tab="dealer" data-go="page:summary">Chi tiết doanh thu</button><button type="button" class="sub" data-tab="dealer" data-go="page:list">Danh sách đại lý</button></div>
+      <div class="subs"><button type="button" class="sub" data-tab="dealer" data-go="page:month">Tổng hợp doanh thu tháng</button><button type="button" class="sub" data-tab="dealer" data-go="page:summary">Chi tiết doanh thu</button><button type="button" class="sub" data-tab="dealer" data-go="page:list">Danh sách đại lý</button><button type="button" class="sub" data-tab="dealer" data-go="page:tracking">Theo dõi hồ sơ tháng</button></div>
     </div>
     <div class="grp" data-grp="cai">
       <button type="button" class="grph" aria-expanded="false" title="Cài đặt"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></span><span class="slabel">Cài đặt</span><span class="chev" aria-hidden="true">›</span></button>
@@ -2827,7 +2827,7 @@ main .tblwrap{
       <p id="dealerSeedNote" class="text-xs text-slate-500" role="status" aria-live="polite"></p>
     </div>
 
-    <div class="pgbar md:hidden" role="tablist" aria-label="Các tab doanh thu đại lý"><button type="button" class="pgb" data-pg="month">1. Tổng hợp tháng</button><button type="button" class="pgb" data-pg="summary">2. Chi tiết đại lý</button><button type="button" class="pgb" data-pg="list">3. Danh sách</button></div>
+    <div class="pgbar md:hidden" role="tablist" aria-label="Các tab doanh thu đại lý"><button type="button" class="pgb" data-pg="month">1. Tổng hợp tháng</button><button type="button" class="pgb" data-pg="summary">2. Chi tiết đại lý</button><button type="button" class="pgb" data-pg="list">3. Danh sách</button><button type="button" class="pgb" data-pg="tracking">4. Theo dõi hồ sơ</button></div>
 
     <div id="dealerMonthView" class="space-y-4" data-page="month">
       <div class="card space-y-3">
@@ -2911,6 +2911,51 @@ main .tblwrap{
       <div id="dealerMasterCards" class="md:hidden space-y-2"></div>
     </div>
     <p id="dealerImportNote" class="text-xs text-slate-500" aria-live="polite"></p>
+
+    <div id="dealerTrackingView" class="space-y-4" data-page="tracking" hidden>
+      <div class="card space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 class="h2 !mb-1">Theo dõi hồ sơ tồn – nhập – xuất của đại lý</h3>
+            <p class="text-xs text-slate-500">Mỗi lần đại lý gửi báo cáo là một dòng. Tích lần lượt các bước xử lý đến khi đã thanh toán.</p>
+          </div>
+          <div class="flex flex-wrap items-end gap-2">
+            <div><label class="lbl" for="dealerTrackMonth">Tháng nhận báo cáo</label><input id="dealerTrackMonth" class="inp !w-auto" type="month"></div>
+            <div><label class="lbl" for="dealerTrackSearch">Tìm đại lý</label><input id="dealerTrackSearch" class="inp !w-48" type="search" placeholder="Nhập tên đại lý…"></div>
+          </div>
+        </div>
+        <div id="dealerTrackKpis" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        <p id="dealerTrackStatus" class="text-xs text-slate-500" role="status" aria-live="polite">Chưa tải dữ liệu.</p>
+      </div>
+
+      <div class="card space-y-3">
+        <form id="dealerTrackForm" class="rounded-xl border p-3 sm:p-4 space-y-3" style="border-color:var(--line2)">
+          <input type="hidden" id="dealerTrackId">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold" id="dealerTrackFormTitle">＋ Ghi nhận đại lý gửi báo cáo</h4>
+            <span class="text-xs text-slate-500">Có thể sửa ngày nhận hoặc tên đại lý sau khi lưu.</span>
+          </div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div><label class="lbl" for="dealerTrackDate">Ngày đại lý gửi *</label><input id="dealerTrackDate" class="inp" type="date" required></div>
+            <div><label class="lbl" for="dealerTrackAgent">Tên đại lý *</label><select id="dealerTrackAgent" class="inp" required></select></div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="submit" class="btn-p" id="dealerTrackSave">Lưu báo cáo</button>
+            <button type="button" class="btn-s" id="dealerTrackCancel" hidden>Hủy sửa</button>
+          </div>
+          <p id="dealerTrackFormMessage" class="text-xs text-slate-500" role="status"></p>
+        </form>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="font-bold">Danh sách báo cáo đã nhận</h4>
+          <span id="dealerTrackCount" class="text-xs text-slate-500"></span>
+        </div>
+        <div class="tblwrap overflow-x-auto hidden md:block">
+          <table class="tbl min-w-[1180px]" id="dealerTrackTable" data-stick="0"></table>
+        </div>
+        <div id="dealerTrackCards" class="md:hidden space-y-2"></div>
+      </div>
+    </div>
   </section>
 
   <!-- 5. CÀI ĐẶT -->
@@ -6710,7 +6755,7 @@ function showTab(name){
     renderLines();
   }
   if(name==='tien') bPageUi();
-  if(name==='dealer') dealerOpen();
+  if(name==='dealer'){dealerOpen();if(curPage.dealer==='tracking')dealerTrackOpen();}else dealerTrackStop();
   if(name==='gdt'){ if(!$('gdtUser').value) $('gdtUser').value=gdtHoMst(gdtHo); gdtHoRender(); renderGdt(); gdtUi(); gdtSetPane(gdtPane); }
   if(name==='doitac'&&typeof renderDt==='function') renderDt();
   if(name==='ktct'&&typeof kcSet==='function') kcSet(kcTab);
@@ -6780,6 +6825,7 @@ function dealerFillAgents(){
   const sel=$('dealerEntryAgent'),keep=sel.value;
   sel.innerHTML='<option value="">Chọn đại lý</option>'+active.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' · '+esc(dealerGroupName(x.group))+'</option>').join('');
   if(active.some(x=>x.id===keep))sel.value=keep;
+  dealerTrackFillAgents();
   dealerMasterRender();
 }
 function dealerNet(e){const a=Number(e.amount)||0,d=Number(e.divisor)||1;return a/(d>0?d:1);}
@@ -7313,9 +7359,178 @@ $('dealerImportBtn').addEventListener('click',()=>{if(!can('dealerRevenue','crea
 $('dealerImportFile').addEventListener('change',async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{$('dealerImportNote').textContent='Đang đọc file…';await dealerImport(file);}catch(err){console.error(err);$('dealerImportNote').textContent='Không nhập được: '+viErr(err);toast('Nhập Excel thất bại: '+viErr(err),true);}});
 dealerClearEntry();dealerClearMaster();
 
-/* ===== Trang con trong một mục (Tồn kho): mỗi khoản là một trang riêng ===== */
+
+/* ===== THEO DÕI HỒ SƠ TỒN – NHẬP – XUẤT ĐẠI LÝ =====
+   Dùng chung collection dealerRevenue nhưng đánh dấu recordType riêng và
+   không có trường year, nên không lọt vào các truy vấn/tổng hợp doanh thu. */
+let dealerTrackRows=[], dealerTrackUnsub=null, dealerTrackSaving=false;
+const DEALER_TRACK_STEPS=[
+  ['processed','Đã làm NXT'],
+  ['invoiceIssued','Đã xuất HĐ'],
+  ['paymentRequestPrepared','Đã làm ĐNTT'],
+  ['sent','Đã gửi đi'],
+  ['paid','Đã thanh toán']
+];
+function dealerTrackSetStatus(message,bad=false){
+  const el=$('dealerTrackStatus'); if(!el)return;
+  el.textContent=message||'';
+  el.style.color=bad?'#B42343':'';
+}
+function dealerTrackFillAgents(){
+  const sel=$('dealerTrackAgent'); if(!sel)return;
+  const keep=sel.value, all=dealerMaster.filter(x=>x.name);
+  sel.innerHTML='<option value="">Chọn đại lý</option>'+all
+    .sort((a,b)=>a.name.localeCompare(b.name,'vi'))
+    .map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+(x.active===false?' · Ngưng theo dõi':'')+'</option>').join('');
+  if(keep&&all.some(x=>x.id===keep))sel.value=keep;
+}
+function dealerTrackStart(){
+  if(dealerTrackUnsub||!fbStore)return;
+  dealerTrackSetStatus('Đang tải danh sách báo cáo…');
+  dealerTrackUnsub=dealerCol().where('recordType','==','dealerTracking').onSnapshot(snap=>{
+    dealerTrackRows=snap.docs.map(d=>({...d.data(),id:d.id}))
+      .sort((a,b)=>String(b.receivedDate||'').localeCompare(String(a.receivedDate||''))||String(a.dealerName||'').localeCompare(String(b.dealerName||''),'vi'));
+    dealerTrackSetStatus('Đã đồng bộ '+dealerTrackRows.length+' báo cáo lên hệ thống chung.');
+    dealerTrackRender();
+  },err=>{
+    console.error('Dealer tracking load:',err);
+    dealerTrackSetStatus('Không tải được dữ liệu: '+viErr(err),true);
+  });
+}
+function dealerTrackStop(){
+  if(dealerTrackUnsub){dealerTrackUnsub();dealerTrackUnsub=null;}
+}
+function dealerTrackOpen(){
+  if(!fbStore){dealerTrackSetStatus('Chưa kết nối máy chủ dữ liệu.',true);return;}
+  if(!$('dealerTrackMonth').value)$('dealerTrackMonth').value=today().slice(0,7);
+  if(!$('dealerTrackDate').value)$('dealerTrackDate').value=today();
+  dealerTrackFillAgents();
+  dealerTrackStart();
+  dealerTrackRender();
+}
+function dealerTrackClear(){
+  $('dealerTrackId').value='';
+  $('dealerTrackDate').value=today();
+  $('dealerTrackFormTitle').textContent='＋ Ghi nhận đại lý gửi báo cáo';
+  $('dealerTrackSave').textContent='Lưu báo cáo';
+  $('dealerTrackCancel').hidden=true;
+  $('dealerTrackFormMessage').textContent='';
+  dealerTrackFillAgents();
+  $('dealerTrackAgent').value='';
+}
+function dealerTrackRender(){
+  if(!$('dealerTrackingView')||$('dealerTrackingView').hidden)return;
+  const month=$('dealerTrackMonth').value||today().slice(0,7);
+  const query=String($('dealerTrackSearch').value||'').trim().toLocaleLowerCase('vi');
+  const rows=dealerTrackRows.filter(x=>
+    (!month||String(x.receivedDate||'').startsWith(month))&&
+    (!query||String(x.dealerName||'').toLocaleLowerCase('vi').includes(query))
+  );
+  const finished=rows.filter(x=>DEALER_TRACK_STEPS.every(([k])=>x[k]===true)).length;
+  const paid=rows.filter(x=>x.paid===true).length;
+  $('dealerTrackKpis').innerHTML=[
+    '<div class="kpi"><p class="text-xs text-slate-500">BÁO CÁO ĐÃ NHẬN</p><p class="text-xl font-extrabold tabular-nums">'+rows.length+'</p></div>',
+    '<div class="kpi"><p class="text-xs text-slate-500">ĐÃ THANH TOÁN</p><p class="text-xl font-extrabold tabular-nums">'+paid+'</p></div>',
+    '<div class="kpi"><p class="text-xs text-slate-500">HOÀN TẤT 5 BƯỚC</p><p class="text-xl font-extrabold tabular-nums">'+finished+'</p></div>'
+  ].join('');
+  $('dealerTrackCount').textContent=rows.length+' báo cáo trong kỳ';
+  const statusCell=(row,key,label)=>'<td class="text-center"><label class="inline-flex items-center justify-center gap-1"><input type="checkbox" data-track-check="'+key+'" data-track-id="'+esc(row.id)+'" aria-label="'+esc(label)+' – '+esc(row.dealerName||'')+'" '+(row[key]===true?'checked':'')+' '+(!can('dealerRevenue','edit')?'disabled':'')+'><span class="sr-only">'+esc(label)+'</span></label></td>';
+  $('dealerTrackTable').innerHTML=
+    '<thead><tr><th>Ngày đại lý gửi</th><th>Tên đại lý</th>'+
+    DEALER_TRACK_STEPS.map(([,label])=>'<th class="text-center">'+esc(label)+'</th>').join('')+
+    '<th>Tiến độ</th><th>Thao tác</th></tr></thead><tbody>'+
+    (rows.length?rows.map(row=>{
+      const done=DEALER_TRACK_STEPS.filter(([k])=>row[k]===true).length;
+      return '<tr><td class="tabular-nums whitespace-nowrap">'+esc(row.receivedDate||'')+'</td><td class="font-semibold">'+esc(row.dealerName||'')+'</td>'+
+        DEALER_TRACK_STEPS.map(([key,label])=>statusCell(row,key,label)).join('')+
+        '<td class="font-semibold tabular-nums">'+done+'/5</td><td class="whitespace-nowrap">'+
+        '<button type="button" class="btn-s !py-1 !px-2 text-xs" data-track-edit="'+esc(row.id)+'" '+(!can('dealerRevenue','edit')?'disabled':'')+'>Sửa</button> '+
+        (can('dealerRevenue','delete')?'<button type="button" class="btn-s !py-1 !px-2 text-xs" data-track-delete="'+esc(row.id)+'">Xóa</button>':'')+
+        '</td></tr>';
+    }).join(''):'<tr><td colspan="9" class="text-center text-slate-500 py-5">Chưa có báo cáo trong tháng này.</td></tr>')+
+    '</tbody>';
+  $('dealerTrackCards').innerHTML=rows.length?rows.map(row=>{
+    const done=DEALER_TRACK_STEPS.filter(([k])=>row[k]===true).length;
+    return '<div class="rounded-xl border p-3 space-y-3" style="border-color:var(--line2)">'+
+      '<div class="flex items-start justify-between gap-2"><div><p class="font-bold">'+esc(row.dealerName||'')+'</p><p class="text-xs text-slate-500 mt-1">Ngày gửi: '+esc(row.receivedDate||'')+'</p></div><span class="rounded-lg px-2 py-1 text-xs font-bold" style="background:var(--accsoft)">'+done+'/5 bước</span></div>'+
+      '<div class="grid grid-cols-2 gap-2">'+DEALER_TRACK_STEPS.map(([key,label])=>'<label class="flex items-center gap-2 text-sm"><input type="checkbox" data-track-check="'+key+'" data-track-id="'+esc(row.id)+'" '+(row[key]===true?'checked':'')+' '+(!can('dealerRevenue','edit')?'disabled':'')+'> '+esc(label)+'</label>').join('')+'</div>'+
+      '<div class="flex gap-2"><button type="button" class="btn-s !py-1.5" data-track-edit="'+esc(row.id)+'" '+(!can('dealerRevenue','edit')?'disabled':'')+'>Sửa</button>'+
+      (can('dealerRevenue','delete')?'<button type="button" class="btn-s !py-1.5" data-track-delete="'+esc(row.id)+'">Xóa</button>':'')+'</div></div>';
+  }).join(''):'<div class="rounded-xl border p-4 text-center text-sm text-slate-500" style="border-color:var(--line2)">Chưa có báo cáo trong tháng này.</div>';
+  $('dealerTrackForm').hidden=!can('dealerRevenue','create')&&!can('dealerRevenue','edit');
+  $('dealerTrackSave').disabled=$('dealerTrackId').value?!can('dealerRevenue','edit'):!can('dealerRevenue','create');
+}
+function dealerTrackEdit(id){
+  if(!can('dealerRevenue','edit'))return toast('Tài khoản chưa có quyền sửa hồ sơ đại lý.',true);
+  const row=dealerTrackRows.find(x=>x.id===id);if(!row)return;
+  $('dealerTrackId').value=id;
+  $('dealerTrackDate').value=row.receivedDate||today();
+  dealerTrackFillAgents();
+  if(row.dealerId&&!Array.from($('dealerTrackAgent').options).some(o=>o.value===row.dealerId)){
+    const opt=document.createElement('option');opt.value=row.dealerId;opt.textContent=row.dealerName||'Đại lý cũ';$('dealerTrackAgent').appendChild(opt);
+  }
+  $('dealerTrackAgent').value=row.dealerId||'';
+  $('dealerTrackFormTitle').textContent='✎ Sửa thông tin báo cáo';
+  $('dealerTrackSave').textContent='Lưu chỉnh sửa';
+  $('dealerTrackCancel').hidden=false;
+  $('dealerTrackFormMessage').textContent='Các trạng thái đã tích vẫn được giữ nguyên.';
+  $('dealerTrackForm').scrollIntoView({behavior:'smooth',block:'center'});
+  $('dealerTrackDate').focus({preventScroll:true});
+}
+async function dealerTrackSave(e){
+  e.preventDefault();if(dealerTrackSaving)return;
+  const id=$('dealerTrackId').value, receivedDate=$('dealerTrackDate').value, dealerId=$('dealerTrackAgent').value;
+  const agent=dealerMaster.find(x=>x.id===dealerId);
+  if(!receivedDate||!dealerId||!agent){toast('Chọn ngày nhận và tên đại lý trước khi lưu.',true);return;}
+  const creating=!id;
+  if(creating?!can('dealerRevenue','create'):!can('dealerRevenue','edit')){toast('Tài khoản chưa được cấp quyền lưu hồ sơ đại lý.',true);return;}
+  const btn=$('dealerTrackSave');dealerTrackSaving=true;btn.disabled=true;
+  const payload={receivedDate,dealerId,dealerName:agent.name,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid};
+  try{
+    if(id)await dealerCol().doc(id).update(payload);
+    else{
+      const ref=dealerCol().doc();
+      await ref.set({recordType:'dealerTracking',...payload,processed:false,invoiceIssued:false,paymentRequestPrepared:false,sent:false,paid:false,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:signedProfile.uid});
+    }
+    dealerTrackClear();
+    $('dealerTrackFormMessage').textContent=id?'Đã cập nhật thông tin báo cáo.':'Đã ghi nhận báo cáo mới.';
+    toast(id?'Đã cập nhật hồ sơ đại lý.':'Đã thêm hồ sơ đại lý.');
+  }catch(err){console.error(err);toast('Không lưu được hồ sơ: '+viErr(err),true);}
+  finally{dealerTrackSaving=false;btn.disabled=false;dealerTrackRender();}
+}
+async function dealerTrackToggle(input){
+  const key=input.dataset.trackCheck,id=input.dataset.trackId;
+  if(!DEALER_TRACK_STEPS.some(([k])=>k===key))return;
+  if(!can('dealerRevenue','edit')){input.checked=!input.checked;return toast('Tài khoản chưa có quyền cập nhật trạng thái.',true);}
+  const row=dealerTrackRows.find(x=>x.id===id);if(!row)return;
+  const checked=input.checked;input.disabled=true;
+  try{
+    await dealerCol().doc(id).update({[key]:checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});
+  }catch(err){input.checked=row[key]===true;toast('Không cập nhật được trạng thái: '+viErr(err),true);}
+  finally{input.disabled=!can('dealerRevenue','edit');}
+}
+async function dealerTrackDelete(id){
+  if(!can('dealerRevenue','delete'))return toast('Tài khoản chưa có quyền xóa hồ sơ.',true);
+  const row=dealerTrackRows.find(x=>x.id===id);if(!row)return;
+  if(!confirm('Xóa dòng theo dõi của '+(row.dealerName||'đại lý')+' ngày '+(row.receivedDate||'')+'?'))return;
+  try{await dealerCol().doc(id).delete();if($('dealerTrackId').value===id)dealerTrackClear();toast('Đã xóa dòng theo dõi.');}
+  catch(err){console.error(err);toast('Không xóa được: '+viErr(err),true);}
+}
+$('dealerTrackForm').addEventListener('submit',dealerTrackSave);
+$('dealerTrackCancel').addEventListener('click',dealerTrackClear);
+$('dealerTrackMonth').addEventListener('change',dealerTrackRender);
+$('dealerTrackSearch').addEventListener('input',dealerTrackRender);
+$('dealerTrackingView').addEventListener('change',e=>{const input=e.target.closest('[data-track-check]');if(input)dealerTrackToggle(input);});
+$('dealerTrackingView').addEventListener('click',e=>{
+  const edit=e.target.closest('[data-track-edit]'),del=e.target.closest('[data-track-delete]');
+  if(edit)dealerTrackEdit(edit.dataset.trackEdit);
+  if(del)dealerTrackDelete(del.dataset.trackDelete);
+});
+dealerTrackClear();
+
+/* ===== Trang con trong một mục: mỗi khoản là một trang riêng ===== */
 const PAGES={kho:{danhmuc:'Danh mục hàng hóa',nxt:'Nhập – Xuất – Tồn',sx_bom:'Định mức sản xuất',sx_need:'Nhập số lượng theo đợt',sx_mat:'Tổng quy đổi nguyên liệu',sx_stock:'Tồn nguyên liệu',sx_map:'Ghép nguyên liệu',workshop:'Nguyên liệu Workshop',bg_ctpls:'Bảng giá xuất HĐ: Châu Thông',bg_hm:'Bảng giá xuất HĐ: Hộ Hoàng My',bg_ndv:'Bảng giá xuất HĐ: Hộ Nguyễn Đức Vũ',bg_master:'Bảng giá Châu Thông (chuẩn)'},
-  dealer:{month:'Tổng hợp doanh thu tháng',summary:'Chi tiết doanh thu',list:'Danh sách đại lý'},
+  dealer:{month:'Tổng hợp doanh thu tháng',summary:'Chi tiết doanh thu',list:'Danh sách đại lý',tracking:'Theo dõi hồ sơ tháng'},
   cai:{thongtin:'Thông tin & Thuế',taikhoan:'Tài khoản nội bộ',dulieu:'Dữ liệu & Nhật ký',giaodien:'Giao diện & menu'}};
 const curPage={kho:'danhmuc',dealer:'month',cai:'thongtin'};
 /* Trang con có dùng được không: trang bọc (.pgwrap) chỉ dùng được khi còn phần bên trong không bị ẩn (VD phần chỉ Admin thấy) */
@@ -7337,7 +7552,7 @@ function setPage(tab,pg){
       $('periodBar').hidden=pg!=='nxt'||$('nMode').value!=='ky';  // chọn năm/kỳ chỉ cần cho bảng Nhập – Xuất – Tồn khi xem theo năm/quý
       if(pg==='nxt') renderStock();
     }
-    if(tab==='dealer') dealerRender();
+    if(tab==='dealer'){dealerRender();if(pg==='tracking')dealerTrackOpen();else dealerTrackStop();}
   }
 }
 document.querySelectorAll('.pgbar').forEach(bar=>bar.addEventListener('click',e=>{ const b=e.target.closest('.pgb'); if(b){ setPage(bar.closest('section').id.slice(4),b.dataset.pg); window.scrollTo(0,0); } }));
