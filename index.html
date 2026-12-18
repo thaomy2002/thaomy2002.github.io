@@ -6092,7 +6092,7 @@ async function picRead(files){
     try{ const big=await shrink(it.f,1280,.8); const raw=await window.aiReadSlip(big); it.d=picNorm(raw); it.m=raw?._m||''; it.state='ok'; }
     catch(e){ console.error(e); it.state='err'; it.why='Không đọc được: '+viErr(e); }
     it.sec=Math.round((Date.now()-t0)/1000); picCheck(); picRender(); } };
-  await Promise.all([worker(),worker(),worker(),worker()]);
+  await Promise.all([worker(),worker()]);
   picBusy=false; clearInterval(picTick); picCheck(); picRender();
   // Tất cả ảnh thuộc 1 tháng khác tháng đang mở: gợi ý chuyển tháng
   const ms=[...new Set(picItems.filter(i=>i.state==='ok'&&i.d.date&&i.d.kind!=='other').map(i=>i.d.date.slice(0,7)))];
@@ -9478,7 +9478,9 @@ async function getAiClient(){
   }
   return aiClientPromise;
 }
-const MODELS=['gemini-3.6-flash','gemini-3.5-flash-lite'];
+const MODEL_LITE='gemini-3.5-flash-lite';
+const MODEL_FALLBACK='gemini-3.8-flash';
+const MODELS=[MODEL_LITE,MODEL_FALLBACK];
 const PROMPT=`Bạn là kế toán Việt Nam. Đọc ảnh hóa đơn (hóa đơn GTGT, hóa đơn bán hàng, phiếu xuất/bán lẻ) và trả về DUY NHẤT một đối tượng JSON theo đúng mẫu:
 {"isInvoice":true,"form":"mẫu số, ví dụ 1","serial":"ký hiệu, ví dụ C26TTH","no":"số hóa đơn","date":"YYYY-MM-DD",
 "seller":{"name":"","mst":""},"buyer":{"name":"","mst":""},
@@ -9509,40 +9511,61 @@ Quy tắc:
 - Với chuyển khoản: sender = tên người chuyển, receiver = tên người nhận, content = nội dung chuyển khoản, ref = mã giao dịch/mã tham chiếu, bank = ngân hàng của app.
 - Ngày dạng 15/12/26 hoặc 15-12-2026 -> 2026-12-15. Trường không đọc rõ thì để "" hoặc 0, TUYỆT ĐỐI không đoán.
 - Nếu ảnh không phải (A) hay (B) thì {"kind":"other"}.`;
-// Giảm thời gian "suy nghĩ" của AI cho nhanh (đọc chứng từ không cần suy luận sâu); mỗi model tối đa 40 giây rồi chuyển model dự phòng
-let thinkOk=true;
-const withTimeout=(pr,ms)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('AI phản hồi quá lâu'),{code:'deadline-exceeded'})),ms))]);
-async function aiJson(prompt,dataUrl,models=MODELS){
-  const comma=dataUrl.indexOf(','), mimeType=dataUrl.slice(5,dataUrl.indexOf(';')), data=dataUrl.slice(comma+1);
+// Chế độ tiết kiệm token: Flash-Lite đọc mặc định; Flash chỉ dùng khi kết quả thiếu trường quan trọng.
+const withTimeout=(promise,ms)=>new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(Object.assign(new Error('AI phản hồi quá lâu'),{code:'deadline-exceeded'})),ms);
+  Promise.resolve(promise).then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});
+});
+
+async function aiJson(prompt,dataUrl,models=MODELS,maxOutputTokens=8192){
+  const comma=dataUrl.indexOf(',');
+  if(comma<0||!dataUrl.startsWith('data:')) throw new Error('Ảnh không đúng định dạng để gửi AI.');
+  const mimeType=dataUrl.slice(5,dataUrl.indexOf(';'));
+  const data=dataUrl.slice(comma+1);
   const {client:ai,getModel:getGenerativeModel}=await getAiClient();
   let lastErr;
-  for(const m of models){
-    for(const think of thinkOk?[true,false]:[false]){
-      try{
-        const generationConfig={responseMimeType:'application/json',temperature:0};
-        if(think) generationConfig.thinkingConfig={thinkingLevel:'LOW'};
-        const model=getGenerativeModel(ai,{model:m,generationConfig});
-        let r;
-        for(let tries=0;;tries++){
-          try{ r=await withTimeout(model.generateContent([prompt,{inlineData:{data,mimeType}}]),40000); break; }
-          catch(e){ // gói miễn phí giới hạn số lượt mỗi phút: chờ rồi đọc lại (tối đa 3 lần)
-            if(tries<3&&/429|RESOURCE_EXHAUSTED|quota|rate|too many/i.test(String(e?.message||e)+' '+(e?.code||''))){ await new Promise(ok=>setTimeout(ok,12000*(tries+1))); continue; }
-            throw e; } }
-        return JSON.parse(r.response.text().trim().replace(/^```(json)?|```$/g,''));
-      }catch(e){ lastErr=e; console.warn('AI model '+m+(think?' (think LOW)':'')+' lỗi:',e);
-        if(think&&/think/i.test(String(e?.message||e))){ thinkOk=false; continue; } // model không nhận thinkingLevel: thử lại không đặt
-        break; }
+  for(const modelName of models){
+    try{
+      const generationConfig={
+        responseMimeType:'application/json',
+        temperature:0,
+        maxOutputTokens,
+        thinkingConfig:{thinkingLevel:modelName===MODEL_LITE?'MINIMAL':'LOW'}
+      };
+      const model=getGenerativeModel(ai,{model:modelName,generationConfig});
+      const r=await withTimeout(model.generateContent([prompt,{inlineData:{data,mimeType}}]),40000);
+      const raw=r.response.text().trim().replace(/^```(?:json)?\s*|\s*```$/g,'');
+      return JSON.parse(raw);
+    }catch(e){
+      lastErr=e;
+      // Không gọi lặp nhiều lần khi hết quota; chuyển sang model dự phòng đúng một lần.
+      console.warn('AI model '+modelName+' lỗi, kiểm tra model dự phòng:',e);
     }
   }
-  throw lastErr;
+  throw lastErr||new Error('Không thể đọc ảnh bằng AI.');
 }
-// Bill/CK: thử model nhanh (Flash-Lite) trước; chỉ khi đọc không ra số tiền/ngày mới gọi model mạnh hơn
+
+// Bill/CK: Flash-Lite trước; chỉ gọi Flash dự phòng nếu thiếu số tiền/ngày hoặc model nhẹ lỗi.
 window.aiReadSlip=async dataUrl=>{
-  const fast=await aiJson(SLIP_PROMPT,dataUrl,[MODELS[1]]).catch(e=>{ console.warn('Flash-Lite lỗi, chuyển model chính:',e); return null; });
-  if(fast&&(fast.kind==='other'||(Number(String(fast.amount).replace(/[^\d]/g,''))>0&&/^\d{4}-\d{2}-\d{2}$/.test(String(fast.date))))) return {...fast,_m:'nhanh'};
-  return {...await aiJson(SLIP_PROMPT,dataUrl,[MODELS[0]]),_m:'kỹ'};
+  const fast=await aiJson(SLIP_PROMPT,dataUrl,[MODEL_LITE],768).catch(e=>{
+    console.warn('Flash-Lite không đọc được bill, chuyển model dự phòng:',e);
+    return null;
+  });
+  if(fast&&(fast.kind==='other'||(Number(String(fast.amount).replace(/[^\d]/g,''))>0&&/^\d{4}-\d{2}-\d{2}$/.test(String(fast.date))))) return {...fast,_m:'lite'};
+  return {...await aiJson(SLIP_PROMPT,dataUrl,[MODEL_FALLBACK],768),_m:'flash'};
 };
-window.aiReadInvoice=dataUrl=>aiJson(PROMPT,dataUrl);
+
+// Hóa đơn: ưu tiên Flash-Lite; chỉ nâng lên Flash nếu thiếu số/ngày/danh sách hàng.
+window.aiReadInvoice=async dataUrl=>{
+  const fast=await aiJson(PROMPT,dataUrl,[MODEL_LITE],8192).catch(e=>{
+    console.warn('Flash-Lite không đọc được hóa đơn, chuyển model dự phòng:',e);
+    return null;
+  });
+  if(fast&&fast.isInvoice===false) return fast;
+  const hasCore=fast&&/^\d{4}-\d{2}-\d{2}$/.test(String(fast.date||''))&&String(fast.no||'').trim()&&Array.isArray(fast.items)&&fast.items.length>0;
+  if(hasCore) return fast;
+  return await aiJson(PROMPT,dataUrl,[MODEL_FALLBACK],8192);
+};
 
 </script>
 <script>
