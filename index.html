@@ -9091,8 +9091,9 @@ function renderBg(){
   const show=rows.filter(x=>(sxNameHit(x.r.name,q)||sxNameHit(x.r.code,q))&&(!$('bgMiss').checked||!x.mt)&&(!$('bgOff').checked||offs(x)));
   if(!L.rows.length){ $('bgTable').innerHTML='<tbody><tr><td class="text-slate-500 py-5">Chưa có dữ liệu. Bấm “📥 Nhập file Tổng hợp mã xuất HĐ”.</td></tr></tbody>'; $('bgNote').textContent=''; return; }
   // Chỉ dựng danh mục lựa chọn khi người dùng bấm đổi mã ở một dòng cụ thể.
-  const editing=show.some(x=>!!x.r._edit), I=editing?bgIndex():null;
-  const opts=editing?bgRows().map(m=>'<option value="'+esc(I.keyOf(m))+'">'+esc((m[4]?m[4]+' · ':'')+m[1]+' ('+m[2]+') · '+bgFmt(m[3]))+'</option>').join(''):'';
+  const editingRow=show.find(x=>!!x.r._edit), editing=!!editingRow, I=editing?bgIndex():null;
+  const selectedKey=editingRow&&editingRow.mt?editingRow.mt.k:'';
+  const opts=editing?bgRows().map(m=>{ const key=I.keyOf(m); return '<option value="'+esc(key)+'"'+(key===selectedKey?' selected':'')+'>'+esc((m[4]?m[4]+' · ':'')+m[1]+' ('+m[2]+') · '+bgFmt(m[3]))+'</option>'; }).join(''):'';
   $('bgTable').innerHTML='<thead><tr><th>STT</th><th>Mã</th><th>Tên sản phẩm</th><th>ĐVT</th><th class="text-right" style="background:#FFF4CC">Giá xuất HĐ</th><th class="text-right">Giá bán CT</th><th class="text-right">Chênh lệch %</th></tr></thead><tbody>'+
     show.map((x,k)=>{ const r=x.r;
       let ctCell='';
