@@ -1714,8 +1714,28 @@ main .tblwrap{
   background:#F3EFF5!important;color:#55466A!important;font-weight:850!important;
   border-top:1px solid #DDD2E3!important;border-bottom:1px solid #DDD2E3!important;
 }
-.dealer-split-table .dealer-split-subtotal td.num{font-weight:850!important}
+.dealer-split-table .dealer-split-subtotal td{
+  background:#E3F3EA!important;color:#245A43!important;font-weight:900!important;
+  border-top:2px solid #B6DCC7!important;border-bottom:2px solid #B6DCC7!important;
+}
+.dealer-split-table .dealer-split-subtotal td:first-child{
+  color:#174F38!important;font-size:12.5px!important;font-weight:950!important;
+}
+.dealer-split-table .dealer-split-subtotal td.num{
+  font-size:13px!important;font-weight:950!important;color:#174F38!important;
+}
+.dealer-split-table .dealer-split-subtotal td:last-child{
+  background:#D2EBDD!important;color:#124A35!important;
+}
 .dealer-split-table .dealer-month-value{font-weight:550!important}
+.dealer-split-table .dealer-num-int{font-variant-numeric:tabular-nums lining-nums}
+.dealer-split-table .dealer-num-frac{
+  display:inline-block;margin-left:1px;font-size:.88em;font-weight:700;
+  color:#8A6B5E;letter-spacing:.015em;font-variant-numeric:tabular-nums;
+}
+.dealer-split-table .dealer-year-total{
+  background:#FFF1E7!important;color:#783B2A!important;font-weight:900!important;
+}
 .dealer-split-table .dealer-year-total{
   background:#FFF4E9!important;color:#843F2C!important;font-weight:850!important;
 }
@@ -6840,7 +6860,13 @@ function dealerRender(){
   ].join('');
 
   const months=selectedMonth?[selectedMonth]:Array.from({length:12},(_,i)=>i+1);
-  const cellMoney=n=>{const v=Math.round((Number(n)||0)*100)/100;return v?v.toLocaleString('vi-VN',{maximumFractionDigits:2}):'–';};
+  const cellMoney=n=>{
+    const v=Math.round((Number(n)||0)*100)/100;
+    if(!v)return '–';
+    const parts=v.toLocaleString('vi-VN',{maximumFractionDigits:2}).split(',');
+    if(parts.length===1)return '<span class="dealer-num-int">'+parts[0]+'</span>';
+    return '<span class="dealer-num-int">'+parts[0]+'</span><span class="dealer-num-frac">,'+parts[1].padEnd(2,'0')+'</span>';
+  };
   const byDealerMonth=new Map();
   records.forEach(e=>{
     const id=e.dealerId||('legacy:'+String(e.dealerName||e.sourceCode||''));
