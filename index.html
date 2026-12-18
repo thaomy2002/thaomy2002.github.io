@@ -2762,7 +2762,7 @@ main .tblwrap{
 
     <div id="dealerSummaryView" class="space-y-4" data-page="summary">
       <div class="card space-y-3">
-        <div><h3 class="h2 !mb-0">Chi tiết doanh thu theo từng đại lý</h3><p class="text-xs text-slate-500 mt-1">Mỗi đại lý một dòng, 12 tháng một hàng ngang và tổng năm ở cuối; có thể lọc theo tháng, đại lý hoặc từ khóa.</p></div>
+        <div><h3 class="h2 !mb-0">Doanh thu theo nhóm đơn vị</h3><p class="text-xs text-slate-500 mt-1">Tách thành 3 bảng: Siêu thị, Đại lý và Khác + Sân bay. Mỗi đơn vị một dòng, T1–T12 và Cả năm; kéo thanh ngang riêng bên dưới từng bảng để xem đủ số liệu.</p></div>
         <div class="grid sm:grid-cols-3 gap-3">
           <div><label class="lbl" for="dealerSummaryMonth">Tháng</label><select id="dealerSummaryMonth" class="inp"><option value="">Tất cả tháng</option><option value="1">Tháng 1</option><option value="2">Tháng 2</option><option value="3">Tháng 3</option><option value="4">Tháng 4</option><option value="5">Tháng 5</option><option value="6">Tháng 6</option><option value="7">Tháng 7</option><option value="8">Tháng 8</option><option value="9">Tháng 9</option><option value="10">Tháng 10</option><option value="11">Tháng 11</option><option value="12">Tháng 12</option></select></div>
           <div><label class="lbl" for="dealerSummaryAgent">Đại lý</label><select id="dealerSummaryAgent" class="inp"><option value="">Tất cả đại lý</option></select></div>
@@ -6855,7 +6855,7 @@ function dealerRender(){
     const periodLabel=selectedMonth?'Tháng '+selectedMonth:'Cả năm';
     const header='<div class="dealer-split-panel-head">'+
       '<div><span class="dealer-split-eyebrow">BẢNG DOANH THU</span><h4>'+esc(cfg.title)+'</h4><p>'+count+' đơn vị · '+periodLabel+'</p></div>'+
-      '<div class="dealer-split-total"><span>TỔNG DOANH THU TRƯỚC THUẾ</span><b>'+dealerMoney(yearTotal)+'</b></div></div>';
+      '<div class="dealer-split-total"><span>'+(selectedMonth?'TỔNG DOANH THU THÁNG '+selectedMonth:'TỔNG DOANH THU CẢ NĂM')+'</span><b>'+dealerMoney(yearTotal)+'</b></div></div>';
     if(!panelDealers.length){
       panelHtml.push('<section class="dealer-split-panel">'+header+'<div class="dealer-split-empty">Không có đơn vị phù hợp với bộ lọc hiện tại.</div></section>');
       mobileHtml.push('<section class="dealer-mobile-panel"><div class="dealer-mobile-panel-head"><b>'+esc(cfg.title)+'</b><strong>'+dealerMoney(yearTotal)+'</strong></div><p class="dealer-subtle">Không có đơn vị phù hợp với bộ lọc.</p></section>');
