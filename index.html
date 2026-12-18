@@ -9120,7 +9120,7 @@ $('bgTable').addEventListener('change',e=>{
     commit(()=>{ const x=bgData().lists[view].rows.find(z=>z.id===r.id); x[f]=n; },'Sửa giá xuất HĐ '+r.name+': '+(n===null?'(trống)':n)); }
   if(rf){ const r=bgRowById(rf.dataset.bgref); if(!r) return; commit(()=>{ const x=bgData().lists[view].rows.find(z=>z.id===r.id); x.ref=rf.value; delete x._edit; },'Khớp bảng giá: '+r.name); }
 });
-$('bgTable').addEventListener('click',e=>{ const b=e.target.closest('[data-bgchg]'); if(!b) return; const r=bgRowById(b.dataset.bgchg); if(r){ r._edit=1; renderBg(); } });
+$('bgTable').addEventListener('click',e=>{ const b=e.target.closest('[data-bgchg]'); if(!b) return; const r=bgRowById(b.dataset.bgchg); if(r){ bgData().lists[bgView].rows.forEach(x=>delete x._edit); r._edit=1; renderBg(); } });
 $('bgApply').addEventListener('click',()=>{
   if(!sxCan()) return; const view=bgView, f=bgField(), L=bgData().lists[view], pct=N(S($('bgPct').value).replace(',','.')), q=$('bgQ').value;
   const tg=L.rows.filter(r=>(sxNameHit(r.name,q)||sxNameHit(r.code,q))&&(!$('bgMiss').checked)).map(r=>[r,bgMatch(r)]).filter(([r,m])=>m&&m.m[3]>0&&r[f]!==null&&r[f]!==undefined&&(!$('bgOff').checked||Math.abs((r[f]/m.m[3]-1)*100-pct)>0.05));
