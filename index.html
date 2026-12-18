@@ -6755,7 +6755,7 @@ function showTab(name){
     renderLines();
   }
   if(name==='tien') bPageUi();
-  if(name==='dealer'){dealerOpen();if(curPage.dealer==='tracking')dealerTrackOpen();}else dealerTrackStop();
+  if(name==='dealer')dealerOpen();else{dealerTrackStop();dealerEntriesStop();}
   if(name==='gdt'){ if(!$('gdtUser').value) $('gdtUser').value=gdtHoMst(gdtHo); gdtHoRender(); renderGdt(); gdtUi(); gdtSetPane(gdtPane); }
   if(name==='doitac'&&typeof renderDt==='function') renderDt();
   if(name==='ktct'&&typeof kcSet==='function') kcSet(kcTab);
@@ -6803,6 +6803,10 @@ function dealerCfgStart(){
     dealerFillAgents();dealerRender();
   },e=>{console.error(e);dealerSetStatus('Không tải được danh mục đại lý: '+viErr(e),true);});
 }
+function dealerEntriesStop(){
+  if(dealerEntriesUnsub){dealerEntriesUnsub();dealerEntriesUnsub=null;}
+  dealerYearOpen=null;
+}
 function dealerEntriesStart(){
   const y=Number($('dealerYear').value)||Number(today().slice(0,4));
   if(dealerYearOpen===y&&dealerEntriesUnsub)return;
@@ -6818,7 +6822,7 @@ function dealerEntriesStart(){
 function dealerOpen(){
   if(!fbStore){dealerSetStatus('Chưa kết nối máy chủ dữ liệu.',true);return;}
   if(!$('dealerYear').options.length)dealerYearOptions();
-  dealerCfgStart();dealerEntriesStart();dealerFillAgents();dealerRender();
+  dealerCfgStart();dealerFillAgents();dealerRender();
 }
 function dealerFillAgents(){
   const active=dealerMaster.filter(x=>x.active!==false);
@@ -6847,7 +6851,7 @@ function dealerFillSummaryAgents(){
   sel.value=all.some(d=>d.id===keep)?keep:'';
 }
 function dealerRender(){
-  if(!$('tab-dealer')||$('tab-dealer').hidden)return;
+  if(!$('tab-dealer')||$('tab-dealer').hidden||curPage.dealer==='tracking')return;
   const byId=new Map(dealerAllDealers().map(d=>[d.id,d]));
   const monthTotals=Array(12).fill(0);
   const agents=new Set();
@@ -7337,7 +7341,7 @@ async function dealerSeed2026(){
 }
 $('dealerSeedBtn').addEventListener('click',dealerSeed2026);
 
-$('dealerYear').addEventListener('change',()=>{dealerEntriesStart();});
+$('dealerYear').addEventListener('change',()=>{if(curPage.dealer!=='tracking')dealerEntriesStart();});
 $('dealerMonth').addEventListener('change',()=>dealerRender());
 $('dealerSummaryMonth').addEventListener('change',dealerRenderSummary);
 $('dealerSummaryAgent').addEventListener('change',dealerRenderSummary);
@@ -7552,7 +7556,16 @@ function setPage(tab,pg){
       $('periodBar').hidden=pg!=='nxt'||$('nMode').value!=='ky';  // chọn năm/kỳ chỉ cần cho bảng Nhập – Xuất – Tồn khi xem theo năm/quý
       if(pg==='nxt') renderStock();
     }
-    if(tab==='dealer'){dealerRender();if(pg==='tracking')dealerTrackOpen();else dealerTrackStop();}
+    if(tab==='dealer'){
+      if(pg==='tracking'){
+        dealerEntriesStop();
+        dealerTrackOpen();
+      }else{
+        dealerTrackStop();
+        dealerEntriesStart();
+        dealerRender();
+      }
+    }
   }
 }
 document.querySelectorAll('.pgbar').forEach(bar=>bar.addEventListener('click',e=>{ const b=e.target.closest('.pgb'); if(b){ setPage(bar.closest('section').id.slice(4),b.dataset.pg); window.scrollTo(0,0); } }));
