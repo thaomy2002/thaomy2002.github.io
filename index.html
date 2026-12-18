@@ -1673,14 +1673,16 @@ main .tblwrap{
   const PAL={hoa:['#FFB7C5','#FFC8D4','#FFD9E1','#FFA9B9'],la:['#A8D8B9','#C3E6CF','#F4C9A0','#E8B48E'],tim:['#FF8FAB','#FFB3C6','#FF6F91','#FFC2D1'],sao:['#FFD36E','#FFE29A','#FFC2D1','#BDE0FE'],tuyet:['#fff']};
   const N={it:7,vua:13,nhieu:22}, root=document.documentElement;
   const reduce=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let cur=null, lastBurst=0;
+  let cur=null, lastBurst=0, lastApplyKey='';
   function norm(f){ f=f&&typeof f==='object'?f:{}; return {level:['off','nhe','vui'].includes(f.level)?f.level:FX_DEF.level, deco:['hoa','la','tim','sao','tuyet',''].includes(f.deco)?f.deco:FX_DEF.deco,
     amount:['it','vua','nhieu'].includes(f.amount)?f.amount:FX_DEF.amount, burst:f.burst===undefined?FX_DEF.burst:!!f.burst, login:f.login===undefined?FX_DEF.login:!!f.login}; }
   function particles(f){
     const box=document.getElementById('fx'); if(!box) return;
     const key=f.level+f.deco+f.amount; if(box.dataset.k===key) return; box.dataset.k=key; box.innerHTML=''; box.className='';
     if(f.level==='off'||!f.deco||reduce()) return;
-    let n=N[f.amount]; if((navigator.hardwareConcurrency||4)<=2) n=Math.ceil(n/2); if(innerWidth<700) n=Math.ceil(n*.6);
+    let n=N[f.amount]; const cores=navigator.hardwareConcurrency||4, mem=navigator.deviceMemory||0;
+    if(cores<=4||(mem&&mem<=4)) n=Math.min(n,6); else n=Math.min(n,10);
+    if(innerWidth<700) n=Math.ceil(n*.6);
     box.className='fx-'+f.deco; const pal=PAL[f.deco], R=(a,b)=>a+Math.random()*(b-a);
     for(let i=0;i<n;i++){ const s=document.createElement('span'); s.className='fxp';
       const sz=f.deco==='tuyet'?R(5,10):f.deco==='tim'||f.deco==='sao'?R(10,18):R(9,15);
@@ -1688,7 +1690,10 @@ main .tblwrap{
       s.appendChild(document.createElement('i')); box.appendChild(s); }
   }
   window.fxApply=function(f){
-    f=norm(f); cur=f; try{ localStorage.setItem('hkd_fx',JSON.stringify(f)); }catch(_){}
+    f=norm(f); const applyKey=JSON.stringify(f);
+    if(applyKey===lastApplyKey) return;
+    lastApplyKey=applyKey; cur=f;
+    try{ localStorage.setItem('hkd_fx',applyKey); }catch(_){}
     root.classList.toggle('fx-off',f.level==='off'); root.classList.toggle('fx-vui',f.level==='vui');
     root.classList.toggle('fx-on',f.level!=='off'&&!!f.deco&&!reduce()); root.classList.toggle('fx-login',f.level!=='off'&&f.login);
     particles(f);
@@ -3152,7 +3157,7 @@ function retryUnsynced(){
   if(typeof blDirty!=='undefined'&&blDirty&&bl) blSave();
 }
 setInterval(()=>{if((NET.unsynced||blDirty)&&navigator.onLine)retryUnsynced();},20000);
-async function reloadFromCloud(){try{const latest=await readCloudData();db=latest;cloudCache=cloneData(latest);const m=await fbStore.collection('accountingMeta').doc('current').get();cloudRevision=m.data()?.revision||cloudRevision;cacheLocal(db);render();resetAll();NET.err='';netPaint();}catch(_){}}
+async function reloadFromCloud(){try{const latest=await readCloudData();db=latest;clearCalcCaches();cloudCache=cloneData(latest);const m=await fbStore.collection('accountingMeta').doc('current').get();cloudRevision=m.data()?.revision||cloudRevision;cacheLocal(db);render();resetAll();NET.err='';netPaint();}catch(_){}}
 document.addEventListener('click',e=>{if(e.target.closest('#cloudStatus[data-st="err"]')){NET.err='';netPaint();if(NET.unsynced)retryUnsynced();else reloadFromCloud();}});
 const cloneData=x=>JSON.parse(JSON.stringify(x));
 const sameData=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -3180,7 +3185,7 @@ async function seedCloudFromCurrent(){
   for(let i=0;i<docs.length;i+=400){const batch=fbStore.batch();docs.slice(i,i+400).forEach(([c,id,data])=>batch.set(fbStore.collection(c).doc(id),data));await batch.commit();}
   await fbStore.collection('accountingMeta').doc('current').set({revision:1,lockUid:'',updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid,organization:'Hộ Kinh Doanh Phúc Linh'});
   cloudRevision=1;cloudCache=initial;
-  cacheLocal(initial);db=cloneData(initial);render();resetAll();
+  cacheLocal(initial);db=cloneData(initial);clearCalcCaches();render();resetAll();
   await writeAudit('Khởi tạo dữ liệu kế toán dùng chung','Tạo dữ liệu ban đầu cho Hộ Kinh Doanh Phúc Linh');
 }
 async function syncCloudData(next){
@@ -3254,7 +3259,7 @@ async function startCloudSync(){
   const metaRef=fbStore.collection('accountingMeta').doc('current');
   let meta=await metaRef.get();
   if(!meta.exists){if(!isAdmin())throw new Error('Admin cần khởi tạo dữ liệu kế toán chung trước.');await seedCloudFromCurrent();meta=await metaRef.get();}
-  cloudCache=await readCloudData();cloudRevision=meta.data().revision||1;db=cloneData(cloudCache);  // bản riêng, tránh sửa db làm đổi luôn bản đối chiếu
+  cloudCache=await readCloudData();cloudRevision=meta.data().revision||1;db=cloneData(cloudCache);clearCalcCaches();  // bản riêng, tránh sửa db làm đổi luôn bản đối chiếu
 
   cacheLocal(db);render();resetAll();
   cloudReady=true;NET.loading=false;cloudStatus('☁ Đã đồng bộ',true);
@@ -3267,7 +3272,7 @@ async function startCloudSync(){
     const rev=snap.data().revision||0;
     if(rev===cloudRevision)return;
     try{
-      cloudApplying=true;const fresh=await readCloudData();db=fresh;cloudCache=cloneData(fresh);cloudRevision=rev;cacheLocal(db);render();resetAll();cloudStatus('☁ Đã nhận dữ liệu mới',true);
+      cloudApplying=true;const fresh=await readCloudData();db=fresh;clearCalcCaches();cloudCache=cloneData(fresh);cloudRevision=rev;cacheLocal(db);render();resetAll();cloudStatus('☁ Đã nhận dữ liệu mới',true);
     }catch(e){console.error('Cloud refresh:',e);cloudStatus('☁ Lỗi tải dữ liệu',false);}
     finally{cloudApplying=false;}
   },e=>{console.error(e);cloudStatus('☁ Mất kết nối',false);});
@@ -3559,15 +3564,16 @@ function load(){
 }
 function commit(mutate,okMsg){
   const before=JSON.stringify(db);let beforeObj;
-  try{beforeObj=JSON.parse(before);mutate();cacheLocal(db);}
+  try{beforeObj=JSON.parse(before);mutate();}
   catch(e){try{db=JSON.parse(before);}catch(_){}render();toast('Không lưu được thay đổi: '+viErr(e),true);return false;}
   const after=JSON.stringify(db);
   if(before!==after){
+    clearCalcCaches(); cacheLocal(db);
     let detail=okMsg||'Cập nhật dữ liệu';
     if(beforeObj.products.length!==db.products.length)detail+='; số mặt hàng: '+beforeObj.products.length+' → '+db.products.length;
     if(beforeObj.invoices.length!==db.invoices.length)detail+='; số hóa đơn: '+beforeObj.invoices.length+' → '+db.invoices.length;
     const snap=x=>({settings:{name:x.settings?.name||'',mst:x.settings?.mst||''},products:{count:x.products?.length||0},invoices:{count:x.invoices?.length||0}});
-    const afterObj=cloneData(db);
+    const afterObj=JSON.parse(after);
     pendingCloudSaves++;
     cloudSyncQueue=cloudSyncQueue.then(async()=>{
       await syncCloudData(afterObj);
@@ -3577,7 +3583,7 @@ function commit(mutate,okMsg){
       console.error('Cloud save failed:',err);
       if(isNetErr(err)){ NET.unsynced=true; NET.offline=!navigator.onLine||NET.offline; netPaint(); toast('Mất mạng: thay đổi đang được giữ trên máy này và sẽ tự lưu khi có mạng lại. Vui lòng KHÔNG đóng trình duyệt.',true); return; }
       toast('Chưa lưu được lên máy chủ: '+viErr(err)+' Dữ liệu chưa được xác nhận trên máy chủ.',true);
-      try{const latest=await readCloudData();db=latest;cloudCache=cloneData(latest);const m=await fbStore.collection('accountingMeta').doc('current').get();cloudRevision=m.data()?.revision||cloudRevision;cacheLocal(db);render();resetAll();}catch(_){ }
+      try{const latest=await readCloudData();db=latest;clearCalcCaches();cloudCache=cloneData(latest);const m=await fbStore.collection('accountingMeta').doc('current').get();cloudRevision=m.data()?.revision||cloudRevision;cacheLocal(db);render();resetAll();}catch(_){ }
     }).finally(()=>{pendingCloudSaves=Math.max(0,pendingCloudSaves-1);});
   }else if(okMsg)toast(okMsg);
   render();return true;
@@ -3603,8 +3609,19 @@ function toast(msg,bad){ const t=$('toast'); t.textContent=msg; t.style.backgrou
 /* ================= TÍNH TOÁN (mọi số liệu đều suy ra từ hóa đơn) ================= */
 const byDate=list=>[...list].sort((a,b)=>a.date.localeCompare(b.date)||(a.type===b.type?0:a.type==='vao'?-1:1));
 const periodRange=(y,q)=>q?[`${y}-${String(q*3-2).padStart(2,'0')}-01`,`${y}-${String(q*3).padStart(2,'0')}-31`]:[`${y}-01-01`,`${y}-12-31`];
+/* Bộ nhớ đệm phép tính sổ: chỉ dùng lại khi dữ liệu chưa đổi. */
+let calcCacheVersion=0;
+const taxYearCache=new Map(), stockReportCache=new Map();
+function clearCalcCaches(){ calcCacheVersion++; taxYearCache.clear(); stockReportCache.clear(); }
 
-function stockReport(y,q,invoices=db.invoices,products=db.products){ const [from,to]=periodRange(y,q); return stockRange(from,to,invoices,products); }
+function stockReport(y,q,invoices=db.invoices,products=db.products){
+  const live=invoices===db.invoices&&products===db.products;
+  const key=calcCacheVersion+':'+y+':'+(q||0);
+  if(live&&stockReportCache.has(key)) return stockReportCache.get(key);
+  const [from,to]=periodRange(y,q), result=stockRange(from,to,invoices,products);
+  if(live) stockReportCache.set(key,result);
+  return result;
+}
 /* Nhập – Xuất – Tồn cho khoảng ngày bất kỳ (from, to dạng yyyy-mm-dd, tính cả 2 đầu) */
 function stockRange(from,to,invoices=db.invoices,products=db.products){
   const map=new Map(products.map(p=>[p.id,{p,begin:p.open,inQ:0,outQ:0,end:p.open,avg:p.buy,minQ:p.open,cogs:0}]));
@@ -3635,6 +3652,7 @@ function okNegative(nextInvoices,nextProducts){
 }
 
 function taxYear(y){
+  if(taxYearCache.has(y)) return taxYearCache.get(y);
   const s=db.settings, T=s.threshold, inds=s.industries;
   const rateOf=id=>inds.find(x=>x.id===id)||inds[0];
   const CUT_CAP=10000000000;  // NQ 43/2026/QH16: chỉ giảm khi doanh thu năm không quá 10 tỷ
@@ -3665,7 +3683,9 @@ function taxYear(y){
     }
     r.vat=Math.round(vatExact); r.pit=Math.round(pitExact*(1-cutRate)); r.total=r.vat+r.pit;
   }
-  return {rows,total:cum,cutRate};
+  const result={rows,total:cum,cutRate};
+  taxYearCache.set(y,result);
+  return result;
 }
 
 /* ================= HIỂN THỊ ================= */
