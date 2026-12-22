@@ -5251,7 +5251,10 @@ async function wipeRefresh(){
   wipeCounts();
 }
 const wipeSel=()=>[...document.querySelectorAll('#wipeOpts input:checked')].map(i=>i.value);
-$('wipeOpts').addEventListener('change',()=>{ $('wipeGo').disabled=!wipeSel().length; });
+$('wipeOpts').addEventListener('change',e=>{
+  // Tồn quỹ lấy số dư từ Sổ tiền về: xóa sổ mà giữ tồn quỹ thì tồn quỹ vẫn còn số cũ -> tự chọn kèm
+  const t=e.target; if(t&&t.value==='bank'&&t.checked){ const f=document.querySelector('#wipeOpts input[value="fund"]'); if(f&&!f.checked){ f.checked=true; $('wipeMsg').textContent='Đã chọn kèm "Tồn quỹ" vì tồn quỹ lấy số dư từ Sổ tiền về. Bỏ chọn nếu muốn giữ tồn quỹ.'; } }
+  $('wipeGo').disabled=!wipeSel().length; });
 $('wipeAll').addEventListener('click',()=>{ const all=document.querySelectorAll('#wipeOpts input'), on=[...all].some(i=>!i.checked); all.forEach(i=>i.checked=on); $('wipeAll').textContent=on?'Bỏ chọn hết':'Chọn tất cả'; $('wipeGo').disabled=!wipeSel().length; });
 $('wipeGo').addEventListener('click',async()=>{
   if(!isAdmin()) return toast('Chỉ Admin được xóa dữ liệu.',true);
@@ -5282,7 +5285,10 @@ $('wipeGo').addEventListener('click',async()=>{
     // Cập nhật màn hình ngay, không cần tải lại trang (các sổ riêng tự cập nhật qua kết nối trực tiếp)
     document.querySelectorAll('#wipeOpts input').forEach(i=>i.checked=false); $('wipeAll').textContent='Chọn tất cả';
     try{ if(sel.includes('inv')) resetAll(); render(); }catch(e){ console.warn(e); }
+    // Tải lại tồn quỹ theo sổ mới
+    try{ qFundMonth=''; if(typeof quyRender==='function') quyRender(); if(typeof dashboardFundRender==='function') dashboardFundRender(); }catch(e){ console.warn(e); }
     try{ if(typeof renderBank==='function') renderBank(); }catch(e){ console.warn(e); }
+    if(window.homeRender) try{ homeRender(); }catch(_){ }
     await wipeRefresh();
     $('wipeMsg').textContent='✅ Đã xóa xong. Bạn nhập dữ liệu mới được ngay.'; toast('Đã xóa dữ liệu cũ. Bạn có thể nhập dữ liệu mới.');
   }catch(e){ console.error(e); $('wipeMsg').textContent='Không xóa được: '+viErr(e)+'. File sao lưu vẫn giữ trên máy.'; toast('Không xóa được: '+viErr(e),true); }
@@ -5419,7 +5425,8 @@ function blPrevCloseGet(acc,m){
   const pm=blPrevMonth(m), key=acc+'|'+pm;
   if(!(key in blPrevClose)){
     blPrevClose[key]=undefined;
-    fbStore.collection('bankLedgers').doc(ledId(acc,pm)).get().then(snap=>{
+    // Theo dõi trực tiếp sổ tháng trước: xóa/sửa dòng tháng trước thì tồn quỹ tháng này tự tính lại
+    fbStore.collection('bankLedgers').doc(ledId(acc,pm)).onSnapshot(snap=>{
       let value=null;
       if(snap.exists){
         const prev=normLedger(snap.data(),pm);
@@ -5429,7 +5436,7 @@ function blPrevCloseGet(acc,m){
       if(blMonth===m&&(blOpenAcc||blAcc)===acc&&bl) renderBank();
       if(typeof quySoon==='function') quySoon();
       if(typeof dashboardFundRender==='function') dashboardFundRender();
-    }).catch(err=>{
+    },err=>{
       console.warn('Không tải được số dư tháng trước:',err);
       blPrevClose[key]=null;
       if(blMonth===m&&(blOpenAcc||blAcc)===acc&&bl) renderBank();
