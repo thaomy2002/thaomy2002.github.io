@@ -4900,8 +4900,12 @@ $('wipeGo').addEventListener('click',async()=>{
     // 2) các sổ riêng: xóa theo lô 400 tài liệu
     for(let i=0;i<docs.length;i+=400){ const b=fbStore.batch(); docs.slice(i,i+400).forEach(d=>b.delete(fbStore.collection(d.col).doc(d.id))); await b.commit(); }
     await writeAudit('Xóa dữ liệu cũ',sel.map(k=>WIPE_NAME[k]).join('; ')+' · '+docs.length+' tài liệu riêng').catch(()=>{});
-    $('wipeMsg').textContent='✅ Đã xóa xong. Đang tải lại trang…'; toast('Đã xóa dữ liệu cũ. Bạn có thể nhập dữ liệu mới.');
-    setTimeout(()=>location.reload(),1600);
+    // Cập nhật màn hình ngay, không cần tải lại trang (các sổ riêng tự cập nhật qua kết nối trực tiếp)
+    document.querySelectorAll('#wipeOpts input').forEach(i=>i.checked=false); $('wipeAll').textContent='Chọn tất cả';
+    try{ if(sel.includes('inv')) resetAll(); render(); }catch(e){ console.warn(e); }
+    try{ if(typeof renderBank==='function') renderBank(); }catch(e){ console.warn(e); }
+    await wipeRefresh();
+    $('wipeMsg').textContent='✅ Đã xóa xong. Bạn nhập dữ liệu mới được ngay.'; toast('Đã xóa dữ liệu cũ. Bạn có thể nhập dữ liệu mới.');
   }catch(e){ console.error(e); $('wipeMsg').textContent='Không xóa được: '+viErr(e)+'. File sao lưu vẫn giữ trên máy.'; toast('Không xóa được: '+viErr(e),true); }
   finally{ $('wipeGo').disabled=!wipeSel().length; }
 });
