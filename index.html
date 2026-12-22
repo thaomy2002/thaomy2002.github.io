@@ -845,6 +845,53 @@ header.appbar{font-size:13px}
 }
 @media (min-width:768px) and (max-width:1499px){html.nav-top #side .grph .sic{display:none!important} html.nav-top #side .grph{padding:6px 9px!important;gap:3px!important;font-size:13px!important} html.nav-top #sideNav{gap:1px} html.nav-top #sideBrand .slabel{font-size:15px!important}}
 </style>
+<style id="home-style">
+/* ===== Trang chủ & Việc cần làm ===== */
+@media (min-width:1024px){ main.wide{max-width:none!important;padding-left:28px!important;padding-right:28px!important} }
+.home-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:768px){.home-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.htile{position:relative;text-align:left;border-radius:20px;padding:14px 16px;background:rgba(255,255,255,.82);border:1px solid var(--line);box-shadow:0 10px 26px -22px rgba(120,80,70,.6);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease;min-height:108px;display:flex;flex-direction:column;gap:2px;color:var(--ink)}
+.htile:hover{transform:translateY(-2px);box-shadow:0 16px 30px -20px rgba(120,80,70,.65)}
+.htile .ht-ic{font-size:20px;line-height:1}
+.htile .ht-lb{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:6px}
+.htile .ht-v{font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.htile .ht-s{font-size:12px;color:var(--muted)}
+.htile .ht-go{position:absolute;right:14px;top:12px;font-size:12px;font-weight:700;color:var(--muted);opacity:.7}
+.htile.warn{background:linear-gradient(135deg,#FFF1E6,#FFE3D6);border-color:#F6C3A9}
+.htile.good{background:linear-gradient(135deg,#F0FAF3,#E1F4E8);border-color:#BFE3CB}
+.htile.alert{background:linear-gradient(135deg,#FFF0F2,#FFE0E5);border-color:#F3B4BF}
+.hm-bar{height:9px;border-radius:99px;background:rgba(0,0,0,.06);overflow:hidden}
+.hm-bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 60%,#8FD3A8));transition:width .6s ease}
+.home-cols{display:grid;gap:16px}
+@media (min-width:1024px){.home-cols{grid-template-columns:3fr 2fr}}
+.td-list,.hw-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.td-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.7);border:1px solid var(--line)}
+.td-row.done .td-t{text-decoration:line-through;color:var(--muted)}
+.td-row.late{border-color:#F3B4BF;background:#FFF5F6}
+.td-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);flex:none;cursor:pointer}
+.td-main{min-width:0;flex:1}
+.td-t{font-weight:600;font-size:14px;word-break:break-word}
+.td-meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.td-b{font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:rgba(0,0,0,.05);color:var(--muted)}
+.td-b.hi{background:#FFE9C7;color:#8A5300}.td-b.late{background:#FFE0E5;color:#B42343}.td-b.auto{background:#E4EEFF;color:#2F4F9B}
+.td-act{display:flex;gap:4px;flex:none}
+.td-act button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 8px;font-size:12px;font-weight:700;cursor:pointer}
+.td-act button:hover{filter:brightness(.96)}
+.hw-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.7);border:1px solid var(--line);font-size:14px;cursor:pointer}
+.hw-list li:hover{background:#fff}
+.hw-list li b{font-variant-numeric:tabular-nums}
+.td-form{display:grid;gap:8px}
+@media (min-width:1024px){.td-form{grid-template-columns:minmax(240px,3fr) repeat(3,minmax(140px,1.2fr)) 150px auto auto}}
+.td-chips{display:flex;flex-wrap:wrap;gap:6px}
+.td-chips button{padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.td-chips button[aria-pressed=true]{background:var(--accsoft);border-color:var(--acc)}
+.td-board{display:grid;gap:16px;align-items:start}
+@media (min-width:900px){.td-board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1400px){.td-board{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.td-col h3{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:15px;margin:0 0 6px}
+.td-col h3 small{font-size:12px;font-weight:700;color:var(--muted)}
+.td-empty{font-size:13px;color:var(--muted);padding:6px 2px}
+</style>
 <style id="sky-style">
 /* ===== Bầu trời theo giờ · cảnh đồi phía sau nội dung · lời chào · bé mèo ở bảng trống ===== */
 html{--sunpos:none;--sunop:1;--night:0;--tintc:#000;--tinto:0}
@@ -2029,10 +2076,15 @@ main .tblwrap{
     <div class="grp" data-grp="tong">
       <button type="button" class="grph" aria-expanded="true" title="Tổng quan"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></span><span class="slabel">Tổng quan</span><span class="chev" aria-hidden="true">›</span></button>
       <div class="subs">
+        <button type="button" class="sub" data-tab="tong" data-go="dashpage:home">Trang chủ – việc cần xem</button>
         <button type="button" class="sub" data-tab="tong" data-go="dashpage:revenue">Doanh thu hóa đơn thuế</button>
         <button type="button" class="sub" data-tab="tong" data-go="dashpage:funds">Tồn quỹ đầu ngày – cuối ngày</button>
         <button type="button" class="sub" data-tab="tong" data-go="dashpage:stock">Tồn kho &amp; kế hoạch bổ sung</button>
       </div>
+    </div>
+    <div class="grp" data-grp="viec">
+      <button type="button" class="grph" aria-expanded="false" title="Việc cần làm"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="slabel">Việc cần làm</span><span class="chev" aria-hidden="true">›</span></button>
+      <div class="subs"><button type="button" class="sub" data-tab="viec" data-go="todo:today">Hôm nay</button><button type="button" class="sub" data-tab="viec" data-go="todo:ton">Tồn đọng</button><button type="button" class="sub" data-tab="viec" data-go="todo:all">Tất cả công việc</button></div>
     </div>
     <div class="grp" data-grp="hoadon">
       <button type="button" class="grph" aria-expanded="false" title="Hóa đơn"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></svg></span><span class="slabel">Hóa đơn</span><span class="chev" aria-hidden="true">›</span></button>
@@ -2133,7 +2185,17 @@ main .tblwrap{
 
   <!-- 1. TỔNG QUAN -->
   <section id="tab-tong" class="space-y-4">
+    <div data-dash-page="home" id="homePage" class="space-y-4">
     <div id="hello" class="card" hidden><div class="hello-in"><p class="hello-day" id="helloDay"></p><h2 class="hello-hi" id="helloHi"></h2><p class="hello-sub" id="helloSub"></p><div class="hello-chips" id="helloChips"></div></div><div class="hello-scene" aria-hidden="true"></div></div>
+      <div id="homeTiles" class="home-tiles"></div>
+      <div class="home-cols">
+        <div class="card" id="homeTodo"><div class="flex items-center justify-between gap-2 mb-2"><h3 class="font-bold text-base">✅ Việc cần làm hôm nay</h3><button type="button" class="btn-s !py-1.5 text-sm" data-home-go="viec:today">Xem tất cả ›</button></div>
+          <div class="hm-bar"><i id="homeTodoBar"></i></div><p class="text-xs text-slate-500 mt-1 mb-2" id="homeTodoPct"></p>
+          <form id="homeQuick" class="flex gap-2 mb-2"><input id="homeQuickIn" class="inp !py-1.5 text-sm flex-1" placeholder="Thêm nhanh việc hôm nay… (Enter)" maxlength="140"><button class="btn-p !py-1.5 text-sm" type="submit">Thêm</button></form>
+          <ul id="homeTodoList" class="td-list"></ul></div>
+        <div class="card" id="homeWatch"><h3 class="font-bold text-base mb-2">👀 Cần xem</h3><ul id="homeWatchList" class="hw-list"></ul></div>
+      </div>
+    </div>
     <div id="lawBar" class="card warn text-sm" data-dash-page="revenue"></div>
     <div id="alertBox" class="rounded-xl border p-4 text-sm" data-dash-page="revenue"></div>
     <div class="card" id="dashRevenueCard" data-dash-page="revenue">
@@ -2227,6 +2289,23 @@ main .tblwrap{
   </section>
 
   <!-- 2. TỒN KHO -->
+  <section id="tab-viec" class="space-y-4" hidden>
+    <div id="tdStats" class="home-tiles"></div>
+    <div class="card">
+      <form id="tdForm" class="td-form">
+        <input id="tdTitle" class="inp" placeholder="Việc cần làm… (vd: Đối chiếu sổ quỹ với VCB)" maxlength="140" required>
+        <select id="tdPrio" class="inp" title="Mức độ"><option value="cao">⭐ Quan trọng</option><option value="thuong" selected>Không quan trọng</option></select>
+        <select id="tdFreq" class="inp" title="Lặp lại"><option value="ngay">☀️ Hằng ngày</option><option value="tuan">🔁 Thường xuyên – hằng tuần</option><option value="thang">🔁 Thường xuyên – hằng tháng</option><option value="motlan" selected>📌 Không thường xuyên (một lần)</option></select>
+        <select id="tdGroup" class="inp" title="Thuộc mục"></select>
+        <input id="tdDue" type="date" class="inp" title="Hạn chót (việc một lần)">
+        <button class="btn-p" type="submit" id="tdSave">Thêm việc</button>
+        <button class="btn-s" type="button" id="tdCancel" hidden>Hủy sửa</button>
+      </form>
+      <div id="tdFilters" class="td-chips mt-3"></div>
+      <p id="tdNote" class="text-xs text-slate-500 mt-2"></p>
+    </div>
+    <div id="tdBoard" class="td-board"></div>
+  </section>
   <section id="tab-kho" class="space-y-4" hidden>
     <div class="pgbar md:hidden" role="tablist" aria-label="Các trang tồn kho">
       <button type="button" class="pgb" data-pg="danhmuc">🗂 Danh mục PL</button><button type="button" class="pgb" data-pg="nxt">📊 Nhập–Xuất–Tồn PL</button><button type="button" class="pgb" data-pg="sx_bom">🏭 Định mức CT</button><button type="button" class="pgb" data-pg="sx_need">✍️ Nhập đợt CT</button><button type="button" class="pgb" data-pg="sx_mat">🧮 Quy đổi CT</button><button type="button" class="pgb" data-pg="sx_stock">📦 Tồn NL CT</button><button type="button" class="pgb" data-pg="sx_map">🔗 Ghép NL CT</button>
@@ -3368,8 +3447,8 @@ function setEmployeeMessage(msg,bad=false){$('empMessage').textContent=msg||'';$
 const MODULES=[['dashboard','Tổng quan'],['inventory','Tồn kho / hàng hóa'],['invoices','Hóa đơn'],['reports','Báo cáo'],['bank','Tiền về / Quẹt thẻ'],['dealerRevenue','Doanh thu đại lý'],['settings','Cài đặt']];
 const ACTIONS=['view','create','edit','delete'];
 /* Mỗi mục menu cần quyền xem của module nào */
-const TAB_PERM={tong:'dashboard',kiem:'invoices',kho:'inventory',nhap:'invoices',gdt:'invoices',vao:'invoices',doitac:'invoices',ktct:'invoices',tien:'bank',dealer:'dealerRevenue',luu:'invoices',cai:'settings'};
-const TAB_ORDER=['tong','kiem','nhap','gdt','vao','doitac','ktct','tien','dealer','kho','cai'];
+const TAB_PERM={tong:'dashboard',kiem:'invoices',kho:'inventory',nhap:'invoices',gdt:'invoices',vao:'invoices',doitac:'invoices',ktct:'invoices',tien:'bank',dealer:'dealerRevenue',luu:'invoices',cai:'settings',viec:'bank'};
+const TAB_ORDER=['tong','viec','kiem','nhap','gdt','vao','doitac','ktct','tien','dealer','kho','cai'];
 // Trang Nhập hóa đơn chỉ dành cho người được thêm/sửa hóa đơn; người chỉ xem không thấy
 const canTab=t=>t==='nhap'||t==='gdt'?(can('invoices','create')||can('invoices','edit')):can(TAB_PERM[t]||'settings','view');
 const ACTION_LABELS=['Xem','Thêm','Sửa','Xóa'];
@@ -4959,13 +5038,184 @@ function helloRender(){
   $('helloHi').textContent=`${hi}, ${name} ${ic}`;
   $('helloSub').textContent=HELLO_LINES[(new Date().getDate()+hr)%HELLO_LINES.length];
   const sc=box.querySelector('.hello-scene'); if(sc&&!sc.firstChild&&window.sceneClone) sc.innerHTML=sceneClone('hi');
-  helloData().then(v=>{ if(!v){ $('helloChips').innerHTML=''; return; }
-    $('helloChips').innerHTML=`<span>💰 Hôm nay tiền về: <b>${fmtN(v.inSum)||0} đ</b>${v.inN?` · ${v.inN} khoản`:''}</span>`
-      +(v.miss?`<button type="button" id="helloMiss">🧾 ${v.miss} khoản tháng này chưa có số HĐ ›</button>`:`<span>✅ Tiền về tháng này đã đủ số HĐ</span>`); }).catch(()=>{});
+  $('helloChips').innerHTML='';
 }
-document.addEventListener('click',e=>{ if(!e.target.closest('#helloMiss')) return; showTab('tien'); blSub='bank'; renderBank(); setTimeout(()=>{ const b=$('bQMiss'); if(b&&!b.checked) b.click(); },400); });
-new MutationObserver(()=>{ if(!$('tab-tong').hidden) helloRender(); }).observe($('tab-tong'),{attributes:true,attributeFilter:['hidden']});
+
 { const g=$('authGate'); if(g) new MutationObserver(()=>{ if(g.hidden) setTimeout(helloRender,600); }).observe(g,{attributes:true,attributeFilter:['hidden']}); }
+
+/* ================= VIỆC CẦN LÀM + TRANG CHỦ =================
+   Lưu ở bankLedgers/todo_v1 (dùng chung quyền Thủ quỹ).
+   Lặp lại: ngay (hằng ngày) · tuan / thang (thường xuyên) · motlan (không thường xuyên).
+   Việc "tự động" lấy từ sổ: thiếu số HĐ, chưa lưu tồn quỹ, hàng âm kho… — tự xong khi sổ đã đủ. */
+const TD_DOC='todo_v1';
+const TD_GROUPS=[['','Khác'],['hoadon','Hóa đơn'],['quy','Thủ quỹ'],['bank','Sổ tiền về'],['phieu','Phiếu thu/chi'],['kho','Tồn kho'],['dealer','Doanh thu đại lý']];
+const TD_GO={hoadon:['vao',''],quy:['tien','bsub:quy'],bank:['tien','bsub:bank'],phieu:['tien','bsub:phieu'],kho:['tong','dashpage:stock'],dealer:['dealer','']};
+const TD_FREQ={ngay:'Hằng ngày',tuan:'Hằng tuần',thang:'Hằng tháng',motlan:'Một lần'};
+let tdList=[], tdLoaded=false, tdUnsub=null, tdFilter='today', tdEdit=null, tdAuto=[], tdAutoAt=0;
+const tdWeek=d=>{ const x=new Date(d+'T00:00:00'), k=(x.getDay()+6)%7; x.setDate(x.getDate()-k); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); };
+const tdKey=t=>{ const d=today(); return t.freq==='ngay'?d:t.freq==='tuan'?'w'+tdWeek(d):t.freq==='thang'?d.slice(0,7):'once'; };
+const tdDone=t=>!!(t.done&&t.done[tdKey(t)]);
+const tdLate=t=>t.freq==='motlan'&&t.due&&t.due<today()&&!tdDone(t);
+const tdToday=t=>t.freq!=='motlan'||tdDone(t)&&(t.done.once?.at||'').slice(0,10)===today()||!tdDone(t)&&(!t.due||t.due<=today());
+const tdCan=a=>typeof can==='function'&&can('bank',a);
+function goTo(tab,go){
+  const s=document.querySelector(`#sideNav .sub[data-tab="${tab}"]${go?`[data-go="${go}"]`:''}`);
+  if(s){ s.click(); const g=s.closest('.grp'); if(g) g.classList.remove('dd-hold','dd-open'); } else showTab(tab);
+}
+function goMissInv(){ goTo('tien','bsub:bank'); setTimeout(()=>{ const b=$('bQMiss'); if(b&&!b.checked) b.click(); },350); }
+function tdWatch(){
+  if(tdUnsub||!fbStore||!signedProfile||!tdCan('view')) return;
+  tdUnsub=fbStore.collection('bankLedgers').doc(TD_DOC).onSnapshot(s=>{ tdList=((s.exists&&s.data().list)||[]).filter(x=>x&&x.id); tdLoaded=true; tdRefresh(); },e=>{ console.warn(e); tdLoaded=true; tdRefresh(); });
+}
+function tdRefresh(){ if(!$('tab-viec').hidden) todoRender(); if(!$('tab-tong').hidden&&curDashPage==='home') homeRender(true); }
+async function tdWrite(fn,msg){
+  if(!tdCan('create')&&!tdCan('edit')){ toast('Tài khoản chưa có quyền sửa Việc cần làm (cần quyền Thủ quỹ).',true); return false; }
+  const ref=fbStore.collection('bankLedgers').doc(TD_DOC);
+  try{
+    await fbStore.runTransaction(async tx=>{ const s=await tx.get(ref); const list=((s.exists&&s.data().list)||[]).filter(x=>x&&x.id); fn(list); tx.set(ref,{list,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}); tdList=list; });
+    tdRefresh(); if(msg) toast(msg); return true;
+  }catch(e){ console.error(e); toast('Chưa lưu được việc: '+(typeof viErr==='function'?viErr(e):e.message),true); return false; }
+}
+function tdToggle(id,on){
+  const a=tdAuto.find(x=>x.id===id); if(a){ a.go(); return; }
+  return tdWrite(list=>{ const t=list.find(x=>x.id===id); if(!t) return; const k=tdKey(t); t.done=t.done||{};
+    if(on) t.done[k]={at:new Date().toISOString(),by:S(signedProfile?.username||'')}; else delete t.done[k];
+    if(t.freq!=='motlan'){ const ks=Object.keys(t.done).sort(); while(ks.length>60) delete t.done[ks.shift()]; } }, on?'Đã xong một việc 🎉':'');
+}
+/* ---- số liệu từ sổ (dùng chung cho trang chủ và việc tự động) ---- */
+let homeCache={at:0,v:null};
+async function homeData(force){
+  if(!force&&homeCache.v&&Date.now()-homeCache.at<20000) return homeCache.v;
+  const d=today(), m=d.slice(0,7), y=d.slice(0,4), v={bank:false,inSum:0,inN:0,miss:0,fundSaved:null,vou:0,stockNeg:0,stockLow:0,rev:null,thr:0};
+  if(fbStore&&signedProfile&&tdCan('view')){
+    v.bank=true;
+    const accs=((typeof bCfg!=='undefined'&&bCfg)||BCFG_DEF()).accounts;
+    await Promise.all([
+      ...accs.map(async a=>{ try{ const s=await fbStore.collection('bankLedgers').doc(ledId(a.id,m)).get(); if(!s.exists) return; const L=normLedger(s.data(),m);
+        L.rows.forEach(r=>{ if(isIncome(r)){ if(r.date===d){ v.inSum+=r.gross; v.inN++; } if(!r.inv) v.miss++; } }); }catch(_){ } }),
+      (async()=>{ try{ const s=await fbStore.collection('bankLedgers').doc('fund_'+m).get(); v.fundSaved=!!(s.exists&&s.data().days&&s.data().days[d]); }catch(_){ } })(),
+      (async()=>{ try{ const s=await fbStore.collection('bankLedgers').doc('vouchers_'+y).get(); v.vou=s.exists?((s.data().list||[]).filter(x=>(x.date||'').slice(0,7)===m&&x.status!=='huy').length):0; }catch(_){ } })()
+    ]);
+  }
+  try{ if(can('inventory','view')){ const rows=stockReport(9999,0).filter(r=>!r.p.service); v.stockNeg=rows.filter(r=>r.end<0).length; v.stockLow=rows.filter(r=>r.end>0&&r.end<5).length; } }catch(_){ }
+  try{ if(can('dashboard','view')){ const t=taxYear(+y); v.rev=t.rows.reduce((a,r)=>a+r.rev,0); v.thr=db.settings.threshold||0; } }catch(_){ }
+  homeCache={at:Date.now(),v}; return v;
+}
+async function tdAutoBuild(force){
+  const v=await homeData(force), out=[];
+  if(v.bank){
+    out.push({id:'auto_fund',auto:true,title:'Lưu tồn quỹ cuối ngày hôm nay',prio:'cao',freq:'ngay',group:'quy',isDone:v.fundSaved===true,go:()=>goTo('tien','bsub:quy')});
+    if(v.miss) out.push({id:'auto_miss',auto:true,title:`Bổ sung số HĐ cho ${v.miss} khoản tiền về tháng này`,prio:'cao',freq:'ngay',group:'bank',isDone:false,go:goMissInv});
+  }
+  if(v.stockNeg) out.push({id:'auto_neg',auto:true,title:`Kiểm tra ${v.stockNeg} mặt hàng đang âm kho`,prio:'cao',freq:'ngay',group:'kho',isDone:false,go:()=>goTo('tong','dashpage:stock')});
+  tdAuto=out; tdAutoAt=Date.now(); return out;
+}
+function tdStatsOf(){
+  const man=tdList.filter(tdToday), auto=tdAuto, all=[...man.map(t=>tdDone(t)),...auto.map(a=>a.isDone)];
+  const done=all.filter(Boolean).length, total=all.length;
+  return {done,total,pct:total?Math.round(done*100/total):100,late:tdList.filter(tdLate).length,
+    hi:[...tdList.filter(t=>t.prio==='cao'&&tdToday(t)&&!tdDone(t)),...auto.filter(a=>!a.isDone)].length,
+    autoOpen:auto.filter(a=>!a.isDone).length};
+}
+function tdRow(t){
+  const auto=!!t.auto, done=auto?t.isDone:tdDone(t), late=!auto&&tdLate(t), grp=TD_GROUPS.find(g=>g[0]===(t.group||''))?.[1]||'Khác';
+  const meta=[t.prio==='cao'?'<span class="td-b hi">⭐ Quan trọng</span>':'', auto?'<span class="td-b auto">⚡ Tự động từ sổ</span>':'',
+    `<span class="td-b">${esc(TD_FREQ[t.freq]||'')}</span>`, t.group?`<span class="td-b">${esc(grp)}</span>`:'',
+    t.freq==='motlan'&&t.due?`<span class="td-b${late?' late':''}">${late?'Quá hạn ':'Hạn '}${dmy(t.due)}</span>`:'', t.note?`<span class="td-b">${esc(t.note)}</span>`:''].join('');
+  const canW=tdCan('create')||tdCan('edit'), link=auto||TD_GO[t.group];
+  return `<li class="td-row${done?' done':''}${late?' late':''}" data-td="${esc(t.id)}">
+    <input type="checkbox" ${done?'checked':''} ${auto||canW?'':'disabled'} data-tdchk="${esc(t.id)}" title="${auto?'Tự xong khi sổ đã đủ – bấm để mở':'Đánh dấu xong'}">
+    <div class="td-main"><div class="td-t">${esc(t.title)}</div><div class="td-meta">${meta}</div></div>
+    <div class="td-act">${link?`<button type="button" data-tdgo="${esc(t.id)}">Mở ›</button>`:''}${!auto&&canW?`<button type="button" data-tded="${esc(t.id)}" title="Sửa">✎</button><button type="button" data-tddel="${esc(t.id)}" title="Xóa">🗑</button>`:''}</div></li>`;
+}
+function tdGroupOpts(){ const s=$('tdGroup'); if(s&&!s.options.length) s.innerHTML=TD_GROUPS.map(g=>`<option value="${g[0]}">Mục: ${g[1]}</option>`).join(''); }
+function tdStatsHtml(st){
+  return `<button type="button" class="htile ${st.pct===100?'good':''}" data-home-go="viec:today"><span class="ht-ic">✅</span><span class="ht-lb">Hôm nay hoàn thành</span><span class="ht-v">${st.pct}%</span><span class="ht-s">${st.done}/${st.total} việc</span><div class="hm-bar mt-1"><i style="width:${st.pct}%"></i></div></button>
+  <button type="button" class="htile ${st.late?'alert':''}" data-home-go="viec:ton"><span class="ht-ic">⏰</span><span class="ht-lb">Tồn đọng (quá hạn)</span><span class="ht-v">${st.late}</span><span class="ht-s">${st.late?'việc cần làm gấp':'Không có việc trễ 👍'}</span></button>
+  <button type="button" class="htile ${st.hi?'warn':''}" data-home-go="viec:hi"><span class="ht-ic">⭐</span><span class="ht-lb">Quan trọng chưa xong</span><span class="ht-v">${st.hi}</span><span class="ht-s">tính cả việc tự động</span></button>
+  <button type="button" class="htile" data-home-go="viec:auto"><span class="ht-ic">⚡</span><span class="ht-lb">Việc tự động từ sổ</span><span class="ht-v">${st.autoOpen}</span><span class="ht-s">tự xong khi sổ đã đủ</span></button>`;
+}
+async function todoRender(){
+  tdWatch(); tdGroupOpts();
+  if(Date.now()-tdAutoAt>20000) await tdAutoBuild();
+  const st=tdStatsOf(); $('tdStats').innerHTML=tdStatsHtml(st);
+  const F=[['today','Hôm nay'],['ton','⏰ Tồn đọng'],['hi','⭐ Quan trọng'],['lo','Không quan trọng'],['ngay','☀️ Hằng ngày'],['tx','🔁 Thường xuyên'],['motlan','📌 Không thường xuyên'],['auto','⚡ Tự động'],['done','✅ Đã xong'],['all','Tất cả']];
+  $('tdFilters').innerHTML=F.map(f=>`<button type="button" data-tdf="${f[0]}" aria-pressed="${tdFilter===f[0]}">${f[1]}</button>`).join('');
+  const canW=tdCan('create')||tdCan('edit'); $('tdForm').hidden=!canW;
+  $('tdNote').textContent=!tdLoaded?'Đang tải…':canW?'Bấm ô vuông để đánh dấu xong. Việc hằng ngày tự mở lại mỗi sáng, hằng tuần mỗi thứ Hai, hằng tháng mỗi ngày 1.':'Bạn chỉ có quyền xem.';
+  const sortT=a=>a.sort((x,y)=>(tdDone(x)-tdDone(y))||((y.prio==='cao')-(x.prio==='cao'))||String(x.due||'9').localeCompare(String(y.due||'9'))||String(x.title).localeCompare(String(y.title),'vi'));
+  const pass={today:t=>tdToday(t),ton:tdLate,hi:t=>t.prio==='cao',lo:t=>t.prio!=='cao',ngay:t=>t.freq==='ngay',tx:t=>t.freq==='tuan'||t.freq==='thang',motlan:t=>t.freq==='motlan',auto:()=>false,done:tdDone,all:()=>true}[tdFilter]||(()=>true);
+  const L=tdList.filter(pass), A=tdAuto.filter(a=>tdFilter==='auto'||tdFilter==='all'||tdFilter==='today'||(tdFilter==='hi')||(tdFilter==='ngay')||(tdFilter==='done'&&a.isDone)).filter(a=>tdFilter!=='done'||a.isDone);
+  const cols=[
+    ['⏰ Tồn đọng',L.filter(tdLate),'late'],
+    ['⚡ Tự động từ sổ',A,'auto'],
+    ['☀️ Hằng ngày',L.filter(t=>t.freq==='ngay'),''],
+    ['🔁 Thường xuyên',L.filter(t=>t.freq==='tuan'||t.freq==='thang'),''],
+    ['📌 Không thường xuyên',L.filter(t=>t.freq==='motlan'&&!tdLate(t)),'']
+  ].filter(c=>c[1].length||(['today','all'].includes(tdFilter)&&c[2]!=='late'&&c[2]!=='auto'));
+  $('tdBoard').innerHTML=cols.length?cols.map(([nm,items,k])=>{ const it=k==='auto'?items:sortT(items.slice()); const dn=it.filter(t=>t.auto?t.isDone:tdDone(t)).length;
+    return `<div class="card td-col"><h3><span>${nm}</span><small>${dn}/${it.length} xong</small></h3><div class="hm-bar mb-2"><i style="width:${it.length?Math.round(dn*100/it.length):0}%"></i></div><ul class="td-list">${it.map(tdRow).join('')||'<li class="td-empty">Chưa có việc nào.</li>'}</ul></div>`; }).join('')
+    :`<div class="card"><div class="emptycat"><img src="icons/meo-vi-tien.png" alt="" width="52" height="60"><span>Không có việc nào ở mục này 🌷</span></div></div>`;
+}
+function tdFormReset(){ tdEdit=null; $('tdForm').reset(); $('tdPrio').value='thuong'; $('tdFreq').value='motlan'; $('tdGroup').value=''; $('tdSave').textContent='Thêm việc'; $('tdCancel').hidden=true; $('tdDue').hidden=false; }
+$('tdFreq').addEventListener('change',()=>{ $('tdDue').hidden=$('tdFreq').value!=='motlan'; });
+$('tdCancel').addEventListener('click',tdFormReset);
+$('tdForm').addEventListener('submit',async e=>{ e.preventDefault();
+  const title=$('tdTitle').value.trim(); if(!title) return;
+  const data={title,prio:$('tdPrio').value,freq:$('tdFreq').value,group:$('tdGroup').value,due:$('tdFreq').value==='motlan'?$('tdDue').value:''};
+  const id=tdEdit;
+  const ok=await tdWrite(list=>{ if(id){ const t=list.find(x=>x.id===id); if(t) Object.assign(t,data); } else list.push({id:uid(),...data,done:{},createdAt:new Date().toISOString(),by:S(signedProfile?.username||'')}); }, id?'Đã sửa việc':'Đã thêm việc');
+  if(ok) tdFormReset();
+});
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-tdf]'); if(f){ tdFilter=f.dataset.tdf; todoRender(); return; }
+  const g=e.target.closest('[data-tdgo]'); if(g){ const id=g.dataset.tdgo, a=tdAuto.find(x=>x.id===id); if(a) return a.go(); const t=tdList.find(x=>x.id===id); const to=t&&TD_GO[t.group]; if(to) goTo(to[0],to[1]); return; }
+  const ed=e.target.closest('[data-tded]'); if(ed){ const t=tdList.find(x=>x.id===ed.dataset.tded); if(!t) return; tdEdit=t.id; $('tdTitle').value=t.title; $('tdPrio').value=t.prio||'thuong'; $('tdFreq').value=t.freq||'motlan'; $('tdGroup').value=t.group||''; $('tdDue').value=t.due||''; $('tdDue').hidden=$('tdFreq').value!=='motlan'; $('tdSave').textContent='Lưu thay đổi'; $('tdCancel').hidden=false; $('tdTitle').focus(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  const del=e.target.closest('[data-tddel]'); if(del){ const t=tdList.find(x=>x.id===del.dataset.tddel); if(!t||!confirm('Xóa việc "'+t.title+'"?')) return; tdWrite(list=>{ const i=list.findIndex(x=>x.id===t.id); if(i>=0) list.splice(i,1); },'Đã xóa việc'); return; }
+  const hg=e.target.closest('[data-home-go]'); if(hg){ const hv=hg.dataset.homeGo, ci=hv.indexOf(':'), k=hv.slice(0,ci), v=hv.slice(ci+1);
+    if(k==='viec'){ tdFilter=v||'today'; goTo('viec','todo:'+(['today','ton','all'].includes(tdFilter)?tdFilter:'today')); tdFilter=v||'today'; todoRender(); return; }
+    if(k==='miss') return goMissInv();
+    if(k==='go'){ const [tab,go]=v.split('|'); return goTo(tab,go||''); } }
+});
+document.addEventListener('change',e=>{ const c=e.target.closest('[data-tdchk]'); if(!c) return; const id=c.dataset.tdchk; if(tdAuto.some(a=>a.id===id)){ c.checked=!c.checked; tdAuto.find(a=>a.id===id).go(); return; } tdToggle(id,c.checked); });
+$('homeQuick').addEventListener('submit',async e=>{ e.preventDefault(); const title=$('homeQuickIn').value.trim(); if(!title) return;
+  if(await tdWrite(list=>list.push({id:uid(),title,prio:'thuong',freq:'motlan',group:'',due:today(),done:{},createdAt:new Date().toISOString(),by:S(signedProfile?.username||'')}),'Đã thêm việc hôm nay')) $('homeQuickIn').value=''; });
+/* ---- Trang chủ ---- */
+async function homeRender(soft){
+  if(!signedProfile) return;
+  helloRender(); tdWatch();
+  const v=await homeData(!soft); await tdAutoBuild(false);
+  const st=tdStatsOf(), T=[];
+  T.push(tdStatsHtml(st).split('</button>')[0]+'</button>');
+  if(v.bank){
+    T.push(`<button type="button" class="htile ${st.late?'alert':''}" data-home-go="viec:ton"><span class="ht-ic">⏰</span><span class="ht-lb">Việc tồn đọng</span><span class="ht-v">${st.late}</span><span class="ht-s">${st.late?'quá hạn, cần xử lý':'Không có việc trễ 👍'}</span><span class="ht-go">Mở ›</span></button>`);
+    T.push(`<button type="button" class="htile" data-home-go="go:tien|bsub:bank"><span class="ht-ic">💰</span><span class="ht-lb">Tiền về hôm nay</span><span class="ht-v">${fmtN(v.inSum)||0} đ</span><span class="ht-s">${v.inN} khoản · ${dmy(today())}</span><span class="ht-go">Sổ ›</span></button>`);
+    T.push(`<button type="button" class="htile ${v.miss?'warn':'good'}" data-home-go="miss:"><span class="ht-ic">🧾</span><span class="ht-lb">Tiền về chưa có số HĐ</span><span class="ht-v">${v.miss}</span><span class="ht-s">${v.miss?'khoản trong tháng này':'Đã đủ số HĐ ✓'}</span><span class="ht-go">Mở ›</span></button>`);
+    T.push(`<button type="button" class="htile ${v.fundSaved?'good':'warn'}" data-home-go="go:tien|bsub:quy"><span class="ht-ic">🏦</span><span class="ht-lb">Tồn quỹ cuối ngày</span><span class="ht-v">${v.fundSaved?'Đã lưu':'Chưa lưu'}</span><span class="ht-s">hôm nay ${dmy(today())}</span><span class="ht-go">Mở ›</span></button>`);
+    T.push(`<button type="button" class="htile" data-home-go="go:tien|bsub:phieu"><span class="ht-ic">📝</span><span class="ht-lb">Phiếu thu/chi tháng này</span><span class="ht-v">${v.vou}</span><span class="ht-s">phiếu đã lập</span><span class="ht-go">Mở ›</span></button>`);
+  }
+  if(v.rev!==null){ const p=v.thr?Math.round(v.rev*100/v.thr):0;
+    T.push(`<button type="button" class="htile ${v.thr&&v.rev>v.thr?'alert':''}" data-home-go="go:tong|dashpage:revenue"><span class="ht-ic">📈</span><span class="ht-lb">Doanh thu HĐ năm ${today().slice(0,4)}</span><span class="ht-v">${fmtN(v.rev)||0} đ</span><span class="ht-s">${v.thr?p+'% ngưỡng '+fmtN(v.thr)+' đ':''}</span><span class="ht-go">Xem ›</span></button>`); }
+  if(can('inventory','view')) T.push(`<button type="button" class="htile ${v.stockNeg?'alert':v.stockLow?'warn':'good'}" data-home-go="go:tong|dashpage:stock"><span class="ht-ic">📦</span><span class="ht-lb">Hàng âm kho / sắp hết</span><span class="ht-v">${v.stockNeg} / ${v.stockLow}</span><span class="ht-s">${v.stockNeg||v.stockLow?'mặt hàng cần xem':'Kho ổn 👍'}</span><span class="ht-go">Xem ›</span></button>`);
+  $('homeTiles').innerHTML=T.join('');
+  // việc hôm nay
+  const today_=[...tdAuto,...tdList.filter(tdToday)].sort((a,b)=>((a.auto?a.isDone:tdDone(a))-(b.auto?b.isDone:tdDone(b)))||((b.prio==='cao')-(a.prio==='cao')));
+  $('homeTodo').hidden=!v.bank;
+  $('homeTodoBar').style.width=st.pct+'%'; $('homeTodoPct').textContent=st.total?`Đã xong ${st.done}/${st.total} việc (${st.pct}%)`+(st.pct===100?' – tuyệt vời! 🎉':''):'Chưa có việc nào cho hôm nay.';
+  $('homeQuick').hidden=!(tdCan('create')||tdCan('edit'));
+  $('homeTodoList').innerHTML=today_.slice(0,8).map(tdRow).join('')||'<li class="td-empty"><div class="emptycat"><img src="icons/meo-vi-tien.png" alt="" width="52" height="60"><span>Hôm nay chưa có việc nào. Thêm nhanh ở ô bên trên nhé!</span></div></li>';
+  // cần xem
+  const W=[];
+  if(st.late) W.push(['⏰',`${st.late} việc quá hạn`,'viec:ton']);
+  if(v.miss) W.push(['🧾',`${v.miss} khoản tiền về chưa có số HĐ`,'miss:']);
+  if(v.bank&&!v.fundSaved) W.push(['🏦','Chưa lưu tồn quỹ cuối ngày hôm nay','go:tien|bsub:quy']);
+  if(v.stockNeg) W.push(['📦',`${v.stockNeg} mặt hàng âm kho`,'go:tong|dashpage:stock']);
+  if(v.stockLow) W.push(['📦',`${v.stockLow} mặt hàng sắp hết`,'go:tong|dashpage:stock']);
+  if(v.thr&&v.rev>v.thr) W.push(['📈','Doanh thu HĐ đã vượt ngưỡng – kiểm tra thuế','go:tong|dashpage:revenue']);
+  $('homeWatchList').innerHTML=W.map(w=>`<li data-home-go="${w[2]}"><span>${w[0]} ${esc(w[1])}</span><b>Mở ›</b></li>`).join('')||'<li class="td-empty" style="cursor:default"><div class="emptycat"><img src="icons/meo-vi-tien.png" alt="" width="52" height="60"><span>Mọi thứ đang ổn, không có gì cần xem gấp ✨</span></div></li>';
+}
+window.homeRender=homeRender; window.todoRender=todoRender;
+{ const g=$('authGate'); if(g) new MutationObserver(()=>{ if(g.hidden) setTimeout(()=>{ if(!$('tab-tong').hidden&&curDashPage==='home') homeRender(); },700); }).observe(g,{attributes:true,attributeFilter:['hidden']}); }
 
 /* ================= XÓA DỮ LIỆU CŨ ĐỂ NHẬP MỚI (chỉ Admin) =================
    Đọc hết phần được chọn, tải file sao lưu về máy, hỏi gõ xác nhận, rồi mới xóa.
@@ -6969,8 +7219,8 @@ $('themeSel').addEventListener('change',e=>applyTheme(e.target.value));
 applyTheme(document.documentElement.dataset.theme);
 
 /* ================= KHỞI ĐỘNG ================= */
-const DASH_PAGES={revenue:'Doanh thu hóa đơn thuế',funds:'Tồn quỹ đầu ngày – cuối ngày',stock:'Tồn kho & kế hoạch bổ sung'};
-let curDashPage='revenue';
+const DASH_PAGES={home:'Trang chủ',revenue:'Doanh thu hóa đơn thuế',funds:'Tồn quỹ đầu ngày – cuối ngày',stock:'Tồn kho & kế hoạch bổ sung'};
+let curDashPage='home';
 function setDashPage(page,mark=true){
   if(!DASH_PAGES[page]) return;
   if(page==='funds'&&!can('bank','view')) page='revenue';
@@ -6980,13 +7230,15 @@ function setDashPage(page,mark=true){
   $('periodBar').hidden=page!=='revenue';
   $('pageTitle').textContent=DASH_PAGES[page];
   if(page==='stock'&&window.__stockWatchReady){renderWatch();renderDashSuggestions();}
+  if(page==='home'&&window.homeRender) homeRender();
   if(mark) sideMark('tong','dashpage:'+page);
   window.scrollTo(0,0);
 }
 function showTab(name){
   if(!canTab(name)){if(signedProfile)toast('Tài khoản chưa được cấp quyền xem mục này.',true);return;}
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name));
-  for(const n of ['tong','kiem','kho','nhap','gdt','vao','doitac','ktct','tien','dealer','luu','cai']) $('tab-'+n).hidden=n!==name;
+  for(const n of ['tong','viec','kiem','kho','nhap','gdt','vao','doitac','ktct','tien','dealer','luu','cai']) $('tab-'+n).hidden=n!==name;
+  if(name==='viec'&&window.todoRender) todoRender();
   if(name==='tien'){ if(!$('bMonth').value) $('bMonth').value=today().slice(0,7); blOpen($('bMonth').value); }
   $('periodBar').hidden=!['tong','kho'].includes(name);
   $('pageTitle').textContent=TAB_TITLE[name]||'';
@@ -7822,7 +8074,7 @@ function setPage(tab,pg){
 }
 document.querySelectorAll('.pgbar').forEach(bar=>bar.addEventListener('click',e=>{ const b=e.target.closest('.pgb'); if(b){ setPage(bar.closest('section').id.slice(4),b.dataset.pg); window.scrollTo(0,0); } }));
 /* ===== Menu bên trái dạng nhóm mở/đóng ===== */
-const TAB_TITLE={tong:'Tổng quan',kiem:'Kiểm kho trước khi xuất',nhap:'Nhập hóa đơn',gdt:'Hóa đơn đầu vào từ cổng thuế',vao:'Hóa đơn vào/ra',doitac:'Đối tác',ktct:'Kiểm tra hóa đơn, chứng từ',luu:'Tra cứu & xuất CSV',tien:'Thủ quỹ',dealer:'Doanh thu đại lý',kho:'Tồn kho & nhập hàng',cai:'Cài đặt'};
+const TAB_TITLE={tong:'Tổng quan',kiem:'Kiểm kho trước khi xuất',nhap:'Nhập hóa đơn',gdt:'Hóa đơn đầu vào từ cổng thuế',vao:'Hóa đơn vào/ra',doitac:'Đối tác',ktct:'Kiểm tra hóa đơn, chứng từ',luu:'Tra cứu & xuất CSV',tien:'Thủ quỹ',dealer:'Doanh thu đại lý',kho:'Tồn kho & nhập hàng',cai:'Cài đặt',viec:'Việc cần làm'};
 function sideTarget(go,tab){
   const sec=$('tab-'+tab); if(!go||!sec) return null;
   if(go.startsWith('h2:')){ const t=go.slice(3); const h2=[...sec.querySelectorAll('h2')].find(x=>x.textContent.includes(t)); return h2?(h2.closest('.card')||h2):null; }
@@ -7830,6 +8082,7 @@ function sideTarget(go,tab){
   if(go.startsWith('wtab:')) return sec.querySelector(`#watchCard [data-watch-tab="${go.slice(5)}"]`);
   if(go.startsWith('bsub:')) return sec.querySelector(`[data-bsub="${go.slice(5)}"]`);
   if(go.startsWith('page:')) return sec.querySelector(`[data-page="${go.slice(5)}"]`);
+  if(go.startsWith('todo:')) return sec.querySelector('#tdBoard');
   const el=sec.querySelector(go); return el?(el.matches('.card,form,section')?el:(el.closest('.card,form')||el)):null;
 }
 function sideRefresh(){  // ẩn mục con không có quyền / phần đang bị ẩn, ẩn nhóm trống
@@ -7901,6 +8154,7 @@ $('sideNav').addEventListener('click',e=>{
   if(!canTab(tab)) return showTab(tab);
   showTab(tab);
   if(go.startsWith('dashpage:')){ setDashPage(go.slice(9)); return; }
+  if(go.startsWith('todo:')){ tdFilter=go.slice(5); sideMark(tab,go); todoRender(); return; }
   sideMark(tab,go);
   if(go.startsWith('bsub:')){ const b=sideTarget(go,tab); if(b) b.click(); return; }
   if(go.startsWith('wtab:')){ const b=sideTarget(go,tab); if(b) b.click(); const card=$('watchCard'); if(card) requestAnimationFrame(()=>{ card.scrollIntoView({behavior:'smooth',block:'start'}); card.classList.remove('flashgo'); void card.offsetWidth; card.classList.add('flashgo'); setTimeout(()=>card.classList.remove('flashgo'),1300); }); return; }
