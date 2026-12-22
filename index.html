@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="THẢO MY">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('hkd_theme_v2')||'peach'}catch(e){document.documentElement.dataset.theme='peach'}</script>
-<script>try{if(localStorage.getItem('hkd_navtop')==='1')document.documentElement.classList.add('nav-top')}catch(e){}</script>
+<script>document.documentElement.classList.add('nav-top')</script>
 <script>try{var st=localStorage.getItem('hkd_style');if(st===null)st='tuoi';if(st)document.documentElement.dataset.style=st}catch(e){}</script>
 <script>try{var bg=localStorage.getItem('hkd_bg');if(bg){var r=document.documentElement.style;r.setProperty('--bgimg','url('+bg+')');r.setProperty('--bgblur','14px');r.setProperty('--bgveil','.35')}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3068,7 +3068,7 @@ main .tblwrap{
       <div><h2 class="h2 mb-1">Giao diện &amp; menu</h2><p class="text-xs text-slate-500">Chỉ Admin được chỉnh. Thay đổi áp dụng cho <b>tất cả tài khoản</b>.</p></div>
       <div class="rounded-2xl p-3 sm:p-4" style="background:var(--bg);border:1px solid var(--line)">
         <h3 class="font-bold mb-3">Màu sắc, cỡ chữ, logo</h3>
-        <div class="mb-3 max-w-xs"><label class="lbl" for="uiNav">Vị trí menu (máy tính)</label><select id="uiNav" class="inp"><option value="">Bên trái (mặc định)</option><option value="top">Hàng ngang trên cùng</option></select></div>
+
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div><label class="lbl" for="uiTheme">Màu chủ đạo</label><div class="flex gap-2"><select id="uiTheme" class="inp"><option value="peach">🍑 Hồng đào</option><option value="mint">🌿 Bạc hà</option><option value="butter">🧈 Vàng bơ</option><option value="custom">🎨 Tự chọn màu</option></select><input id="uiColor" type="color" class="h-10 w-12 rounded-lg border" title="Chọn màu"></div></div>
           <div><label class="lbl" for="uiStyle">Kiểu bố cục</label><select id="uiStyle" class="inp"><option value="tuoi">Pastel (mặc định)</option><option value="sango">Sang trọng (menu xanh navy)</option><option value="">Thanh lịch (nền sáng)</option></select></div>
@@ -7745,7 +7745,7 @@ try{
 }catch(_){}
 /* Menu hàng ngang: bật/tắt, mở danh sách con khi bấm (cho máy cảm ứng), đóng khi chọn xong hoặc bấm ra ngoài */
 function navTopApply(on){
-  document.documentElement.classList.toggle('nav-top',on); try{ localStorage.setItem('hkd_navtop',on?'1':'0'); }catch(_){}
+  document.documentElement.classList.toggle('nav-top',on);
   if(on) document.body.classList.remove('side-mini');
 }
 $('sideNav').addEventListener('click',e=>{
@@ -9723,7 +9723,7 @@ function applyUi(){
   if(bm){ if(U.logo) bm.innerHTML='<img src="'+U.logo+'" alt="logo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">'; else bm.textContent=U.brandMark||UI_DEF.mark; }
   if(bn) bn.textContent=U.brandName||UI_DEF.name;
   if(window.fxApply) fxApply(U.fx||fxDefault());
-  navTopApply(!!U.navTop);
+  navTopApply(true);  // máy tính luôn dùng menu hàng ngang
   if($('uiPanel')){ const was=$('uiPanel').hidden; $('uiPanel').hidden=!adm; if(was!==!adm&&typeof sideRefresh==='function') sideRefresh(); if(adm&&curPage.cai==='giaodien'&&!$('tab-cai').hidden) uiRender(); }
 }
 let uiUsers=null;
@@ -9733,7 +9733,6 @@ function uiRender(){
   const set=(id,v)=>{ if(document.activeElement!==$(id)) $(id).value=v; };
   if(!$('uiFamily').options.length) $('uiFamily').innerHTML=uiFonts().map(([v,t])=>'<option value="'+esc(v)+'" style="font-family:\''+esc(v)+'\'">'+esc(t)+'</option>').join(''); set('uiFamily',U.family||'Google Sans'); $('uiShowShop').checked=!!U.showShop;
   { const F={...fxDefault(),...(U.fx||{})}; set('uiFxLevel',F.level); set('uiFxDeco',F.deco); set('uiFxAmount',F.amount); $('uiFxBurst').checked=!!F.burst; $('uiFxLogin').checked=!!F.login; }
-  set('uiNav',U.navTop?'top':'');
   set('uiTheme',U.theme||'peach'); set('uiColor',U.color||'#FFC6B3'); $('uiColor').hidden=(U.theme||'peach')!=='custom'; set('uiFont',String(U.font||100)); set('uiBrandName',U.brandName); set('uiBrandMark',U.brandMark);
   $('uiLogoPrev').innerHTML=U.logo?'<img src="'+U.logo+'" alt="" style="width:100%;height:100%;object-fit:cover">':esc(U.brandMark||UI_DEF.mark); $('uiLogoDel').hidden=!U.logo;
   const gOrder=[...U.groupOrder.filter(k=>UI_DEF.groups.some(g=>g.key===k)),...UI_DEF.groups.map(g=>g.key).filter(k=>!U.groupOrder.includes(k))], hid=new Set(U.hidden);
@@ -9754,7 +9753,6 @@ function uiSave(fn,msg){ if(!isAdmin()) return toast('Chỉ Admin được chỉ
 ['uiTheme','uiColor','uiFont','uiFamily'].forEach(id=>$(id).addEventListener('change',()=>uiSave(U=>{ U.theme=$('uiTheme').value; U.color=$('uiColor').value; U.font=+$('uiFont').value; U.family=$('uiFamily').value==='Google Sans'?'':$('uiFamily').value; },'Đổi màu / font / cỡ chữ giao diện')));
 ['uiFxLevel','uiFxDeco','uiFxAmount','uiFxBurst','uiFxLogin'].forEach(id=>$(id).addEventListener('change',()=>uiSave(U=>{ U.fx={level:$('uiFxLevel').value,deco:$('uiFxDeco').value,amount:$('uiFxAmount').value,burst:$('uiFxBurst').checked,login:$('uiFxLogin').checked}; },'Đổi hiệu ứng động')));
 $('uiFxTry').addEventListener('click',e=>{ const r=e.target.getBoundingClientRect(); fxBurst(r.left+r.width/2,r.top); });
-$('uiNav').addEventListener('change',()=>uiSave(U=>{ U.navTop=$('uiNav').value==='top'; },$('uiNav').value==='top'?'Đổi menu thành hàng ngang trên cùng':'Đổi menu về bên trái'));
 $('uiShowShop').addEventListener('change',()=>uiSave(U=>{ U.showShop=$('uiShowShop').checked; },($('uiShowShop').checked?'Hiện':'Ẩn')+' tên hộ & MST trên menu'));
 $('uiBrandName').addEventListener('change',()=>uiSave(U=>{ U.brandName=$('uiBrandName').value.trim(); },'Đổi tên hiện góc trái'));
 $('uiBrandMark').addEventListener('change',()=>uiSave(U=>{ U.brandMark=$('uiBrandMark').value.trim(); },'Đổi chữ trong ô logo'));
