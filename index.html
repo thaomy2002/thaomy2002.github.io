@@ -12,7 +12,11 @@
 <meta name="apple-mobile-web-app-title" content="THẢO MY">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('hkd_theme_v2')||'peach'}catch(e){document.documentElement.dataset.theme='peach'}</script>
-<script>document.documentElement.classList.add('nav-top')</script>
+<script>document.documentElement.classList.add('nav-top','auth-wait');
+/* Đang kiểm tra phiên đăng nhập cũ: ẩn ô mật khẩu để không bị "chưa gõ xong đã tự vào". Tối đa 10 giây. */
+window.authReady=function(){document.documentElement.classList.remove('auth-wait')};setTimeout(window.authReady,10000);</script>
+<style>html.auth-wait #loginForm{visibility:hidden}
+html.auth-wait #authGate::after{content:"Đang kiểm tra đăng nhập…";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 22px;border-radius:999px;background:rgba(255,255,255,.88);font:600 15px/1.3 system-ui,sans-serif;color:#6b5560;box-shadow:0 10px 30px -18px rgba(120,80,70,.6);white-space:nowrap}</style>
 <script>try{var st=localStorage.getItem('hkd_style');if(st===null)st='tuoi';if(st)document.documentElement.dataset.style=st}catch(e){}</script>
 <script>try{var bg=localStorage.getItem('hkd_bg');if(bg){var r=document.documentElement.style;r.setProperty('--bgimg','url('+bg+')');r.setProperty('--bgblur','14px');r.setProperty('--bgveil','.35')}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2140,7 +2144,8 @@ main .tblwrap{
     <p class="text-sm text-slate-600">Đăng nhập bằng tài khoản đã được cấp.</p>
     <div><label class="lbl" for="loginEmail">Tên đăng nhập</label><input id="loginEmail" type="text" class="inp" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Tên đăng nhập hoặc email" required></div>
     <div><label class="lbl" for="loginPassword">Mật khẩu</label><input id="loginPassword" type="password" class="inp" autocomplete="current-password" required></div>
-    <button class="btn-p w-full" type="button" id="loginSubmit">Đăng nhập</button>
+    <label class="flex items-center gap-2 text-sm text-slate-600 cursor-pointer"><input type="checkbox" id="loginRemember" checked> Ghi nhớ đăng nhập trên máy này</label>
+    <button class="btn-p w-full" type="submit" id="loginSubmit">Đăng nhập</button>
     <p class="text-right -mt-1"><button type="button" id="btnForgot" class="text-sm underline" style="color:var(--link)">Quên mật khẩu?</button></p>
     <p id="loginError" class="text-sm text-red-700" role="alert"></p>
     <p class="text-xs text-slate-500">Đăng nhập để sử dụng dữ liệu kế toán chung của Hộ Kinh Doanh Phúc Linh.</p>
@@ -3442,7 +3447,7 @@ const toLoginEmail=v=>{ v=String(v||'').trim().toLowerCase(); return v.includes(
 const loginName=email=>{ email=String(email||''); return email.endsWith('@'+LOGIN_DOMAIN)?email.slice(0,-LOGIN_DOMAIN.length-1):email; };
 const validUsername=v=>/^[a-z0-9][a-z0-9._-]{2,29}$/.test(v);
 function checkLoginInput(v){ v=String(v||'').trim().toLowerCase(); if(!v.includes('@')&&!validUsername(v)) throw new Error('Tên đăng nhập chỉ gồm chữ không dấu, số, dấu chấm hoặc gạch, dài 3–30 ký tự.'); return toLoginEmail(v); }
-function showLoginError(msg){$('loginError').className='text-sm text-red-700';$('loginError').textContent=msg||'';}
+function showLoginError(msg){if(msg&&window.authReady)authReady();$('loginError').className='text-sm text-red-700';$('loginError').textContent=msg||'';}
 function setEmployeeMessage(msg,bad=false){$('empMessage').textContent=msg||'';$('empMessage').className='text-sm '+(bad?'text-red-700':'text-green-700');}
 const MODULES=[['dashboard','Tổng quan'],['inventory','Tồn kho / hàng hóa'],['invoices','Hóa đơn'],['reports','Báo cáo'],['bank','Tiền về / Quẹt thẻ'],['dealerRevenue','Doanh thu đại lý'],['settings','Cài đặt']];
 const ACTIONS=['view','create','edit','delete'];
@@ -3484,10 +3489,14 @@ function applyUiPermissions(){
   if($('dealerMasterForm')) $('dealerMasterForm').hidden=!(can('dealerRevenue','create')||can('dealerRevenue','edit'));
 }
 
-async function loginWithEmail(e){e.preventDefault();const btn=$('loginSubmit');btn.disabled=true;btn.textContent='Đang đăng nhập…';showLoginError('');try{if(!fbAuth)throw new Error('Firebase chưa khởi tạo.');const em=checkLoginInput($('loginEmail').value);await fbAuth.signInWithEmailAndPassword(em,$('loginPassword').value);try{localStorage.setItem('hkd_last_login',$('loginEmail').value.trim().toLowerCase());}catch(_){}}catch(err){console.error(err);showLoginError('Đăng nhập thất bại: '+viErr(err));}finally{btn.disabled=false;btn.textContent='Đăng nhập';}}
-// Chỉ đăng nhập khi bấm nút; Enter trong ô mật khẩu không tự gửi form.
-$('loginForm').addEventListener('submit',e=>e.preventDefault());
-$('loginSubmit').addEventListener('click',loginWithEmail);
+async function loginWithEmail(e){e.preventDefault();const btn=$('loginSubmit');btn.disabled=true;btn.textContent='Đang đăng nhập…';showLoginError('');try{if(!fbAuth)throw new Error('Firebase chưa khởi tạo.');const em=checkLoginInput($('loginEmail').value);const keep=$('loginRemember').checked;try{ localStorage.setItem('hkd_remember',keep?'1':'0'); await fbAuth.setPersistence(keep?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION); }catch(_){ }await fbAuth.signInWithEmailAndPassword(em,$('loginPassword').value).then(async r=>{
+  // Ghi nhớ (chọn trước khi đăng nhập): giữ đăng nhập sau F5/tắt trình duyệt. Bỏ chọn: chỉ giữ tới khi đóng tab.
+  // Nhờ trình duyệt lưu mật khẩu (Chrome/Edge/Android)
+  try{ if(keep&&window.PasswordCredential&&navigator.credentials) navigator.credentials.store(new PasswordCredential({id:$('loginEmail').value.trim(),password:$('loginPassword').value})).catch(()=>{}); }catch(_){ }
+  return r; });try{localStorage.setItem('hkd_last_login',$('loginEmail').value.trim().toLowerCase());}catch(_){}}catch(err){console.error(err);showLoginError('Đăng nhập thất bại: '+viErr(err));}finally{btn.disabled=false;btn.textContent='Đăng nhập';}}
+// Bấm nút hoặc Enter đều đăng nhập. Gửi đúng kiểu form để trình duyệt hỏi "Lưu mật khẩu" và tự điền lần sau.
+$('loginForm').addEventListener('submit',loginWithEmail);
+try{ $('loginRemember').checked=localStorage.getItem('hkd_remember')!=='0'; }catch(_){ }
 /* Đổi tên đăng nhập Admin hiện tại sang thaomy, giữ nguyên UID, mật khẩu và dữ liệu */
 const ADMIN_LOGIN_NAME='thaomy';
 const ADMIN_LOGIN_EMAIL=toLoginEmail(ADMIN_LOGIN_NAME);
@@ -3704,7 +3713,7 @@ async function startCloudSync(){
   },e=>{console.error(e);cloudStatus('☁ Mất kết nối',false);});
 }
 if(fbAuth){fbAuth.onAuthStateChanged(async user=>{
-  if(!user){if(blUnsub){blUnsub();blUnsub=null;} if(bCfgUnsub){bCfgUnsub();bCfgUnsub=null;} if(typeof vUnsub!=='undefined'&&vUnsub){vUnsub();vUnsub=null;vYearShown='';} if(typeof qFundUnsub!=='undefined'&&qFundUnsub){qFundUnsub();qFundUnsub=null;qFundMonth='';}bl=null;blMonth='';if(cloudMetaUnsub){cloudMetaUnsub();cloudMetaUnsub=null;}cloudReady=false;cloudCache=null;cloudRevision=0;signedProfile=null;NET.unsynced=false;NET.err='';cloudStatus('☁ Chưa đăng nhập',false);$('authGate').hidden=false;document.querySelector('header').hidden=true;document.querySelector('main').hidden=true;return;}
+  if(!user){if(window.authReady)authReady(); if(blUnsub){blUnsub();blUnsub=null;} if(bCfgUnsub){bCfgUnsub();bCfgUnsub=null;} if(typeof vUnsub!=='undefined'&&vUnsub){vUnsub();vUnsub=null;vYearShown='';} if(typeof qFundUnsub!=='undefined'&&qFundUnsub){qFundUnsub();qFundUnsub=null;qFundMonth='';}bl=null;blMonth='';if(cloudMetaUnsub){cloudMetaUnsub();cloudMetaUnsub=null;}cloudReady=false;cloudCache=null;cloudRevision=0;signedProfile=null;NET.unsynced=false;NET.err='';cloudStatus('☁ Chưa đăng nhập',false);$('authGate').hidden=false;document.querySelector('header').hidden=true;document.querySelector('main').hidden=true;return;}
   let authStep='đọc hồ sơ tài khoản';
   try{const snap=await fbStore.collection('users').doc(user.uid).get();if(!snap.exists||snap.data().active!==true){showLoginError('Tài khoản chưa được Admin kích hoạt hoặc chưa có hồ sơ trong Firestore.');await fbAuth.signOut();return;}
     signedProfile={uid:user.uid,email:user.email||'',...snap.data()};
@@ -3713,7 +3722,7 @@ if(fbAuth){fbAuth.onAuthStateChanged(async user=>{
     applyUiPermissions();
     authStep='tải dữ liệu kế toán chung';
     await startCloudSync();
-    $('authGate').hidden=true;document.querySelector('header').hidden=false;document.querySelector('main').hidden=false;
+    $('authGate').hidden=true;if(window.authReady)authReady();document.querySelector('header').hidden=false;document.querySelector('main').hidden=false;
     { const cur=document.querySelector('.tab[aria-selected="true"]')?.dataset.tab||'tong', first=[cur,...TAB_ORDER].find(canTab);
       if(first) showTab(first);
       else{ TAB_ORDER.forEach(n=>$('tab-'+n).hidden=true); $('periodBar').hidden=true; $('pageTitle').textContent=''; toast('Tài khoản chưa được cấp quyền xem mục nào. Hãy nhờ Admin phân quyền.',true); } }
