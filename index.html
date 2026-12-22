@@ -3093,6 +3093,18 @@ main .tblwrap{
           <div class="dz-item"><b>Xóa dữ liệu mẫu</b><small id="sampleState">Xóa hóa đơn và hàng hóa mẫu đi kèm khi mới cài.</small>
             <button type="button" class="btn-dz" id="btnClearSample">🗑 Xóa dữ liệu mẫu</button>
           </div>
+          <div class="dz-item sm:col-span-2" id="wipeBox"><b>🧹 Xóa dữ liệu cũ để nhập mới</b><small>Chọn phần muốn xóa. Web tự tải file sao lưu những gì sắp xóa về máy trước, rồi mới xóa. <b>Luôn giữ lại:</b> tài khoản nhân viên &amp; phân quyền, thông tin hộ &amp; thuế, giao diện, danh sách tài khoản ngân hàng, danh sách đại lý, nhật ký thao tác.</small>
+            <div class="grid sm:grid-cols-2 gap-x-4 gap-y-1.5 my-2 text-sm" id="wipeOpts">
+              <label class="flex gap-2 items-start"><input type="checkbox" value="inv" class="mt-1"><span>🧾 Hóa đơn vào/ra, hàng hóa &amp; tồn kho Hộ Phúc Linh <small class="wipeN" data-k="inv"></small></span></label>
+              <label class="flex gap-2 items-start"><input type="checkbox" value="sx" class="mt-1"><span>🏭 Tồn kho Châu Thông (định mức, đợt sản xuất, nguyên liệu, Workshop) <small class="wipeN" data-k="sx"></small></span></label>
+              <label class="flex gap-2 items-start"><input type="checkbox" value="price" class="mt-1"><span>🏷 Bảng giá xuất hóa đơn <small class="wipeN" data-k="price"></small></span></label>
+              <label class="flex gap-2 items-start"><input type="checkbox" value="bank" class="mt-1"><span>🏦 Sổ tiền về, quẹt thẻ POS &amp; bảng kê UNC (mọi tài khoản, mọi tháng) <small class="wipeN" data-k="bank"></small></span></label>
+              <label class="flex gap-2 items-start"><input type="checkbox" value="fund" class="mt-1"><span>💵 Tồn quỹ cuối ngày <small class="wipeN" data-k="fund"></small></span></label>
+              <label class="flex gap-2 items-start"><input type="checkbox" value="vou" class="mt-1"><span>🧾 Phiếu thu / chi <small class="wipeN" data-k="vou"></small></span></label>
+              <label class="flex gap-2 items-start"><input type="checkbox" value="dealer" class="mt-1"><span>📈 Doanh thu đại lý (giữ danh sách đại lý) <small class="wipeN" data-k="dealer"></small></span></label>
+            </div>
+            <div class="flex flex-wrap gap-2 items-center"><button type="button" class="btn-s !py-1.5" id="wipeAll">Chọn tất cả</button><button type="button" class="btn-dz" id="wipeGo" disabled>🧹 Sao lưu &amp; xóa phần đã chọn</button><span id="wipeMsg" class="text-xs text-slate-500" aria-live="polite"></span></div>
+          </div>
         </div>
       </div>
     </div>
@@ -4793,6 +4805,74 @@ $('btnClearSample').addEventListener('click',async()=>{
   const products=db.products.filter(p=>!p.sample||used.has(p.id)).map(p=>p.sample?{...p,open:0,sample:false}:p);
   const settings=db.settings.name.endsWith('(mẫu)')?{...db.settings,name:'',mst:'',addr:''}:db.settings;
   if(commit(()=>{db={...db,settings,products,invoices};},'Đã xóa dữ liệu mẫu')) resetAll();
+});
+
+/* ================= XÓA DỮ LIỆU CŨ ĐỂ NHẬP MỚI (chỉ Admin) =================
+   Đọc hết phần được chọn, tải file sao lưu về máy, hỏi gõ xác nhận, rồi mới xóa.
+   Không bao giờ xóa: users, auditLogs, thông tin hộ/thuế/giao diện, bankLedgers/_config, unc_accounts_v1, dealerRevenue/_config. */
+const WIPE_NAME={inv:'Hóa đơn, hàng hóa & tồn kho Hộ Phúc Linh',sx:'Tồn kho Châu Thông',price:'Bảng giá xuất hóa đơn',bank:'Sổ tiền về, quẹt thẻ POS & bảng kê UNC',fund:'Tồn quỹ cuối ngày',vou:'Phiếu thu / chi',dealer:'Doanh thu đại lý'};
+function wipeKind(id){  // phân loại tài liệu trong bankLedgers
+  if(/^vouchers_/.test(id)) return 'vou';
+  if(/^fund_/.test(id)||id==='cashTrack_main') return 'fund';
+  if(/^unc_\d{4}-\d{2}$/.test(id)||id==='unc_workbench_v1') return 'bank';
+  if(/^unc_/.test(id)||id.startsWith('_')) return '';
+  if(/^(?:[A-Za-z0-9]+_)?\d{4}-\d{2}$/.test(id)) return 'bank';
+  return '';
+}
+let wipeScan=null;
+async function wipeLoad(){
+  const out={bank:[],fund:[],vou:[],dealer:[],img:[]};
+  const bl=await fbStore.collection('bankLedgers').get(); bl.docs.forEach(d=>{ const k=wipeKind(d.id); if(k) out[k].push({col:'bankLedgers',id:d.id,data:d.data()}); });
+  const dr=await fbStore.collection('dealerRevenue').get(); dr.docs.forEach(d=>{ if(d.id!=='_config') out.dealer.push({col:'dealerRevenue',id:d.id,data:d.data()}); });
+  try{ const im=await fbStore.collection('accountingImages').get(); im.docs.forEach(d=>out.img.push({col:'accountingImages',id:d.id,data:d.data()})); }catch(e){ console.warn('accountingImages',e); }
+  return out;
+}
+function wipeCounts(){
+  const S2=db.settings, sx=S2.sx||{}, ws=S2.workshop||{}, pr=S2.prices||{};
+  const n={inv:`(${db.invoices.length} hóa đơn, ${db.products.length} mặt hàng${db.archives?.length?', '+db.archives.length+' HĐ lưu trữ':''}${wipeScan?', '+wipeScan.img.length+' ảnh':''})`,
+    sx:`(${(sx.boms||[]).length} định mức, ${(sx.batches||[]).length} đợt, ${(ws.materials||[]).length} NVL Workshop)`,
+    price:`(${Object.values(pr.lists||{}).reduce((a,l)=>a+((l&&l.rows)||[]).length,0)} dòng)`};
+  if(wipeScan){ const m=k=>{ const ids=wipeScan[k].map(x=>x.id); return ids.length?`(${ids.length} sổ/tài liệu)`:'(trống)'; }; n.bank=m('bank'); n.fund=m('fund'); n.vou=`(${wipeScan.vou.reduce((a,x)=>a+((x.data.list||[]).length),0)} phiếu)`; n.dealer=`(${wipeScan.dealer.length} dòng)`; }
+  document.querySelectorAll('#wipeOpts .wipeN').forEach(s=>s.textContent=n[s.dataset.k]||'');
+}
+async function wipeRefresh(){
+  if(!isAdmin()||!fbStore) return; $('wipeMsg').textContent='Đang đếm dữ liệu…';
+  try{ wipeScan=await wipeLoad(); $('wipeMsg').textContent=''; }catch(e){ console.error(e); $('wipeMsg').textContent='Không đọc được hết dữ liệu: '+viErr(e); }
+  wipeCounts();
+}
+const wipeSel=()=>[...document.querySelectorAll('#wipeOpts input:checked')].map(i=>i.value);
+$('wipeOpts').addEventListener('change',()=>{ $('wipeGo').disabled=!wipeSel().length; });
+$('wipeAll').addEventListener('click',()=>{ const all=document.querySelectorAll('#wipeOpts input'), on=[...all].some(i=>!i.checked); all.forEach(i=>i.checked=on); $('wipeAll').textContent=on?'Bỏ chọn hết':'Chọn tất cả'; $('wipeGo').disabled=!wipeSel().length; });
+$('wipeGo').addEventListener('click',async()=>{
+  if(!isAdmin()) return toast('Chỉ Admin được xóa dữ liệu.',true);
+  const sel=wipeSel(); if(!sel.length) return;
+  $('wipeGo').disabled=true; $('wipeMsg').textContent='Đang đọc dữ liệu để sao lưu…';
+  try{
+    const scan=await wipeLoad(); wipeScan=scan; wipeCounts();
+    const docs=[...(sel.includes('bank')?scan.bank:[]),...(sel.includes('fund')?scan.fund:[]),...(sel.includes('vou')?scan.vou:[]),...(sel.includes('dealer')?scan.dealer:[]),...(sel.includes('inv')?scan.img:[])];
+    const backup={app:'THẢO MY',kind:'wipe-backup',exportedAt:new Date().toISOString(),by:signedProfile?.displayName||signedProfile?.email||'',parts:sel.map(k=>WIPE_NAME[k]),
+      data:{...(sel.includes('inv')?{products:db.products,invoices:db.invoices,archives:db.archives||[]}:{}),...(sel.includes('sx')?{sx:db.settings.sx||null,workshop:db.settings.workshop||null}:{}),...(sel.includes('price')?{prices:db.settings.prices||null}:{})},
+      docs:docs.map(d=>({path:d.col+'/'+d.id,data:d.data}))};
+    download('THAO-MY sao luu truoc khi xoa '+today()+'.json',JSON.stringify(backup),'application/json');
+    $('wipeMsg').textContent='Đã tải file sao lưu về máy. Kiểm tra file rồi xác nhận để xóa.';
+    if(!await confirmTyped('Xóa dữ liệu cũ?','Sẽ xóa:\n• '+sel.map(k=>WIPE_NAME[k]).join('\n• ')+'\n\nFile sao lưu vừa được tải về máy (THAO-MY sao luu truoc khi xoa '+today()+'.json). Thao tác này không hoàn tác được trên web.','Xóa dữ liệu cũ')){ $('wipeMsg').textContent='Đã hủy, chưa xóa gì.'; return; }
+    $('wipeMsg').textContent='Đang xóa…';
+    // 1) dữ liệu trong sổ chung (hóa đơn, hàng hóa, sản xuất, bảng giá)
+    if(sel.some(k=>['inv','sx','price'].includes(k))){
+      const ok=commit(()=>{ const s={...db.settings};
+        if(sel.includes('sx')){ s.sx=normSx(null); s.workshop=normWorkshop({materials:[]}); }
+        if(sel.includes('price')) s.prices=normPrices(null);
+        db={...db,settings:s,...(sel.includes('inv')?{products:[],invoices:[],archives:[]}:{})}; },'Đã xóa dữ liệu cũ');
+      if(!ok) throw new Error('Không xóa được hóa đơn / hàng hóa.');
+      await cloudSyncQueue;
+    }
+    // 2) các sổ riêng: xóa theo lô 400 tài liệu
+    for(let i=0;i<docs.length;i+=400){ const b=fbStore.batch(); docs.slice(i,i+400).forEach(d=>b.delete(fbStore.collection(d.col).doc(d.id))); await b.commit(); }
+    await writeAudit('Xóa dữ liệu cũ',sel.map(k=>WIPE_NAME[k]).join('; ')+' · '+docs.length+' tài liệu riêng').catch(()=>{});
+    $('wipeMsg').textContent='✅ Đã xóa xong. Đang tải lại trang…'; toast('Đã xóa dữ liệu cũ. Bạn có thể nhập dữ liệu mới.');
+    setTimeout(()=>location.reload(),1600);
+  }catch(e){ console.error(e); $('wipeMsg').textContent='Không xóa được: '+viErr(e)+'. File sao lưu vẫn giữ trên máy.'; toast('Không xóa được: '+viErr(e),true); }
+  finally{ $('wipeGo').disabled=!wipeSel().length; }
 });
 
 /* ================= TIỀN VỀ NGÂN HÀNG & QUẸT THẺ POS =================
@@ -7556,6 +7636,7 @@ function setPage(tab,pg){
   if(pg==='workshop'&&window.__workshopReady) renderWorkshop();
   if(pg.startsWith('bg_')&&window.__bgReady){ bgView=pg.slice(3); renderBg(); }
   if(pg==='giaodien'&&window.__uiReady) uiRender();
+  if(pg==='dulieu'&&typeof wipeRefresh==='function'){ $('wipeBox').hidden=!isAdmin(); if(isAdmin()) wipeRefresh(); }
   sec.querySelectorAll('.pgb').forEach(b=>{ b.setAttribute('aria-selected',b.dataset.pg===pg); b.hidden=!pageUsable(tab,b.dataset.pg); });
   if(!sec.hidden){
     $('pageTitle').textContent=PAGES[tab][pg]; sideMark(tab,'page:'+pg);
