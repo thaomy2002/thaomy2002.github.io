@@ -3415,12 +3415,13 @@ main .tblwrap{
     </div>
     <div class="grid sm:grid-cols-2 gap-3">
       <div><label class="lbl" for="brDate">Ngày *</label><input id="brDate" type="date" class="inp" required></div>
-      <div><label class="lbl" for="brGross" id="brGrossLbl">Số tiền thu *</label><input id="brGross" class="inp text-right font-semibold" inputmode="decimal" placeholder="VD: 2.350.000 hoặc 2tr35"><p class="text-xs text-slate-500 mt-1" id="brGrossHint"></p></div>
+      <div><label class="lbl" for="brGross" id="brGrossLbl">Số tiền thu *</label><input id="brGross" class="inp text-right font-semibold" inputmode="decimal" placeholder="VD: 2.350.000 hoặc 2tr35"><p class="text-xs text-slate-500 mt-1" id="brGrossHint"></p><button type="button" class="lnk text-left tabular-nums mt-1" data-brfill="brGross" hidden></button></div>
       <div class="sm:col-span-2"><label class="lbl" for="brDesc">Người chuyển / Nội dung</label><textarea id="brDesc" class="inp" rows="2" style="min-height:64px;resize:vertical" placeholder="Nhập tên người chuyển / nội dung; có thể xuống dòng"></textarea></div>
-      <div id="brCostWrap"><label class="lbl" for="brCost">Chi chính (hàng / dịch vụ)</label><input id="brCost" class="inp text-right" inputmode="decimal" placeholder="0"></div>
-      <div><label class="lbl" for="brFee">Phí (UNC / POS / ship)</label><input id="brFee" class="inp text-right" inputmode="decimal" placeholder="0"></div>
+      <div id="brCostWrap"><label class="lbl" for="brCost">Chi chính (hàng / dịch vụ)</label><input id="brCost" class="inp text-right" inputmode="decimal" placeholder="0"><button type="button" class="lnk text-left tabular-nums mt-1" data-brfill="brCost" hidden></button></div>
+      <div><label class="lbl" for="brFee">Phí (UNC / POS / ship)</label><input id="brFee" class="inp text-right" inputmode="decimal" placeholder="0"><button type="button" class="lnk text-left tabular-nums mt-1" data-brfill="brFee" hidden></button></div>
       <div><label class="lbl" for="brBank">Tiền về Bank (đối soát)</label><input id="brBank" class="inp text-right" inputmode="decimal"><p class="text-xs text-slate-500 mt-1">Tự điền = Thực nhận. Để trống nếu chưa thấy tiền về.</p></div>
       <div class="rounded-2xl px-3 py-2 self-start" style="background:var(--accsoft)"><p class="text-xs font-semibold opacity-70">Thực nhận</p><p class="text-lg font-bold tabular-nums" id="brNet">0 đ</p></div>
+      <p id="brDiff" class="sm:col-span-2 rounded-2xl px-3 py-2 text-sm font-semibold tabular-nums" role="status" hidden></p>
       <div><label class="lbl" for="brInv">Số hóa đơn</label><input id="brInv" class="inp font-semibold" placeholder="Chưa xuất thì để trống"></div>
       <div><label class="lbl" for="brCode">Mã GD / Nguồn</label><input id="brCode" class="inp" placeholder="Không bắt buộc"></div>
     </div>
@@ -6560,7 +6561,7 @@ function vFromRow(i){
 }
 
 /* ----- Bảng nhập 1 khoản tiền về (thay cho gõ thẳng vào bảng ngang) ----- */
-let brIdx=-1, brBankTouched=false;
+let brIdx=-1, brBankTouched=false, brLast='';
 const brKind=()=>document.querySelector('input[name="brKind"]:checked')?.value||'thu';
 function brNum(id){ const v=$(id).value.trim(); if(!v) return null; const m=/^(\d+(?:[.,]\d+)?)\s*(k|tr|trieu|triệu)\s*(\d*)$/i.exec(v.replace(/\s+/g,''));
   if(m){ const unit=/k/i.test(m[2])?1e3:1e6, base=parseFloat(m[1].replace(',','.'))*unit, tail=m[3]?parseFloat('0.'+m[3])*unit:0; return Math.round(base+tail); }
@@ -6573,7 +6574,29 @@ function brCalc(){
   const net=g===null?null:(k==='chi'?-(g+f):g-c-f);
   $('brNet').textContent=net===null?'—':fmtN(net)+' đ';
   if(brIdx<0&&!brBankTouched) $('brBank').value=net===null?'':fmtN(Math.abs(net));
+  brDiffUi(k,g,c,f,net);
   return {g,c,f,net};
+}
+/* Số còn lệch so với Tiền về Bank, tính giống cột Trạng thái (cộng mọi dòng cùng Mã GD).
+   Ô còn lại hiện luôn số cần điền để khớp; ô vừa gõ thì không gợi ý. */
+function brDiffUi(k,g,c,f,net){
+  const code=$('brCode').value.trim(), others=code&&bl?bl.rows.filter((r,i)=>i!==brIdx&&r.code===code):[];
+  let bank=$('brBank').value.trim()?brNum('brBank'):null;
+  if(bank!==null&&k==='chi') bank=-Math.abs(bank);
+  if(bank===null){ const b=others.filter(r=>!isBlank(r.bank)); if(b.length===1) bank=b[0].bank; }
+  // Khoản mới chưa sửa ô Tiền về Bank: ô đó đang tự điền theo Thực nhận nên không có gì để so
+  const on=bank!==null&&(brIdx>=0||brBankTouched);
+  const mine=net===null?(k==='chi'?-f:-c-f):net;
+  const d=on?Math.round(others.reduce((a,r)=>a+(netOf(r)||0),0)+mine-bank):0;
+  const box=$('brDiff'); box.hidden=!on;
+  if(on){
+    box.style.background=d?'#FEF3C7':'#DCFCE7'; box.style.color=d?'#92400E':'#166534';
+    box.textContent=(d?`⚠️ Đang lệch ${fmtN(Math.abs(d))} đ so với Tiền về Bank ${fmtN(Math.abs(bank))} đ`:'✓ Khớp với Tiền về Bank')+(others.length?` (cộng cả ${others.length} dòng khác cùng mã GD)`:'');
+  }
+  const fill={brGross:k==='chi'?(g||0)+d:g===null?-d:null, brCost:k==='chi'?null:c+d, brFee:f+d};
+  document.querySelectorAll('#brForm [data-brfill]').forEach(b=>{ const id=b.dataset.brfill, v=fill[id];
+    b.hidden=!d||v===null||v<0||id===brLast; b.dataset.v=b.hidden?'':Math.round(v);
+    b.textContent=b.hidden?'':`Còn lại ${fmtN(v)} đ · bấm để điền`; });
 }
 function brFill(r,keep){
   const k=(r.gross||0)<0||(!r.gross&&r.cost)?'chi':/the\s+(VISA|MASTER|JCB|AMEX|NAPAS|UNIONPAY)|POS/i.test(r.desc||'')?'pos':'thu';
@@ -6588,7 +6611,7 @@ function brFill(r,keep){
 }
 function brOpen(i){
   if(!bl) return; if(!canBankEdit()) return toast('Bạn chưa có quyền sửa sổ tiền về.',true);
-  brIdx=i; brBankTouched=i>=0;
+  brIdx=i; brBankTouched=i>=0; brLast='';
   $('brTitle').textContent=i<0?'Thêm khoản tiền về':'Sửa khoản tiền về'; $('brMore').hidden=i>=0;
   const last=bl.rows[bl.rows.length-1];
   $('brChannelList').innerHTML=[...new Set(bl.rows.map(r=>r.channel).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
@@ -6609,10 +6632,11 @@ function brSave(more){
   else bl.rows.push({id:uid(),...row,src:'',why:'',ok:!!row.inv});
   bl.rows.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
   blChanged(); toast(brIdx>=0?'Đã sửa khoản tiền':'Đã thêm '+fmtN(k==='chi'?g:g)+' đ');
-  if(more){ const keep={date,channel:row.channel}; brIdx=-1; brBankTouched=false; brFill({},keep); $('brGross').focus(); }
+  if(more){ const keep={date,channel:row.channel}; brIdx=-1; brBankTouched=false; brLast=''; brFill({},keep); $('brGross').focus(); }
   else brClose();
 }
-$('brForm').addEventListener('input',e=>{ if(e.target.id==='brBank') brBankTouched=true; brCalc(); });
+$('brForm').addEventListener('input',e=>{ if(e.target.id==='brBank') brBankTouched=true; if(['brGross','brCost','brFee'].includes(e.target.id)) brLast=e.target.id; brCalc(); });
+$('brForm').addEventListener('click',e=>{ const b=e.target.closest('[data-brfill]'); if(!b||!b.dataset.v) return; const id=b.dataset.brfill; $(id).value=fmtN(+b.dataset.v); brLast=id; brCalc(); });
 $('brForm').addEventListener('change',e=>{ if(['brGross','brCost','brFee','brBank'].includes(e.target.id)){ const v=brNum(e.target.id); if(v!==null) e.target.value=fmtN(v); brCalc(); } });
 $('brForm').addEventListener('submit',e=>{ e.preventDefault(); brSave(false); });
 $('brMore').addEventListener('click',()=>brSave(true));
