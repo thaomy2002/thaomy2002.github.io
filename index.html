@@ -5483,36 +5483,46 @@ $('bWipe').addEventListener('click',async()=>{
     bl=normLedger(null,m); blRev=0; renderBank(); bStatus('Đã xóa sổ tháng '+ml+'. Tải sao kê / file Sheet để nhập lại.'); toast('Đã xóa sổ tiền về tháng '+ml);
   }catch(e){ console.error(e); toast('Không xóa được: '+viErr(e),true); }
 });
-/* Tự kế thừa số dư đầu kỳ từ số dư cuối tháng trước, theo đúng từng tài khoản. Không ghi đè sổ tháng mới. */
-const blPrevClose={};
+/* Tự kế thừa số dư đầu kỳ từ số dư cuối tháng trước, theo đúng từng tài khoản. Không ghi đè sổ tháng mới.
+   Số dư chuyển nối tiếp qua nhiều tháng: tháng trước để trống số dư đầu kỳ (hoặc chưa có sổ) thì lùi tiếp
+   về tháng gần nhất có nhập số dư đầu kỳ, rồi cộng dồn tiền về của các tháng ở giữa. */
+const BL_BACK_MAX=36;  // lùi tối đa 36 tháng
+const blMonthSum={};   // 'tài khoản|tháng' → undefined: đang tải · {open,sum}: đã tải · {err:true}: lỗi
 function blPrevMonth(m){
   const [y,mm]=m.split('-').map(Number);
   return mm===1?`${y-1}-12`:`${y}-${String(mm-1).padStart(2,'0')}`;
 }
-function blPrevCloseGet(acc,m){
-  const pm=blPrevMonth(m), key=acc+'|'+pm;
-  if(!(key in blPrevClose)){
-    blPrevClose[key]=undefined;
-    // Theo dõi trực tiếp sổ tháng trước: xóa/sửa dòng tháng trước thì tồn quỹ tháng này tự tính lại
-    fbStore.collection('bankLedgers').doc(ledId(acc,pm)).onSnapshot(snap=>{
-      let value=null;
-      if(snap.exists){
-        const prev=normLedger(snap.data(),pm);
-        if(!isBlank(prev.open)) value=Math.round((+prev.open||0)+prev.rows.reduce((n,r)=>n+(!isBlank(r.bank)?(+r.bank||0):0),0));
-      }
-      blPrevClose[key]=value;
-      if(blMonth===m&&(blOpenAcc||blAcc)===acc&&bl) renderBank();
+function blMonthSumGet(acc,m){
+  const key=acc+'|'+m;
+  if(!(key in blMonthSum)){
+    blMonthSum[key]=undefined;
+    const done=v=>{
+      blMonthSum[key]=v;
+      if(blMonth>m&&(blOpenAcc||blAcc)===acc&&bl) renderBank();
       if(typeof quySoon==='function') quySoon();
       if(typeof dashboardFundRender==='function') dashboardFundRender();
-    },err=>{
-      console.warn('Không tải được số dư tháng trước:',err);
-      blPrevClose[key]=null;
-      if(blMonth===m&&(blOpenAcc||blAcc)===acc&&bl) renderBank();
-      if(typeof quySoon==='function') quySoon();
-      if(typeof dashboardFundRender==='function') dashboardFundRender();
-    });
+    };
+    // Theo dõi trực tiếp sổ các tháng trước: xóa/sửa dòng tháng trước thì tồn quỹ các tháng sau tự tính lại
+    fbStore.collection('bankLedgers').doc(ledId(acc,m)).onSnapshot(snap=>{
+      if(!snap.exists) return done({open:null,sum:0});
+      const L=normLedger(snap.data(),m);
+      done({open:L.open,sum:bankTotals(L).bank});
+    },err=>{ console.warn('Không tải được số dư tháng '+m+':',err); done({err:true}); });
   }
-  return blPrevClose[key];
+  return blMonthSum[key];
+}
+/* Số dư cuối của tháng liền trước tháng m. undefined: đang tải · null: thiếu số dư đầu kỳ hoặc lỗi */
+function blPrevCloseGet(acc,m){
+  let pm=m, sum=0;
+  for(let i=0;i<BL_BACK_MAX;i++){
+    pm=blPrevMonth(pm);
+    const x=blMonthSumGet(acc,pm);
+    if(!x) return undefined;
+    if(x.err) return null;
+    sum+=x.sum;
+    if(!isBlank(x.open)) return Math.round(x.open+sum);
+  }
+  return null;
 }
 function blOpenValue(L=bl,acc=blOpenAcc||blAcc,m=blMonth){
   if(!L) return null;
@@ -5531,7 +5541,7 @@ function blOpenHint(){
     }else if(pc===null){
       if(document.activeElement!==$('bOpen')) $('bOpen').value='';
       el.hidden=false; el.style.color='#92400e';
-      el.textContent=`Chưa lấy được số dư tháng ${pml}. Kiểm tra số dư đầu kỳ tháng trước; ứng dụng không tự lấy 0 đồng.`;
+      el.textContent=`Chưa lấy được số dư tháng ${pml}. Nhập số dư đầu kỳ ở tháng đầu tiên có sổ, các tháng sau sẽ tự nối tiếp; ứng dụng không tự lấy 0 đồng.`;
     }else{
       el.hidden=false; el.style.color='#64748b';
       el.textContent=`Đang lấy số dư cuối tháng ${pml}…`;
