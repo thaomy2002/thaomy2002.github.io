@@ -1752,6 +1752,19 @@ main .tblwrap{
 </style>
 
 
+<style id="sx-lean">
+/* Tồn kho thuế: mỗi mục chỉ hiện tiêu đề, ô tìm và bảng; nút ít dùng nằm trong “Khác” */
+#sxCard.sx-lean :is(#sxDesc,.sx-intro,#stSum,#sxExport,#stExport,#stNewChk,#stMapGo,#sxBomView>details){display:none!important}
+#sxCard.sx-lean:not(.sx-empty) :is(#sxImport,#stImport){display:none!important}
+#sxCard.sx-lean :is(#sxGroup,label:has(#sxNoMatch)){display:none!important}
+#sxCard.sx-lean #sxHeadBtns,#sxHeadBtns[hidden]+#sxLeanBtns{margin-left:auto}
+#sxMore{position:relative}
+#sxMore>summary{list-style:none;cursor:pointer}
+#sxMore>summary::-webkit-details-marker{display:none}
+#sxMoreList{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:240px;padding:6px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:0 12px 30px -12px rgba(0,0,0,.3)}
+#sxMoreList button{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:10px;font-size:14px;color:var(--ink)}
+#sxMoreList button:hover{background:var(--rowhover)}
+</style>
 <style id="sx-bom-header-compact">
 /* Cột tiêu đề gọn theo tỷ lệ ảnh mẫu; chữ tự xuống dòng theo từ và căn giữa. */
 #sxBomView #sxTable th:nth-child(1),
@@ -2383,16 +2396,10 @@ main .tblwrap{
       <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
         <div><h2 class="h2 mb-1" id="sxTitle">🏭 Định mức sản xuất</h2><p class="text-[13px] text-slate-500" id="sxDesc">Mỗi sản phẩm tự làm cần bao nhiêu chai lọ, nhãn, tinh dầu, cồn… cho 1 đơn vị. Cuối tháng nhập số lượng đã làm ra, app tự cộng lượng nguyên liệu tiêu hao (ml, kg, cái).</p></div>
         <div class="flex flex-wrap gap-2" id="sxHeadBtns"><button type="button" class="btn-s" id="sxImport" title="Đọc sheet “Định mức nước hoa” và “Dự tính SX - CT”">📥 Nhập định mức từ file Excel</button><input type="file" id="sxImportFile" accept=".xlsx,.xlsm,.xls" hidden><button type="button" class="btn-p" id="sxAdd">＋ Thêm định mức mới</button><button type="button" class="btn-s" id="sxExport">⬇ Xuất Excel</button></div>
-      </div>
-      <div class="flex flex-wrap gap-2 mb-3" role="tablist" id="sxSubTabs" aria-label="Các phần của kho" hidden>
-        <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-sxv="bom" aria-pressed="false">📋 Bảng định mức</button>
-        <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-sxv="need" aria-pressed="false">✍️ Nhập số lượng theo đợt</button>
-        <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-sxv="mat" aria-pressed="false">🧮 Tổng quy đổi nguyên liệu</button>
-        <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-sxv="stock" aria-pressed="false">📦 Tồn nguyên liệu</button>
-        <button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-sxv="map" aria-pressed="false">🔗 Ghép nguyên liệu trừ tồn</button>
+        <div class="flex gap-2" id="sxLeanBtns" hidden><button type="button" class="btn-s" id="sxBack"></button><details id="sxMore"><summary class="btn-s">⋯ Khác</summary><div id="sxMoreList"></div></details></div>
       </div>
       <div id="sxBomView">
-        <p class="text-sm text-slate-600 mb-2">Mỗi dòng là 1 sản phẩm, mỗi cột là lượng nguyên liệu cho <b>1 sản phẩm</b> (giống sheet <span id="sxBomHint">“Định mức nước hoa” / “Dự tính SX - CT”</span>). Chọn nhóm để xem riêng. Bấm tên sản phẩm để sửa.</p>
+        <p class="sx-intro text-sm text-slate-600 mb-2">Mỗi dòng là 1 sản phẩm, mỗi cột là lượng nguyên liệu cho <b>1 sản phẩm</b> (giống sheet <span id="sxBomHint">“Định mức nước hoa” / “Dự tính SX - CT”</span>). Chọn nhóm để xem riêng. Bấm tên sản phẩm để sửa.</p>
         <div class="flex flex-wrap gap-2 mb-2 items-center"><input id="sxQ" class="inp !w-auto flex-1 min-w-[200px]" placeholder="Tìm sản phẩm hoặc nguyên liệu…"><select id="sxGroup" class="inp !w-auto"></select><label class="text-sm flex items-center gap-2"><input type="checkbox" id="sxNoMatch"> Chưa khớp mã hàng</label><span id="sxCount" class="text-xs text-slate-500 ml-auto"></span></div>
         <div class="tblwrap sx-bom-wrap" style="max-height:72vh;overflow:auto"><table class="tbl" id="sxTable" data-stick="0,1,2"></table></div>
         <details class="mt-3"><summary class="cursor-pointer text-sm font-semibold">⚙ Sửa tên / đơn vị nguyên liệu</summary>
@@ -2426,7 +2433,7 @@ main .tblwrap{
         <div class="tblwrap"><table class="tbl" id="stMapTable"></table></div>
       </div>
       <div id="sxStockView" hidden>
-        <p class="text-sm text-slate-600 mb-2"><span id="stIntro">Tồn kho nguyên liệu dùng chung cho <b>nước hoa</b> và <b>tinh dầu</b> (giống sheet “Nguyên liệu tinh dầu”).</span> Tồn = <b>số chốt gần nhất</b> + nhập − xuất. Phần <b>xuất</b> tự trừ theo <b>từng đợt sản xuất</b> đã lưu (ml → kg/lít tự chia 1000; 1 lít = 1 kg). Nguyên liệu trùng tên (các lô L2, L3…) đã gộp thành 1 mã.</p>
+        <p class="sx-intro text-sm text-slate-600 mb-2"><span id="stIntro">Tồn kho nguyên liệu dùng chung cho <b>nước hoa</b> và <b>tinh dầu</b> (giống sheet “Nguyên liệu tinh dầu”).</span> Tồn = <b>số chốt gần nhất</b> + nhập − xuất. Phần <b>xuất</b> tự trừ theo <b>từng đợt sản xuất</b> đã lưu (ml → kg/lít tự chia 1000; 1 lít = 1 kg). Nguyên liệu trùng tên (các lô L2, L3…) đã gộp thành 1 mã.</p>
         <div class="flex flex-wrap gap-2 items-center mb-3"><button type="button" class="btn-s" id="stImport">📥 Nhập tồn từ file Excel</button><input type="file" id="stImportFile" accept=".xlsx,.xlsm,.xls" hidden><button type="button" class="btn-p" id="stNewIn">＋ Phiếu nhập NL</button><button type="button" class="btn-s" id="stNewOut">－ Phiếu xuất NL</button><button type="button" class="btn-s" id="stNewChk">✔ Chốt kiểm kê</button><button type="button" class="btn-s" id="stMapGo">🔗 Ghép nguyên liệu trừ tồn</button><button type="button" class="btn-s ml-auto" id="stExport">⬇ Xuất Excel</button></div>
         <div id="stEdit" class="rounded-2xl p-3 sm:p-4 mb-4" style="background:var(--bg);border:2px solid var(--acc)" hidden>
           <div class="flex flex-wrap items-end gap-3 mb-3"><h3 class="font-bold text-base w-full sm:w-auto sm:mr-auto" id="stEditTitle">Phiếu</h3><div><label class="lbl" for="stEDate">Ngày *</label><input id="stEDate" type="date" class="inp !w-auto"></div><div class="flex-1 min-w-[180px]"><label class="lbl" for="stELabel">Tên cột / ghi chú</label><input id="stELabel" class="inp" placeholder="VD: Nhập 20.12"></div></div>
@@ -9215,13 +9222,25 @@ const sxFmt=(v,d=3)=>{ const n=+v||0; return n.toLocaleString('vi-VN',{maximumFr
 const sxKey=v=>bNorm(S(v)).toLowerCase().replace(/\(.*?\)/g,' ').replace(/\b(tinh dau|huong|1 ?ml)\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
 let sxView='bom', sxEditId='', sxDraft=null;
 function sxGroups(){ return [...new Set(sxData().boms.map(b=>b.group).filter(Boolean))]; }
+/* Tồn kho thuế (Hoàng My, Nguyễn Đức Vũ): menu chỉ có Định mức và Tồn nguyên liệu; phần còn lại mở từ nút “Khác” */
+const SX_MORE={bom:[['page:need','✍️ Nhập số lượng theo đợt'],['page:mat','🧮 Tổng quy đổi nguyên liệu'],['click:sxImport','📥 Nhập định mức từ file Excel',1],['click:sxExport','⬇ Xuất Excel']],
+  stock:[['click:stNewChk','✔ Chốt kiểm kê',1],['page:map','🔗 Ghép nguyên liệu trừ tồn'],['click:stImport','📥 Nhập tồn từ file Excel',1],['click:stExport','⬇ Xuất Excel']]};
+function sxLeanRender(){
+  const lean=sxBk!=='ct', more=SX_MORE[sxView], card=$('sxCard');
+  card.classList.toggle('sx-lean',lean); card.classList.toggle('sx-empty',sxView==='stock'?!stData().items.length:!sxData().boms.length);
+  $('sxLeanBtns').hidden=!lean; if(!lean) return;
+  $('sxMore').hidden=!more; $('sxMore').open=false; $('sxBack').hidden=!!more;
+  if(more) $('sxMoreList').innerHTML=more.filter(x=>!x[2]||sxCan()).map(x=>'<button type="button" data-sxmore="'+x[0]+'">'+x[1]+'</button>').join('');
+  else $('sxBack').textContent=sxView==='map'?'‹ Tồn nguyên liệu':'‹ Bảng định mức';
+}
+$('sxBack').addEventListener('click',()=>setPage('kho',sxPrefix()+(sxView==='map'?'stock':'bom')));
+$('sxMoreList').addEventListener('click',e=>{ const b=e.target.closest('[data-sxmore]'); if(!b) return; $('sxMore').open=false; const [k,v]=b.dataset.sxmore.split(':'); if(k==='page') setPage('kho',sxPrefix()+v); else $(v).click(); });
+document.addEventListener('click',e=>{ if($('sxMore').open&&!e.target.closest('#sxMore')) $('sxMore').open=false; });
 function renderSx(){
   if(!$('sxCard')) return;
   const D=sxData(), canE=sxCan();
   ['sxImport','sxAdd','sxMatAdd'].forEach(id=>$(id).hidden=!canE);
-  // Hoàng My, Nguyễn Đức Vũ: menu chỉ có Định mức và Tồn, các trang phụ mở bằng thanh nút này
-  const stockSide=v=>v==='stock'||v==='map'; $('sxSubTabs').hidden=sxBk==='ct';
-  document.querySelectorAll('[data-sxv]').forEach(b=>{ b.setAttribute('aria-pressed',b.dataset.sxv===sxView); b.hidden=stockSide(b.dataset.sxv)!==stockSide(sxView); });
+  sxLeanRender();
   $('sxBomView').hidden=sxView!=='bom'; $('sxNeedView').hidden=sxView!=='need'; $('sxMatView').hidden=sxView!=='mat'; $('sxStockView').hidden=sxView!=='stock'; $('sxMapView').hidden=sxView!=='map';
   const SXT={bom:['🏭 Định mức sản xuất','Mỗi sản phẩm tự làm cần bao nhiêu chai lọ, nhãn, tinh dầu, cồn… cho 1 đơn vị. Nhập định mức từ file Excel hoặc tự thêm mới.'],need:['✍️ Nhập số lượng theo đợt','Mỗi đợt sản xuất nhập số lượng đã làm ra; tháng tự cộng các đợt.'],mat:['🧮 Tổng quy đổi nguyên liệu','Số lượng đã sản xuất × định mức → lượng nguyên liệu tiêu hao (ml, kg).'],stock:['📦 Tồn nguyên liệu','Tồn kho nguyên liệu '+sxBook().name+' (sheet “'+sxBook().stockHint+'”).'],map:['🔗 Ghép nguyên liệu trừ tồn','']}[sxView]||[];
   const bk=sxBook(), hmTag=sxBk!=='ct'?' · '+bk.name:'';
@@ -9532,7 +9551,6 @@ function stParseSheet(ws){
   return {items,cols};
 }
 /* ---- sự kiện ---- */
-document.querySelectorAll('[data-sxv]').forEach(b=>b.addEventListener('click',()=>setPage('kho',sxPrefix()+b.dataset.sxv)));
 ['sxQ','sxGroup','sxNoMatch'].forEach(id=>$(id).addEventListener('input',()=>{ if(id==='sxGroup') $('sxGroup').dataset.set='1'; sxRenderBom(); }));
 ['sxMonth'].forEach(id=>$(id).addEventListener('change',()=>{ if(sxBatch&&!sxBatch.id&&!Object.keys(sxBatch.items).length) sxBatchClose(); else sxRenderNeed(); }));
 $('sxBatchNew').addEventListener('click',()=>{ if(sxBatch&&Object.keys(sxBatch.items).length&&!confirm('Đợt đang nhập chưa lưu. Bỏ để mở đợt mới?')) return; sxBatchOpen(null); });
