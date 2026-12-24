@@ -73,6 +73,7 @@ html.auth-wait #authGate::after{content:"Đang kiểm tra đăng nhập…";posi
 </style>
 <style>
   [hidden]{display:none!important}
+  img:not([src]),img[src=""]{display:none!important} /* chưa có ảnh thì không hiện khung ảnh lỗi */
   body{font-family:"Google Sans","Plus Jakarta Sans","Nunito",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased;color:var(--ink)}
   .tabular-nums,.num,.kpi p,.tbl td{font-variant-numeric:tabular-nums}
   /* Giao diện Cute & Pastel: nền kem sữa, thẻ trắng bo 18px. 3 tông nhấn: hồng đào (mặc định) · xanh bạc hà · vàng bơ */
@@ -2440,7 +2441,7 @@ main .tblwrap{
         <div><h2 class="h2 mb-1" id="bgTitle">🏷️ Bảng giá xuất hóa đơn</h2><p class="text-[13px] text-slate-500" id="bgDesc"></p></div>
         <div class="flex flex-wrap gap-2"><button type="button" class="btn-s" id="bgImportList">📥 Nhập file Tổng hợp mã xuất HĐ</button><input type="file" id="bgListFile" accept=".xls,.xlsx" hidden><button type="button" class="btn-s" id="bgImportMaster">📥 Cập nhật bảng giá Châu Thông</button><input type="file" id="bgMasterFile" accept=".xls,.xlsx" hidden><button type="button" class="btn-s" id="bgExport">⬇ Xuất Excel</button></div>
       </div>
-      <div class="flex flex-wrap gap-2 mb-3" id="bgSubTabs" hidden><button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" id="bgSubCtPls" aria-pressed="true">Xuất cho Hộ Phúc Linh</button><button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-bgsub="ct">Xuất cho Châu Thông</button><button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-bgsub="pls">Xuất cho Hộ Phúc Linh</button></div>
+      <div class="flex flex-wrap gap-2 mb-3" id="bgSubTabs" hidden><button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-bgsub="ct">Xuất cho Châu Thông</button><button type="button" class="hseg rounded-full px-4 py-1.5 text-sm font-semibold border" data-bgsub="pls">Xuất cho Hộ Phúc Linh</button></div>
       <div id="bgSum" class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3"></div>
       <div class="flex flex-wrap gap-2 items-end mb-2" id="bgTools">
         <div class="flex-1 min-w-[200px]"><label class="lbl" for="bgQ">Tìm sản phẩm</label><input id="bgQ" class="inp" placeholder="Tìm theo mã hoặc tên…"></div>
@@ -3026,7 +3027,7 @@ main .tblwrap{
         <div class="flex flex-wrap items-end gap-2">
           <div><label class="lbl" for="dealerYear">Năm dữ liệu</label><select id="dealerYear" class="inp !w-auto"></select></div>
           <button type="button" class="btn-s" id="dealerManageBtn">👥 Danh sách đại lý</button>
-          <button type="button" class="btn-p" id="dealerSeedBtn">⬆ Nạp số đã gửi · 2026</button>
+          <button type="button" class="btn-p" id="dealerSeedBtn" title="Chọn file dealer_revenue_2026.json trên máy">⬆ Nạp số đã gửi · 2026</button><input type="file" id="dealerSeedFile" accept=".json,application/json" hidden>
           <button type="button" class="btn-s" id="dealerImportBtn">📥 Nhập Excel</button><input type="file" id="dealerImportFile" accept=".xlsx,.xls" hidden>
           <button type="button" class="btn-s" id="dealerExportBtn">⬇ Xuất Excel</button>
         </div>
@@ -3191,8 +3192,8 @@ main .tblwrap{
         <p id="sThresholdHint" hidden></p>
         <div id="indRows" hidden></div>
         <select id="sDefInd" hidden></select>
-        <select id="sPitMode" hidden><option value="all">all</option><option value="excess">excess</option></select>
-        <select id="sCross" hidden><option value="cum">cum</option><option value="q">q</option></select>
+        <input id="sPitMode" type="hidden">
+        <input id="sCross" type="hidden">
         <input id="sCut" type="hidden"><input id="sCutFrom" type="hidden"><input id="sCutTo" type="hidden">
         <input id="sPrevOver" type="checkbox" hidden>
       </form>
@@ -3222,8 +3223,8 @@ main .tblwrap{
         <div>
           <p class="lbl">Vai trò</p>
           <div class="grid sm:grid-cols-2 gap-2" role="radiogroup" aria-label="Vai trò">
-            <label class="rolecard"><input type="radio" name="empRole" value="member" checked><span><b>👤 Thành viên</b><small>Chỉ vào được những mục bạn chọn bên dưới.</small></span></label>
-            <label class="rolecard"><input type="radio" name="empRole" value="admin"><span><b>👑 Admin</b><small>Toàn quyền: sửa, xóa, cài đặt, quản lý tài khoản.</small></span></label>
+            <label class="rolecard"><input type="radio" name="empRole" value="member" checked><span><b>👤 Thành viên</b> <small>Chỉ vào được những mục bạn chọn bên dưới.</small></span></label>
+            <label class="rolecard"><input type="radio" name="empRole" value="admin"><span><b>👑 Admin</b> <small>Toàn quyền: sửa, xóa, cài đặt, quản lý tài khoản.</small></span></label>
           </div>
         </div>
         <div id="empScopeWrap" class="scopebox">
@@ -3300,13 +3301,13 @@ main .tblwrap{
         <h3>⚠️ Khu vực cần cẩn thận</h3>
         <p>Các thao tác dưới đây thay đổi hoặc xóa sổ sách và <b>không hoàn tác được</b>. Nên tải file sao lưu trước.</p>
         <div class="grid sm:grid-cols-2 gap-3 mt-3">
-          <div class="dz-item"><b>Khôi phục dữ liệu</b><small>Thay toàn bộ sổ hiện tại bằng nội dung file sao lưu .json.</small>
+          <div class="dz-item"><b>Khôi phục dữ liệu</b> <small>Thay toàn bộ sổ hiện tại bằng nội dung file sao lưu .json.</small>
             <button type="button" class="btn-dz" id="btnRestore" title="Khôi phục dữ liệu từ file JSON">⬆ Khôi phục từ file</button>
           </div>
-          <div class="dz-item"><b>Xóa dữ liệu mẫu</b><small id="sampleState">Xóa hóa đơn và hàng hóa mẫu đi kèm khi mới cài.</small>
+          <div class="dz-item"><b>Xóa dữ liệu mẫu</b> <small id="sampleState">Xóa hóa đơn và hàng hóa mẫu đi kèm khi mới cài.</small>
             <button type="button" class="btn-dz" id="btnClearSample">🗑 Xóa dữ liệu mẫu</button>
           </div>
-          <div class="dz-item sm:col-span-2" id="wipeBox"><b>🧹 Xóa dữ liệu cũ để nhập mới</b><small>Chọn phần muốn xóa. Web tự tải file sao lưu những gì sắp xóa về máy trước, rồi mới xóa. <b>Luôn giữ lại:</b> tài khoản nhân viên &amp; phân quyền, thông tin hộ &amp; thuế, giao diện, danh sách tài khoản ngân hàng, danh sách đại lý, nhật ký thao tác.</small>
+          <div class="dz-item sm:col-span-2" id="wipeBox"><b>🧹 Xóa dữ liệu cũ để nhập mới</b> <small>Chọn phần muốn xóa. Web tự tải file sao lưu những gì sắp xóa về máy trước, rồi mới xóa. <b>Luôn giữ lại:</b> tài khoản nhân viên &amp; phân quyền, thông tin hộ &amp; thuế, giao diện, danh sách tài khoản ngân hàng, danh sách đại lý, nhật ký thao tác.</small>
             <div class="grid sm:grid-cols-2 gap-x-4 gap-y-1.5 my-2 text-sm" id="wipeOpts">
               <label class="flex gap-2 items-start"><input type="checkbox" value="inv" class="mt-1"><span>🧾 Hóa đơn vào/ra, hàng hóa &amp; tồn kho Hộ Phúc Linh <small class="wipeN" data-k="inv"></small></span></label>
               <label class="flex gap-2 items-start"><input type="checkbox" value="sx" class="mt-1"><span>🏭 Tồn kho Châu Thông (định mức, đợt sản xuất, nguyên liệu, Workshop) <small class="wipeN" data-k="sx"></small></span></label>
@@ -7763,17 +7764,18 @@ async function dealerImport(file){
   if(!$('dealerYear').querySelector('option[value="'+year+'"]')){const o=document.createElement('option');o.value=String(year);o.textContent='Năm '+year;$('dealerYear').appendChild(o);}
   $('dealerYear').value=String(year);dealerEntriesStart();$('dealerImportNote').textContent='Đã nhập '+fresh.length+' khoản · '+dealerMoney(fresh.reduce((a,e)=>a+e.netAmount,0))+' trước thuế. Dữ liệu cũ được giữ nguyên.';toast('Đã nhập dữ liệu doanh thu đại lý từ Excel.');
 }
-async function dealerSeed2026(){
-  if(dealerSeedBusy)return;
+// File số liệu gốc chọn từ máy, không để trên web vì trang và kho mã đều công khai
+async function dealerSeed2026(file){
+  if(!file||dealerSeedBusy)return;
   if(!fbStore||!signedProfile)return toast('Đăng nhập trước khi nạp doanh thu đại lý.',true);
   if(!can('dealerRevenue','create'))return toast('Tài khoản chưa có quyền thêm doanh thu đại lý.',true);
   const btn=$('dealerSeedBtn'),note=$('dealerSeedNote');
   dealerSeedBusy=true;if(btn)btn.disabled=true;
   try{
     note.textContent='Đang đọc dữ liệu gốc đã gửi…';
-    const response=await fetch('data/dealer_revenue_2026.json?v=20261217',{cache:'no-store'});
-    if(!response.ok)throw new Error('Không tải được bộ dữ liệu gốc (HTTP '+response.status+').');
-    const src=await response.json();
+    let src=null;
+    try{src=JSON.parse(await file.text());}catch(_){}
+    if(!src)throw new Error('File không đúng. Hãy chọn đúng file dealer_revenue_2026 đã lưu trên máy.');
     if(src.year!==2026||!Array.isArray(src.rows)||!Array.isArray(src.dealers)||src.rows.length!==src.entryCount)throw new Error('Bộ dữ liệu nguồn không hợp lệ.');
     const entries=src.rows.map(row=>{
       const month=Number(row[0]),dealer=src.dealers[Number(row[1])],amount=Number(row[2]),cell=String(row[3]||'');
@@ -7852,7 +7854,8 @@ async function dealerSeed2026(){
     console.error(e);note.textContent='Chưa nạp được: '+viErr(e);toast('Không nạp được doanh thu đại lý: '+viErr(e),true);
   }finally{dealerSeedBusy=false;if(btn)btn.disabled=false;}
 }
-$('dealerSeedBtn').addEventListener('click',dealerSeed2026);
+$('dealerSeedBtn').addEventListener('click',()=>{if(!can('dealerRevenue','create'))return toast('Tài khoản chưa có quyền thêm doanh thu đại lý.',true);$('dealerSeedFile').click();});
+$('dealerSeedFile').addEventListener('change',async e=>{const f=e.target.files[0];await dealerSeed2026(f);e.target.value='';});
 
 $('dealerYear').addEventListener('change',()=>{if(curPage.dealer!=='tracking')dealerEntriesStart();});
 $('dealerMonth').addEventListener('change',()=>dealerRender());
@@ -9985,7 +9988,9 @@ function renderBg(){
   ['bgImportList','bgImportMaster'].forEach(id=>$(id).hidden=!canE);
   const TT={ctpls:['🏷️ Châu Thông','Giá Châu Thông xuất hóa đơn cho Hộ Phúc Linh (tab “hàng td từ CT qua PLS”, cột A–D), so với giá Châu Thông đang bán ra (Giá bán 3).'],hm:['🏷️ Hộ Hoàng My','Giá Hộ Hoàng My xuất hóa đơn cho Châu Thông và cho Hộ Phúc Linh, so với giá Châu Thông đang bán ra (Giá bán 3).'],ndv:['🏷️ Hộ Nguyễn Đức Vũ','Giá Hộ Nguyễn Đức Vũ xuất hóa đơn cho Châu Thông và cho Hộ Phúc Linh, so với giá Châu Thông đang bán ra (Giá bán 3).'],master:['📒 Bảng giá Châu Thông (chuẩn)','Bảng giá Châu Thông đang bán ra — cột “Giá bán 3” là giá chuẩn để tính chênh lệch %. Cập nhật bằng file bảng giá.']}[bgView];
   $('bgTitle').textContent=TT[0]; $('bgDesc').textContent=TT[1];
-  $('bgSubTabs').hidden=isM; $('bgSubCtPls').hidden=bgView!=='ctpls'; document.querySelectorAll('[data-bgsub]').forEach(b=>{ b.hidden=bgView==='ctpls'; b.setAttribute('aria-pressed',b.dataset.bgsub===bgSub); });
+  $('bgSubTabs').hidden=isM;
+  // Bảng giá Châu Thông chỉ xuất cho Hộ Phúc Linh: ẩn nút Châu Thông, nút Phúc Linh luôn sáng
+  document.querySelectorAll('[data-bgsub]').forEach(b=>{ const only=bgView==='ctpls', pls=b.dataset.bgsub==='pls'; b.hidden=only&&!pls; b.setAttribute('aria-pressed',only?pls:b.dataset.bgsub===bgSub); });
   $('bgPctBox').hidden=isM; $('bgOffBox').hidden=isM; $('bgMiss').parentElement.hidden=isM; $('bgApply').hidden=!canE;
   const q=$('bgQ').value, tile=(t,v,sub,bg)=>'<div class="rounded-2xl p-3" style="background:'+bg+'"><p class="text-xs font-semibold text-slate-500">'+t+'</p><p class="text-xl font-bold tabular-nums">'+v+'</p>'+(sub?'<p class="text-xs text-slate-500">'+sub+'</p>':'')+'</div>';
   if(isM){ const R=bgRows().filter(r=>sxNameHit(r[1],q)||sxNameHit(r[0],q)||sxNameHit(r[4],q));
@@ -10017,7 +10022,7 @@ function renderBg(){
   $('bgNote').innerHTML='Chênh lệch % = Giá xuất HĐ ÷ Giá bán CT (Giá bán 3) − 1. <span style="color:#047857">Xanh</span> = đúng % đã đặt, <span style="color:#B45309">cam</span> = lệch khác % đã đặt, <span style="color:#DC2626">đỏ</span> = thấp hơn giá Châu Thông. Dòng chưa có giá thì để trống. “Áp giá theo %” đổi Giá xuất HĐ của các dòng đang hiện = Giá bán CT × (1 + %), làm tròn đồng. Rê chuột lên giá CT để xem mã khớp.';
 }
 function bgRowById(id){ return bgData().lists[bgView].rows.find(r=>r.id===id); }
-document.querySelectorAll('[data-bgsub]').forEach(b=>b.addEventListener('click',()=>{ bgSub=b.dataset.bgsub; renderBg(); }));
+document.querySelectorAll('[data-bgsub]').forEach(b=>b.addEventListener('click',()=>{ if(bgView==='ctpls') return; bgSub=b.dataset.bgsub; renderBg(); }));
 let bgRenderTimer=null;
 const bgScheduleRender=()=>{ clearTimeout(bgRenderTimer); bgRenderTimer=setTimeout(()=>{ if(!$('bgCard').hidden) renderBg(); },120); };
 $('bgQ').addEventListener('input',bgScheduleRender);
