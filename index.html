@@ -855,7 +855,7 @@ header.appbar{font-size:13px}
 @media (min-width:1024px){ main.wide{max-width:none!important;padding-left:28px!important;padding-right:28px!important} }
 .home-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (min-width:768px){.home-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.htile{position:relative;text-align:left;border-radius:20px;padding:14px 16px;background:rgba(255,255,255,.82);border:1px solid var(--line);box-shadow:0 10px 26px -22px rgba(120,80,70,.6);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease;min-height:108px;display:flex;flex-direction:column;gap:2px;color:var(--ink)}
+.htile{position:relative;text-align:left;font-weight:600;border-radius:20px;padding:14px 16px;background:rgba(255,255,255,.82);border:1px solid var(--line);box-shadow:0 10px 26px -22px rgba(120,80,70,.6);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease;min-height:108px;display:flex;flex-direction:column;gap:2px;color:var(--ink)}
 .htile:hover{transform:translateY(-2px);box-shadow:0 16px 30px -20px rgba(120,80,70,.65)}
 .htile .ht-ic{font-size:20px;line-height:1}
 .htile .ht-lb{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:6px}
@@ -880,8 +880,10 @@ header.appbar{font-size:13px}
 .td-b{font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:rgba(0,0,0,.05);color:var(--muted)}
 .td-b.hi{background:#FFE9C7;color:#8A5300}.td-b.late{background:#FFE0E5;color:#B42343}.td-b.auto{background:#E4EEFF;color:#2F4F9B}
 .td-act{display:flex;gap:4px;flex:none}
-.td-act button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 8px;font-size:12px;font-weight:700;cursor:pointer}
-.td-act button:hover{filter:brightness(.96)}
+.td-act :is(button,a){border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 8px;font-size:12px;font-weight:700;cursor:pointer}
+.td-act :is(button,a):hover{filter:brightness(.96)}
+.hw-list .hw-item{padding:0}
+.hw-list .hw-item a{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px}
 .hw-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.7);border:1px solid var(--line);font-size:14px;cursor:pointer}
 .hw-list li:hover{background:#fff}
 .hw-list li b{font-variant-numeric:tabular-nums}
@@ -2094,47 +2096,47 @@ main .tblwrap{
     <div class="grp" data-grp="tong">
       <button type="button" class="grph" aria-expanded="true" title="Tổng quan"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></span><span class="slabel">Tổng quan</span><span class="chev" aria-hidden="true">›</span></button>
       <div class="subs">
-        <button type="button" class="sub" data-tab="tong" data-go="dashpage:home">Trang chủ – việc cần xem</button>
-        <button type="button" class="sub" data-tab="tong" data-go="dashpage:revenue">Doanh thu hóa đơn thuế</button>
-        <button type="button" class="sub" data-tab="tong" data-go="dashpage:funds">Tồn quỹ đầu ngày – cuối ngày</button>
-        <button type="button" class="sub" data-tab="tong" data-go="dashpage:stock">Tồn kho &amp; kế hoạch bổ sung</button>
+        <a class="sub" href="#tong/dashpage:home" data-tab="tong" data-go="dashpage:home">Trang chủ – việc cần xem</a>
+        <a class="sub" href="#tong/dashpage:revenue" data-tab="tong" data-go="dashpage:revenue">Doanh thu hóa đơn thuế</a>
+        <a class="sub" href="#tong/dashpage:funds" data-tab="tong" data-go="dashpage:funds">Tồn quỹ đầu ngày – cuối ngày</a>
+        <a class="sub" href="#tong/dashpage:stock" data-tab="tong" data-go="dashpage:stock">Tồn kho &amp; kế hoạch bổ sung</a>
       </div>
     </div>
     <div class="grp" data-grp="viec">
       <button type="button" class="grph" aria-expanded="false" title="Việc cần làm"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="slabel">Việc cần làm</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="viec" data-go="todo:today">Hôm nay</button><button type="button" class="sub" data-tab="viec" data-go="todo:ton">Tồn đọng</button><button type="button" class="sub" data-tab="viec" data-go="todo:all">Tất cả công việc</button></div>
+      <div class="subs"><a class="sub" href="#viec/todo:today" data-tab="viec" data-go="todo:today">Hôm nay</a><a class="sub" href="#viec/todo:ton" data-tab="viec" data-go="todo:ton">Tồn đọng</a><a class="sub" href="#viec/todo:all" data-tab="viec" data-go="todo:all">Tất cả công việc</a></div>
     </div>
     <div class="grp" data-grp="hoadon">
       <button type="button" class="grph" aria-expanded="false" title="Hóa đơn"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></svg></span><span class="slabel">Hóa đơn</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="kiem">Kiểm kho trước khi xuất</button><button type="button" class="sub" data-tab="nhap">Nhập hóa đơn đầu vào</button><button type="button" class="sub" data-tab="gdt">Hóa đơn đầu vào từ cổng thuế</button><button type="button" class="sub" data-tab="vao">Hóa đơn vào / ra</button><button type="button" class="sub" data-tab="doitac">Đối tác</button><button type="button" class="sub" data-tab="ktct">Kiểm tra hóa đơn, chứng từ</button></div>
+      <div class="subs"><a class="sub" href="#kiem" data-tab="kiem">Kiểm kho trước khi xuất</a><a class="sub" href="#nhap" data-tab="nhap">Nhập hóa đơn đầu vào</a><a class="sub" href="#gdt" data-tab="gdt">Hóa đơn đầu vào từ cổng thuế</a><a class="sub" href="#vao" data-tab="vao">Hóa đơn vào / ra</a><a class="sub" href="#doitac" data-tab="doitac">Đối tác</a><a class="sub" href="#ktct" data-tab="ktct">Kiểm tra hóa đơn, chứng từ</a></div>
     </div>
     <div class="grp" data-grp="kho">
       <button type="button" class="grph" aria-expanded="false" title="Tồn kho Hộ Phúc Linh"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></span><span class="slabel">Tồn kho Hộ Phúc Linh</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:danhmuc">Danh mục hàng hóa</button><button type="button" class="sub" data-tab="kho" data-go="page:nxt">Nhập – Xuất – Tồn</button></div>
+      <div class="subs"><a class="sub" href="#kho/page:danhmuc" data-tab="kho" data-go="page:danhmuc">Danh mục hàng hóa</a><a class="sub" href="#kho/page:nxt" data-tab="kho" data-go="page:nxt">Nhập – Xuất – Tồn</a></div>
     </div>
     <div class="grp" data-grp="khoct">
       <button type="button" class="grph" aria-expanded="false" title="Tồn kho Châu Thông"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 16h.01"/><path d="M16 16h.01"/><path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path d="M8 16h.01"/></svg></span><span class="slabel">Tồn kho Châu Thông</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:sx_bom">Định mức sản xuất</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_need">Nhập số lượng theo đợt</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_mat">Tổng quy đổi nguyên liệu</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_stock">Tồn nguyên liệu</button><button type="button" class="sub" data-tab="kho" data-go="page:sx_map">Ghép nguyên liệu</button><button type="button" class="sub" data-tab="kho" data-go="page:workshop">Nguyên liệu Workshop</button></div>
+      <div class="subs"><a class="sub" href="#kho/page:sx_bom" data-tab="kho" data-go="page:sx_bom">Định mức sản xuất</a><a class="sub" href="#kho/page:sx_need" data-tab="kho" data-go="page:sx_need">Nhập số lượng theo đợt</a><a class="sub" href="#kho/page:sx_mat" data-tab="kho" data-go="page:sx_mat">Tổng quy đổi nguyên liệu</a><a class="sub" href="#kho/page:sx_stock" data-tab="kho" data-go="page:sx_stock">Tồn nguyên liệu</a><a class="sub" href="#kho/page:sx_map" data-tab="kho" data-go="page:sx_map">Ghép nguyên liệu</a><a class="sub" href="#kho/page:workshop" data-tab="kho" data-go="page:workshop">Nguyên liệu Workshop</a></div>
     </div>
     <div class="grp" data-grp="khothue">
       <button type="button" class="grph" aria-expanded="false" title="Tồn kho thuế"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 16h.01"/><path d="M16 16h.01"/><path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path d="M8 16h.01"/></svg></span><span class="slabel">Tồn kho thuế</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:hm_bom">Định mức Hoàng My</button><button type="button" class="sub" data-tab="kho" data-go="page:hm_stock">Tồn nguyên liệu Hoàng My</button><button type="button" class="sub" data-tab="kho" data-go="page:ndv_bom">Định mức Nguyễn Đức Vũ</button><button type="button" class="sub" data-tab="kho" data-go="page:ndv_stock">Tồn nguyên liệu Nguyễn Đức Vũ</button></div>
+      <div class="subs"><a class="sub" href="#kho/page:hm_bom" data-tab="kho" data-go="page:hm_bom">Định mức Hoàng My</a><a class="sub" href="#kho/page:hm_stock" data-tab="kho" data-go="page:hm_stock">Tồn nguyên liệu Hoàng My</a><a class="sub" href="#kho/page:ndv_bom" data-tab="kho" data-go="page:ndv_bom">Định mức Nguyễn Đức Vũ</a><a class="sub" href="#kho/page:ndv_stock" data-tab="kho" data-go="page:ndv_stock">Tồn nguyên liệu Nguyễn Đức Vũ</a></div>
     </div>
     <div class="grp" data-grp="banggia">
       <button type="button" class="grph" aria-expanded="false" title="Bảng giá xuất hóa đơn"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span><span class="slabel">Bảng giá xuất hóa đơn</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="kho" data-go="page:bg_ctpls">Châu Thông</button><button type="button" class="sub" data-tab="kho" data-go="page:bg_hm">Hộ Hoàng My</button><button type="button" class="sub" data-tab="kho" data-go="page:bg_ndv">Hộ Nguyễn Đức Vũ</button><button type="button" class="sub" data-tab="kho" data-go="page:bg_master">Bảng giá Châu Thông (chuẩn)</button></div>
+      <div class="subs"><a class="sub" href="#kho/page:bg_ctpls" data-tab="kho" data-go="page:bg_ctpls">Châu Thông</a><a class="sub" href="#kho/page:bg_hm" data-tab="kho" data-go="page:bg_hm">Hộ Hoàng My</a><a class="sub" href="#kho/page:bg_ndv" data-tab="kho" data-go="page:bg_ndv">Hộ Nguyễn Đức Vũ</a><a class="sub" href="#kho/page:bg_master" data-tab="kho" data-go="page:bg_master">Bảng giá Châu Thông (chuẩn)</a></div>
     </div>
     <div class="grp" data-grp="tien">
       <button type="button" class="grph" aria-expanded="false" title="Thủ quỹ"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span><span class="slabel">Thủ quỹ</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="tien" data-go="bsub:bank">Sổ tiền về</button><button type="button" class="sub" data-tab="tien" data-go="bsub:pos">Quẹt thẻ POS</button><button type="button" class="sub" data-tab="tien" data-go="bsub:quy">Tồn quỹ cuối ngày</button><button type="button" class="sub" data-tab="tien" data-go="bsub:phieu">Phiếu thu / chi</button><button type="button" class="sub" data-tab="tien" data-go="bsub:cash">Theo dõi tiền mặt</button><button type="button" class="sub" data-tab="tien" data-go="bsub:account">Danh mục tài khoản</button><button type="button" class="sub" data-tab="tien" data-go="bsub:uncform">Mẫu UNC</button><button type="button" class="sub" data-tab="tien" data-go="bsub:unc">Bảng kê UNC</button></div>
+      <div class="subs"><a class="sub" href="#tien/bsub:bank" data-tab="tien" data-go="bsub:bank">Sổ tiền về</a><a class="sub" href="#tien/bsub:pos" data-tab="tien" data-go="bsub:pos">Quẹt thẻ POS</a><a class="sub" href="#tien/bsub:quy" data-tab="tien" data-go="bsub:quy">Tồn quỹ cuối ngày</a><a class="sub" href="#tien/bsub:phieu" data-tab="tien" data-go="bsub:phieu">Phiếu thu / chi</a><a class="sub" href="#tien/bsub:cash" data-tab="tien" data-go="bsub:cash">Theo dõi tiền mặt</a><a class="sub" href="#tien/bsub:account" data-tab="tien" data-go="bsub:account">Danh mục tài khoản</a><a class="sub" href="#tien/bsub:uncform" data-tab="tien" data-go="bsub:uncform">Mẫu UNC</a><a class="sub" href="#tien/bsub:unc" data-tab="tien" data-go="bsub:unc">Bảng kê UNC</a></div>
     </div>
     <div class="grp" data-grp="dealer">
       <button type="button" class="grph" aria-expanded="false" title="Doanh thu đại lý"><span class="sic">📈</span><span class="slabel">Doanh thu đại lý</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="dealer" data-go="page:month">Tổng hợp doanh thu tháng</button><button type="button" class="sub" data-tab="dealer" data-go="page:summary">Chi tiết doanh thu</button><button type="button" class="sub" data-tab="dealer" data-go="page:list">Danh sách đại lý</button><button type="button" class="sub" data-tab="dealer" data-go="page:tracking">Theo dõi hồ sơ tháng</button></div>
+      <div class="subs"><a class="sub" href="#dealer/page:month" data-tab="dealer" data-go="page:month">Tổng hợp doanh thu tháng</a><a class="sub" href="#dealer/page:summary" data-tab="dealer" data-go="page:summary">Chi tiết doanh thu</a><a class="sub" href="#dealer/page:list" data-tab="dealer" data-go="page:list">Danh sách đại lý</a><a class="sub" href="#dealer/page:tracking" data-tab="dealer" data-go="page:tracking">Theo dõi hồ sơ tháng</a></div>
     </div>
     <div class="grp" data-grp="cai">
       <button type="button" class="grph" aria-expanded="false" title="Cài đặt"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></span><span class="slabel">Cài đặt</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><button type="button" class="sub" data-tab="cai" data-go="page:thongtin">Thông tin &amp; Thuế</button><button type="button" class="sub" data-tab="cai" data-go="page:taikhoan">Tài khoản nội bộ</button><button type="button" class="sub" data-tab="cai" data-go="page:dulieu">Dữ liệu &amp; Nhật ký</button><button type="button" class="sub" data-tab="cai" data-go="page:giaodien">Giao diện &amp; menu</button></div>
+      <div class="subs"><a class="sub" href="#cai/page:thongtin" data-tab="cai" data-go="page:thongtin">Thông tin &amp; Thuế</a><a class="sub" href="#cai/page:taikhoan" data-tab="cai" data-go="page:taikhoan">Tài khoản nội bộ</a><a class="sub" href="#cai/page:dulieu" data-tab="cai" data-go="page:dulieu">Dữ liệu &amp; Nhật ký</a><a class="sub" href="#cai/page:giaodien" data-tab="cai" data-go="page:giaodien">Giao diện &amp; menu</a></div>
     </div>
   </nav>
   <div class="px-3 pb-4"><button type="button" id="sideMini" class="tab" title="Thu gọn / mở rộng menu"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg></span><span class="slabel">Thu gọn</span></button></div>
@@ -2184,14 +2186,14 @@ main .tblwrap{
     </div>
   </div>
   <nav id="tabs" aria-label="Điều hướng chính" class="appnav fixed bottom-0 inset-x-0 z-30 grid grid-cols-8 gap-1 p-1 md:static md:max-w-6xl md:mx-auto md:px-4 md:pb-3 md:pt-0">
-    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="tong"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg><br class="md:hidden"> Tổng quan</button>
-    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="kho"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg><br class="md:hidden"> Tồn kho</button>
-    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="kiem"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg><br class="md:hidden"> Kiểm kho</button>
-    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="nhap"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M4 11V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1"/><path d="M4 15h8"/><path d="m9 18 3-3-3-3"/></svg><br class="md:hidden"> Nhập HĐ</button>
-    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="vao"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/><path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z"/><path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1"/></svg><br class="md:hidden"> HĐ vào/ra</button>
-    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="tien"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg><br class="md:hidden"> Thủ quỹ</button>
-    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="dealer">📈<br class="md:hidden"> Doanh thu đại lý</button>
-    <button class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" data-tab="cai"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg><br class="md:hidden"> Cài đặt</button>
+    <a class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" href="#tong" data-tab="tong"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg><br class="md:hidden"> Tổng quan</a>
+    <a class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" href="#kho" data-tab="kho"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg><br class="md:hidden"> Tồn kho</a>
+    <a class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" href="#kiem" data-tab="kiem"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg><br class="md:hidden"> Kiểm kho</a>
+    <a class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" href="#nhap" data-tab="nhap"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M4 11V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1"/><path d="M4 15h8"/><path d="m9 18 3-3-3-3"/></svg><br class="md:hidden"> Nhập HĐ</a>
+    <a class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" href="#vao" data-tab="vao"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/><path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z"/><path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1"/></svg><br class="md:hidden"> HĐ vào/ra</a>
+    <a class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" href="#tien" data-tab="tien"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg><br class="md:hidden"> Thủ quỹ</a>
+    <a class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" href="#dealer" data-tab="dealer">📈<br class="md:hidden"> Doanh thu đại lý</a>
+    <a class="tab rounded-lg md:rounded-full py-2 text-[11px] md:text-sm font-semibold" href="#cai" data-tab="cai"><svg class="ico tico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg><br class="md:hidden"> Cài đặt</a>
   </nav>
 </header>
 
@@ -2212,7 +2214,7 @@ main .tblwrap{
     <div id="hello" class="card" hidden><div class="hello-in"><p class="hello-day" id="helloDay"></p><h2 class="hello-hi" id="helloHi"></h2><p class="hello-sub" id="helloSub"></p><div class="hello-chips" id="helloChips"></div></div><div class="hello-scene" aria-hidden="true"></div></div>
       <div id="homeTiles" class="home-tiles"></div>
       <div class="home-cols">
-        <div class="card" id="homeTodo"><div class="flex items-center justify-between gap-2 mb-2"><h3 class="font-bold text-base">✅ Việc cần làm hôm nay</h3><button type="button" class="btn-s !py-1.5 text-sm" data-home-go="viec:today">Xem tất cả ›</button></div>
+        <div class="card" id="homeTodo"><div class="flex items-center justify-between gap-2 mb-2"><h3 class="font-bold text-base">✅ Việc cần làm hôm nay</h3><a class="btn-s !py-1.5 text-sm" href="#viec/todo:today" data-home-go="viec:today">Xem tất cả ›</a></div>
           <div class="hm-bar"><i id="homeTodoBar"></i></div><p class="text-xs text-slate-500 mt-1 mb-2" id="homeTodoPct"></p>
           <form id="homeQuick" class="flex gap-2 mb-2"><input id="homeQuickIn" class="inp !py-1.5 text-sm flex-1" placeholder="Thêm nhanh việc hôm nay… (Enter)" maxlength="140"><button class="btn-p !py-1.5 text-sm" type="submit">Thêm</button></form>
           <ul id="homeTodoList" class="td-list"></ul></div>
@@ -3456,7 +3458,7 @@ const $=id=>document.getElementById(id);
 // Firebase authentication, employee administration and audit trail
 const firebaseConfig={apiKey:"AIzaSyC9l1s1l8G7HRMH-nWp72019HHMpxJojXE",authDomain:"thao-my-1208.firebaseapp.com",projectId:"thao-my-1208",storageBucket:"thao-my-1208.firebasestorage.app",messagingSenderId:"655876824136",appId:"1:655876824136:web:01a7c27fd8399834334c7d",measurementId:"G-B52ZLPCC87"};
 let fbAuth=null, fbStore=null, signedProfile=null, creatorApp=null, creatorAuth=null;
-let cloudReady=false, cloudApplying=false, cloudCache=null, cloudRevision=0, cloudMetaUnsub=null, cloudSyncQueue=Promise.resolve(), pendingCloudSaves=0;
+let cloudReady=false, cloudGen=0, cloudCache=null, cloudRevision=0, cloudMetaUnsub=null, cloudSyncQueue=Promise.resolve(), pendingCloudSaves=0;
 // Ảnh chứng từ lưu riêng ở collection accountingImages (mỗi ảnh 1 tài liệu), sổ chỉ giữ mã ảnh (imgId)
 const pendingImages=new Map(), imageCache=new Map();
 async function getImage(id){
@@ -3631,10 +3633,9 @@ window.addEventListener('beforeunload',e=>{if(NET.unsynced||NET.saving>0||pendin
 function retryUnsynced(){
   if(!navigator.onLine||!cloudReady) return;
   if(NET.unsynced){
-    const snap=cloneData(db);
     cloudSyncQueue=cloudSyncQueue.then(async()=>{
       if(!NET.unsynced) return;
-      await syncCloudData(snap);
+      await syncCloudData(()=>({next:cloneData(db)}));
       NET.unsynced=false;netPaint();
       await writeAudit('Lưu thay đổi','Tự lưu các thay đổi đã nhập trong lúc mất mạng');
       toast('Đã có mạng lại · Các thay đổi lúc mất mạng đã được lưu lên hệ thống chung');
@@ -3648,7 +3649,7 @@ function retryUnsynced(){
   if(typeof blDirty!=='undefined'&&blDirty&&bl) blSave();
 }
 setInterval(()=>{if((NET.unsynced||blDirty)&&navigator.onLine)retryUnsynced();},20000);
-async function reloadFromCloud(){try{const latest=await readCloudData();db=latest;clearCalcCaches();cloudCache=cloneData(latest);const m=await fbStore.collection('accountingMeta').doc('current').get();cloudRevision=m.data()?.revision||cloudRevision;cacheLocal(db);render();resetAll();NET.err='';netPaint();}catch(_){}}
+async function reloadFromCloud(){try{await forceReload();NET.err='';netPaint();}catch(_){}}
 document.addEventListener('click',e=>{if(e.target.closest('#cloudStatus[data-st="err"]')){NET.err='';netPaint();if(NET.unsynced)retryUnsynced();else reloadFromCloud();}});
 const cloneData=x=>JSON.parse(JSON.stringify(x));
 const sameData=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -3679,11 +3680,110 @@ async function seedCloudFromCurrent(){
   cacheLocal(initial);db=cloneData(initial);clearCalcCaches();render();resetAll();
   await writeAudit('Khởi tạo dữ liệu kế toán dùng chung','Tạo dữ liệu ban đầu cho Hộ Kinh Doanh Phúc Linh');
 }
-async function syncCloudData(next){
-  if(!cloudReady||cloudApplying) return;
+/* ===== Dùng nhiều tab / nhiều máy cùng lúc =====
+   Mỗi lần lưu chỉ ghi phần vừa sửa lên bản mới nhất. Hai nơi sửa hai mục khác nhau thì giữ cả hai;
+   cùng sửa một mục thì báo lỗi, không ghi đè. */
+const syncErr=(code,msg)=>Object.assign(new Error(msg),{code});
+const clashErr=()=>syncErr('hkd/clash','Mục này vừa được sửa ở tab hoặc máy khác. Đã mở bản mới nhất, hãy kiểm tra rồi nhập lại.');
+const isPlain=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const isIdList=a=>Array.isArray(a)&&a.every(x=>isPlain(x)&&typeof x.id==='string'&&x.id)&&new Set(a.map(x=>x.id)).size===a.length;
+function merge3(base,mine,theirs){  // base: bản gốc chung · mine: bản sửa ở đây · theirs: bản mới trên máy chủ
+  if(sameData(mine,base)||sameData(mine,theirs)) return theirs;
+  if(sameData(theirs,base)) return mine;
+  if(isIdList(base)&&isIdList(mine)&&isIdList(theirs)){  // danh sách phiếu / hóa đơn / hàng: xét từng dòng, mỗi dòng là một khối
+    const B=new Map(base.map(x=>[x.id,x])), M=new Map(mine.map(x=>[x.id,x])), T=new Set(theirs.map(x=>x.id)), out=[];
+    for(const t of theirs){ const b=B.get(t.id), m=M.get(t.id);
+      if(!m){ if(!b) out.push(t); else if(!sameData(b,t)) throw clashErr(); continue; }
+      if((b&&sameData(m,b))||sameData(m,t)) out.push(t); else if(b&&sameData(t,b)) out.push(m); else throw clashErr(); }
+    mine.forEach((m,k)=>{ if(T.has(m.id)) return; const b=B.get(m.id);
+      if(b){ if(!sameData(b,m)) throw clashErr(); return; }
+      const at=k?out.findIndex(x=>x.id===mine[k-1].id):-1; out.splice(at<0?out.length:at+1,0,m); });
+    return out;
+  }
+  if(isPlain(base)&&isPlain(mine)&&isPlain(theirs)){
+    const out={};
+    for(const k of new Set([...Object.keys(theirs),...Object.keys(mine)])){ const v=merge3(base[k],mine[k],theirs[k]); if(v!==undefined) out[k]=v; }
+    return out;
+  }
+  throw clashErr();
+}
+function mergeBook(base,mine,theirs){
+  base=normalize(cloneData(base)); mine=normalize(cloneData(mine));
+  const out=normalize(cloneData(merge3(base,mine,theirs)));
+  // Hai tab cùng thêm một hóa đơn hoặc một mã hàng: coi là trùng, không lưu thành hai
+  const extra=(k,side,other)=>{ const o=new Set(other[k].map(x=>x.id)), b=new Set(base[k].map(x=>x.id)); return side[k].filter(x=>!b.has(x.id)&&!o.has(x.id)); };
+  const ti=extra('invoices',theirs,mine), tp=extra('products',theirs,mine);
+  if(ti.length&&extra('invoices',mine,theirs).some(a=>ti.some(b=>sameInvoice(a,b)))) throw syncErr('hkd/clash','Hóa đơn này vừa được lưu ở tab hoặc máy khác nên không lưu thêm lần nữa.');
+  if(tp.length&&extra('products',mine,theirs).some(a=>tp.some(b=>norm(a.code)===norm(b.code)))) throw syncErr('hkd/clash','Mã hàng này vừa được thêm ở tab hoặc máy khác. Hãy kiểm tra danh mục rồi nhập lại.');
+  return out;
+}
+/* Đang gõ dở một ô thì chưa vẽ lại màn hình; gõ xong mới vẽ, để không mất chữ vừa gõ */
+let typedEl=null, typedFrom='', typedAt=0, laterTimer=null;
+const laterJobs=new Map();
+document.addEventListener('focusin',e=>{ const el=e.target; if(el.matches&&el.matches('input,textarea,select')){ typedEl=el; typedFrom=el.value; typedAt=Date.now(); } });
+document.addEventListener('input',()=>{ typedAt=Date.now(); },true);
+document.addEventListener('focusout',()=>setTimeout(runLater,250));
+function isTyping(){
+  const a=document.activeElement;
+  if(!a||a!==typedEl||!a.closest('main')||!a.matches('textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=search])')) return false;
+  return a.value!==typedFrom||(document.hasFocus()&&Date.now()-typedAt<5000);
+}
+function runLater(){
+  clearTimeout(laterTimer); laterTimer=null;
+  for(const [k,j] of [...laterJobs]) if(!j.busy()){ laterJobs.delete(k); j.run(); }
+  if(laterJobs.size) laterTimer=setTimeout(runLater,1500);
+}
+function whenIdle(key,busy,run){ laterJobs.set(key,{busy,run}); runLater(); }
+/* Các biểu mẫu đang điền dở (nhập hóa đơn, hàng hóa, cài đặt) được giữ nguyên khi có dữ liệu mới */
+const formTouched={iForm:false,pForm:false,sForm:false};
+Object.keys(formTouched).forEach(id=>{ $(id).addEventListener('input',()=>{ formTouched[id]=true; }); });
+$('pForm').addEventListener('reset',()=>{ formTouched.pForm=false; });
+function refreshAfterCloud(old,fresh){
+  const pick=(o,k,id)=>o&&o[k].find(x=>x.id===id), changed=(k,id)=>!sameData(pick(old,k,id)||null,pick(fresh,k,id)||null);
+  const core=o=>o&&Object.entries(o.settings).filter(([k,v])=>k==='industries'||typeof v!=='object'), warn=[];
+  if(!(formTouched.iForm||queue.length||(draft&&(draft.id||draft.fromXml||draft.fromAi||draft.img)))) openDraft(blankDraft());
+  else if(draft.id&&changed('invoices',draft.id)){ warn.push('Hóa đơn '+draft.no); openDraft(blankDraft()); }
+  if(!formTouched.pForm&&!$('pId').value) $('pForm').reset();
+  else if($('pId').value&&changed('products',$('pId').value)){ warn.push('Mặt hàng '+$('pCode').value); $('pForm').reset(); }
+  if(!formTouched.sForm) loadSettingsForm();
+  else if(!sameData(core(old),core(fresh))){ warn.push('Cài đặt thuế'); loadSettingsForm(); }
+  if(warn.length) toast(warn.join(', ')+' vừa được sửa ở tab hoặc máy khác. Mở lại để sửa trên bản mới nhất.',true);
+  whenIdle('book',isTyping,render);
+}
+function adoptCloud(next,fresh,rev){
+  const old=cloudCache; db=next; cloudCache=fresh; cloudRevision=rev; cloudGen++;
+  clearCalcCaches(); cacheLocal(db); refreshAfterCloud(old,fresh);
+}
+const cloudMeta=async()=>((await fbStore.collection('accountingMeta').doc('current').get()).data()||{}).revision||0;
+/* Lấy bản mới trên máy chủ, giữ lại các thay đổi ở tab này đang chờ lưu. Chỉ chạy trong cloudSyncQueue. */
+async function pullCloud(){
+  const rev=await cloudMeta(); if(rev===cloudRevision) return;   // đọc số phiên bản trước, dữ liệu sau
+  const fresh=await readCloudData(); let next;
+  try{ next=pendingCloudSaves||NET.unsynced?mergeBook(cloudCache,db,fresh):cloneData(fresh); }
+  catch(e){ if(NET.unsynced) throw e; next=cloneData(fresh); }     // từng lần lưu đang chờ sẽ tự ghép lại, lần nào trùng thì báo lỗi riêng
+  adoptCloud(next,fresh,rev);
+}
+/* Bỏ thay đổi không lưu được, mở lại đúng bản trên máy chủ */
+async function forceReload(){ const rev=await cloudMeta(), fresh=await readCloudData(); NET.unsynced=false; adoptCloud(cloneData(fresh),fresh,rev||cloudRevision); }
+async function syncCloudData(make){
+  if(!cloudReady) return;
   if(!navigator.onLine){ const e=new Error('Mất kết nối mạng'); e.code='unavailable'; throw e; }
   NET.saving++; netPaint();
-  try{ return await syncCloudDataInner(next); } finally { NET.saving--; netPaint(); }
+  try{
+    for(let n=0;;n++){
+      const old=cloudCache, job=make();
+      try{
+        await syncCloudDataInner(job.next);
+        if(job.merged){ let next; try{ next=mergeBook(old,db,cloudCache); }catch(_){ next=cloneData(cloudCache); } adoptCloud(next,cloudCache,cloudRevision); }
+        return true;
+      }catch(e){
+        if(n>=10) throw e;
+        if(e.code==='hkd/stale') await pullCloud();
+        else if(e.code==='hkd/lock') await new Promise(r=>setTimeout(r,1200));
+        else throw e;
+      }
+    }
+  } finally { NET.saving--; netPaint(); }
 }
 async function syncCloudDataInner(next){
   const snapshot=normalize(cloneData(next));
@@ -3694,14 +3794,14 @@ async function syncCloudDataInner(next){
       const m=await tx.get(metaRef);
       if(!m.exists) throw new Error('Dữ liệu chung chưa được khởi tạo.');
       const md=m.data();
-      if((md.revision||0)!==cloudRevision) throw new Error('Dữ liệu trên máy chủ vừa thay đổi ở thiết bị khác. Hãy tải lại trang trước khi sửa tiếp.');
+      if((md.revision||0)!==cloudRevision) throw syncErr('hkd/stale','Dữ liệu trên máy chủ đang được thay đổi liên tục. Vui lòng thử lại sau ít phút.');
       if(md.lockUid){
         const lockTime=md.lockAt&&md.lockAt.toDate?md.lockAt.toDate().getTime():Date.now();
-        if(Date.now()-lockTime<120000) throw new Error('Một nhân viên khác đang lưu dữ liệu. Vui lòng chờ một chút rồi thử lại.');
+        if(Date.now()-lockTime<120000) throw syncErr('hkd/lock','Một tab hoặc nhân viên khác đang lưu dữ liệu. Vui lòng chờ một chút rồi thử lại.');
       }
       tx.update(metaRef,{lockUid:signedProfile.uid,lockAt:firebase.firestore.FieldValue.serverTimestamp()});
-      acquired=true;
     });
+    acquired=true;
     const prev=cloudCache||{settings:null,products:[],invoices:[],archives:[]};
     const tasks=[];
     if(!sameData(prev.settings,snapshot.settings)) tasks.push({col:'accountingSettings',id:'main',data:snapshot.settings,old:prev.settings,mod:'settings'});
@@ -3741,7 +3841,7 @@ async function syncCloudDataInner(next){
     return true;
   }catch(err){
     if(acquired){try{await metaRef.update({lockUid:'',lockAt:firebase.firestore.FieldValue.delete()});}catch(_){} }
-    if(isNetErr(err)) NET.offline=!navigator.onLine||NET.offline; else cloudStatus('☁ Chưa đồng bộ',false);
+    if(isNetErr(err)) NET.offline=!navigator.onLine||NET.offline; else if(!/^hkd\//.test(err.code||'')) cloudStatus('☁ Chưa đồng bộ',false);
     throw err;
   }
 }
@@ -3762,14 +3862,15 @@ async function startCloudSync(){
     if(!snap.exists||!cloudReady||NET.unsynced)return;
     const rev=snap.data().revision||0;
     if(rev===cloudRevision)return;
-    try{
-      cloudApplying=true;const fresh=await readCloudData();db=fresh;clearCalcCaches();cloudCache=cloneData(fresh);cloudRevision=rev;cacheLocal(db);render();resetAll();cloudStatus('☁ Đã nhận dữ liệu mới',true);
-    }catch(e){console.error('Cloud refresh:',e);cloudStatus('☁ Lỗi tải dữ liệu',false);}
-    finally{cloudApplying=false;}
+    // Xếp hàng sau các lần lưu của tab này, để không đọc giữa chừng
+    cloudSyncQueue=cloudSyncQueue.then(async()=>{
+      if(!cloudReady||NET.unsynced) return; const was=cloudRevision;
+      await pullCloud(); if(cloudRevision!==was) cloudStatus('☁ Đã nhận dữ liệu mới',true);
+    }).catch(e=>{console.error('Cloud refresh:',e);cloudStatus('☁ Lỗi tải dữ liệu',false);});
   },e=>{console.error(e);cloudStatus('☁ Mất kết nối',false);});
 }
 if(fbAuth){fbAuth.onAuthStateChanged(async user=>{
-  if(!user){if(window.authReady)authReady(); if(blUnsub){blUnsub();blUnsub=null;} if(bCfgUnsub){bCfgUnsub();bCfgUnsub=null;} if(typeof vUnsub!=='undefined'&&vUnsub){vUnsub();vUnsub=null;vYearShown='';} if(typeof qFundUnsub!=='undefined'&&qFundUnsub){qFundUnsub();qFundUnsub=null;qFundMonth='';}bl=null;blMonth='';if(cloudMetaUnsub){cloudMetaUnsub();cloudMetaUnsub=null;}cloudReady=false;cloudCache=null;cloudRevision=0;signedProfile=null;NET.unsynced=false;NET.err='';cloudStatus('☁ Chưa đăng nhập',false);$('authGate').hidden=false;document.querySelector('header').hidden=true;document.querySelector('main').hidden=true;return;}
+  if(!user){if(window.authReady)authReady(); if(blUnsub){blUnsub();blUnsub=null;} if(bCfgUnsub){bCfgUnsub();bCfgUnsub=null;} if(typeof vUnsub!=='undefined'&&vUnsub){vUnsub();vUnsub=null;vYearShown='';} if(typeof qFundUnsub!=='undefined'&&qFundUnsub){qFundUnsub();qFundUnsub=null;qFundMonth='';}bl=null;blMonth='';if(cloudMetaUnsub){cloudMetaUnsub();cloudMetaUnsub=null;}cloudReady=false;cloudCache=null;cloudRevision=0;signedProfile=null;routeReady=false;NET.unsynced=false;NET.err='';cloudStatus('☁ Chưa đăng nhập',false);$('authGate').hidden=false;document.querySelector('header').hidden=true;document.querySelector('main').hidden=true;return;}
   let authStep='đọc hồ sơ tài khoản';
   try{const snap=await fbStore.collection('users').doc(user.uid).get();if(!snap.exists||snap.data().active!==true){showLoginError('Tài khoản chưa được Admin kích hoạt hoặc chưa có hồ sơ trong Firestore.');await fbAuth.signOut();return;}
     signedProfile={uid:user.uid,email:user.email||'',...snap.data()};
@@ -3780,7 +3881,7 @@ if(fbAuth){fbAuth.onAuthStateChanged(async user=>{
     await startCloudSync();
     $('authGate').hidden=true;if(window.authReady)authReady();document.querySelector('header').hidden=false;document.querySelector('main').hidden=false;
     { const cur=document.querySelector('.tab[aria-selected="true"]')?.dataset.tab||'tong', first=[cur,...TAB_ORDER].find(canTab);
-      if(first) showTab(first);
+      if(first){ routeReady=true; if(!routeGo()) showTab(first); }
       else{ TAB_ORDER.forEach(n=>$('tab-'+n).hidden=true); $('periodBar').hidden=true; $('pageTitle').textContent=''; toast('Tài khoản chưa được cấp quyền xem mục nào. Hãy nhờ Admin phân quyền.',true); } }
     if(isAdmin())loadEmployees();
     migrateLegacyImages();
@@ -4065,16 +4166,16 @@ function commit(mutate,okMsg){
     if(beforeObj.invoices.length!==db.invoices.length)detail+='; số hóa đơn: '+beforeObj.invoices.length+' → '+db.invoices.length;
     const snap=x=>({settings:{name:x.settings?.name||'',mst:x.settings?.mst||''},products:{count:x.products?.length||0},invoices:{count:x.invoices?.length||0}});
     const afterObj=JSON.parse(after);
-    pendingCloudSaves++;
+    pendingCloudSaves++; const gen=cloudGen;
     cloudSyncQueue=cloudSyncQueue.then(async()=>{
-      await syncCloudData(afterObj);
+      await syncCloudData(()=>gen===cloudGen?{next:afterObj}:{next:mergeBook(beforeObj,afterObj,cloudCache),merged:true});
       await writeAudit('Lưu thay đổi',detail,snap(beforeObj),snap(afterObj));
       if(okMsg)toast(okMsg+' · Đã lưu lên hệ thống chung');
     }).catch(async err=>{
       console.error('Cloud save failed:',err);
       if(isNetErr(err)){ NET.unsynced=true; NET.offline=!navigator.onLine||NET.offline; netPaint(); toast('Mất mạng: thay đổi đang được giữ trên máy này và sẽ tự lưu khi có mạng lại. Vui lòng KHÔNG đóng trình duyệt.',true); return; }
       toast('Chưa lưu được lên máy chủ: '+viErr(err)+' Dữ liệu chưa được xác nhận trên máy chủ.',true);
-      try{const latest=await readCloudData();db=latest;clearCalcCaches();cloudCache=cloneData(latest);const m=await fbStore.collection('accountingMeta').doc('current').get();cloudRevision=m.data()?.revision||cloudRevision;cacheLocal(db);render();resetAll();}catch(_){ }
+      try{await forceReload();}catch(_){ }
     }).finally(()=>{pendingCloudSaves=Math.max(0,pendingCloudSaves-1);});
   }else if(okMsg)toast(okMsg);
   render();return true;
@@ -4451,7 +4552,7 @@ function matchProduct(l){
   return db.products.find(p=>l.code&&norm(p.code)===norm(l.code)) || db.products.find(p=>norm(p.name)===norm(l.name));
 }
 function openDraft(d){
-  draft=d;
+  draft=d; formTouched.iForm=false;
   for(const [el,k] of [['iType','type'],['iNo','no'],['iSerial','serial'],['iDate','date'],['iPartner','partner'],['iMst','mst'],['iTotal','total'],['iLink','link']]) $(el).value=draft[k];
   $('iInd').value=draft.ind; $('iPost').checked=draft.post; $('iStockPost').checked=draft.stockPost!==false; $('iFile').value='';
   const pos=queueSize?` (${queueSize-queue.length}/${queueSize})`:'';
@@ -4958,6 +5059,7 @@ $('pForm').addEventListener('reset',()=>{ $('pId').value=''; $('pTitle').textCon
 /* ================= CÀI ĐẶT ================= */
 let indDraft=[];
 function loadSettingsForm(){
+  formTouched.sForm=false;
   const s=db.settings;
   for(const [el,k] of [['sName','name'],['sMst','mst'],['sAddr','addr'],['sLaw','law'],['sThreshold','threshold'],['sPitMode','pitMode'],['sCross','cross'],['sCut','cut'],['sCutFrom','cutFrom'],['sCutTo','cutTo']]) $(el).value=s[k];
   $('sPrevOver').checked=s.prevOver;
@@ -5115,6 +5217,7 @@ function helloRender(){
 const TD_DOC='todo_v1';
 const TD_GROUPS=[['','Khác'],['hoadon','Hóa đơn'],['quy','Thủ quỹ'],['bank','Sổ tiền về'],['phieu','Phiếu thu/chi'],['kho','Tồn kho'],['dealer','Doanh thu đại lý']];
 const TD_GO={hoadon:['vao',''],quy:['tien','bsub:quy'],bank:['tien','bsub:bank'],phieu:['tien','bsub:phieu'],kho:['tong','dashpage:stock'],dealer:['dealer','']};
+const TD_AUTO_GO={auto_fund:['tien','bsub:quy'],auto_miss:['tien','miss'],auto_neg:['tong','dashpage:stock']};
 const TD_FREQ={ngay:'Hằng ngày',tuan:'Hằng tuần',thang:'Hằng tháng',motlan:'Một lần'};
 let tdList=[], tdLoaded=false, tdUnsub=null, tdFilter='today', tdEdit=null, tdAuto=[], tdAutoAt=0;
 const tdWeek=d=>{ const x=new Date(d+'T00:00:00'), k=(x.getDay()+6)%7; x.setDate(x.getDate()-k); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); };
@@ -5123,6 +5226,31 @@ const tdDone=t=>!!(t.done&&t.done[tdKey(t)]);
 const tdLate=t=>t.freq==='motlan'&&t.due&&t.due<today()&&!tdDone(t);
 const tdToday=t=>t.freq!=='motlan'||tdDone(t)&&(t.done.once?.at||'').slice(0,10)===today()||!tdDone(t)&&(!t.due||t.due<=today());
 const tdCan=a=>typeof can==='function'&&can('bank',a);
+/* ===== Địa chỉ riêng cho từng mục (VD #tien/bsub:quy): bấm chuột phải › Mở trong tab mới, F5 vẫn ở đúng mục ===== */
+const routeHref=(tab,go)=>'#'+tab+(go?'/'+go:'');
+const homeHref=v=>{ const i=v.indexOf(':'), k=v.slice(0,i), x=v.slice(i+1); if(k==='viec') return routeHref('viec','todo:'+(x||'today')); if(k==='miss') return routeHref('tien','miss'); return routeHref(...x.split('|')); };
+const APP_TITLE=document.title;
+let routeReady=false;  // chưa đăng nhập xong thì giữ nguyên địa chỉ người dùng mở
+function routeGo(){
+  const m=/^#([a-z]+)(?:\/([\w:]+))?$/.exec(location.hash), tab=m&&m[1], go=(m&&m[2])||'';
+  if(!m||!TAB_TITLE[tab]||!canTab(tab)) return false;
+  if(tab==='tien'&&go==='miss') goMissInv();
+  else if(tab==='viec') goTodo(go.replace(/^todo:/,''));
+  else goTo(tab,go);
+  return true;
+}
+function routeMark(tab,go,label){
+  if(!routeReady) return;
+  document.title=(label?label+' · ':'')+APP_TITLE;
+  const h=routeHref(tab,go); if(location.hash!==h) history.replaceState(null,'',h);
+}
+window.addEventListener('hashchange',()=>{ if(routeReady) routeGo(); });
+/* Bấm thường: chuyển mục ngay trong trang. Ctrl / Shift + bấm hoặc nút giữa: để trình duyệt mở tab / cửa sổ mới, trang này đứng yên. */
+window.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a[href^="#"]'); if(!a) return;
+  if(e.ctrlKey||e.metaKey||e.shiftKey) e.stopImmediatePropagation(); else e.preventDefault();
+},true);
+function goTodo(f){ f=['today','ton','all','hi','auto'].includes(f)?f:'today'; goTo('viec','todo:'+(['today','ton','all'].includes(f)?f:'today')); tdFilter=f; routeMark('viec','todo:'+f,TAB_TITLE.viec); todoRender(); }
 function goTo(tab,go){
   const s=document.querySelector(`#sideNav .sub[data-tab="${tab}"]${go?`[data-go="${go}"]`:''}`);
   if(s){ s.click(); const g=s.closest('.grp'); if(g) g.classList.remove('dd-hold','dd-open'); } else showTab(tab);
@@ -5191,14 +5319,14 @@ function tdRow(t){
   return `<li class="td-row${done?' done':''}${late?' late':''}" data-td="${esc(t.id)}">
     <input type="checkbox" ${done?'checked':''} ${auto||canW?'':'disabled'} data-tdchk="${esc(t.id)}" title="${auto?'Tự xong khi sổ đã đủ – bấm để mở':'Đánh dấu xong'}">
     <div class="td-main"><div class="td-t">${esc(t.title)}</div><div class="td-meta">${meta}</div></div>
-    <div class="td-act">${link?`<button type="button" data-tdgo="${esc(t.id)}">Mở ›</button>`:''}${!auto&&canW?`<button type="button" data-tded="${esc(t.id)}" title="Sửa">✎</button><button type="button" data-tddel="${esc(t.id)}" title="Xóa">🗑</button>`:''}</div></li>`;
+    <div class="td-act">${link?`<a href="${routeHref(...(auto?TD_AUTO_GO[t.id]||['viec','']:TD_GO[t.group]))}" data-tdgo="${esc(t.id)}">Mở ›</a>`:''}${!auto&&canW?`<button type="button" data-tded="${esc(t.id)}" title="Sửa">✎</button><button type="button" data-tddel="${esc(t.id)}" title="Xóa">🗑</button>`:''}</div></li>`;
 }
 function tdGroupOpts(){ const s=$('tdGroup'); if(s&&!s.options.length) s.innerHTML=TD_GROUPS.map(g=>`<option value="${g[0]}">Mục: ${g[1]}</option>`).join(''); }
 function tdStatsHtml(st){
-  return `<button type="button" class="htile ${st.pct===100?'good':''}" data-home-go="viec:today"><span class="ht-ic">✅</span><span class="ht-lb">Hôm nay hoàn thành</span><span class="ht-v">${st.pct}%</span><span class="ht-s">${st.done}/${st.total} việc</span><div class="hm-bar mt-1"><i style="width:${st.pct}%"></i></div></button>
-  <button type="button" class="htile ${st.late?'alert':''}" data-home-go="viec:ton"><span class="ht-ic">⏰</span><span class="ht-lb">Tồn đọng (quá hạn)</span><span class="ht-v">${st.late}</span><span class="ht-s">${st.late?'việc cần làm gấp':'Không có việc trễ 👍'}</span></button>
-  <button type="button" class="htile ${st.hi?'warn':''}" data-home-go="viec:hi"><span class="ht-ic">⭐</span><span class="ht-lb">Quan trọng chưa xong</span><span class="ht-v">${st.hi}</span><span class="ht-s">tính cả việc tự động</span></button>
-  <button type="button" class="htile" data-home-go="viec:auto"><span class="ht-ic">⚡</span><span class="ht-lb">Việc tự động từ sổ</span><span class="ht-v">${st.autoOpen}</span><span class="ht-s">tự xong khi sổ đã đủ</span></button>`;
+  return `<a class="htile ${st.pct===100?'good':''}" href="${homeHref('viec:today')}" data-home-go="viec:today"><span class="ht-ic">✅</span><span class="ht-lb">Hôm nay hoàn thành</span><span class="ht-v">${st.pct}%</span><span class="ht-s">${st.done}/${st.total} việc</span><div class="hm-bar mt-1"><i style="width:${st.pct}%"></i></div></a>
+  <a class="htile ${st.late?'alert':''}" href="${homeHref('viec:ton')}" data-home-go="viec:ton"><span class="ht-ic">⏰</span><span class="ht-lb">Tồn đọng (quá hạn)</span><span class="ht-v">${st.late}</span><span class="ht-s">${st.late?'việc cần làm gấp':'Không có việc trễ 👍'}</span></a>
+  <a class="htile ${st.hi?'warn':''}" href="${homeHref('viec:hi')}" data-home-go="viec:hi"><span class="ht-ic">⭐</span><span class="ht-lb">Quan trọng chưa xong</span><span class="ht-v">${st.hi}</span><span class="ht-s">tính cả việc tự động</span></a>
+  <a class="htile" href="${homeHref('viec:auto')}" data-home-go="viec:auto"><span class="ht-ic">⚡</span><span class="ht-lb">Việc tự động từ sổ</span><span class="ht-v">${st.autoOpen}</span><span class="ht-s">tự xong khi sổ đã đủ</span></a>`;
 }
 async function todoRender(){
   tdWatch(); tdGroupOpts();
@@ -5238,7 +5366,7 @@ document.addEventListener('click',e=>{
   const ed=e.target.closest('[data-tded]'); if(ed){ const t=tdList.find(x=>x.id===ed.dataset.tded); if(!t) return; tdEdit=t.id; $('tdTitle').value=t.title; $('tdPrio').value=t.prio||'thuong'; $('tdFreq').value=t.freq||'motlan'; $('tdGroup').value=t.group||''; $('tdDue').value=t.due||''; $('tdDue').hidden=$('tdFreq').value!=='motlan'; $('tdSave').textContent='Lưu thay đổi'; $('tdCancel').hidden=false; $('tdTitle').focus(); window.scrollTo({top:0,behavior:'smooth'}); return; }
   const del=e.target.closest('[data-tddel]'); if(del){ const t=tdList.find(x=>x.id===del.dataset.tddel); if(!t||!confirm('Xóa việc "'+t.title+'"?')) return; tdWrite(list=>{ const i=list.findIndex(x=>x.id===t.id); if(i>=0) list.splice(i,1); },'Đã xóa việc'); return; }
   const hg=e.target.closest('[data-home-go]'); if(hg){ const hv=hg.dataset.homeGo, ci=hv.indexOf(':'), k=hv.slice(0,ci), v=hv.slice(ci+1);
-    if(k==='viec'){ tdFilter=v||'today'; goTo('viec','todo:'+(['today','ton','all'].includes(tdFilter)?tdFilter:'today')); tdFilter=v||'today'; todoRender(); return; }
+    if(k==='viec') return goTodo(v);
     if(k==='miss') return goMissInv();
     if(k==='go'){ const [tab,go]=v.split('|'); return goTo(tab,go||''); } }
 });
@@ -5251,17 +5379,17 @@ async function homeRender(soft){
   helloRender(); tdWatch();
   const v=await homeData(!soft); await tdAutoBuild(false);
   const st=tdStatsOf(), T=[];
-  T.push(tdStatsHtml(st).split('</button>')[0]+'</button>');
+  T.push(tdStatsHtml(st).split('</a>')[0]+'</a>');
   if(v.bank){
-    T.push(`<button type="button" class="htile ${st.late?'alert':''}" data-home-go="viec:ton"><span class="ht-ic">⏰</span><span class="ht-lb">Việc tồn đọng</span><span class="ht-v">${st.late}</span><span class="ht-s">${st.late?'quá hạn, cần xử lý':'Không có việc trễ 👍'}</span><span class="ht-go">Mở ›</span></button>`);
-    T.push(`<button type="button" class="htile" data-home-go="go:tien|bsub:bank"><span class="ht-ic">💰</span><span class="ht-lb">Tiền về hôm nay</span><span class="ht-v">${fmtN(v.inSum)||0} đ</span><span class="ht-s">${v.inN} khoản · ${dmy(today())}</span><span class="ht-go">Sổ ›</span></button>`);
-    T.push(`<button type="button" class="htile ${v.miss?'warn':'good'}" data-home-go="miss:"><span class="ht-ic">🧾</span><span class="ht-lb">Tiền về chưa có số HĐ</span><span class="ht-v">${v.miss}</span><span class="ht-s">${v.miss?'khoản trong tháng này':'Đã đủ số HĐ ✓'}</span><span class="ht-go">Mở ›</span></button>`);
-    T.push(`<button type="button" class="htile ${v.fundSaved?'good':'warn'}" data-home-go="go:tien|bsub:quy"><span class="ht-ic">🏦</span><span class="ht-lb">Tồn quỹ cuối ngày</span><span class="ht-v">${v.fundSaved?'Đã lưu':'Chưa lưu'}</span><span class="ht-s">hôm nay ${dmy(today())}</span><span class="ht-go">Mở ›</span></button>`);
-    T.push(`<button type="button" class="htile" data-home-go="go:tien|bsub:phieu"><span class="ht-ic">📝</span><span class="ht-lb">Phiếu thu/chi tháng này</span><span class="ht-v">${v.vou}</span><span class="ht-s">phiếu đã lập</span><span class="ht-go">Mở ›</span></button>`);
+    T.push(`<a class="htile ${st.late?'alert':''}" href="${homeHref('viec:ton')}" data-home-go="viec:ton"><span class="ht-ic">⏰</span><span class="ht-lb">Việc tồn đọng</span><span class="ht-v">${st.late}</span><span class="ht-s">${st.late?'quá hạn, cần xử lý':'Không có việc trễ 👍'}</span><span class="ht-go">Mở ›</span></a>`);
+    T.push(`<a class="htile" href="${homeHref('go:tien|bsub:bank')}" data-home-go="go:tien|bsub:bank"><span class="ht-ic">💰</span><span class="ht-lb">Tiền về hôm nay</span><span class="ht-v">${fmtN(v.inSum)||0} đ</span><span class="ht-s">${v.inN} khoản · ${dmy(today())}</span><span class="ht-go">Sổ ›</span></a>`);
+    T.push(`<a class="htile ${v.miss?'warn':'good'}" href="${homeHref('miss:')}" data-home-go="miss:"><span class="ht-ic">🧾</span><span class="ht-lb">Tiền về chưa có số HĐ</span><span class="ht-v">${v.miss}</span><span class="ht-s">${v.miss?'khoản trong tháng này':'Đã đủ số HĐ ✓'}</span><span class="ht-go">Mở ›</span></a>`);
+    T.push(`<a class="htile ${v.fundSaved?'good':'warn'}" href="${homeHref('go:tien|bsub:quy')}" data-home-go="go:tien|bsub:quy"><span class="ht-ic">🏦</span><span class="ht-lb">Tồn quỹ cuối ngày</span><span class="ht-v">${v.fundSaved?'Đã lưu':'Chưa lưu'}</span><span class="ht-s">hôm nay ${dmy(today())}</span><span class="ht-go">Mở ›</span></a>`);
+    T.push(`<a class="htile" href="${homeHref('go:tien|bsub:phieu')}" data-home-go="go:tien|bsub:phieu"><span class="ht-ic">📝</span><span class="ht-lb">Phiếu thu/chi tháng này</span><span class="ht-v">${v.vou}</span><span class="ht-s">phiếu đã lập</span><span class="ht-go">Mở ›</span></a>`);
   }
   if(v.rev!==null){ const p=v.thr?Math.round(v.rev*100/v.thr):0;
     T.push(`<button type="button" class="htile ${v.thr&&v.rev>v.thr?'alert':''}" data-home-go="go:tong|dashpage:revenue"><span class="ht-ic">📈</span><span class="ht-lb">Doanh thu HĐ năm ${today().slice(0,4)}</span><span class="ht-v">${fmtN(v.rev)||0} đ</span><span class="ht-s">${v.thr?p+'% ngưỡng '+fmtN(v.thr)+' đ':''}</span><span class="ht-go">Xem ›</span></button>`); }
-  if(can('inventory','view')) T.push(`<button type="button" class="htile ${v.stockNeg?'alert':v.stockLow?'warn':'good'}" data-home-go="go:tong|dashpage:stock"><span class="ht-ic">📦</span><span class="ht-lb">Hàng âm kho / sắp hết</span><span class="ht-v">${v.stockNeg} / ${v.stockLow}</span><span class="ht-s">${v.stockNeg||v.stockLow?'mặt hàng cần xem':'Kho ổn 👍'}</span><span class="ht-go">Xem ›</span></button>`);
+  if(can('inventory','view')) T.push(`<a class="htile ${v.stockNeg?'alert':v.stockLow?'warn':'good'}" href="${homeHref('go:tong|dashpage:stock')}" data-home-go="go:tong|dashpage:stock"><span class="ht-ic">📦</span><span class="ht-lb">Hàng âm kho / sắp hết</span><span class="ht-v">${v.stockNeg} / ${v.stockLow}</span><span class="ht-s">${v.stockNeg||v.stockLow?'mặt hàng cần xem':'Kho ổn 👍'}</span><span class="ht-go">Xem ›</span></a>`);
   $('homeTiles').innerHTML=T.join('');
   // việc hôm nay
   const today_=[...tdAuto,...tdList.filter(tdToday)].sort((a,b)=>((a.auto?a.isDone:tdDone(a))-(b.auto?b.isDone:tdDone(b)))||((b.prio==='cao')-(a.prio==='cao')));
@@ -5277,7 +5405,7 @@ async function homeRender(soft){
   if(v.stockNeg) W.push(['📦',`${v.stockNeg} mặt hàng âm kho`,'go:tong|dashpage:stock']);
   if(v.stockLow) W.push(['📦',`${v.stockLow} mặt hàng sắp hết`,'go:tong|dashpage:stock']);
   if(v.thr&&v.rev>v.thr) W.push(['📈','Doanh thu HĐ đã vượt ngưỡng – kiểm tra thuế','go:tong|dashpage:revenue']);
-  $('homeWatchList').innerHTML=W.map(w=>`<li data-home-go="${w[2]}"><span>${w[0]} ${esc(w[1])}</span><b>Mở ›</b></li>`).join('')||'<li class="td-empty" style="cursor:default"><div class="emptycat"><img src="icons/meo-vi-tien.png" alt="" width="52" height="60"><span>Mọi thứ đang ổn, không có gì cần xem gấp ✨</span></div></li>';
+  $('homeWatchList').innerHTML=W.map(w=>`<li class="hw-item"><a href="${homeHref(w[2])}" data-home-go="${w[2]}"><span>${w[0]} ${esc(w[1])}</span><b>Mở ›</b></a></li>`).join('')||'<li class="td-empty" style="cursor:default"><div class="emptycat"><img src="icons/meo-vi-tien.png" alt="" width="52" height="60"><span>Mọi thứ đang ổn, không có gì cần xem gấp ✨</span></div></li>';
 }
 window.homeRender=homeRender; window.todoRender=todoRender;
 { const g=$('authGate'); if(g) new MutationObserver(()=>{ if(g.hidden) setTimeout(()=>{ if(!$('tab-tong').hidden&&curDashPage==='home') homeRender(); },700); }).observe(g,{attributes:true,attributeFilter:['hidden']}); }
@@ -5372,6 +5500,7 @@ let blAcc='main', blOpenAcc='', bCfg=null, bCfgUnsub=null;
 const BCFG_DEF=()=>({accounts:[{id:'main',name:'Vietcombank – Hộ kinh doanh'},{id:'vcba',name:'Vietcombank – Châu Thông A'},{id:'vcbb',name:'Vietcombank – Châu Thông B'}],sources:['HỘ CẬU VŨ','HỘ HOÀNG MY','TIỀN MẶT']});
 const ledId=(acc,m)=>acc==='main'?m:acc+'_'+m;
 const accName=id=>(bCfg||BCFG_DEF()).accounts.find(a=>a.id===id)?.name||id;
+let blBase=null, blPend=null;  // bản gốc lúc nhận từ máy chủ · bản mới đang chờ hiện
 let bl=null, blMonth='', blRev=0, blExpect=-1, blUnsub=null, blTimer=null, blDirty=false, blEditRev=0, blChain=Promise.resolve(), blSub='bank';
 const isBlank=v=>v===''||v===null||v===undefined;
 const bnum=v=>{ if(isBlank(v)) return null; if(typeof v==='number') return Number.isFinite(v)?v:null; const n=aiNum(v); return n===null?null:n; };
@@ -5454,20 +5583,30 @@ function autoLots(L){
 
 /* ----- Lưu / tải Firestore ----- */
 function bStatus(t,bad){ const el=$('bStatus'); el.textContent=t; el.style.color=bad?'#b91c1c':''; }
+/* Nhận bản sổ mới từ tab / máy khác: chờ gõ xong ô, đóng bảng sửa và lưu xong rồi mới ghép vào sổ đang mở */
+const blBusy=()=>blDirty||isTyping()||!$('brModal').hidden;
+function blAdoptLater(L,rev){
+  blPend={L,rev}; const m=blMonth, acc=blOpenAcc;
+  whenIdle('ledger',blBusy,()=>{
+    const p=blPend; blPend=null; if(!p||!bl||blMonth!==m||blOpenAcc!==acc) return;
+    try{ bl=merge3(blBase,normLedger(cloneData(bl),m),p.L); }catch(_){ bl=p.L; }
+    bl=cloneData(bl); blBase=cloneData(p.L); blRev=p.rev; renderBank(); bStatus('☁ Đã nhận dữ liệu mới');
+  });
+}
 function blOpen(m){
   if(!fbStore||!signedProfile||!canBank('view')) return;
   if(blDirty&&(blMonth!==m||blOpenAcc!==blAcc)){ $('bMonth').value=blMonth; $('bAcc').value=blOpenAcc||blAcc; toast('Sổ tháng trước còn thay đổi chưa lưu. Hãy lưu xong rồi mới chuyển tháng hoặc tài khoản.',true); return; }
   bCfgWatch();
   if(blMonth===m&&bl&&blOpenAcc===blAcc) return renderBank();
   if(blUnsub){ blUnsub(); blUnsub=null; }
-  blMonth=m; blOpenAcc=blAcc; bl=null; blRev=0; blDirty=false; renderBank(); bStatus('Đang tải sổ tháng '+m.split('-').reverse().join('/')+'…');
+  blMonth=m; blOpenAcc=blAcc; bl=null; blBase=null; blPend=null; blRev=0; blExpect=-1; blDirty=false; renderBank(); bStatus('Đang tải sổ tháng '+m.split('-').reverse().join('/')+'…');
   const acc=blAcc;
   blUnsub=fbStore.collection('bankLedgers').doc(ledId(acc,m)).onSnapshot(snap=>{
     if(blMonth!==m||blOpenAcc!==acc) return;
     const d=snap.exists?snap.data():null, rev=d?.rev||0;
     if(bl&&(rev===blRev||rev===blExpect)) return;
-    if(bl&&blDirty){ bStatus('⚠️ Sổ vừa được sửa ở máy khác. Tải lại trang để xem bản mới.',true); return; }
-    bl=normLedger(d,m); blRev=rev; renderBank();
+    if(bl){ blAdoptLater(normLedger(d,m),rev); return; }
+    bl=normLedger(d,m); blBase=cloneData(bl); blRev=rev; renderBank();
     bStatus(snap.exists?'☁ Đã đồng bộ'+(bl.rows.some(r=>isIncome(r)&&!r.inv)?` · 🧾 ${bl.rows.filter(r=>isIncome(r)&&!r.inv).length} dòng tiền thu chưa có số HĐ`:''):'Sổ tháng này chưa có dữ liệu. Thêm dòng hoặc tải sao kê VCB để bắt đầu.');
   },err=>{ console.error(err); bStatus('Không tải được sổ tiền về: '+viErr(err),true); });
 }
@@ -5481,7 +5620,7 @@ $('bWipe').addEventListener('click',async()=>{
     if(blDirty){const saved=await blSave();if(!saved||blDirty)throw new Error('Không xóa vì sổ chưa lưu được. Dữ liệu hiện tại vẫn được giữ.');}
     await blChain; await fbStore.collection('bankLedgers').doc(ledId(blAcc,m)).delete();
     blDirty=false; await writeAudit('Xóa sổ tiền về','Tháng '+ml);
-    bl=normLedger(null,m); blRev=0; renderBank(); bStatus('Đã xóa sổ tháng '+ml+'. Tải sao kê / file Sheet để nhập lại.'); toast('Đã xóa sổ tiền về tháng '+ml);
+    bl=normLedger(null,m); blBase=cloneData(bl); blPend=null; blRev=0; renderBank(); bStatus('Đã xóa sổ tháng '+ml+'. Tải sao kê / file Sheet để nhập lại.'); toast('Đã xóa sổ tiền về tháng '+ml);
   }catch(e){ console.error(e); toast('Không xóa được: '+viErr(e),true); }
 });
 /* Tự kế thừa số dư đầu kỳ từ số dư cuối tháng trước, theo đúng từng tài khoản. Không ghi đè sổ tháng mới.
@@ -5576,19 +5715,23 @@ function blSave(){
     if(blEditRev===editRev&&!blDirty) return true;
     if(!navigator.onLine){ const e=new Error('Mất kết nối mạng'); e.code='unavailable'; throw e; }
     NET.saving++; netPaint();
-    let savedRev=blRev;
+    let savedRev=blRev, merged=null;
     try{
       const ref=fbStore.collection('bankLedgers').doc(ledId(acc,m));
       await fbStore.runTransaction(async tx=>{
         const snap=await tx.get(ref), rev=snap.exists?(snap.data().rev||0):0;
-        if(rev!==blRev) throw new Error('Sổ tháng này vừa được sửa ở máy khác. Hãy tải lại trang trước khi sửa tiếp.');
+        merged=null;
+        if(rev!==blRev){  // nơi khác vừa lưu: ghép phần sửa ở đây vào bản mới nhất
+          try{ merged=merge3(blBase,normLedger(cloneData(data),m),normLedger(snap.exists?snap.data():null,m)); }
+          catch(_){ throw new Error('Đúng dòng này vừa được sửa ở tab hoặc máy khác. Hãy tải lại trang để xem bản mới rồi sửa tiếp.'); }
+        }
         savedRev=rev+1; blExpect=savedRev;
-        tx.set(ref,{...data,rev:savedRev,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});
+        tx.set(ref,{...(merged||data),rev:savedRev,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});
       });
     } finally { NET.saving--; netPaint(); }
     if(blMonth===m&&blOpenAcc===acc){
-      blRev=savedRev;
-      blDirty=blEditRev!==editRev;
+      blDirty=blEditRev!==editRev; blBase=normLedger(cloneData(data),m);
+      if(merged) blAdoptLater(merged,savedRev); else blRev=savedRev;
       bStatus(blDirty?'Đang lưu thay đổi mới…':'☁ Đã lưu lên hệ thống chung');
     }
     return blMonth===m&&blOpenAcc===acc&&!blDirty;
@@ -8221,7 +8364,7 @@ function sideMark(tab,go){
   document.querySelectorAll('#sideNav .sub').forEach(s=>s.setAttribute('aria-current','false'));
   const subs=[...document.querySelectorAll(`#sideNav .sub[data-tab="${tab}"]`)].filter(s=>!s.hidden);
   const cur=subs.find(s=>(s.dataset.go||'')===go)||(go?null:subs[0]);
-  if(cur) cur.setAttribute('aria-current','true');
+  if(cur){ cur.setAttribute('aria-current','true'); routeMark(tab,cur.dataset.go||'',cur.textContent); }
   const activeGroup=cur?.closest('.grp')||null;
   document.querySelectorAll('#sideNav .grp').forEach(g=>{
     const h=g.querySelector('.grph'), on=g===activeGroup;
