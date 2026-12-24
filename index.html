@@ -3096,7 +3096,6 @@ main .tblwrap{
       <div class="card space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div><h3 class="h2 !mb-0">Tổng quan doanh thu năm</h3><p class="text-xs text-slate-500 mt-1">Theo dõi tổng năm, tháng cao nhất và nhóm có doanh thu lớn nhất.</p></div>
-          <div><label class="lbl" for="dealerMonth">Tháng nhập liệu</label><select id="dealerMonth" class="inp !w-auto"></select></div>
         </div>
         <div id="dealerKpis" class="grid grid-cols-2 lg:grid-cols-3 gap-2"></div>
       </div>
@@ -3106,9 +3105,14 @@ main .tblwrap{
         <div class="tblwrap overflow-x-auto hidden md:block"><table class="tbl" id="dealerMonthSummaryTable" data-stick="0"></table></div>
         <div id="dealerMonthSummaryCards" class="md:hidden space-y-2"></div>
       </div>
+    </div>
 
+    <div id="dealerSummaryView" class="space-y-4" data-page="summary">
       <div class="card space-y-3">
-        <div><h3 class="h2 !mb-0">Chi tiết các khoản doanh thu</h3><p class="text-xs text-slate-500 mt-1">Mỗi dòng là một khoản riêng; có thể sửa lại sau khi lưu.</p></div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><h3 class="h2 !mb-0">Nhập doanh thu theo tháng</h3><p class="text-xs text-slate-500 mt-1">Chọn tháng rồi thêm từng khoản; mỗi dòng là một khoản riêng, có thể sửa lại sau khi lưu.</p></div>
+          <div><label class="lbl" for="dealerMonth">Tháng nhập liệu</label><select id="dealerMonth" class="inp !w-auto"></select></div>
+        </div>
         <form id="dealerEntryForm" class="rounded-xl border p-3 sm:p-4 space-y-3" style="border-color:var(--line2)">
           <input type="hidden" id="dealerEntryId">
           <div class="flex items-center justify-between gap-2"><h4 class="font-bold" id="dealerEntryTitle">＋ Thêm khoản doanh thu</h4><span class="text-xs text-slate-500" id="dealerEditHint">Lưu xong vẫn có thể bấm Sửa.</span></div>
@@ -3129,9 +3133,7 @@ main .tblwrap{
         <div class="tblwrap overflow-x-auto hidden md:block"><table class="tbl" id="dealerEntriesTable" data-stick="0"></table></div>
         <div id="dealerEntriesCards" class="md:hidden space-y-2"></div>
       </div>
-    </div>
 
-    <div id="dealerSummaryView" class="space-y-4" data-page="summary">
       <div class="card space-y-3">
         <div><h3 class="h2 !mb-0">Doanh thu theo nhóm đơn vị</h3><p class="text-xs text-slate-500 mt-1">Tách thành 3 bảng: Siêu thị, Đại lý và Khác + Sân bay. Mỗi đơn vị một dòng, T1–T12 và Cả năm; kéo thanh ngang riêng bên dưới từng bảng để xem đủ số liệu.</p></div>
         <div class="grid sm:grid-cols-3 gap-3">
