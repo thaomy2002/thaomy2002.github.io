@@ -2866,13 +2866,14 @@ main .tblwrap{
         <p class="text-xs text-slate-500 mb-2">💡 Mỗi giao dịch là 1 hàng như sao kê. Nội dung diễn giải tự xuống dòng ngay trong ô, không kéo ngang để đọc; Tổng thu, Chi chính và Phí vẫn tách riêng. Một khoản tiền về cho nhiều hóa đơn: bấm <b>↳ Tách</b> để thêm dòng cùng Mã GD, chỉ nhập “Tiền về Bank” ở dòng đầu. Trạng thái tự cộng Thực nhận theo Mã GD rồi so với Tiền về Bank → <b>Khớp ✓</b>. Thực nhận = Tổng thu − Chi chính − Phí.</p>
         <button type="button" id="bMiss" class="missbar" hidden></button>
         <div class="bsearch">
-          <input id="bQ" class="inp" type="search" placeholder="🔎 Tìm số tiền, tên người chuyển, nội dung, mã GD, số HĐ…" aria-label="Tìm trong sổ tiền về">
+          <input id="bQ" class="inp" type="search" placeholder="🔎 Tìm phiếu thu / chi, số tiền, tên người, nội dung, mã GD, số HĐ…" aria-label="Tìm trong sổ tiền về và phiếu thu / chi">
           <input id="bQDate" type="date" class="inp" aria-label="Lọc theo ngày" title="Lọc theo ngày">
           <label class="bqchip"><input type="checkbox" id="bQMiss"> Chỉ dòng chưa có số HĐ</label>
           <button type="button" class="btn-s !py-2" id="bQAll" title="Tìm theo nội dung đang gõ trong tất cả các tháng">🗓 Tìm ở mọi tháng</button>
           <button type="button" class="btn-s !py-2" id="bQClear" hidden>✕ Bỏ lọc</button>
         </div>
         <p id="bQInfo" class="text-xs text-slate-500 mb-2" hidden></p>
+        <div id="bVRes" class="allres" aria-live="polite" hidden></div>
         <div id="bAllRes" class="allres" hidden></div>
         <div class="tblwrap hidden 2xl:block"><table class="tbl" id="bTable" data-stick="0"></table></div>
         <div id="bRowsMobile" class="2xl:hidden space-y-2"></div>
@@ -3018,6 +3019,7 @@ main .tblwrap{
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="brtype" style="grid-template-columns:repeat(2,minmax(0,10rem))" role="radiogroup" aria-label="Loại phiếu"><label><input type="radio" name="vType" value="thu" checked><span>➕ Phiếu thu</span></label><label><input type="radio" name="vType" value="chi"><span>➖ Phiếu chi</span></label></div>
             <p class="text-sm">Số phiếu: <b id="vNoPrev" class="tabular-nums">—</b> <span class="text-xs text-slate-500">(cấp khi lưu)</span></p>
+            <button type="button" class="btn-s !py-1.5" id="vGoFind">🔎 Tìm phiếu đã lập</button>
           </div>
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div><label class="lbl" for="vDate">Ngày lập phiếu *</label><input id="vDate" type="date" class="inp"></div>
@@ -3035,7 +3037,7 @@ main .tblwrap{
           <div><label class="lbl" for="vYear">Năm</label><select id="vYear" class="inp"></select></div>
           <div><label class="lbl" for="vFDate">Lọc ngày</label><input id="vFDate" type="date" class="inp"></div>
           <div><label class="lbl" for="vFType">Loại</label><select id="vFType" class="inp"><option value="">Thu và chi</option><option value="thu">Phiếu thu</option><option value="chi">Phiếu chi</option></select></div>
-          <div class="grow"><label class="lbl" for="vQ">Tìm</label><input id="vQ" type="search" class="inp" placeholder="Số phiếu, nguồn tiền, người nộp/nhận, nội dung…"></div>
+          <div class="grow"><label class="lbl" for="vQ">Tìm</label><input id="vQ" type="search" class="inp" style="scroll-margin-top:110px" placeholder="Số phiếu, số tiền, nguồn tiền, người nộp/nhận, nội dung…"></div>
         </div>
         <div id="vTotals" class="flex flex-wrap gap-2 text-sm mb-2"></div>
         <div class="tblwrap"><table class="tbl" id="vTable"></table></div>
@@ -3872,7 +3874,7 @@ async function startCloudSync(){
   },e=>{console.error(e);cloudStatus('☁ Mất kết nối',false);});
 }
 if(fbAuth){fbAuth.onAuthStateChanged(async user=>{
-  if(!user){if(window.authReady)authReady(); if(blUnsub){blUnsub();blUnsub=null;} if(bCfgUnsub){bCfgUnsub();bCfgUnsub=null;} if(typeof vUnsub!=='undefined'&&vUnsub){vUnsub();vUnsub=null;vYearShown='';} if(typeof qFundUnsub!=='undefined'&&qFundUnsub){qFundUnsub();qFundUnsub=null;qFundMonth='';}bl=null;blMonth='';if(cloudMetaUnsub){cloudMetaUnsub();cloudMetaUnsub=null;}cloudReady=false;cloudCache=null;cloudRevision=0;signedProfile=null;routeReady=false;NET.unsynced=false;NET.err='';cloudStatus('☁ Chưa đăng nhập',false);$('authGate').hidden=false;document.querySelector('header').hidden=true;document.querySelector('main').hidden=true;return;}
+  if(!user){if(window.authReady)authReady(); if(blUnsub){blUnsub();blUnsub=null;} if(bCfgUnsub){bCfgUnsub();bCfgUnsub=null;} if(typeof vUnsub!=='undefined'&&vUnsub){vUnsub();vUnsub=null;vYearShown='';} if(typeof vAllStop==='function')vAllStop(); if(typeof qFundUnsub!=='undefined'&&qFundUnsub){qFundUnsub();qFundUnsub=null;qFundMonth='';}bl=null;blMonth='';if(cloudMetaUnsub){cloudMetaUnsub();cloudMetaUnsub=null;}cloudReady=false;cloudCache=null;cloudRevision=0;signedProfile=null;routeReady=false;NET.unsynced=false;NET.err='';cloudStatus('☁ Chưa đăng nhập',false);$('authGate').hidden=false;document.querySelector('header').hidden=true;document.querySelector('main').hidden=true;return;}
   let authStep='đọc hồ sơ tài khoản';
   try{const snap=await fbStore.collection('users').doc(user.uid).get();if(!snap.exists||snap.data().active!==true){showLoginError('Tài khoản chưa được Admin kích hoạt hoặc chưa có hồ sơ trong Firestore.');await fbAuth.signOut();return;}
     signedProfile={uid:user.uid,email:user.email||'',...snap.data()};
@@ -6618,15 +6620,15 @@ function vRender(){
   $('vYear').innerHTML=[...ys].sort().reverse().map(y=>`<option${y===curY?' selected':''}>${y}</option>`).join('');
   vWatch(curY); vSourceFill(); vModeUi();
   const ro=!canBankEdit(); $('vForm').querySelectorAll('input,button').forEach(x=>x.disabled=ro);
-  const L=(vDoc?.list||[]), d=$('vFDate').value, ty=$('vFType').value, q=bNorm($('vQ').value.trim());
-  const rows=L.filter(v=>(!d||v.date===d)&&(!ty||v.type===ty)&&(!q||bNorm([v.no,v.source,v.person,v.note,v.memo].join(' ')).includes(q))).sort((a,b)=>(b.date+b.no).localeCompare(a.date+a.no));
+  const L=(vDoc?.list||[]), d=$('vFDate').value, ty=$('vFType').value, F={...qParse($('vQ').value),d};
+  const rows=L.filter(v=>(!ty||v.type===ty)&&vMatch(v,F)).sort((a,b)=>(b.date+b.no).localeCompare(a.date+a.no));
   const ok=rows.filter(v=>v.status!=='huy'), inc=ok.filter(v=>v.type==='thu').reduce((a,v)=>a+v.amount,0), out=ok.filter(v=>v.type==='chi').reduce((a,v)=>a+v.amount,0);
   const pill=t=>`<span class="rounded-lg border border-slate-200 bg-white px-2 py-1">${t}</span>`;
   $('vTotals').innerHTML=pill(`➕ Tổng thu: <b>${fmtN(inc)} đ</b>`)+pill(`➖ Tổng chi: <b>${fmtN(out)} đ</b>`)+pill(`Chênh lệch: <b>${fmtN(inc-out)} đ</b>`)+pill(`${rows.length} phiếu`);
   $('vTable').innerHTML=vDoc===null?'<tbody><tr><td>Đang tải…</td></tr></tbody>':table([['Số phiếu'],['Ngày'],['Loại'],['Nguồn tiền'],['Nội dung'],['Người nộp / nhận'],['Số tiền',1],['']],
     rows.map(v=>`<tr class="${v.status==='huy'?'vhuy':''}"><td class="font-semibold whitespace-nowrap">${esc(v.no)}</td><td class="whitespace-nowrap">${dmy(v.date)}</td><td>${v.type==='thu'?'<span class="badge b-out">Thu</span>':'<span class="badge b-cancel">Chi</span>'}${v.status==='huy'?' <span class="text-xs">(đã hủy)</span>':''}</td>
       <td>${esc(v.source)}</td><td>${esc(v.note)}${v.memo?`<div class="text-xs text-slate-500">${esc(v.memo)}</div>`:''}</td><td>${esc(v.person||'—')}</td><td class="num font-semibold">${fmtN(v.amount)}</td>
-      <td class="whitespace-nowrap"><button type="button" class="lnk" data-vact="print" data-id="${esc(v.id)}">🖨 In</button>${!ro&&v.status!=='huy'?`<button type="button" class="del" data-vact="huy" data-id="${esc(v.id)}">Hủy</button>`:''}${isAdmin()?`<button type="button" class="del" data-vact="del" data-id="${esc(v.id)}">Xóa</button>`:''}</td></tr>`).join(''),'Chưa có phiếu nào.');
+      <td class="whitespace-nowrap"><button type="button" class="lnk" data-vact="print" data-id="${esc(v.id)}">🖨 In</button>${!ro&&v.status!=='huy'?`<button type="button" class="del" data-vact="huy" data-id="${esc(v.id)}">Hủy</button>`:''}${isAdmin()?`<button type="button" class="del" data-vact="del" data-id="${esc(v.id)}">Xóa</button>`:''}</td></tr>`).join(''),L.length&&(F.q||d||ty)?`Không thấy phiếu nào khớp trong năm ${esc(curY)}. Thử bỏ bớt bộ lọc hoặc chọn năm khác.`:'Chưa có phiếu nào.');
 }
 function vReset(keepType){ ['vSource','vPerson','vNote','vAmount','vMemo'].forEach(id=>$(id).value=''); $('vWords').textContent=''; $('vErr').textContent=''; $('vDate').value=today(); vLinkRow=null; $('vLink').hidden=true; if(!keepType) document.querySelector('input[name="vType"][value="thu"]').checked=true; vModeUi(); }
 async function vSave(andPrint){
@@ -6677,6 +6679,7 @@ $('vReset').addEventListener('click',()=>vReset(false));
 $('vForm').addEventListener('change',e=>{ if(e.target.name==='vType') vModeUi(); if(e.target.id==='vDate') vModeUi(); if(e.target.id==='vAmount'){ const n=moneyIn(e.target.value); if(n!=null) e.target.value=fmtN(n); } });
 $('vForm').addEventListener('input',e=>{ if(e.target.id==='vAmount'){ const n=moneyIn(e.target.value); $('vWords').textContent=n?moneyWords(n):''; } });
 ['vFDate','vFType','vQ'].forEach(id=>$(id).addEventListener('input',vRender));
+$('vGoFind').addEventListener('click',()=>{ $('vQ').focus({preventScroll:true}); $('vQ').scrollIntoView({behavior:'smooth',block:'start'}); });
 $('vYear').addEventListener('change',vRender);
 $('ctDay').value=today(); $('ctDay').addEventListener('change',ctRender); $('ctSetupSave').addEventListener('click',ctSaveOpening);
 $('ctEdit').addEventListener('click',()=>{ if(ctTrack?.startDate) ctSetupShow(true); });
@@ -6881,10 +6884,50 @@ async function takeShared(){
 /* ----- Tìm kiếm tiền về & nhắc dòng chưa có số hóa đơn ----- */
 const bNorm=s=>S(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
 const needInv=r=>isIncome(r)&&!S(r.inv).trim();
-function bFilter(){ const q=$('bQ').value.trim(), d=$('bQDate').value, miss=$('bQMiss').checked;
+/* Chữ đang gõ trong ô tìm → {q: chữ không dấu, num: số tiền nếu gõ số (500k, 2tr, 2.350.000)} */
+function qParse(s){ const q=S(s).trim();
   const digits=q.replace(/[.,\s]/g,''), isNum=/^\d+(k|tr|trieu)?$/i.test(digits);
   let num=null; if(isNum){ const m=/^(\d+)(k|tr|trieu)?$/i.exec(digits); num=String(+m[1]*(m[2]?(/k/i.test(m[2])?1000:1000000):1)); }
-  return {on:!!(q||d||miss),q:bNorm(q),num,d,miss}; }
+  return {q:bNorm(q),num}; }
+function bFilter(){ const d=$('bQDate').value, miss=$('bQMiss').checked, Q=qParse($('bQ').value);
+  return {on:!!(Q.q||d||miss),...Q,d,miss}; }
+function vMatch(v,F){
+  if(F.d&&v.date!==F.d) return false;
+  if(!F.q) return true;
+  if(F.num&&String(Math.round(+v.amount||0)).includes(F.num)) return true;
+  const hay=bNorm([v.type==='thu'?'phiếu thu':'phiếu chi',v.no,v.date,dmy(v.date),v.source,v.person,v.note,v.memo].join(' '));
+  return F.q.split(/\s+/).every(w=>hay.includes(w));
+}
+/* Tìm phiếu thu / chi ngay trong Sổ tiền về: mọi năm, mọi nguồn tiền. Chỉ đọc, bắt đầu nghe dữ liệu khi tìm lần đầu. */
+let vAll=null, vAllErr='', vAllUnsub=null, vAllType='';
+function vAllWatch(){
+  if(vAllUnsub||!fbStore) return;
+  vAllErr=''; const id=firebase.firestore.FieldPath.documentId();
+  vAllUnsub=fbStore.collection('bankLedgers').where(id,'>=','vouchers_').where(id,'<','vouchers_~').onSnapshot(s=>{ vAll=[]; s.forEach(d=>vAll.push(...(d.data().list||[]))); vFindUi(); },
+    e=>{ console.error(e); vAllErr=viErr(e); vAllUnsub=null; vFindUi(); });
+}
+function vAllStop(){ if(vAllUnsub) vAllUnsub(); vAllUnsub=null; vAll=null; vAllErr=''; vAllType=''; $('bVRes').hidden=true; $('bVRes').innerHTML=''; }
+function vFindUi(){
+  const box=$('bVRes'), F=bFilter(); box.hidden=!(F.q||F.d)||F.miss; if(box.hidden) return;
+  if(!vAllErr) vAllWatch();
+  if(vAllErr){ box.textContent='Không tải được phiếu thu / chi: '+vAllErr; return; }
+  if(!vAll){ box.textContent='Đang tìm phiếu thu / chi…'; return; }
+  const all=vAll.filter(v=>vMatch(v,F)).sort((a,b)=>(b.date+b.no).localeCompare(a.date+a.no)), n=t=>all.filter(v=>v.type===t).length;
+  if(vAllType&&!n(vAllType)) vAllType='';
+  const hits=vAllType?all.filter(v=>v.type===vAllType):all;
+  const chip=(t,l)=>`<button type="button" class="btn-s !py-1 !px-3 text-xs" data-vft="${t}" aria-pressed="${vAllType===t}">${vAllType===t?'✓ ':''}${l}</button>`;
+  box.innerHTML=`<div class="flex flex-wrap items-center justify-between gap-2 mb-1"><b class="text-sm">🧾 Phiếu thu / chi khớp: ${all.length} phiếu (mọi năm)</b>${all.length?`<div class="flex flex-wrap gap-1.5">${chip('','Tất cả')}${chip('thu','Thu '+n('thu'))}${chip('chi','Chi '+n('chi'))}</div>`:''}</div>`+
+    hits.slice(0,100).map(v=>`<div class="it ${v.status==='huy'?'vhuy':''}"><div class="min-w-0"><p class="text-sm">${v.type==='thu'?'<span class="badge b-out">Thu</span>':'<span class="badge b-cancel">Chi</span>'} <b>${esc(v.no)}</b> · ${dmy(v.date)} · <span class="tabular-nums font-semibold">${fmtN(v.amount)} đ</span>${v.status==='huy'?' (đã hủy)':''}</p><p class="text-xs text-slate-500">${esc([v.person,v.note,v.source].filter(Boolean).join(' · '))}</p></div><div class="flex gap-1.5 shrink-0"><button type="button" class="btn-s !py-1 !px-3 text-xs" data-vfa="open" data-id="${esc(v.id)}">Xem</button><button type="button" class="btn-s !py-1 !px-3 text-xs" data-vfa="print" data-id="${esc(v.id)}">🖨 In</button></div></div>`).join('')+
+    (hits.length>100?'<p class="text-xs text-slate-500 mt-1">Chỉ hiện 100 phiếu mới nhất, hãy gõ cụ thể hơn.</p>':'');
+}
+$('bVRes').addEventListener('click',e=>{
+  const t=e.target.closest('[data-vft]'); if(t){ vAllType=t.dataset.vft; return vFindUi(); }
+  const b=e.target.closest('[data-vfa]'), v=b&&(vAll||[]).find(x=>x.id===b.dataset.id); if(!v) return;
+  if(b.dataset.vfa==='print') return vPrint(v);
+  const y=v.date.slice(0,4), Y=$('vYear'); if(![...Y.options].some(o=>o.value===y)) Y.add(new Option(y,y)); Y.value=y;
+  $('vFDate').value=''; $('vFType').value=''; $('vQ').value=v.no;
+  blSub='phieu'; renderBank(); $('vQ').scrollIntoView({behavior:'smooth',block:'start'});
+});
 function bMatch(r,F){
   if(F.miss&&!needInv(r)) return false;
   if(F.d&&r.date!==F.d) return false;
@@ -6900,7 +6943,7 @@ function bMissUi(){ const el=$('bMiss'); if(!bl){ el.hidden=true; return; }
     :'✅ <span>Tất cả khoản tiền về tháng này đã có số hóa đơn.</span>'; }
 function bQInfoUi(F,shown){ $('bQClear').hidden=!F.on; const el=$('bQInfo'); el.hidden=!F.on;
   if(F.on) el.textContent=`Đang lọc: thấy ${shown.length}/${bl.rows.length} dòng · tổng thu ${fmtN(shown.reduce((a,r)=>a+(r.gross||0),0))} đ`+(shown.length?'':' — không có dòng nào khớp trong tháng này. Thử “Tìm ở mọi tháng”.'); }
-['bQ','bQDate','bQMiss'].forEach(id=>$(id).addEventListener('input',()=>{ $('bAllRes').hidden=true; renderBank(); }));
+['bQ','bQDate','bQMiss'].forEach(id=>$(id).addEventListener('input',()=>{ $('bAllRes').hidden=true; vAllErr=''; renderBank(); }));
 $('bQClear').addEventListener('click',()=>{ $('bQ').value=''; $('bQDate').value=''; $('bQMiss').checked=false; $('bAllRes').hidden=true; renderBank(); });
 $('bMiss').addEventListener('click',()=>{ if($('bMiss').classList.contains('ok')) return; $('bQMiss').checked=true; $('bQ').value=''; $('bQDate').value=''; if(blSub!=='bank'){ blSub='bank'; } renderBank(); $('bTable').scrollIntoView({behavior:'smooth',block:'start'}); });
 $('bQAll').addEventListener('click',async()=>{
@@ -6946,7 +6989,7 @@ function renderBank(){
   const ledgerView=blSub==='bank'||blSub==='pos';
   ['bOpen','bAcc','bMonth'].forEach(id=>$(id).parentElement.hidden=!ledgerView); ['bVin','bExport','bWipe','bPicBtn'].forEach(id=>$(id).hidden=!ledgerView);
   $('bKpi').hidden=!ledgerView; $('bStatus').hidden=!ledgerView; if(!ledgerView) $('bPic').hidden=true;
-  if(blSub==='quy') quyRender(); if(blSub==='phieu') vRender(); if(blSub==='cash') ctRender(); if(blSub==='account') uaRender(); if(blSub==='unc') ucRender(); if(blSub==='uncform') ufRender();
+  if(blSub==='bank') vFindUi(); if(blSub==='quy') quyRender(); if(blSub==='phieu') vRender(); if(blSub==='cash') ctRender(); if(blSub==='account') uaRender(); if(blSub==='unc') ucRender(); if(blSub==='uncform') ufRender();
   const ro=!canBankEdit(); ['bAddRow','bAddBill','bImport','bVin','bPicBtn'].forEach(id=>$(id).disabled=ro); $('bOpen').disabled=ro;
   if(!bl){ $('bKpi').innerHTML=''; $('bTable').innerHTML=''; $('bRowsMobile').innerHTML=''; $('bBills').innerHTML=''; $('bLots').innerHTML=''; $('bPosSum').innerHTML=''; return; }
   const opening=blOpenValue(bl,blOpenAcc||blAcc,blMonth);
