@@ -2577,7 +2577,7 @@ main .tblwrap{
           <div class="col-span-2 sm:col-span-3"><label class="lbl" for="sxName">Tên sản phẩm *</label><input id="sxName" class="inp" required></div>
           <div><label class="lbl" for="sxUnit">ĐVT</label><input id="sxUnit" class="inp"></div>
           <div class="sm:col-span-2"><label class="lbl" for="sxGrp">Nhóm</label><input id="sxGrp" class="inp" list="sxGroups" placeholder="CT, HM, Nước hoa…"><datalist id="sxGroups"></datalist></div>
-          <div class="col-span-2 sm:col-span-4"><label class="lbl" for="sxPid">Khớp với mã hàng trong danh mục</label><select id="sxPid" class="inp"></select></div>
+          <div class="col-span-2 sm:col-span-4"><label class="lbl" for="sxPid">Khớp với mã hàng trong danh mục</label><select id="sxPid" class="inp" data-pick="1" data-pick-ph="🔎 Gõ tên hoặc mã hàng để tìm…"></select></div>
           <div class="col-span-2"><label class="lbl" for="sxPlan">SL dự tính SX</label><input id="sxPlan" class="inp text-right tabular-nums" inputmode="decimal"></div>
         </div>
         <div class="mt-4 rounded-2xl border p-3" style="border-color:var(--line)">
@@ -2644,7 +2644,7 @@ main .tblwrap{
         <div class="col-span-2 lg:col-span-2"><label class="lbl" for="iDate">Ngày *</label><input id="iDate" type="date" class="inp" required></div>
         <div><label class="lbl" for="iNo">Số hóa đơn *</label><input id="iNo" class="inp" required></div>
         <div><label class="lbl" for="iSerial">Ký hiệu</label><input id="iSerial" class="inp" placeholder="VD: 1C26TAA"></div>
-        <div class="col-span-2 lg:col-span-2" id="iIndWrap"><label class="lbl" for="iInd">Ngành nghề tính thuế</label><select id="iInd" class="inp"></select></div>
+        <div class="col-span-2 lg:col-span-2" id="iIndWrap"><label class="lbl" for="iInd">Ngành nghề tính thuế</label><select id="iInd" class="inp" data-pick="1" data-pick-ph="🔎 Gõ tên ngành để tìm…"></select></div>
         <div class="col-span-2 lg:col-span-4"><label class="lbl" for="iPartner" id="iPartnerLbl">Nhà cung cấp *</label><input id="iPartner" class="inp" required></div>
         <div class="col-span-2"><label class="lbl" for="iMst">Mã số thuế</label><input id="iMst" class="inp"></div>
         <div id="dupLive" class="col-span-2 lg:col-span-6 rounded-xl p-3 text-sm" role="alert" hidden></div>
@@ -2846,7 +2846,7 @@ main .tblwrap{
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div><h2 class="h2 mb-1" id="bTitle">🏦 Sổ tiền về</h2><p id="bDesc" class="text-[13px] text-slate-500"></p><p id="bStatus" class="text-xs text-slate-500" aria-live="polite"></p></div>
         <div class="flex flex-wrap gap-2 items-end">
-          <div><label class="lbl" for="bAcc">Tài khoản</label><select id="bAcc" class="inp" style="min-width:11rem"></select></div>
+          <div><label class="lbl" for="bAcc">Tài khoản</label><select id="bAcc" class="inp" data-pick="1" data-pick-ph="🔎 Gõ tên tài khoản để tìm…" style="min-width:11rem"></select></div>
           <div><label class="lbl" for="bMonth">Tháng</label><input id="bMonth" type="month" class="inp"></div>
           <div><label class="lbl" for="bOpen">Số dư đầu kỳ</label><input id="bOpen" inputmode="decimal" class="inp text-right" style="width:11rem" placeholder="0"><p id="bOpenHint" class="text-xs mt-1" style="max-width:16rem" hidden></p></div>
           <button type="button" class="btn-s" id="bVin" title="Tải file “Xuất Excel” từ danh sách hóa đơn VIN-HOADON để tự điền số HĐ">🧾 Ghép số HĐ (VIN-HOADON)</button><input type="file" id="bVinFile" accept=".xlsx,.xls" hidden>
@@ -2968,7 +2968,7 @@ main .tblwrap{
           <form id="ufForm" class="rounded-2xl p-3 sm:p-4" style="background:var(--bg);border:1px solid var(--line)" novalidate>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-bold" id="ufTitle">Lập Ủy nhiệm chi</h3><span class="text-xs text-slate-500">Lưu vào bảng kê tháng <b id="ufMonthLbl"></b></span></div>
             <div class="grid grid-cols-2 gap-3 [&>*]:min-w-0">
-              <div class="col-span-2"><label class="lbl" for="ufPayer">Trích từ tài khoản *</label><select id="ufPayer" class="inp"></select></div>
+              <div class="col-span-2"><label class="lbl" for="ufPayer">Trích từ tài khoản *</label><select id="ufPayer" class="inp" data-pick="1" data-pick-ph="🔎 Gõ tên tài khoản để tìm…"></select></div>
               <div><label class="lbl" for="ufDate">Ngày lập *</label><input id="ufDate" type="date" class="inp"></div>
               <div><label class="lbl" for="ufCode">Mã UNC (tự đánh số)</label><input id="ufCode" class="inp font-semibold"></div>
               <div class="col-span-2 uf-bank"><label class="lbl" for="ufName">Người thụ hưởng *</label><input id="ufName" class="inp" list="ufNames" autocomplete="off" placeholder="Gõ tên – chọn từ danh sách tài khoản"><datalist id="ufNames"></datalist><p id="ufNameHint" class="text-xs mt-1"></p></div>
@@ -3113,7 +3113,7 @@ main .tblwrap{
           <input type="hidden" id="dealerEntryId">
           <div class="flex items-center justify-between gap-2"><h4 class="font-bold" id="dealerEntryTitle">＋ Thêm khoản doanh thu</h4><span class="text-xs text-slate-500" id="dealerEditHint">Lưu xong vẫn có thể bấm Sửa.</span></div>
           <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div><label class="lbl" for="dealerEntryAgent">Đại lý *</label><select id="dealerEntryAgent" class="inp" required></select></div>
+            <div><label class="lbl" for="dealerEntryAgent">Đại lý *</label><select id="dealerEntryAgent" class="inp" data-pick="1" data-pick-ph="🔎 Gõ tên đại lý để tìm…" required></select></div>
             <div><label class="lbl" for="dealerEntrySource">Mã nguồn</label><input id="dealerEntrySource" class="inp" placeholder="Nhập mã nguồn / mã đối soát"></div>
             <div><label class="lbl" for="dealerEntryAmount">Số tiền nhập *</label><input id="dealerEntryAmount" class="inp" type="number" min="0" step="any" inputmode="decimal" required placeholder="0"></div>
             <div><label class="lbl" for="dealerEntryDivisor">Cách tính doanh thu trước thuế</label><select id="dealerEntryDivisor" class="inp"><option value="1">Không chia</option><option value="1.08">Chia 1,08</option><option value="1.1">Chia 1,10</option></select></div>
@@ -3136,7 +3136,7 @@ main .tblwrap{
         <div><h3 class="h2 !mb-0">Doanh thu theo nhóm đơn vị</h3><p class="text-xs text-slate-500 mt-1">Tách thành 3 bảng: Siêu thị, Đại lý và Khác + Sân bay. Mỗi đơn vị một dòng, T1–T12 và Cả năm; kéo thanh ngang riêng bên dưới từng bảng để xem đủ số liệu.</p></div>
         <div class="grid sm:grid-cols-3 gap-3">
           <div><label class="lbl" for="dealerSummaryMonth">Tháng</label><select id="dealerSummaryMonth" class="inp"><option value="" selected>Tất cả tháng</option><option value="1">Tháng 1</option><option value="2">Tháng 2</option><option value="3">Tháng 3</option><option value="4">Tháng 4</option><option value="5">Tháng 5</option><option value="6">Tháng 6</option><option value="7">Tháng 7</option><option value="8">Tháng 8</option><option value="9">Tháng 9</option><option value="10">Tháng 10</option><option value="11">Tháng 11</option><option value="12">Tháng 12</option></select></div>
-          <div><label class="lbl" for="dealerSummaryAgent">Đại lý</label><select id="dealerSummaryAgent" class="inp"><option value="">Tất cả đại lý</option></select></div>
+          <div><label class="lbl" for="dealerSummaryAgent">Đại lý</label><select id="dealerSummaryAgent" class="inp" data-pick="1" data-pick-ph="🔎 Gõ tên đại lý để tìm…"><option value="">Tất cả đại lý</option></select></div>
           <div><label class="lbl" for="dealerSummarySearch">Tìm nhanh</label><input id="dealerSummarySearch" class="inp" type="search" placeholder="Tên đại lý, mã nguồn, diễn giải…"></div>
         </div>
         <div id="dealerSummaryKpis" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2"></div>
@@ -3200,7 +3200,7 @@ main .tblwrap{
           </div>
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div><label class="lbl" for="dealerTrackDate">Ngày đại lý gửi *</label><input id="dealerTrackDate" class="inp" type="date" required></div>
-            <div><label class="lbl" for="dealerTrackAgent">Tên đại lý *</label><select id="dealerTrackAgent" class="inp" required></select></div>
+            <div><label class="lbl" for="dealerTrackAgent">Tên đại lý *</label><select id="dealerTrackAgent" class="inp" data-pick="1" data-pick-ph="🔎 Gõ tên đại lý để tìm…" required></select></div>
             <div><label class="lbl" for="dealerTrackTotalAmount">Tổng tiền</label><input id="dealerTrackTotalAmount" class="inp tabular-nums" type="number" min="0" step="1" inputmode="numeric" placeholder="Nhập số tiền (đ)"><p class="text-xs text-slate-500 mt-1">Có thể để trống nếu chưa có số tiền.</p></div>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -3340,7 +3340,7 @@ main .tblwrap{
       <div class="rounded-2xl p-3 sm:p-4" style="background:var(--bg);border:1px solid var(--line)">
         <h3 class="font-bold mb-1">Menu riêng theo nhân viên</h3>
         <p class="text-xs text-slate-500 mb-2">Chọn nhân viên rồi bỏ tick các mục không cho người đó thấy trên menu. (Chỉ ẩn khỏi menu; quyền xem/sửa dữ liệu vẫn chỉnh ở “Tài khoản nội bộ”.)</p>
-        <div class="flex flex-wrap gap-2 items-end mb-2"><div class="min-w-[240px]"><label class="lbl" for="uiUser">Nhân viên</label><select id="uiUser" class="inp"></select></div><button type="button" class="btn-s !py-1.5" id="uiUserAll">Hiện tất cả cho người này</button></div>
+        <div class="flex flex-wrap gap-2 items-end mb-2"><div class="min-w-[240px]"><label class="lbl" for="uiUser">Nhân viên</label><select id="uiUser" class="inp" data-pick="1" data-pick-ph="🔎 Gõ tên nhân viên để tìm…"></select></div><button type="button" class="btn-s !py-1.5" id="uiUserAll">Hiện tất cả cho người này</button></div>
         <div id="uiUserMenu" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
       </div>
     </section>
@@ -4594,7 +4594,7 @@ function renderLines(){
       <div class="c-x text-right"><button type="button" class="li-x" data-act="rmLine" data-id="${n}" title="Xóa dòng" aria-label="Xóa dòng">×</button></div>
       <div class="li-sub"><span data-chip="${n}">${st.chip}</span>
         <details ${open?'open':''} class="inline"><summary class="cursor-pointer text-xs">⚙ Khớp kho / quy đổi</summary>
-          <div class="flex flex-wrap gap-2 mt-1 items-center"><select class="inp !w-auto !py-1 text-xs" data-line="${n}" data-key="pid" ${l.kind==='ck'?'disabled':''}>${opts}</select>
+          <div class="flex flex-wrap gap-2 mt-1 items-center"><select class="inp !w-auto !py-1 text-xs" data-line="${n}" data-key="pid" data-pick="1" data-pick-ph="🔎 Gõ tên hoặc mã hàng để tìm…" ${l.kind==='ck'?'disabled':''}>${opts}</select>
           <label class="text-xs flex items-center gap-1" title="1 đơn vị trên hóa đơn bằng bao nhiêu đơn vị trong kho">× quy đổi<input class="inp !w-20 !py-1 text-xs" data-line="${n}" data-key="factor" type="number" step="any" min="0" value="${l.factor}"></label></div>
         </details>
         ${unitWarn?`<span class="chip chip-bad">ĐVT “${esc(l.unit)}” khác kho “${esc(p.unit)}” – nhập hệ số quy đổi</span>`:''}
@@ -10188,7 +10188,7 @@ function renderWorkshop(){
 }
 function wkRenderItems(){
   if(!wkDraft)return;const mats=wkData().materials;
-  $('wkItems').innerHTML=wkDraft.items.map((it,k)=>'<tr><td><select class="inp !py-1 min-w-[210px]" data-wki="'+k+'" data-f="mid"><option value="">— Chọn nguyên liệu —</option>'+mats.map(m=>'<option value="'+esc(m.id)+'"'+(m.id===it.mid?' selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></td><td><input class="inp !py-1 text-right w-32 tabular-nums" data-wki="'+k+'" data-f="drops" type="number" min="0" step="1" inputmode="numeric" value="'+(it.drops||'')+'" placeholder="Số giọt"></td><td><button type="button" class="del" data-wkrowdel="'+k+'">×</button></td></tr>').join('')||
+  $('wkItems').innerHTML=wkDraft.items.map((it,k)=>'<tr><td><select class="inp !py-1 min-w-[210px]" data-pick="1" data-pick-ph="🔎 Gõ tên nguyên liệu để tìm…" data-wki="'+k+'" data-f="mid"><option value="">— Chọn nguyên liệu —</option>'+mats.map(m=>'<option value="'+esc(m.id)+'"'+(m.id===it.mid?' selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></td><td><input class="inp !py-1 text-right w-32 tabular-nums" data-wki="'+k+'" data-f="drops" type="number" min="0" step="1" inputmode="numeric" value="'+(it.drops||'')+'" placeholder="Số giọt"></td><td><button type="button" class="del" data-wkrowdel="'+k+'">×</button></td></tr>').join('')||
     '<tr><td colspan="3" class="text-sm text-slate-500 py-3">Chưa có dòng nguyên liệu.</td></tr>';
   wkFormTotal();
 }
@@ -10255,20 +10255,33 @@ window.__workshopReady=true;try{renderWorkshop();}catch(e){console.warn('Worksho
   let box=null, cur=null;
   const fold=v=>S(v).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').toLowerCase();
   function close(){ if(box){ box.remove(); box=null; cur=null; } }
+  // Điện thoại: khung ghim sát mép trên để bàn phím không che, và không tự đóng khi bàn phím bật lên làm trang cuộn/đổi cỡ.
+  const touch=()=>matchMedia('(pointer:coarse)').matches;
+  function place(){
+    const r=cur.getBoundingClientRect(), w=Math.min(Math.max(r.width,320),innerWidth-16), left=Math.min(r.left,innerWidth-w-8), below=innerHeight-r.bottom>300;
+    box.style.left=Math.max(8,left)+'px'; box.style.width=w+'px'; box.style.top=box.style.bottom='auto';
+    if(touch()){ box.style.top='calc(8px + env(safe-area-inset-top,0px))'; box.style.maxHeight='min(45vh,340px)'; return; }
+    box.style.maxHeight=Math.min(380,Math.max(220,below?innerHeight-r.bottom-12:r.top-12))+'px';
+    if(below) box.style.top=(r.bottom+4)+'px'; else box.style.bottom=(innerHeight-r.top+4)+'px';
+  }
+  // Trang cuộn/đổi cỡ: khung chạy theo ô chọn, chỉ đóng khi ô chọn không còn trên màn hình.
+  function follow(){
+    if(!box) return; if(!cur.isConnected) return close();
+    if(!touch()){ const r=cur.getBoundingClientRect(); if(!r.width||r.bottom<0||r.top>innerHeight) return close(); }
+    place();
+  }
   function open(sel){
-    close(); cur=sel; const r=sel.getBoundingClientRect();
+    close(); cur=sel;
     box=document.createElement('div'); box.className='pickbox';
     box.style.cssText='position:fixed;z-index:90;background:#fff;border:1px solid var(--line,#eee);border-radius:14px;box-shadow:0 12px 32px rgba(67,56,74,.18);padding:8px;display:flex;flex-direction:column;gap:6px';
-    const w=Math.max(r.width,320), left=Math.min(r.left,innerWidth-w-8), below=innerHeight-r.bottom>300;
-    box.style.left=Math.max(8,left)+'px'; box.style.width=w+'px'; box.style.maxHeight=Math.min(380,Math.max(220,below?innerHeight-r.bottom-12:r.top-12))+'px';
-    if(below) box.style.top=(r.bottom+4)+'px'; else box.style.bottom=(innerHeight-r.top+4)+'px';
+    place();
     box.innerHTML='<input class="inp !py-1.5 text-sm" placeholder="🔎 Gõ tên hoặc mã để tìm…" aria-label="Tìm trong danh sách"><div class="pickl" style="overflow:auto;flex:1"></div>';
     document.body.appendChild(box);
-    const inp=box.querySelector('input'), list=box.querySelector('.pickl'); let k=0, shown=[];
-    const draw=()=>{ const q=fold(inp.value).trim(); shown=[...sel.options].filter(o=>!q||fold(o.text).includes(q)); k=Math.min(k,Math.max(0,shown.length-1));
+    const inp=box.querySelector('input'), list=box.querySelector('.pickl'); if(sel.dataset.pickPh) inp.placeholder=sel.dataset.pickPh; if(touch()) inp.style.setProperty('font-size','16px','important'); /* iPhone không tự phóng to */ let k=0, shown=[];
+    const draw=()=>{ const q=fold(inp.value).trim(); shown=[...sel.options].filter(o=>!q||fold(o.text).includes(q)); if(q) shown.sort((a,b)=>!a.value-!b.value); k=Math.min(k,Math.max(0,shown.length-1));
       list.innerHTML=shown.map((o,j)=>'<div data-v="'+esc(o.value)+'" style="padding:6px 10px;border-radius:10px;cursor:pointer;font-size:14px;'+(j===k?'background:var(--peach,#ffe3d6);':'')+(o.value===sel.value?'font-weight:700;':'')+'">'+esc(o.text)+'</div>').join('')||'<div style="padding:8px;color:#94a3b8;font-size:13px">Không tìm thấy.</div>';
       const a=list.children[k]; if(a&&a.scrollIntoView) a.scrollIntoView({block:'nearest'}); };
-    const pick=v=>{ if(sel.value!==v){ sel.value=v; sel.dispatchEvent(new Event('change',{bubbles:true})); } close(); };
+    const pick=v=>{ if(sel.value!==v){ sel.value=v; sel.dispatchEvent(new Event('input',{bubbles:true})); sel.dispatchEvent(new Event('change',{bubbles:true})); } close(); };
     inp.addEventListener('input',()=>{ k=0; draw(); });
     inp.addEventListener('keydown',e=>{ if(e.key==='ArrowDown'){ e.preventDefault(); k=Math.min(k+1,shown.length-1); draw(); } else if(e.key==='ArrowUp'){ e.preventDefault(); k=Math.max(k-1,0); draw(); } else if(e.key==='Enter'){ e.preventDefault(); if(shown[k]) pick(shown[k].value); } else if(e.key==='Escape'){ close(); sel.focus(); } });
     list.addEventListener('mousedown',e=>{ const d=e.target.closest('[data-v]'); if(d){ e.preventDefault(); pick(d.dataset.v); } });
@@ -10276,7 +10289,7 @@ window.__workshopReady=true;try{renderWorkshop();}catch(e){console.warn('Worksho
   }
   document.addEventListener('mousedown',e=>{ const sel=e.target.closest&&e.target.closest('select[data-pick]'); if(sel&&!sel.disabled){ e.preventDefault(); if(cur===sel) close(); else open(sel); return; } if(box&&!box.contains(e.target)) close(); },true);
   document.addEventListener('keydown',e=>{ const sel=e.target.closest&&e.target.closest('select[data-pick]'); if(sel&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown')&&!box){ e.preventDefault(); open(sel); } });
-  addEventListener('scroll',e=>{ if(box&&!box.contains(e.target)) close(); },true); addEventListener('resize',close);
+  addEventListener('scroll',e=>{ if(box&&!box.contains(e.target)) follow(); },true); addEventListener('resize',follow);
 })();
 
 /* ================= BẢNG GIÁ XUẤT HÓA ĐƠN =================
