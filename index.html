@@ -2264,6 +2264,20 @@ main .tblwrap{
               <div class="rounded-xl p-3" style="background:var(--butter);border:1px solid var(--butter2)"><div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm" style="color:var(--buttertx)">⚠️ Còn ít – cần nhập</h4><span id="wCtLowN" class="chip chip-new" style="background:#fff"></span></div><ul id="wCtLow" class="watch text-sm max-h-80 overflow-auto"></ul></div>
             </div>
           </section>
+          <section class="rounded-2xl p-3" style="background:#F6FBF7;border:1px solid #D5EBDD">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-bold">🏭 Tồn kho nguyên liệu Hộ Hoàng My</h3><label class="lbl !mb-0 flex items-center gap-2">Báo còn ít dưới<input id="lowLimHm" type="number" min="0" step="any" class="inp !w-20 !py-1.5" value="1"></label></div>
+            <div class="grid gap-3 md:grid-cols-2">
+              <div class="rounded-xl p-3" style="background:#FFF5F7;border:1px solid #F8D5DD"><div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm" style="color:#B42343">⛔ Đang âm kho</h4><span id="wHmNegN" class="chip chip-bad"></span></div><ul id="wHmNeg" class="watch text-sm max-h-80 overflow-auto"></ul></div>
+              <div class="rounded-xl p-3" style="background:var(--butter);border:1px solid var(--butter2)"><div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm" style="color:var(--buttertx)">⚠️ Còn ít – cần nhập</h4><span id="wHmLowN" class="chip chip-new" style="background:#fff"></span></div><ul id="wHmLow" class="watch text-sm max-h-80 overflow-auto"></ul></div>
+            </div>
+          </section>
+          <section class="rounded-2xl p-3" style="background:#FAF7FF;border:1px solid #E3DAF5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-bold">🏭 Tồn kho nguyên liệu Hộ Nguyễn Đức Vũ</h3><label class="lbl !mb-0 flex items-center gap-2">Báo còn ít dưới<input id="lowLimNdv" type="number" min="0" step="any" class="inp !w-20 !py-1.5" value="1"></label></div>
+            <div class="grid gap-3 md:grid-cols-2">
+              <div class="rounded-xl p-3" style="background:#FFF5F7;border:1px solid #F8D5DD"><div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm" style="color:#B42343">⛔ Đang âm kho</h4><span id="wNdvNegN" class="chip chip-bad"></span></div><ul id="wNdvNeg" class="watch text-sm max-h-80 overflow-auto"></ul></div>
+              <div class="rounded-xl p-3" style="background:var(--butter);border:1px solid var(--butter2)"><div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm" style="color:var(--buttertx)">⚠️ Còn ít – cần nhập</h4><span id="wNdvLowN" class="chip chip-new" style="background:#fff"></span></div><ul id="wNdvLow" class="watch text-sm max-h-80 overflow-auto"></ul></div>
+            </div>
+          </section>
         </div>
    
       </div>
@@ -2301,6 +2315,32 @@ main .tblwrap{
           <p id="dashCtSummary" class="text-sm mb-2"></p>
           <div class="tblwrap"><table class="tbl" id="dashCtTable" data-stick="0"></table></div>
           <p id="dashCtNote" class="text-xs text-slate-500 mt-2"></p>
+        </section>
+        <section class="rounded-2xl p-3" style="background:#F6FBF7;border:1px solid #D5EBDD">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+            <div><h3 class="font-bold">🏭 Hộ Hoàng My – nguyên liệu sản xuất</h3><p class="text-xs text-slate-500">Tính theo các lần xuất gần nhất có trong sổ, kể cả khi sổ dừng trước hôm nay.</p></div>
+            <div class="flex flex-wrap items-end gap-2">
+              <label class="lbl !mb-0">Trung bình xuất của<select id="dashHmWin" class="inp !w-auto !py-1.5 mt-1"><option value="30">30 ngày cuối sổ</option><option value="60">60 ngày cuối sổ</option><option value="90" selected>90 ngày cuối sổ</option></select></label>
+              <label class="lbl !mb-0">Muốn đủ dùng (ngày)<input id="dashHmCover" type="number" min="1" class="inp !w-24 !py-1.5 mt-1" value="30"></label>
+              <label class="flex items-center gap-2 text-sm text-slate-600 pb-2"><input type="checkbox" id="dashHmOnly" checked> Chỉ hiện món cần nhập</label>
+            </div>
+          </div>
+          <p id="dashHmSummary" class="text-sm mb-2"></p>
+          <div class="tblwrap"><table class="tbl" id="dashHmTable" data-stick="0"></table></div>
+          <p id="dashHmNote" class="text-xs text-slate-500 mt-2"></p>
+        </section>
+        <section class="rounded-2xl p-3" style="background:#FAF7FF;border:1px solid #E3DAF5">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+            <div><h3 class="font-bold">🏭 Hộ Nguyễn Đức Vũ – nguyên liệu sản xuất</h3><p class="text-xs text-slate-500">Tính theo các lần xuất gần nhất có trong sổ, kể cả khi sổ dừng trước hôm nay.</p></div>
+            <div class="flex flex-wrap items-end gap-2">
+              <label class="lbl !mb-0">Trung bình xuất của<select id="dashNdvWin" class="inp !w-auto !py-1.5 mt-1"><option value="30">30 ngày cuối sổ</option><option value="60">60 ngày cuối sổ</option><option value="90" selected>90 ngày cuối sổ</option></select></label>
+              <label class="lbl !mb-0">Muốn đủ dùng (ngày)<input id="dashNdvCover" type="number" min="1" class="inp !w-24 !py-1.5 mt-1" value="30"></label>
+              <label class="flex items-center gap-2 text-sm text-slate-600 pb-2"><input type="checkbox" id="dashNdvOnly" checked> Chỉ hiện món cần nhập</label>
+            </div>
+          </div>
+          <p id="dashNdvSummary" class="text-sm mb-2"></p>
+          <div class="tblwrap"><table class="tbl" id="dashNdvTable" data-stick="0"></table></div>
+          <p id="dashNdvNote" class="text-xs text-slate-500 mt-2"></p>
         </section>
       </div>
     </div>
@@ -2444,7 +2484,7 @@ main .tblwrap{
         </div>
         <div id="stSum" class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3"></div>
         <div id="stManual" class="flex flex-wrap gap-2 mb-3"></div>
-        <div class="flex flex-wrap gap-2 items-end mb-2"><div><label class="lbl" for="stMonth">Xem theo tháng</label><select id="stMonth" class="inp !w-auto"></select></div><div><label class="lbl" for="stDay">Ngày phiếu</label><input id="stDay" type="date" class="inp !w-auto"></div><div class="flex-1 min-w-[200px]"><label class="lbl" for="stQ">Tìm nguyên liệu</label><input id="stQ" class="inp" placeholder="Tìm theo mã hoặc tên nguyên liệu…"></div><label class="text-sm flex items-center gap-2"><input type="checkbox" id="stNeg"> Chỉ hiện âm kho</label><label class="text-sm flex items-center gap-2 mb-2"><input type="checkbox" id="stFull"> Xem đầy đủ các phiếu (như Excel)</label></div>
+        <div class="flex flex-wrap gap-2 items-end mb-2"><div><label class="lbl" for="stMonth">Xem theo tháng</label><select id="stMonth" class="inp !w-auto"></select></div><div><label class="lbl" for="stDay">Ngày phiếu</label><input id="stDay" type="date" class="inp !w-auto"></div><div class="flex-1 min-w-[200px]"><label class="lbl" for="stQ">Tìm nguyên liệu</label><input id="stQ" class="inp" placeholder="Tìm theo mã hoặc tên nguyên liệu…"></div><label class="text-sm flex items-center gap-2"><input type="checkbox" id="stNeg"> Chỉ hiện âm kho</label><label class="text-sm flex items-center gap-2" id="stNeedBox" hidden><input type="checkbox" id="stNeedOnly"> Chỉ hiện món cần lấy</label><label class="text-sm flex items-center gap-2 mb-2"><input type="checkbox" id="stFull"> Xem đầy đủ các phiếu (như Excel)</label></div>
         <div class="tblwrap mb-4" style="max-height:75vh;overflow:auto"><table class="tbl" id="stTable" data-stick="2"></table></div>
       </div>
     </div>
@@ -7056,6 +7096,9 @@ function poCalc(winOverride,coverOverride){
 try{ const v=localStorage.getItem('hkd_low'); if(v) $('lowLim').value=v; const ct=localStorage.getItem('hkd_low_ct'); if(ct!==null) $('lowLimCt').value=ct; }catch(_){}
 $('lowLim').addEventListener('input',()=>{ try{localStorage.setItem('hkd_low',$('lowLim').value);}catch(_){} renderWatch(); });
 $('lowLimCt').addEventListener('input',()=>{ try{localStorage.setItem('hkd_low_ct',$('lowLimCt').value);}catch(_){} renderWatch(); });
+['Hm','Ndv'].forEach(P=>{ const el=$('lowLim'+P), k='hkd_low_'+P.toLowerCase();
+  try{ const v=localStorage.getItem(k); if(v!==null) el.value=v; }catch(_){}
+  el.addEventListener('input',()=>{ try{localStorage.setItem(k,el.value);}catch(_){} renderWatch(); }); });
 function renderWatch(){
   if(!$('wNeg')||!$('wCtNeg')) return;
   const limPL=Math.max(1,+$('lowLim').value||5), rawCtLimit=$('lowLimCt').value.trim(), parsedCtLimit=Number(rawCtLimit), limCT=rawCtLimit===''||!Number.isFinite(parsedCtLimit)||parsedCtLimit<0?1:parsedCtLimit;
@@ -7071,6 +7114,7 @@ function renderWatch(){
   $('wLow').innerHTML=low.length?low.map(r=>li(r,'#7A5B00')).join(''):'<li class="text-slate-500">Không có hàng sắp hết 👍</li>';
   $('wNegN').textContent=neg.length+' món'; $('wLowN').textContent=low.length+' món';
 
+  TAX_BOOKS.forEach(([bk,P])=>renderWatchTax(bk,P));
   // Châu Thông: nguyên liệu từ sổ Tồn nguyên liệu, gồm cả lượng tự trừ theo đợt sản xuất.
   const T=stData('ct'), cols=stAllCols('ct'), balances=stBalances(cols,'ct').bal;
   const ctTracked=T.items.filter(i=>cols.some(col=>Object.prototype.hasOwnProperty.call(col.v,i.id)));
@@ -9376,9 +9420,44 @@ function stBalances(cols,bk=sxBk){ const T=stData(bk), bal={}, lastClose={}; T.i
     if(c.kind==='close'){ if(c.src==='excel'||has){ bal[i.id]=q; lastClose[i.id]=k; } } else if(c.kind==='in') bal[i.id]+=q; else bal[i.id]-=q; }); });
   return {bal,lastClose}; }
 
+/* Tồn kho thuế: mức xuất bình quân và lượng cần lấy thêm.
+   Sổ 2 hộ có thể dừng trước hôm nay, nên lấy các lần xuất trong `win` ngày tính tới lần xuất cuối của sổ,
+   chia cho số ngày thật kể từ lần xuất liền trước đó. Món âm mà không còn xuất thì cần lấy đủ bù phần âm. */
+const TAX_BOOKS=[['hm','Hm'],['ndv','Ndv']];
+function stUsage(bk,win,cover){
+  const cols=stAllCols(bk), bal=stBalances(cols,bk).bal, outs=cols.filter(c=>c.kind==='out'&&c.date).sort((a,b)=>a.date.localeCompare(b.date));
+  const last=outs.length?outs[outs.length-1].date:'', from=last?addDays(last,-win+1):'', inWin=outs.filter(c=>c.date>=from), prev=outs.filter(c=>c.date<from).pop();
+  const span=last?(prev?Math.round((Date.parse(last)-Date.parse(prev.date))/864e5):win):0;
+  const rows=stData(bk).items.filter(i=>cols.some(c=>N(c.v[i.id]))).map(i=>{   // bỏ món chưa từng có số
+    const total=inWin.reduce((a,c)=>a+Math.max(0,N(c.v[i.id])),0), daily=span?total/span:0, have=Math.abs(bal[i.id]||0)<1e-9?0:bal[i.id];
+    const need=Math.max(0,Math.ceil((daily*cover-have)*100-1e-6)/100), days=daily>0?Math.max(0,have/daily):Infinity;
+    const status=have<0||(daily>0&&!have)?'Hết / âm kho':daily<=0?'Không xuất gần đây':days<7?'Sắp hết':need>0?'Nên nhập':'Đủ dùng';
+    return {i,total,daily,have,days,need,status}; });
+  return {rows,last,span,from:last?addDays(last,-span+1):'',n:inWin.length};
+}
+function renderWatchTax(bk,P){
+  const el=k=>$('w'+P+k), {rows}=stUsage(bk,90,ST_COVER), raw=$('lowLim'+P).value.trim(), lim=raw===''||!(+raw>=0)?1:+raw;
+  const li=(r,color)=>`<li><span class="min-w-0 truncate" title="${esc(r.i.name)}">${esc(r.i.name)}</span><span class="shrink-0 tabular-nums"><b style="color:${color}">${sxFmt(r.have,4)}</b> <span class="text-xs text-slate-500">${esc(r.i.unit||'')}</span></span></li>`;
+  if(!rows.length){ el('Neg').innerHTML=el('Low').innerHTML='<li class="text-slate-500">Chưa nhập tồn nguyên liệu.</li>'; el('NegN').textContent=el('LowN').textContent='—'; return; }
+  const by=(a,b)=>a.have-b.have, neg=rows.filter(r=>r.have<0).sort(by), low=rows.filter(r=>r.have>=0&&r.have<=lim).sort(by);
+  el('Neg').innerHTML=neg.map(r=>li(r,'#B42343')).join('')||'<li class="text-slate-500">Không có nguyên liệu âm kho 👍</li>';
+  el('Low').innerHTML=low.map(r=>li(r,'#7A5B00')).join('')||'<li class="text-slate-500">Không có nguyên liệu còn ít 👍</li>';
+  el('NegN').textContent=neg.length+' nguyên liệu'; el('LowN').textContent=low.length+' nguyên liệu';
+}
+function renderSuggestTax(bk,P){
+  const el=k=>$('dash'+P+k), cover=Math.max(1,+el('Cover').value||30), U=stUsage(bk,+el('Win').value||90,cover), needs=U.rows.filter(r=>r.need>0), show=el('Only').checked?needs:U.rows;
+  const klass=r=>r.status==='Hết / âm kho'||r.status==='Sắp hết'?'b-cancel':r.status==='Nên nhập'?'b-new':r.status==='Đủ dùng'?'b-out':'b-muted';
+  el('Table').innerHTML=table([['Nguyên liệu'],['Tình trạng'],['Tồn hiện tại',1],[U.span?'Đã xuất '+U.span+' ngày':'Đã xuất',1],['TB xuất / 30 ngày',1],['Còn đủ dùng',1],['Nên lấy thêm',1]],
+    show.map(r=>`<tr><td class="!whitespace-normal min-w-[190px]"><p class="font-medium">${esc(r.i.name)}</p><p class="text-xs text-slate-500">${esc(r.i.unit||'')}</p></td><td><span class="badge ${klass(r)}">${r.status}</span></td><td class="num">${sxFmt(r.have,4)}</td><td class="num">${sxFmt(r.total,4)}</td><td class="num">${sxFmt(r.daily*30,4)}</td><td class="num">${r.days===Infinity?'–':Math.floor(r.days)+' ngày'}</td><td class="num font-bold text-blue-900">${r.need?sxFmt(r.need,4):'–'}</td></tr>`).join(''),
+    U.rows.length?'Chưa có nguyên liệu nào cần lấy thêm 👍':'Chưa nhập tồn nguyên liệu.');
+  el('Summary').innerHTML=!U.rows.length?'':needs.length?`<b class="text-amber-700">${needs.length} nguyên liệu cần lấy thêm</b> để đủ dùng ${cover} ngày.`:'<b class="text-green-700">✓ Chưa có nguyên liệu cần lấy thêm</b>';
+  el('Note').textContent=U.last?`Tính từ ${U.n} lần xuất, từ ${dmy(U.from)} đến ${dmy(U.last)} (lần xuất cuối trong sổ). Nên lấy thêm = TB xuất/ngày × ${cover} ngày − tồn hiện tại.`:'Sổ chưa có lần xuất nào có ngày.';
+}
+
 function renderDashSuggestions(){
   if(!$('dashPoTable')||!window.__stockWatchReady) return;
 
+  TAX_BOOKS.forEach(([bk,P])=>renderSuggestTax(bk,P));
   // Hộ Phúc Linh: dùng cùng công thức gợi ý nhập đang có ở trang Tồn kho.
   const poWin=+$('dashPoWin').value||30, poCover=Math.max(1,+$('dashPoCover').value||14);
   const poOnly=$('dashPoOnly').checked;
@@ -9435,7 +9514,7 @@ try{
   if(saved.win) $('dashPoWin').value=String(saved.win);
   if(saved.cover) $('dashPoCover').value=String(saved.cover);
 }catch(_){}
-['dashPoWin','dashPoCover','dashPoOnly','dashCtWin','dashCtCover','dashCtOnly'].forEach(id=>{
+['dashPoWin','dashPoCover','dashPoOnly','dashCtWin','dashCtCover','dashCtOnly',...TAX_BOOKS.flatMap(([,P])=>['Win','Cover','Only'].map(k=>'dash'+P+k))].forEach(id=>{
   const el=$(id); if(!el) return;
   el.addEventListener(el.type==='checkbox'?'change':'input',()=>{
     if(id==='dashPoWin'||id==='dashPoCover'){
@@ -9463,10 +9542,12 @@ $('dashPoExport').addEventListener('click',()=>{
  // Chỉ chạy cảnh báo
 window.__stockWatchReady=true;
 if(signedProfile&&cloudReady){ renderWatch(); renderDay(); renderDashSuggestions(); }
+const ST_COVER=30; // bảng tồn: cần lấy thêm để đủ dùng 30 ngày tới
+const stNeed=()=>Object.fromEntries(stUsage(sxBk,90,ST_COVER).rows.map(r=>[r.i.id,r.need]));
 const stF=v=>v?sxFmt(Math.round(v*1e6)/1e6,6):'';
 let stEditCol=null;
 function stRender(){
-  const T=stData(), cols=stAllCols(), {bal,lastClose}=stBalances(cols), canE=sxCan(), full=$('stFull').checked, q=$('stQ').value;
+  const T=stData(), cols=stAllCols(), {bal,lastClose}=stBalances(cols), canE=sxCan(), full=$('stFull').checked, q=$('stQ').value, need=sxBk==='ct'?null:stNeed();
   const months=[...new Set(cols.map(c=>c.date.slice(0,7)).filter(Boolean))].sort().reverse(), msel=$('stMonth'), mcur=months.includes(msel.value)?msel.value:'';
   msel.innerHTML='<option value="">Tồn hiện tại (tất cả)</option>'+months.map(m=>'<option value="'+m+'"'+(m===mcur?' selected':'')+'>Tháng '+(+m.slice(5))+'/'+m.slice(0,4)+'</option>').join(''); msel.value=mcur;
   const day=$('stDay').value, inView=c=>(!mcur||c.date.startsWith(mcur))&&(!day||c.date===day), filt=!!(mcur||day);
@@ -9477,7 +9558,8 @@ function stRender(){
   $('stSum').innerHTML=tile('Số nguyên liệu',T.items.length,'','var(--peach)')+tile('Chốt gần nhất',gClose>=0?esc(cols[gClose].label.replace(/\s+/g,' ')):'—','','var(--lilac)')+tile('Đang âm kho',neg,neg?'cần kiểm tra':'','var(--butter)')+tile(sxBk==='ct'?'Tự trừ SX / Workshop':'Tự trừ SX',T.autoFrom?'từ '+dmy(T.autoFrom):'—',autoN?autoN+' đợt / phiếu đã trừ':'chưa có đợt nào','var(--mint)');
   const man=(filt?cols.filter(inView):cols.filter(c=>c.src!=='excel')).slice().reverse();
   $('stManual').innerHTML=(man.length?'<span class="text-xs text-slate-500 self-center">'+(filt?'Phiếu '+(day?'ngày '+dmy(day):'tháng '+(+mcur.slice(5))+'/'+mcur.slice(0,4))+' ('+man.length+'):':'Phiếu đã lập / đợt SX đã trừ:')+'</span>'+man.map(c=>c.src==='manual'?'<button type="button" class="btn-s !py-1 !px-3 text-xs" data-stopen="'+esc(c.id)+'">'+({in:'＋',out:'－',close:'✔'}[c.kind])+' '+esc(c.label)+' · '+dmy(c.date)+'</button>':'<span class="rounded-full px-3 py-1 text-xs" style="background:'+({in:'#EEF9F1',out:'#FFF1F1',close:'#FFF7D6'}[c.kind])+'">'+(c.src==='auto'?'⚙ ':'')+esc(c.label.replace(/\s+/g,' '))+' · '+dmy(c.date)+'</span>').join(''):(filt?'<span class="text-xs text-slate-500">Không có phiếu nào trong '+(day?'ngày này':'tháng này')+'.</span>':''));
-  const list=T.items.filter(i=>(sxNameHit(i.name,q)||sxNameHit(i.code,q))&&(!$('stNeg').checked||bal[i.id]<-1e-9));
+  const list=T.items.filter(i=>(sxNameHit(i.name,q)||sxNameHit(i.code,q))&&(!$('stNeg').checked||bal[i.id]<-1e-9)&&(!need||!$('stNeedOnly').checked||need[i.id]>0));
+  $('stNeedBox').hidden=!need;
   const negSt=v=>v<-1e-9?' style="color:#DC2626;font-weight:700"':'';
   if(!T.items.length){ $('stTable').innerHTML='<tbody><tr><td class="text-slate-500 py-5">Chưa có dữ liệu. Bấm “📥 Nhập tồn từ file Excel” và chọn file có sheet “'+esc(sxBook().stockHint)+'”.</td></tr></tbody>'; return; }
   if(full){
@@ -9492,9 +9574,9 @@ function stRender(){
     $('stTable').innerHTML='<thead><tr><th>STT</th><th>Mã VT</th><th>Tên VT</th><th>ĐVT</th><th class="text-right">Tồn đầu '+ml+'</th><th class="text-right">Nhập trong tháng</th><th class="text-right">Xuất trong tháng</th><th class="text-right">Chốt kiểm kê</th><th class="text-right" style="background:#FFF200">Tồn cuối '+ml+'</th></tr></thead><tbody>'+
       rows.map((i,k)=>{ const ck=inM.filter(c=>c.kind==='close'&&(c.src==='excel'||c.v[i.id]!==undefined)).pop(); return '<tr><td>'+(k+1)+'</td><td class="text-xs">'+esc(i.code)+'</td><td class="!whitespace-normal min-w-[220px] font-medium">'+esc(i.name)+(i.merged?'<br><span class="text-[11px] font-normal text-slate-500">gộp: '+esc(i.merged)+'</span>':'')+'</td><td class="text-xs">'+esc(i.unit)+'</td><td class="num"'+negSt(b0[i.id])+'>'+(stF(b0[i.id])||'0')+'</td><td class="num">'+stF(sumK(i,'in'))+'</td><td class="num">'+stF(sumK(i,'out'))+'</td><td class="num text-xs">'+(ck?(stF(ck.v[i.id]||0)||'0')+'<br><span class="text-slate-400">'+esc(ck.label.replace(/\s+/g,' '))+'</span>':'')+'</td><td class="num font-bold" style="background:#FFFBEB'+(b1[i.id]<-1e-9?';color:#DC2626':'')+'">'+(stF(b1[i.id])||'0')+'</td></tr>'; }).join('')+'</tbody>';
   }else{
-    $('stTable').innerHTML='<thead><tr><th>STT</th><th>Mã VT</th><th>Tên VT</th><th>ĐVT</th><th class="text-right">Số chốt</th><th>Chốt</th><th class="text-right">Nhập sau chốt</th><th class="text-right">Xuất sau chốt</th><th class="text-right" style="background:#FFF200">Tồn hiện tại</th></tr></thead><tbody>'+
+    $('stTable').innerHTML='<thead><tr><th>STT</th><th>Mã VT</th><th>Tên VT</th><th>ĐVT</th><th class="text-right">Số chốt</th><th>Chốt</th><th class="text-right">Nhập sau chốt</th><th class="text-right">Xuất sau chốt</th><th class="text-right" style="background:#FFF200">Tồn hiện tại</th>'+(need?'<th class="text-right" title="Lượng cần lấy thêm để đủ dùng '+ST_COVER+' ngày, theo mức xuất bình quân gần nhất">Cần lấy thêm<br><span class="text-[11px] font-normal">đủ '+ST_COVER+' ngày</span></th>':'')+'</tr></thead><tbody>'+
       list.map((i,k)=>{ const lc=lastClose[i.id]; let inn=0,out=0; cols.forEach((c,j)=>{ if(lc!==undefined&&j<=lc) return; const v=N(c.v[i.id]); if(c.kind==='in') inn+=v; else if(c.kind==='out') out+=v; });
-        return '<tr><td>'+(k+1)+'</td><td class="text-xs">'+esc(i.code)+'</td><td class="!whitespace-normal min-w-[220px] font-medium">'+esc(i.name)+(i.merged?'<br><span class="text-[11px] font-normal text-slate-500">gộp: '+esc(i.merged)+'</span>':'')+'</td><td class="text-xs">'+esc(i.unit)+'</td><td class="num">'+(lc!==undefined?stF(cols[lc].v[i.id]||0)||'0':'')+'</td><td class="text-xs text-slate-500">'+(lc!==undefined?esc(cols[lc].label.replace(/\s+/g,' ')):'')+'</td><td class="num">'+stF(inn)+'</td><td class="num">'+stF(out)+'</td><td class="num font-bold" style="background:#FFFBEB'+(bal[i.id]<-1e-9?';color:#DC2626':'')+'">'+(stF(bal[i.id])||'0')+'</td></tr>'; }).join('')+'</tbody>';
+        return '<tr><td>'+(k+1)+'</td><td class="text-xs">'+esc(i.code)+'</td><td class="!whitespace-normal min-w-[220px] font-medium">'+esc(i.name)+(i.merged?'<br><span class="text-[11px] font-normal text-slate-500">gộp: '+esc(i.merged)+'</span>':'')+'</td><td class="text-xs">'+esc(i.unit)+'</td><td class="num">'+(lc!==undefined?stF(cols[lc].v[i.id]||0)||'0':'')+'</td><td class="text-xs text-slate-500">'+(lc!==undefined?esc(cols[lc].label.replace(/\s+/g,' ')):'')+'</td><td class="num">'+stF(inn)+'</td><td class="num">'+stF(out)+'</td><td class="num font-bold" style="background:#FFFBEB'+(bal[i.id]<-1e-9?';color:#DC2626':'')+'">'+(stF(bal[i.id])||'0')+'</td>'+(need?'<td class="num font-bold"'+(need[i.id]?' style="color:#B45309"':'')+'>'+(stF(need[i.id])||'–')+'</td>':'')+'</tr>'; }).join('')+'</tbody>';
   }
   if(stEditCol) stEditRender();
 }
@@ -9574,7 +9656,7 @@ $('sxNeedQ').addEventListener('input',()=>sxRenderNeed());
 ['sxYear','sxSumMonth','sxSumGroup'].forEach(id=>$(id).addEventListener('change',()=>{ if(id==='sxSumGroup') $('sxSumGroup').dataset.set='1'; sxRenderMat(); }));
 $('sxSumQ').addEventListener('input',()=>sxRenderMat());
 /* ---- tồn nguyên liệu: sự kiện ---- */
-['stQ','stNeg','stFull','stMonth','stDay'].forEach(id=>$(id).addEventListener('input',()=>stRender()));
+['stQ','stNeg','stNeedOnly','stFull','stMonth','stDay'].forEach(id=>$(id).addEventListener('input',()=>stRender()));
 $('stNewIn').addEventListener('click',()=>stEditOpen(null,'in'));
 $('stNewOut').addEventListener('click',()=>stEditOpen(null,'out'));
 $('stNewChk').addEventListener('click',()=>stEditOpen(null,'close'));
@@ -9623,8 +9705,8 @@ $('stImportFile').addEventListener('change',async e=>{
 });
 $('stExport').addEventListener('click',()=>{
   const T=stData(), cols=stAllCols(), {bal}=stBalances(cols); if(!T.items.length) return toast('Chưa có dữ liệu tồn nguyên liệu.',true);
-  const a=[['STT','Mã VT','Tên VT','ĐVT',...cols.map(c=>c.label),'Tồn hiện tại']];
-  T.items.forEach((i,k)=>a.push([k+1,i.code,i.name,i.unit,...cols.map(c=>c.v[i.id]===undefined?'':Math.round(c.v[i.id]*1e6)/1e6),Math.round(bal[i.id]*1e6)/1e6]));
+  const need=sxBk==='ct'?null:stNeed(), a=[['STT','Mã VT','Tên VT','ĐVT',...cols.map(c=>c.label),'Tồn hiện tại',...(need?['Cần lấy thêm (đủ '+ST_COVER+' ngày)']:[])]];
+  T.items.forEach((i,k)=>a.push([k+1,i.code,i.name,i.unit,...cols.map(c=>c.v[i.id]===undefined?'':Math.round(c.v[i.id]*1e6)/1e6),Math.round(bal[i.id]*1e6)/1e6,...(need?[need[i.id]]:[])]));
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'Nguyên liệu tinh dầu'); XLSX.writeFile(wb,'Ton nguyen lieu'+sxBook().file+' '+today()+'.xlsx');
 });
 
