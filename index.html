@@ -185,6 +185,9 @@ html.auth-wait #authGate::after{content:"Đang kiểm tra đăng nhập…";posi
   @media(min-width:768px){.bsearch{grid-template-columns:minmax(0,1fr) 11rem auto auto auto;align-items:center}}
   .bqchip{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;padding:8px 12px;border-radius:999px;border:1px solid var(--line2);background:#fff;cursor:pointer}
   .bqchip:has(input:checked){background:#FFF4E5;border-color:#F6D3A1;color:#8A4B00;font-weight:600}
+  .bqsum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-bottom:10px;padding:10px 14px;border:1px solid #F6D3A1;border-radius:12px;background:#FFF9EF;font-size:13px;color:#5B4A3A}
+  .bqsum[hidden]{display:none}
+  .bqsum b{font-size:15px;font-variant-numeric:tabular-nums;color:#3F3340;white-space:nowrap}
   .allres{border:1px solid var(--line2);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:#fff;max-height:22rem;overflow:auto}
   .allres .it{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:7px 0;border-top:1px dashed var(--line)}
   .allres .it:first-of-type{border-top:0}
@@ -1569,21 +1572,21 @@ main .tblwrap{
 }
 #tab-tien #bTable tbody tr:nth-child(even) td{background-color:#FFFCFE}
 #tab-tien #bTable tbody tr:hover td{background-color:#FBF8FC}
-#tab-tien #bTable th:nth-child(1),#tab-tien #bTable td:nth-child(1){width:8%}
-#tab-tien #bTable th:nth-child(2),#tab-tien #bTable td:nth-child(2){width:8%}
-#tab-tien #bTable th:nth-child(3),#tab-tien #bTable td:nth-child(3){width:18%}
-#tab-tien #bTable th:nth-child(4),#tab-tien #bTable td:nth-child(4){width:7%}
+#tab-tien #bTable th:nth-child(1),#tab-tien #bTable td:nth-child(1){width:6.5%}
+#tab-tien #bTable th:nth-child(2),#tab-tien #bTable td:nth-child(2){width:7%}
+#tab-tien #bTable th:nth-child(3),#tab-tien #bTable td:nth-child(3){width:16%}
+#tab-tien #bTable th:nth-child(4),#tab-tien #bTable td:nth-child(4){width:6.5%}
 #tab-tien #bTable th:nth-child(5),#tab-tien #bTable td:nth-child(5){width:6%}
 #tab-tien #bTable th:nth-child(6),#tab-tien #bTable td:nth-child(6){width:4.5%}
-#tab-tien #bTable th:nth-child(7),#tab-tien #bTable td:nth-child(7){width:7%}
-#tab-tien #bTable th:nth-child(8),#tab-tien #bTable td:nth-child(8){width:7%}
-#tab-tien #bTable th:nth-child(9),#tab-tien #bTable td:nth-child(9){width:5.5%}
-#tab-tien #bTable th:nth-child(10),#tab-tien #bTable td:nth-child(10){width:4%}
-#tab-tien #bTable th:nth-child(11),#tab-tien #bTable td:nth-child(11){width:4%}
-#tab-tien #bTable th:nth-child(12),#tab-tien #bTable td:nth-child(12){width:5%}
+#tab-tien #bTable th:nth-child(7),#tab-tien #bTable td:nth-child(7){width:6.5%}
+#tab-tien #bTable th:nth-child(8),#tab-tien #bTable td:nth-child(8){width:6.5%}
+#tab-tien #bTable th:nth-child(9),#tab-tien #bTable td:nth-child(9){width:5%}
+#tab-tien #bTable th:nth-child(10),#tab-tien #bTable td:nth-child(10){width:5%}
+#tab-tien #bTable th:nth-child(11),#tab-tien #bTable td:nth-child(11){width:5%}
+#tab-tien #bTable th:nth-child(12),#tab-tien #bTable td:nth-child(12){width:6%}
 #tab-tien #bTable th:nth-child(13),#tab-tien #bTable td:nth-child(13){width:5.5%}
-#tab-tien #bTable th:nth-child(14),#tab-tien #bTable td:nth-child(14){width:3.5%}
-#tab-tien #bTable th:nth-child(15),#tab-tien #bTable td:nth-child(15){width:6.5%}
+#tab-tien #bTable th:nth-child(14),#tab-tien #bTable td:nth-child(14){width:8%}
+#tab-tien #bTable th:nth-child(15),#tab-tien #bTable td:nth-child(15){width:6%}
 #tab-tien #bTable .bank-date-cell{text-align:center!important;white-space:nowrap}
 #tab-tien #bTable .bank-code-cell{text-align:center!important}
 #tab-tien #bTable .bank-desc-cell{padding:8px 9px!important;vertical-align:middle!important}
@@ -1625,6 +1628,22 @@ main .tblwrap{
 #tab-tien #bRowsMobile .treasury-view-money{
   text-align:right;font-weight:650;font-variant-numeric:tabular-nums;
 }
+/* Ô gõ thẳng trong bảng: số phiếu, số HĐ, kênh, ghi chú */
+#tab-tien .bk{
+  display:block;box-sizing:border-box;width:100%;min-width:0;min-height:32px!important;padding:5px 6px!important;
+  border:1px solid #E4DBE6;border-radius:7px;background:#fff;color:#45384A;
+  font-family:var(--font-ui,"Google Sans",system-ui,sans-serif);font-size:12.5px!important;font-weight:500;line-height:1.4!important;
+}
+#tab-tien .bk::placeholder{font-size:12px;color:#B07A2A;opacity:1}
+#tab-tien .bk:hover{border-color:#CDBBD0}
+#tab-tien .bk:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 2px rgba(220,160,140,.2)}
+#tab-tien #bTable :is(.bank-ref-cell,.bank-invoice-cell,.bank-text-cell):has(.bk){padding:6px 4px!important}
+#tab-tien #bTable :is(.bank-ref-cell,.bank-invoice-cell) .bk{text-align:center}
+#tab-tien textarea.bk{resize:none;field-sizing:content;max-height:140px;overflow-wrap:anywhere}
+#tab-tien .treasury-more-wrap{grid-area:more;min-width:0}
+#tab-tien .treasury-quick{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:7px;margin-bottom:8px}
+#tab-tien .treasury-quick .treasury-field-label{margin-bottom:3px}
+@media(max-width:767px){#tab-tien .bk{min-height:40px!important;font-size:16px!important}}
 #tab-tien #bRowsMobile .treasury-auto-value{display:flex;align-items:center;gap:6px;font-size:11px}
 #brForm #brDesc{font-family:var(--font-ui,"Google Sans",system-ui,sans-serif)!important;font-size:14px!important;line-height:1.5!important;font-weight:500!important}
 @media(max-width:767px){
@@ -2780,16 +2799,16 @@ main .tblwrap{
           <button type="button" class="btn-s" id="bAutoNo" title="Điền tiếp số phiếu thu / chi vào các dòng còn trống, xem trước rồi mới lưu" hidden>🔢 Điền số phiếu</button>
           <button type="button" class="btn-s" id="bAutoNoUndo" title="Xóa các số phiếu của lượt điền gần nhất trên máy này; số bạn tự gõ không bị đụng tới" hidden>↩ Bỏ số vừa điền</button>
         </div>
-        <p class="text-xs text-slate-500 mb-2">💡 Mỗi giao dịch là 1 hàng như sao kê. Nội dung diễn giải tự xuống dòng ngay trong ô, không kéo ngang để đọc; Tổng thu, Chi chính và Phí vẫn tách riêng. Một khoản tiền về cho nhiều hóa đơn: bấm <b>↳ Tách</b> để thêm dòng cùng Mã GD, chỉ nhập “Tiền về Bank” ở dòng đầu. Trạng thái tự cộng Thực nhận theo Mã GD rồi so với Tiền về Bank → <b>Khớp ✓</b>. Thực nhận = Tổng thu − Chi chính − Phí.</p>
+        <p class="text-xs text-slate-500 mb-2">💡 Mỗi giao dịch là 1 hàng như sao kê. Nội dung diễn giải tự xuống dòng ngay trong ô, không kéo ngang để đọc; Tổng thu, Chi chính và Phí vẫn tách riêng. Một khoản tiền về cho nhiều hóa đơn: bấm <b>↳ Tách</b> để thêm dòng cùng Mã GD, chỉ nhập “Tiền về Bank” ở dòng đầu. Số phiếu, Số HĐ, Kênh và Ghi chú gõ thẳng trong bảng, <b>Enter</b> để xuống dòng dưới, tự lưu. Trạng thái tự cộng Thực nhận theo Mã GD rồi so với Tiền về Bank → <b>Khớp ✓</b>. Thực nhận = Tổng thu − Chi chính − Phí.</p>
         <button type="button" id="bMiss" class="missbar" hidden></button>
         <div class="bsearch">
-          <input id="bQ" class="inp" type="search" placeholder="🔎 Tìm phiếu thu / chi, số tiền, tên người, nội dung, mã GD, số HĐ…" aria-label="Tìm trong sổ tiền về và phiếu thu / chi">
+          <input id="bQ" class="inp" type="search" list="bQList" autocomplete="off" placeholder="🔎 Gõ số phiếu (BC 01B) để lọc và xem tổng; hoặc số tiền, tên người, nội dung, mã GD, số HĐ…" aria-label="Tìm trong sổ tiền về và phiếu thu / chi"><datalist id="bQList"></datalist>
           <input id="bQDate" type="date" class="inp" aria-label="Lọc theo ngày" title="Lọc theo ngày">
           <label class="bqchip"><input type="checkbox" id="bQMiss"> Chỉ dòng chưa có số HĐ</label>
           <button type="button" class="btn-s !py-2" id="bQAll" title="Tìm theo nội dung đang gõ trong tất cả các tháng">🗓 Tìm ở mọi tháng</button>
           <button type="button" class="btn-s !py-2" id="bQClear" hidden>✕ Bỏ lọc</button>
         </div>
-        <p id="bQInfo" class="text-xs text-slate-500 mb-2" hidden></p>
+        <div id="bQInfo" class="bqsum" aria-live="polite" hidden></div>
         <div id="bVRes" class="allres" aria-live="polite" hidden></div>
         <div id="bAllRes" class="allres" hidden></div>
         <div class="tblwrap hidden 2xl:block"><table class="tbl" id="bTable" data-stick="0"></table></div>
@@ -5482,11 +5501,26 @@ function autoLots(L){
 function bStatus(t,bad){ const el=$('bStatus'); el.textContent=t; el.style.color=bad?'#b91c1c':''; }
 /* Nhận bản sổ mới từ tab / máy khác: chờ gõ xong ô, đóng bảng sửa và lưu xong rồi mới ghép vào sổ đang mở */
 const blBusy=()=>blDirty||isTyping()||!$('brModal').hidden;
+/* Hai nơi sửa cùng một dòng: nếu một bên chỉ sửa ô chữ (số phiếu, số HĐ, kênh, ghi chú) thì ghép theo từng ô; trùng đúng một ô mới báo lỗi */
+const BK_KEYS=['pt','pc','inv','channel','note'], INV_KEYS=['inv','src','why','ok'];
+function blMerge(base,mine,theirs){
+  const B=new Map((base?.rows||[]).map(r=>[r.id,r])), M=new Map(mine.rows.map((r,i)=>[r.id,i])), text=new Set([...BK_KEYS,...INV_KEYS]);
+  mine={...mine,rows:[...mine.rows]}; theirs={...theirs,rows:[...theirs.rows]};
+  theirs.rows.forEach((t,i)=>{ const b=B.get(t.id), j=M.get(t.id), m=mine.rows[j]; if(!b||!m) return;
+    const diff=x=>[...new Set([...Object.keys(b),...Object.keys(x)])].filter(k=>!sameData(b[k],x[k])), dm=diff(m), dt=diff(t);
+    if(!dm.length||!dt.length||!(dm.every(k=>text.has(k))||dt.every(k=>text.has(k)))) return;
+    const invM=dm.some(k=>INV_KEYS.includes(k)), invT=dt.some(k=>INV_KEYS.includes(k)), same=k=>sameData(m[k],t[k]);
+    if(invM&&invT&&!INV_KEYS.every(same)) return;
+    if(dm.some(k=>!INV_KEYS.includes(k)&&dt.includes(k)&&!same(k))) return;
+    const out={...t}; dm.forEach(k=>{ out[k]=m[k]; }); if(invM) INV_KEYS.forEach(k=>{ out[k]=m[k]; });
+    mine.rows[j]=out; theirs.rows[i]=out; });
+  return merge3(base,mine,theirs);
+}
 function blAdoptLater(L,rev){
   blPend={L,rev}; const m=blMonth, acc=blOpenAcc;
   whenIdle('ledger',blBusy,()=>{
     const p=blPend; blPend=null; if(!p||!bl||blMonth!==m||blOpenAcc!==acc) return;
-    try{ bl=merge3(blBase,normLedger(cloneData(bl),m),p.L); }catch(_){ bl=p.L; }
+    try{ bl=blMerge(blBase,normLedger(cloneData(bl),m),p.L); }catch(_){ bl=p.L; }
     bl=cloneData(bl); blBase=cloneData(p.L); blRev=p.rev; renderBank(); bStatus('☁ Đã nhận dữ liệu mới');
   });
 }
@@ -5601,8 +5635,9 @@ $('bOpenHint').addEventListener('click',e=>{
 });
 function blChanged(){
   if(!canBankEdit()) return toast('Bạn chưa có quyền sửa sổ tiền về.',true);
-  blDirty=true; blEditRev++; renderBank(); bStatus('Đang lưu…'); clearTimeout(blTimer); blTimer=setTimeout(()=>{blTimer=null;blSave();},700);
+  blTouch(); renderBank();
 }
+function blTouch(){ blDirty=true; blEditRev++; bStatus('Đang lưu…'); clearTimeout(blTimer); blTimer=setTimeout(()=>{blTimer=null;blSave();},700); }
 function blSave(){
   if(!bl||!blDirty) return blChain;
   if(blTimer){clearTimeout(blTimer);blTimer=null;}
@@ -5619,7 +5654,7 @@ function blSave(){
         const snap=await tx.get(ref), rev=snap.exists?(snap.data().rev||0):0;
         merged=null;
         if(rev!==blRev){  // nơi khác vừa lưu: ghép phần sửa ở đây vào bản mới nhất
-          try{ merged=merge3(blBase,normLedger(cloneData(data),m),normLedger(snap.exists?snap.data():null,m)); }
+          try{ merged=blMerge(blBase,normLedger(cloneData(data),m),normLedger(snap.exists?snap.data():null,m)); }
           catch(_){ throw new Error('Đúng dòng này vừa được sửa ở tab hoặc máy khác. Hãy tải lại trang để xem bản mới rồi sửa tiếp.'); }
         }
         savedRev=rev+1; blExpect=savedRev;
@@ -6782,8 +6817,13 @@ function qParse(s){ const q=S(s).trim();
   const digits=q.replace(/[.,\s]/g,''), isNum=/^\d+(k|tr|trieu)?$/i.test(digits);
   let num=null; if(isNum){ const m=/^(\d+)(k|tr|trieu)?$/i.exec(digits); num=String(+m[1]*(m[2]?(/k/i.test(m[2])?1000:1000000):1)); }
   return {q:bNorm(q),num}; }
+/* Gõ số phiếu BC01B, bc 1b, BC 01B…: chỉ lấy đúng phiếu đó và các khoản tách BC 01B1, BC 01B2 (không lấy BC 11B, BC 10B) */
+const vouKey=s=>{ const m=/^([a-z]{1,4})[.-]?0*(\d.*)$/.exec(bNorm(s).replace(/\s+/g,'')); return m?m[1]+m[2]:''; };
+const vouQuery=s=>/^(bc|bn|pt|pc)[.-]?\d+([a-z]\d*)?$/.test(bNorm(s).replace(/\s+/g,''))?vouKey(s):'';
+function vouHit(r,q){ return [r.pt,r.pc].some(x=>S(x).split(/[,;+/]/).some(p=>{ const k=vouKey(p); return k.startsWith(q)&&!(/\d$/.test(q)&&/^\d/.test(k.slice(q.length))); })); }
 function bFilter(){ const d=$('bQDate').value, miss=$('bQMiss').checked, Q=qParse($('bQ').value);
-  return {on:!!(Q.q||d||miss),...Q,d,miss}; }
+  let vou=vouQuery($('bQ').value); if(vou&&bl&&!bl.rows.some(r=>vouHit(r,vou))) vou='';  // sổ không có số phiếu này: tìm như chữ thường
+  return {on:!!(Q.q||d||miss),...Q,d,miss,vou}; }
 function vMatch(v,F){
   if(F.d&&v.date!==F.d) return false;
   if(!F.q) return true;
@@ -6803,6 +6843,7 @@ function vAllStop(){ if(vAllUnsub) vAllUnsub(); vAllUnsub=null; vAll=null; vAllE
 function vFindUi(){
   const box=$('bVRes'), F=bFilter(); box.hidden=!(F.q||F.d)||F.miss; if(box.hidden) return;
   if(!vAllErr) vAllWatch();
+  if(vAll&&bl&&!vAll.some(v=>vMatch(v,F))&&bl.rows.some(r=>bMatch(r,F))){ box.hidden=true; return; }  // đã có dòng khớp trong bảng, không cần khung "0 phiếu"
   if(vAllErr){ box.textContent='Không tải được phiếu thu / chi: '+vAllErr; return; }
   if(!vAll){ box.textContent='Đang tìm phiếu thu / chi…'; return; }
   const all=vAll.filter(v=>vMatch(v,F)).sort((a,b)=>(b.date+b.no).localeCompare(a.date+a.no)), n=t=>all.filter(v=>v.type===t).length;
@@ -6825,6 +6866,7 @@ function bMatch(r,F){
   if(F.miss&&!needInv(r)) return false;
   if(F.d&&r.date!==F.d) return false;
   if(!F.q) return true;
+  if(F.vou) return vouHit(r,F.vou);
   if(F.num&&[r.gross,r.bank,r.cost,r.fee].some(v=>v!==null&&v!==undefined&&String(Math.round(v)).includes(F.num))) return true;
   const hay=bNorm([r.date,dmy(r.date),r.code,r.desc,r.inv,r.channel,r.note,r.pt,r.pc].join(' '));
   return F.q.split(/\s+/).every(w=>hay.includes(w));
@@ -6835,7 +6877,16 @@ function bMissUi(){ const el=$('bMiss'); if(!bl){ el.hidden=true; return; }
   el.innerHTML=miss.length||mb?`⚠️ <span>Tháng này có <b>${miss.length}</b> khoản tiền về chưa ghi số hóa đơn (tổng <b>${fmtN(sum)} đ</b>)${mb?` và <b>${mb}</b> bill quẹt thẻ chưa có số HĐ`:''}. Kiểm tra xem đã xuất hóa đơn chưa — <u>bấm để xem</u>.</span>`
     :'✅ <span>Tất cả khoản tiền về tháng này đã có số hóa đơn.</span>'; }
 function bQInfoUi(F,shown){ $('bQClear').hidden=!F.on; const el=$('bQInfo'); el.hidden=!F.on;
-  if(F.on) el.textContent=`Đang lọc: thấy ${shown.length}/${bl.rows.length} dòng · tổng thu ${fmtN(shown.reduce((a,r)=>a+(r.gross||0),0))} đ`+(shown.length?'':' — không có dòng nào khớp trong tháng này. Thử “Tìm ở mọi tháng”.'); }
+  if(!F.on) return;
+  const sum=f=>shown.reduce((a,r)=>a+(f(r)||0),0), it=(t,v)=>`<span>${t} <b>${fmtN(v)} đ</b></span>`;
+  el.innerHTML=shown.length?`<span>🔎 Đang lọc: <b>${shown.length}</b>/${bl.rows.length} dòng</span>`+it('Tổng thu',sum(r=>r.gross))+it('Chi chính',sum(r=>r.cost))+it('Phí',sum(r=>r.fee))+it('Thực nhận',sum(netOf))+it('Tiền về Bank',sum(r=>r.bank))
+    :'<span>Không có dòng nào khớp trong tháng này. Thử “Tìm ở mọi tháng”.</span>'; }
+/* Gợi ý số phiếu có trong sổ đang mở khi bấm vào ô tìm (khoản tách gộp về số gốc) */
+function bQListUi(){
+  const set=new Set(); (bl?.rows||[]).forEach(r=>[r.pt,r.pc].forEach(x=>{ const t=S(x).trim(); if(t) set.add(t.replace(/^(\D+\d+[A-Za-z])\d+$/,'$1')); }));
+  const h=[...set].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true})).map(x=>`<option value="${esc(x)}"></option>`).join('');
+  if($('bQList')._h!==h){ $('bQList')._h=h; $('bQList').innerHTML=h; }
+}
 ['bQ','bQDate','bQMiss'].forEach(id=>$(id).addEventListener('input',()=>{ $('bAllRes').hidden=true; vAllErr=''; renderBank(); }));
 $('bQClear').addEventListener('click',()=>{ $('bQ').value=''; $('bQDate').value=''; $('bQMiss').checked=false; $('bAllRes').hidden=true; renderBank(); });
 $('bMiss').addEventListener('click',()=>{ if($('bMiss').classList.contains('ok')) return; $('bQMiss').checked=true; $('bQ').value=''; $('bQDate').value=''; if(blSub!=='bank'){ blSub='bank'; } renderBank(); $('bTable').scrollIntoView({behavior:'smooth',block:'start'}); });
@@ -6844,12 +6895,15 @@ $('bQAll').addEventListener('click',async()=>{
   if(!F.on) F.miss=true; // không gõ gì: liệt kê mọi khoản chưa có số HĐ ở tất cả các tháng
   box.hidden=false; box.textContent='Đang tìm trong tất cả các tháng…';
   try{
-    const snap=await fbStore.collection('bankLedgers').get(); const hits=[];
+    const snap=await fbStore.collection('bankLedgers').get(); let hits=[];
     const accs=new Set((bCfg||BCFG_DEF()).accounts.map(a=>a.id));
     snap.forEach(doc=>{ const mm=/^(?:(.+)_)?(\d{4}-\d{2})$/.exec(doc.id); if(!mm) return; const acc=mm[1]||'main'; if(!accs.has(acc)) return; const mo=mm[2];
-      const L=mo===blMonth&&acc===blOpenAcc&&bl?bl:normLedger(doc.data(),mo); L.rows.forEach(r=>{ if(bMatch(r,{...F,on:true})) hits.push({m:mo,acc,r}); }); });
+      const L=mo===blMonth&&acc===blOpenAcc&&bl?bl:normLedger(doc.data(),mo); L.rows.forEach(r=>hits.push({m:mo,acc,r})); });
+    const vou=vouQuery($('bQ').value), strict=vou?hits.filter(x=>bMatch(x.r,{...F,vou})):[];
+    hits=strict.length?strict:hits.filter(x=>bMatch(x.r,{...F,vou:''}));
+    const tot=k=>fmtN(hits.reduce((a,x)=>a+(x.r[k]||0),0));
     hits.sort((a,b)=>(b.r.date||b.m).localeCompare(a.r.date||a.m));
-    const title=F.q||F.d?`Kết quả ở mọi tháng: ${hits.length} dòng`:`Khoản tiền về chưa có số HĐ ở mọi tháng: ${hits.length} dòng · tổng ${fmtN(hits.reduce((a,x)=>a+(x.r.gross||0),0))} đ`;
+    const title=F.q||F.d?`Kết quả ở mọi tháng: ${hits.length} dòng · tổng thu ${tot('gross')} đ · chi chính ${tot('cost')} đ · phí ${tot('fee')} đ`:`Khoản tiền về chưa có số HĐ ở mọi tháng: ${hits.length} dòng · tổng ${fmtN(hits.reduce((a,x)=>a+(x.r.gross||0),0))} đ`;
     box.innerHTML=`<div class="flex items-center justify-between gap-2 mb-1"><b class="text-sm">${esc(title)}</b><button type="button" class="lnk" id="bAllClose">Đóng</button></div>`+
       (hits.length?hits.slice(0,200).map(x=>`<div class="it"><div class="min-w-0"><p class="text-sm"><b>${dmy(x.r.date)||'—'}</b> · <span class="tabular-nums font-semibold">${x.r.gross?fmtN(x.r.gross)+' đ':x.r.bank?fmtN(x.r.bank)+' đ':''}</span> ${x.r.inv?`· HĐ <b>${esc(x.r.inv)}</b>`:isIncome(x.r)?'· <span style="color:#B45309">chưa có số HĐ</span>':''}</p><p class="text-xs text-slate-500 truncate" style="max-width:52rem">${esc(x.r.desc||x.r.code||x.r.note||'')}</p></div><button type="button" class="btn-s !py-1 !px-3 text-xs shrink-0" data-gom="${x.m}" data-gacc="${esc(x.acc)}">${esc(accName(x.acc))} · tháng ${x.m.split('-').reverse().join('/')}</button></div>`).join('')
         +(hits.length>200?`<p class="text-xs text-slate-500 mt-1">Chỉ hiện 200 dòng đầu, hãy gõ cụ thể hơn.</p>`:''):'<p class="text-sm text-slate-500">Không tìm thấy dòng nào.</p>');
@@ -6885,6 +6939,7 @@ function renderBank(){
   if(blSub==='bank') vFindUi(); if(blSub==='quy') quyRender(); if(blSub==='phieu') vRender(); if(blSub==='cash') ctRender(); if(blSub==='account') uaRender(); if(blSub==='unc') ucRender(); if(blSub==='uncform') ufRender();
   $('bAutoNo').hidden=!vnoRule(); $('bAutoNoUndo').hidden=!vnoRule()||!canBankEdit()||!vnoLog().length;
   const ro=!canBankEdit(); ['bAutoNo','bAddRow','bAddBill','bImport','bVin','bPicBtn'].forEach(id=>$(id).disabled=ro); $('bOpen').disabled=ro;
+  const keep=bkKeep(); bQListUi();
   if(!bl){ $('bKpi').innerHTML=''; $('bTable').innerHTML=''; $('bRowsMobile').innerHTML=''; $('bBills').innerHTML=''; $('bLots').innerHTML=''; $('bPosSum').innerHTML=''; return; }
   const opening=blOpenValue(bl,blOpenAcc||blAcc,blMonth);
   if(document.activeElement!==$('bOpen')) $('bOpen').value=isBlank(opening)?'':fmtN(opening);
@@ -6906,12 +6961,13 @@ function renderBank(){
     if(F.on&&!bMatch(r,F)) return '';
     shown.push(r);
     const c=bc[i], same=i>0&&r.code&&bl.rows[i-1].code===r.code;
+    const edit=(k,ph)=>ro?viewCell(r[k],k==='inv'?'bank-invoice-value':'',k==='inv'&&isIncome(r)?'Chưa có':'—'):bkCell(r,k,ph);
     const invoiceCell=r.src==='auto'
-      ? `<label class="bank-auto-confirm" title="${esc(r.why)}"><input type="checkbox" data-tbl="rows" data-r="${i}" data-k="ok" ${r.ok?'checked':''} ${ro?'disabled':''}><span>${r.ok?'Đã xác nhận':'Chờ xác nhận'}</span></label>`
-      : viewCell(r.inv,'bank-invoice-value',isIncome(r)?'Chưa có':'—');
+      ? edit('inv')+`<label class="bank-auto-confirm" data-bkauto="${esc(r.id)}" title="${esc(r.why)}"><input type="checkbox" data-tbl="rows" data-r="${i}" data-k="ok" ${r.ok?'checked':''} ${ro?'disabled':''}><span>${r.ok?'Đã xác nhận':'Chờ xác nhận'}</span></label>`
+      : edit('inv',isIncome(r)?'Chưa có':'');
     const actions=ro?'':`<div class="bank-row-actions">
       <button type="button" class="lnk" data-bact="editRow" data-i="${i}" title="Sửa khoản này">✎ Sửa</button>
-      ${r.pt||r.pc?'':`<button type="button" class="lnk" data-bact="voucher" data-i="${i}" title="Lập phiếu thu/chi">🧾 Phiếu</button>`}
+      ${r.pt||r.pc?'':`<button type="button" class="lnk" data-bact="voucher" data-bkvou="${esc(r.id)}" data-i="${i}" title="Lập phiếu thu/chi">🧾 Phiếu</button>`}
       <button type="button" class="lnk" data-bact="split" data-i="${i}" title="Tách một khoản tiền về cho nhiều hóa đơn">↳ Tách</button>
       <button type="button" class="del" data-bact="delRow" data-i="${i}">Xóa</button>
     </div>`;
@@ -6925,11 +6981,11 @@ function renderBank(){
       <td class="bank-money-cell treasury-net-cell ${c.net===null?'net-empty':c.net<0?'net-negative':c.net>0?'net-positive':'net-zero'}">${c.net===null?'':esc(fmtN(c.net))}</td>
       <td class="bank-money-cell">${viewAmount(r.bank)}</td>
       <td class="bank-status-cell">${stBadge(c.st)||'—'}</td>
-      <td class="bank-ref-cell">${viewCell(r.pt,'')}</td>
-      <td class="bank-ref-cell">${viewCell(r.pc,'')}</td>
+      <td class="bank-ref-cell">${edit('pt')}</td>
+      <td class="bank-ref-cell">${edit('pc')}</td>
       <td class="bank-invoice-cell" style="${!r.inv&&isIncome(r)?'background:#fffbeb':r.inv&&!r.ok?'background:var(--lilac)':''}">${invoiceCell}</td>
-      <td class="bank-text-cell">${viewCell(r.channel,'')}</td>
-      <td class="bank-text-cell">${viewCell(r.note,'')}</td>
+      <td class="bank-text-cell">${edit('channel')}</td>
+      <td class="bank-text-cell">${edit('note')}</td>
       <td class="bank-actions-cell">${actions}</td>
     </tr>`;
   }).join('');
@@ -6942,19 +6998,21 @@ function renderBank(){
     const val=(x,empty='—')=>esc(x??'')||empty;
     const field=(label,x,empty='—')=>'<label><span class="treasury-field-label">'+label+'</span><span class="treasury-view-value">'+val(x,empty)+'</span></label>';
     const moneyField=(label,x)=>'<label><span class="treasury-field-label">'+label+'</span><span class="treasury-view-value treasury-view-money">'+(isBlank(x)?'':esc(fmtN(x)))+'</span></label>';
-    const actions=ro?'':'<div class="treasury-row-actions"><button type="button" class="btn-s !py-2 !px-3" data-bact="editRow" data-i="'+i+'">✎ Sửa</button>'+(r.pt||r.pc?'':'<button type="button" class="btn-s !py-2 !px-3" data-bact="voucher" data-i="'+i+'">🧾 Phiếu</button>')+'<button type="button" class="btn-s !py-2 !px-3" data-bact="split" data-i="'+i+'">↳ Tách</button><button type="button" class="del !px-2" data-bact="delRow" data-i="'+i+'">Xóa</button></div>';
+    const actions=ro?'':'<div class="treasury-row-actions"><button type="button" class="btn-s !py-2 !px-3" data-bact="editRow" data-i="'+i+'">✎ Sửa</button>'+(r.pt||r.pc?'':'<button type="button" class="btn-s !py-2 !px-3" data-bact="voucher" data-bkvou="'+esc(r.id)+'" data-i="'+i+'">🧾 Phiếu</button>')+'<button type="button" class="btn-s !py-2 !px-3" data-bact="split" data-i="'+i+'">↳ Tách</button><button type="button" class="del !px-2" data-bact="delRow" data-i="'+i+'">Xóa</button></div>';
+    const edit=(label,k,ph)=>ro?field(label,r[k],k==='inv'&&isIncome(r)?'Chưa có':'—'):'<label><span class="treasury-field-label">'+label+'</span>'+bkCell(r,k,ph)+'</label>';
     const autoInv=r.src==='auto'
-      ?'<label><span class="treasury-field-label">Số hóa đơn</span><span class="treasury-auto-value"><input type="checkbox" data-tbl="rows" data-r="'+i+'" data-k="ok" '+(r.ok?'checked':'')+' '+(ro?'disabled':'')+'> '+(r.ok?'Đã xác nhận':'Chờ xác nhận')+'</span></label>'
-      :field('Số hóa đơn',r.inv,isIncome(r)?'Chưa có':'—');
+      ?'<label data-bkauto="'+esc(r.id)+'"><span class="treasury-field-label">Số HĐ tự ghép</span><span class="treasury-auto-value"><input type="checkbox" data-tbl="rows" data-r="'+i+'" data-k="ok" '+(r.ok?'checked':'')+' '+(ro?'disabled':'')+'> '+(r.ok?'Đã xác nhận':'Chờ xác nhận')+'</span></label>'
+      :'';
     return '<article class="treasury-row-card">'+
       '<div class="treasury-row-head"><div><span class="treasury-eyebrow">NGÀY GIAO DỊCH</span><b>'+val(dmy(r.date))+'</b></div><div class="treasury-row-code"><span class="treasury-eyebrow">MÃ GD / NGUỒN</span><b>'+val(r.code,'Chưa có mã')+'</b></div></div>'+
       (same?'<div class="treasury-same-code">↳ Cùng mã giao dịch với dòng phía trên</div>':'')+
       '<div class="treasury-description"><span class="treasury-field-label">Nội dung diễn giải</span><div class="treasury-view-description">'+val(r.desc)+'</div></div>'+
       '<div class="treasury-money-grid">'+moneyField('Tổng thu',r.gross)+moneyField('Chi chính',r.cost)+moneyField('Phí',r.fee)+moneyField('Tiền về Bank',r.bank)+'</div>'+
       '<div class="treasury-net-row"><div><span class="treasury-eyebrow">THỰC NHẬN</span><b class="'+(c.net===null?'net-empty':c.net<0?'net-negative':c.net>0?'net-positive':'net-zero')+'">'+(c.net===null?'—':fmtN(c.net)+' đ')+'</b></div><div class="treasury-status">'+stBadge(c.st)+'</div></div>'+
-      '<details class="treasury-more"><summary>Thông tin đối soát &amp; ghi chú</summary><div class="treasury-more-grid">'+
-        autoInv+field('Phiếu thu',r.pt)+field('Phiếu chi',r.pc)+field('Kênh / Cửa hàng',r.channel)+field('Ghi chú',r.note)+
-      '</div></details>'+actions+'</article>';
+      '<div class="treasury-more-wrap"><div class="treasury-quick">'+edit('Số hóa đơn','inv',isIncome(r)?'Chưa có':'')+edit('Ghi chú','note')+'</div>'+
+      '<details class="treasury-more"'+((bkOpen.get(r.id)??innerWidth>=768)?' open':'')+' data-bkmore="'+esc(r.id)+'"><summary>Số phiếu thu / chi, kênh</summary><div class="treasury-more-grid">'+
+        autoInv+edit('Phiếu thu','pt')+edit('Phiếu chi','pc')+edit('Kênh / Cửa hàng','channel')+
+      '</div></details></div>'+actions+'</article>';
   }).join('');
   $('bRowsMobile').innerHTML=mobileRows||'<div class="treasury-empty">Không có giao dịch phù hợp bộ lọc.</div>';
   // Ô diễn giải luôn bắt đầu gọn một dòng; chỉ tăng chiều cao khi nội dung tự wrap.
@@ -6962,6 +7020,8 @@ function renderBank(){
     const fit=()=>{el.style.height='auto';el.style.height=Math.max(34,el.scrollHeight+2)+'px';};
     fit(); el.addEventListener('input',fit);
   });
+
+  bkRestore(keep);
 
   // Quẹt thẻ
   const P=posCalc(bl,bc);
@@ -6976,6 +7036,37 @@ function renderBank(){
   $('bPosSum').innerHTML=[pill(`📊 Tổng bill: <b>${nb}</b>`),pill(`💰 Tổng tiền quẹt: <b>${fmtN(P.bills.reduce((a,x)=>a+(x.b.amount||0),0))} đ</b>`),pill(`✅ Đã về Bank: <b>${ok}</b> bill`),pill(`⏳ Chờ về Bank: <b>${wait}</b> bill`),
     pill(`📦 Số lô: <b>${P.lots.length}</b>`),pill(`💵 Tiền các lô: <b>${fmtN(P.lots.reduce((a,x)=>a+x.gross,0))} đ</b>`),pill(`⏳ Lô chờ: <b>${P.lots.filter(x=>!x.code).length}</b>`),pill(`☑ Chờ xác nhận: <b style="color:${P.bills.some(x=>x.b.inv&&!x.b.ok)?'#1d4ed8':'#166534'}">${P.bills.filter(x=>x.b.inv&&!x.b.ok).length}</b>`),pill(`🧾 Bill chưa có số HĐ: <b style="color:${P.bills.some(x=>!x.b.inv)?'#b45309':'#166534'}">${P.bills.filter(x=>!x.b.inv).length}</b>`),pill(`✅ Lô đã về: <b>${P.lots.filter(x=>x.st==='Khớp ✓').length}</b>`)].join('');
 }
+
+/* ----- Gõ thẳng trong Sổ tiền về: số phiếu, số HĐ, kênh, ghi chú -----
+   Rời ô là lưu, không vẽ lại bảng nên con trỏ không bị mất khi bấm Tab / Enter. Dòng được tìm theo id, không theo thứ tự. */
+const bkOpen=new Map();  // thẻ đã tự mở / đóng; mặc định mở trên máy tính, gọn trên điện thoại
+function bkCell(r,k,ph=''){
+  const a=`class="bk" data-bk="${k}" data-id="${esc(r.id)}" placeholder="${esc(ph)}" aria-label="${{pt:'Phiếu thu',pc:'Phiếu chi',inv:'Số hóa đơn',channel:'Kênh / Cửa hàng',note:'Ghi chú'}[k]}" autocomplete="off"`;
+  return k==='note'?`<textarea rows="1" ${a}>${esc(r[k])}</textarea>`:`<input type="text" ${a} value="${esc(r[k])}">`;
+}
+const bkAll=(k,id)=>[...document.querySelectorAll(`#bBank [data-bk="${k}"]`)].filter(x=>x.dataset.id===id);
+function bkCommit(el){
+  if(!bl||!canBankEdit()) return;
+  const k=el.dataset.bk, r=bl.rows.find(x=>x.id===el.dataset.id), v=el.value.trim(); if(!r||S(r[k]).trim()===v) return;
+  r[k]=v;
+  if(k==='inv'){ r.src=''; r.why=''; r.ok=!!v; document.querySelectorAll('#bBank [data-bkauto]').forEach(x=>{ if(x.dataset.bkauto===r.id) x.remove(); }); bMissUi(); }
+  bkAll(k,r.id).forEach(x=>{ if(x!==document.activeElement||x===el) x.value=v; const td=k==='inv'&&x.closest('td'); if(td) td.style.background=!v&&isIncome(r)?'#fffbeb':''; });
+  if(k==='pt'||k==='pc') document.querySelectorAll('#bBank [data-bkvou]').forEach(x=>{ if(x.dataset.bkvou===r.id) x.hidden=!!(r.pt||r.pc); });
+  bQListUi(); blTouch();
+}
+/* Bảng phải vẽ lại khi đang gõ: giữ chữ và vị trí con trỏ */
+function bkKeep(){ const a=document.activeElement; return a&&a.matches('#bBank [data-bk]')?{k:a.dataset.bk,id:a.dataset.id,v:a.value,s:a.selectionStart,e:a.selectionEnd}:null; }
+function bkRestore(p){ if(!p) return; const el=bkAll(p.k,p.id).find(x=>x.offsetParent); if(!el) return;
+  el.focus({preventScroll:true}); if(el.value!==p.v) el.value=p.v; el.setSelectionRange(p.s,p.e); }
+$('bBank').addEventListener('focusout',e=>{ if(e.target.matches('[data-bk]')&&e.target.isConnected) bkCommit(e.target); });
+$('bBank').addEventListener('keydown',e=>{
+  const el=e.target; if(!el.matches('[data-bk]')||e.isComposing) return;
+  if(e.key==='Escape'){ const r=bl?.rows.find(x=>x.id===el.dataset.id); if(r) el.value=r[el.dataset.bk]; return; }
+  if(e.key!=='Enter') return;
+  e.preventDefault(); const L=[...document.querySelectorAll(`#bBank [data-bk="${el.dataset.bk}"]`)].filter(x=>x.offsetParent), n=L[L.indexOf(el)+(e.shiftKey?-1:1)];
+  if(n){ n.focus(); n.select(); } else el.blur();
+});
+$('bBank').addEventListener('toggle',e=>{ const id=e.target.dataset?.bkmore; if(id&&e.target.open!==(bkOpen.get(id)??innerWidth>=768)) bkOpen.set(id,e.target.open); },true);
 
 /* ----- Thao tác ----- */
 const NUMK=new Set(['gross','cost','fee','bank','amount']);
