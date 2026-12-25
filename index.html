@@ -1626,6 +1626,22 @@ main .tblwrap{
 #tab-tien #bRowsMobile .treasury-view-money{
   text-align:right;font-weight:650;font-variant-numeric:tabular-nums;
 }
+/* Ô ngày gõ tay: chữ nằm trên, mũi tên / lịch bên phải vẫn bấm được */
+#tab-tien .bdaybox{position:relative;display:block;width:12.5rem}
+#tab-tien .bdaybox #bQDate{width:100%!important;color:transparent!important}
+#tab-tien .bdaybox #bQDate option{color:#45384A}
+#tab-tien .bdaybox #bQDate{appearance:none}
+#tab-tien .bdaybox::after{content:"📅";position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none}
+#tab-tien .bdaybox #bQDay{position:absolute;left:1px;top:1px;bottom:1px;width:calc(100% - 38px);min-height:0!important;height:auto;border:0!important;box-shadow:none!important;background:transparent!important;padding:0 4px 0 12px!important}
+#tab-tien .bdaybox:focus-within #bQDate{border-color:var(--acc)}
+#tab-tien .bdaybox #bQDate.on+#bQDay{color:#8A4B00;font-weight:650}
+#tab-tien .bdaybox:has([aria-invalid=true]) #bQDate{border-color:#D9534F!important;background:#FFF1F0}
+.dtxt{position:relative}
+.dtxt>input[type=text]{padding-right:40px!important}
+.dtxt>.dtic{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none}
+.dtxt>input[type=date]{position:absolute;right:0;top:0;width:40px!important;min-width:0!important;height:100%;min-height:0!important;padding:0!important;opacity:0;cursor:pointer}
+.dtxt>input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+.dtxt>input[aria-invalid=true],#tab-tien .bk[aria-invalid=true]{border-color:#D9534F!important;background:#FFF1F0!important}
 /* Gợi ý tên cửa hàng khi gõ */
 #shopBox{position:fixed;z-index:60;max-width:min(320px,calc(100vw - 16px));padding:4px;border:1px solid #E4DBE6;border-radius:10px;background:#fff;box-shadow:0 10px 26px -10px rgba(60,45,65,.35)}
 #shopBox[hidden]{display:none}
@@ -1670,8 +1686,8 @@ main .tblwrap{
 #tab-tien .bk::placeholder{font-size:12px;color:#B07A2A;opacity:1}
 #tab-tien .bk:hover{border-color:#CDBBD0}
 #tab-tien .bk:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 2px rgba(220,160,140,.2)}
-#tab-tien #bTable :is(.bank-ref-cell,.bank-invoice-cell,.bank-text-cell):has(.bk){padding:6px 4px!important}
-#tab-tien #bTable :is(.bank-ref-cell,.bank-invoice-cell) .bk{text-align:center}
+#tab-tien #bTable :is(.bank-date-cell,.bank-ref-cell,.bank-invoice-cell,.bank-text-cell):has(.bk){padding:6px 4px!important}
+#tab-tien #bTable :is(.bank-date-cell,.bank-ref-cell,.bank-invoice-cell) .bk{text-align:center}
 #tab-tien textarea.bk{resize:none;field-sizing:content;max-height:140px;overflow-wrap:anywhere}
 #tab-tien .treasury-more-wrap{grid-area:more;min-width:0}
 #tab-tien .treasury-quick{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:7px;margin-bottom:8px}
@@ -2832,13 +2848,13 @@ main .tblwrap{
           <button type="button" class="btn-s" id="bAutoNo" title="Điền tiếp số phiếu thu / chi vào các dòng còn trống, xem trước rồi mới lưu" hidden>🔢 Điền số phiếu</button>
           <button type="button" class="btn-s" id="bAutoNoUndo" title="Xóa các số phiếu của lượt điền gần nhất trên máy này; số bạn tự gõ không bị đụng tới" hidden>↩ Bỏ số vừa điền</button>
         </div>
-        <p class="text-xs text-slate-500 mb-2">💡 Mỗi giao dịch là 1 hàng như sao kê. Nội dung diễn giải tự xuống dòng ngay trong ô, không kéo ngang để đọc; Tổng thu, Chi chính và Phí vẫn tách riêng. Một khoản tiền về cho nhiều hóa đơn: bấm <b>↳ Tách</b> để thêm dòng cùng Mã GD, chỉ nhập “Tiền về Bank” ở dòng đầu. Số phiếu, Số HĐ, Kênh và Ghi chú gõ thẳng trong bảng, <b>Enter</b> để xuống dòng dưới, tự lưu. Trạng thái tự cộng Thực nhận theo Mã GD rồi so với Tiền về Bank → <b>Khớp ✓</b>. Thực nhận = Tổng thu − Chi chính − Phí.</p>
+        <p class="text-xs text-slate-500 mb-2">💡 Mỗi giao dịch là 1 hàng như sao kê. Nội dung diễn giải tự xuống dòng ngay trong ô, không kéo ngang để đọc; Tổng thu, Chi chính và Phí vẫn tách riêng. Một khoản tiền về cho nhiều hóa đơn: bấm <b>↳ Tách</b> để thêm dòng cùng Mã GD, chỉ nhập “Tiền về Bank” ở dòng đầu. Ngày, Số phiếu, Số HĐ, Kênh và Ghi chú gõ thẳng trong bảng, <b>Enter</b> để xuống dòng dưới, tự lưu. Trạng thái tự cộng Thực nhận theo Mã GD rồi so với Tiền về Bank → <b>Khớp ✓</b>. Thực nhận = Tổng thu − Chi chính − Phí.</p>
         <button type="button" id="bMiss" class="missbar" hidden></button>
         <div class="bfilt" id="bFilt">
           <input id="bQ" class="inp" type="search" list="bQList" autocomplete="off" placeholder="🔎 Gõ số phiếu (BC 01B) để lọc và xem tổng; hoặc số tiền, tên người, nội dung, mã GD, số HĐ…" aria-label="Tìm trong sổ tiền về và phiếu thu / chi"><datalist id="bQList"></datalist>
           <div class="bpin" id="bPin">
             <div class="bstrip">
-              <div class="bday" role="group" aria-label="Lọc theo ngày"><button type="button" id="bQPrev" title="Ngày trước có giao dịch" aria-label="Ngày trước">◀</button><select id="bQDate" class="inp" aria-label="Lọc theo ngày"><option value="">📅 Tất cả ngày</option></select><button type="button" id="bQNext" title="Ngày sau có giao dịch" aria-label="Ngày sau">▶</button></div>
+              <div class="bday" role="group" aria-label="Lọc theo ngày"><button type="button" id="bQPrev" title="Ngày trước có giao dịch" aria-label="Ngày trước">◀</button><span class="bdaybox"><select id="bQDate" class="inp" tabindex="-1" aria-label="Chọn ngày từ danh sách"><option value="">📅 Tất cả ngày</option></select><input id="bQDay" class="inp" type="text" inputmode="numeric" autocomplete="off" placeholder="Gõ ngày, vd 25/12" aria-label="Gõ ngày để lọc" title="Gõ 25, 25/12 hoặc 25/12/2026; bấm 📅 để chọn từ danh sách"></span><button type="button" id="bQNext" title="Ngày sau có giao dịch" aria-label="Ngày sau">▶</button></div>
               <select id="bQType" class="inp" aria-label="Lọc thu hay chi"><option value="">Thu và chi</option><option value="thu">Chỉ khoản thu</option><option value="chi">Chỉ khoản chi</option></select>
               <label class="bqchip"><input type="checkbox" id="bQMiss"> Chưa có số HĐ</label>
               <button type="button" class="btn-s !py-2" id="bQAll" title="Tìm theo nội dung đang gõ trong tất cả các tháng">🗓 Tìm ở mọi tháng</button>
@@ -3994,6 +4010,31 @@ const qnum=n=>(Math.round((n||0)*1000)/1000).toLocaleString('vi-VN');
 const dmy=d=>d?d.split('-').reverse().join('/'):'';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+/* Ngày gõ tay kiểu Việt Nam: 25 · 25/12 · 25-12 · 2512 · 25/12/26 · 25/12/2026. Thiếu tháng, năm thì theo ym (YYYY-MM). Không phải ngày thật thì trả '' */
+function dayParse(v,ym){
+  const t=S(v).trim(), [y0,m0]=(ym||today().slice(0,7)).split('-');
+  const m=/^(\d{1,2})(?:[\/.\-\s]+(\d{1,2})(?:[\/.\-\s]+(\d{4}|\d{2}))?)?$/.exec(t)||/^(\d{2})(\d{2})(\d{4}|\d{2})?$/.exec(t); if(!m) return '';
+  const y=m[3]?(m[3].length===2?'20'+m[3]:m[3]):y0, iso=`${y}-${(m[2]||m0).padStart(2,'0')}-${m[1].padStart(2,'0')}`, d=new Date(iso+'T00:00:00Z');
+  return !isNaN(d)&&d.toISOString().slice(0,10)===iso?iso:'';
+}
+const DAY_BAD=v=>`Ngày “${S(v).trim()}” không đúng. Gõ kiểu ngày/tháng/năm, ví dụ 25/12 hoặc 25/12/2026.`;
+/* Ô <input type=date> gõ tay được dd/mm/yyyy, bấm 📅 vẫn mở lịch. .value của ô gốc vẫn là YYYY-MM-DD như cũ, gõ sai thì là '' */
+function dateTyping(id,ym=()=>''){
+  const n=$(id), P=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'), box=document.createElement('div'), t=document.createElement('input');
+  box.className='dtxt'; t.type='text'; t.id=id+'Txt'; t.className=n.className; t.autocomplete='off'; t.inputMode='numeric'; t.placeholder='ngày/tháng/năm'; t.required=n.required; n.required=false; n.tabIndex=-1;
+  n.before(box); box.append(t,n); box.insertAdjacentHTML('beforeend','<span class="dtic" aria-hidden="true">📅</span>');
+  const lb=document.querySelector(`label[for="${id}"]`); if(lb) lb.htmlFor=t.id;
+  let own=false; const show=()=>{ t.value=dmy(P.get.call(n)); t.removeAttribute('aria-invalid'); };
+  Object.defineProperty(n,'value',{configurable:true,get(){ return P.get.call(n); },set(v){ P.set.call(n,v); show(); }});
+  n.focus=()=>t.focus(); n.addEventListener('input',e=>{ if(e.isTrusted||!own) show(); });
+  const take=()=>{ const v=t.value.trim(), iso=v?dayParse(v,ym()):''; if(iso===P.get.call(n)&&(iso||!v)) return show();
+    P.set.call(n,iso); if(iso||!v) show(); else { t.setAttribute('aria-invalid','true'); toast(DAY_BAD(v),true); }
+    own=true; ['input','change'].forEach(k=>n.dispatchEvent(new Event(k,{bubbles:true}))); own=false; };
+  t.addEventListener('input',e=>{ e.stopPropagation(); t.removeAttribute('aria-invalid'); });
+  t.addEventListener('change',e=>{ e.stopPropagation(); take(); });
+  t.addEventListener('keydown',e=>{ if(e.key==='Enter') take(); });
+  show();
+}
 const yearOf=d=>+d.slice(0,4), quarterOf=d=>Math.ceil(+d.slice(5,7)/3);
 const norm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
@@ -5679,7 +5720,7 @@ function blTouch(){ blDirty=true; blEditRev++; bStatus('Đang lưu…'); clearTi
 function blSave(){
   if(!bl||!blDirty) return blChain;
   if(blTimer){clearTimeout(blTimer);blTimer=null;}
-  const m=blMonth, acc=blOpenAcc||blAcc, data=JSON.parse(JSON.stringify(bl)), editRev=blEditRev;
+  const m=blMonth, acc=blOpenAcc||blAcc, data=JSON.parse(JSON.stringify(bl)), editRev=blEditRev; if(bkSort) data.rows.sort(bkByDate);
   const task=blChain.then(async()=>{
     if(blMonth!==m||blOpenAcc!==acc) return false;
     if(blEditRev===editRev&&!blDirty) return true;
@@ -6735,7 +6776,7 @@ function brOpen(i){
 function brClose(){ $('brModal').hidden=true; }
 function brSave(more){
   const k=brKind(), {g,c,f}=brCalc(), date=$('brDate').value;
-  if(!date) return $('brErr').textContent='Chọn ngày.';
+  if(!date) return $('brErr').textContent=$('brDateTxt').value.trim()?DAY_BAD($('brDateTxt').value):'Nhập ngày.', $('brDate').focus();
   if(g===null||g<=0) return $('brErr').textContent='Nhập số tiền (lớn hơn 0).', $('brGross').focus();
   if(date.slice(0,7)!==blMonth) return $('brErr').textContent=`Ngày phải thuộc tháng đang mở (${blMonth.split('-').reverse().join('/')}). Đổi tháng ở trên nếu cần.`;
   const bank=$('brBank').value.trim()?brNum('brBank'):null;
@@ -6752,6 +6793,7 @@ function brSave(more){
 $('brForm').addEventListener('input',e=>{ if(e.target.id==='brBank') brBankTouched=true; if(['brGross','brCost','brFee'].includes(e.target.id)) brLast=e.target.id; brCalc(); });
 $('brForm').addEventListener('click',e=>{ const b=e.target.closest('[data-brfill]'); if(!b||!b.dataset.v) return; const id=b.dataset.brfill; $(id).value=fmtN(+b.dataset.v); brLast=id; brCalc(); });
 $('brForm').addEventListener('change',e=>{ if(['brGross','brCost','brFee','brBank'].includes(e.target.id)){ const v=brNum(e.target.id); if(v!==null) e.target.value=fmtN(v); brCalc(); } });
+dateTyping('brDate',()=>blMonth); dateTyping('vDate'); dateTyping('vFDate',()=>($('vYear').value||today().slice(0,4))+today().slice(4,7));
 $('brForm').addEventListener('submit',e=>{ e.preventDefault(); brSave(false); });
 $('brMore').addEventListener('click',()=>brSave(true));
 $('brModal').addEventListener('click',e=>{ if(e.target.closest('[data-brclose]')||e.target===$('brModal')) brClose(); });
@@ -6929,17 +6971,33 @@ function bQListUi(){
 }
 function bFilterGo(){ $('bAllRes').hidden=true; vAllErr=''; renderBank(); bToTop(); }
 ['bQ','bQDate','bQType','bQMiss'].forEach(id=>$(id).addEventListener('input',bFilterGo));
-$('bQClear').addEventListener('click',()=>{ $('bQ').value=''; $('bQDate').value=''; $('bQType').value=''; $('bQMiss').checked=false; bFilterGo(); });
+/* Gõ ngày để lọc: ngừng gõ nửa giây là lọc; Enter / rời ô mới báo nếu ngày sai */
+let bDayTimer=null;
+const bDayText=()=>{ clearTimeout(bDayTimer); $('bQDay').removeAttribute('aria-invalid'); $('bQDay').value=dmy($('bQDate').value); };
+$('bQDate').addEventListener('input',bDayText);
+function bDayTake(final){
+  clearTimeout(bDayTimer); const t=$('bQDay'), el=$('bQDate'), v=t.value.trim(), iso=v?dayParse(v,blMonth):'', ok=!v||(iso&&iso.slice(0,7)===blMonth);
+  if(!bl||(!ok&&!final)) return;
+  if(final&&!ok&&t.getAttribute('aria-invalid')!=='true'){ t.setAttribute('aria-invalid','true'); toast(iso?`Sổ đang mở là tháng ${blMonth.split('-').reverse().join('/')}. Muốn xem ngày ${dmy(iso)} thì đổi tháng ở trên.`:DAY_BAD(v),true); }
+  const want=ok?iso:''; if(el.value!==want){ if(want&&![...el.options].some(o=>o.value===want)) el.add(new Option(dmy(want)+' (0 dòng)',want)); el.value=want; bFilterGo(); }
+  if(final&&ok) t.value=dmy(el.value);
+}
+$('bQDay').addEventListener('input',e=>{ e.target.removeAttribute('aria-invalid'); clearTimeout(bDayTimer); bDayTimer=setTimeout(()=>bDayTake(false),500); });
+$('bQDay').addEventListener('change',()=>bDayTake(true));
+$('bQDay').addEventListener('focus',e=>e.target.select());
+$('bQDay').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); bDayTake(true); e.target.select(); } });
+$('bQClear').addEventListener('click',()=>{ $('bQDay').removeAttribute('aria-invalid'); $('bQDay').value=''; $('bQ').value=''; $('bQDate').value=''; $('bQType').value=''; $('bQMiss').checked=false; bFilterGo(); });
 /* Danh sách ngày có giao dịch trong sổ đang mở, kèm số dòng; ◀ ▶ đi từng ngày */
 function bDayUi(){
   const el=$('bQDate'), n=new Map(); (bl?.rows||[]).forEach(r=>{ if(r.date) n.set(r.date,(n.get(r.date)||0)+1); });
-  const days=[...n.keys()].sort(), keep=el.value, h='<option value="">📅 Tất cả ngày</option>'+days.map(d=>`<option value="${esc(d)}">${dmy(d)} (${n.get(d)} dòng)</option>`).join('');
+  const keep=el.value; if(keep&&keep.slice(0,7)===blMonth&&!n.has(keep)) n.set(keep,0); const days=[...n.keys()].sort(), h='<option value="">📅 Tất cả ngày</option>'+days.map(d=>`<option value="${esc(d)}">${dmy(d)} (${n.get(d)} dòng)</option>`).join('');
   if(bl&&el._h!==h){ el._h=h; el.innerHTML=h; el.value=n.has(keep)?keep:''; }
   const i=days.indexOf(el.value); $('bQPrev').disabled=!days.length||i===0; $('bQNext').disabled=!days.length||(i>=0&&i===days.length-1);
+  const t=$('bQDay'); if(document.activeElement!==t&&(el.value||t.getAttribute('aria-invalid')!=='true')){ t.value=dmy(el.value); t.removeAttribute('aria-invalid'); }
   el.classList.toggle('on',!!el.value); $('bQType').classList.toggle('on',!!$('bQType').value);
 }
 function bDayStep(k){ const v=[...$('bQDate').options].map(o=>o.value).slice(1), i=v.indexOf($('bQDate').value); if(!v.length) return;
-  $('bQDate').value=i<0?(k>0?v[0]:v[v.length-1]):v[Math.max(0,Math.min(v.length-1,i+k))]; bFilterGo(); }
+  $('bQDate').value=i<0?(k>0?v[0]:v[v.length-1]):v[Math.max(0,Math.min(v.length-1,i+k))]; bDayText(); bFilterGo(); }
 $('bQPrev').addEventListener('click',()=>bDayStep(-1)); $('bQNext').addEventListener('click',()=>bDayStep(1));
 /* Đo menu đang ghim trên cùng và thanh lọc để biết chỗ ghim tiếp theo */
 const bPinEl=()=>innerWidth<768?$('bPin'):$('bFilt');
@@ -7002,6 +7060,7 @@ function renderBank(){
   const ro=!canBankEdit(); ['bAutoNo','bAddRow','bAddBill','bImport','bVin','bPicBtn'].forEach(id=>$(id).disabled=ro); $('bOpen').disabled=ro;
   const keep=bkKeep(); bQListUi(); bDayUi();
   if(!bl){ $('bKpi').innerHTML=''; $('bTable').innerHTML=''; $('bRowsMobile').innerHTML=''; $('bBills').innerHTML=''; $('bLots').innerHTML=''; $('bPosSum').innerHTML=''; return; }
+  if(bkSort){ bl.rows.sort(bkByDate); bkSort=false; }
   const opening=blOpenValue(bl,blOpenAcc||blAcc,blMonth);
   if(document.activeElement!==$('bOpen')) $('bOpen').value=isBlank(opening)?'':fmtN(opening);
   blOpenHint();
@@ -7033,7 +7092,7 @@ function renderBank(){
       <button type="button" class="del" data-bact="delRow" data-i="${i}">Xóa</button>
     </div>`;
     return `<tr class="${same?'bank-same-code':''}">
-      <td class="bank-date-cell">${viewCell(dmy(r.date),'bank-date')}</td>
+      <td class="bank-date-cell">${ro?viewCell(dmy(r.date),'bank-date'):bkCell(r,'date')}</td>
       <td class="bank-code-cell">${viewCell(r.code,'bank-code')}</td>
       <td class="bank-desc-cell"><div class="bank-description-text">${esc(r.desc||'—')}</div></td>
       <td class="bank-money-cell">${viewAmount(r.gross)}</td>
@@ -7065,14 +7124,14 @@ function renderBank(){
       ?'<label data-bkauto="'+esc(r.id)+'"><span class="treasury-field-label">Số HĐ tự ghép</span><span class="treasury-auto-value"><input type="checkbox" data-tbl="rows" data-r="'+i+'" data-k="ok" '+(r.ok?'checked':'')+' '+(ro?'disabled':'')+'> '+(r.ok?'Đã xác nhận':'Chờ xác nhận')+'</span></label>'
       :'';
     return '<article class="treasury-row-card">'+
-      '<div class="treasury-row-head"><div><span class="treasury-eyebrow">NGÀY GIAO DỊCH</span><b>'+val(dmy(r.date))+'</b></div><div class="treasury-row-code"><span class="treasury-eyebrow">MÃ GD / NGUỒN</span><b>'+val(r.code,'Chưa có mã')+'</b></div></div>'+
+      '<div class="treasury-row-head"><div><span class="treasury-eyebrow">NGÀY GIAO DỊCH</span><b data-bkday="'+esc(r.id)+'">'+val(dmy(r.date))+'</b></div><div class="treasury-row-code"><span class="treasury-eyebrow">MÃ GD / NGUỒN</span><b>'+val(r.code,'Chưa có mã')+'</b></div></div>'+
       (same?'<div class="treasury-same-code">↳ Cùng mã giao dịch với dòng phía trên</div>':'')+
       '<div class="treasury-description"><span class="treasury-field-label">Nội dung diễn giải</span><div class="treasury-view-description">'+val(r.desc)+'</div></div>'+
       '<div class="treasury-money-grid">'+moneyField('Tổng thu',r.gross)+moneyField('Chi chính',r.cost)+moneyField('Phí',r.fee)+moneyField('Tiền về Bank',r.bank)+'</div>'+
       '<div class="treasury-net-row"><div><span class="treasury-eyebrow">THỰC NHẬN</span><b class="'+(c.net===null?'net-empty':c.net<0?'net-negative':c.net>0?'net-positive':'net-zero')+'">'+(c.net===null?'—':fmtN(c.net)+' đ')+'</b></div><div class="treasury-status">'+stBadge(c.st)+'</div></div>'+
       '<div class="treasury-more-wrap"><div class="treasury-quick">'+edit('Số hóa đơn','inv',isIncome(r)?'Chưa có':'')+edit('Ghi chú','note')+'</div>'+
-      '<details class="treasury-more"'+((bkOpen.get(r.id)??innerWidth>=768)?' open':'')+' data-bkmore="'+esc(r.id)+'"><summary>Số phiếu thu / chi, kênh</summary><div class="treasury-more-grid">'+
-        autoInv+edit('Phiếu thu','pt')+edit('Phiếu chi','pc')+edit('Kênh / Cửa hàng','channel')+
+      '<details class="treasury-more"'+((bkOpen.get(r.id)??innerWidth>=768)?' open':'')+' data-bkmore="'+esc(r.id)+'"><summary>Ngày, số phiếu thu / chi, kênh</summary><div class="treasury-more-grid">'+
+        autoInv+(ro?'':edit('Ngày','date'))+edit('Phiếu thu','pt')+edit('Phiếu chi','pc')+edit('Kênh / Cửa hàng','channel')+
       '</div></details></div>'+actions+'</article>';
   }).join('');
   $('bRowsMobile').innerHTML=mobileRows||'<div class="treasury-empty">Không có giao dịch phù hợp bộ lọc.</div>';
@@ -7100,16 +7159,24 @@ function renderBank(){
 
 /* ----- Gõ thẳng trong Sổ tiền về: số phiếu, số HĐ, kênh, ghi chú -----
    Rời ô là lưu, không vẽ lại bảng nên con trỏ không bị mất khi bấm Tab / Enter. Dòng được tìm theo id, không theo thứ tự. */
+const bkVal=(r,k)=>k==='date'?dmy(r.date):S(r[k]);
+let bkSort=false;  // vừa sửa ngày: xếp lại dòng ở lần vẽ bảng kế tiếp, để dòng không nhảy khi đang gõ
+const bkByDate=(a,b)=>(a.date||'9').localeCompare(b.date||'9');
 const bkOpen=new Map();  // thẻ đã tự mở / đóng; mặc định mở trên máy tính, gọn trên điện thoại
 function bkCell(r,k,ph=''){
-  const a=`class="bk" data-bk="${k}" data-id="${esc(r.id)}" placeholder="${esc(ph)}" aria-label="${{pt:'Phiếu thu',pc:'Phiếu chi',inv:'Số hóa đơn',channel:'Kênh / Cửa hàng',note:'Ghi chú'}[k]}" autocomplete="off"`;
-  return k==='note'?`<textarea rows="1" ${a}>${esc(r[k])}</textarea>`:`<input type="text" ${a} value="${esc(r[k])}">`;
+  const a=`class="bk" data-bk="${k}" data-id="${esc(r.id)}" placeholder="${esc(ph)}" aria-label="${{date:'Ngày',pt:'Phiếu thu',pc:'Phiếu chi',inv:'Số hóa đơn',channel:'Kênh / Cửa hàng',note:'Ghi chú'}[k]}" autocomplete="off"`;
+  return k==='note'?`<textarea rows="1" ${a}>${esc(r[k])}</textarea>`:`<input type="text" ${a} value="${esc(bkVal(r,k))}"${k==='date'?' inputmode="numeric" title="Gõ 25, 25/12 hoặc 25/12/2026"':''}>`;
 }
 const bkAll=(k,id)=>[...document.querySelectorAll(`#bBank [data-bk="${k}"]`)].filter(x=>x.dataset.id===id);
 function bkCommit(el){
   if(!bl||!canBankEdit()) return;
-  const k=el.dataset.bk, r=bl.rows.find(x=>x.id===el.dataset.id), v=el.value.trim(); if(!r||S(r[k]).trim()===v) return;
-  r[k]=v;
+  const k=el.dataset.bk, r=bl.rows.find(x=>x.id===el.dataset.id); let v=el.value.trim(); if(!r) return;
+  if(k==='date'){
+    const iso=dayParse(v,blMonth), bad=v===dmy(r.date)?'':!iso?DAY_BAD(v):iso.slice(0,7)!==blMonth?`Ngày phải thuộc tháng đang mở (${blMonth.split('-').reverse().join('/')}).`:'';
+    if(bad){ if(el.getAttribute('aria-invalid')!=='true') toast(bad+` Chưa lưu, sổ vẫn giữ ngày ${dmy(r.date)||'trống'}.`,true); el.setAttribute('aria-invalid','true'); return; }
+    el.removeAttribute('aria-invalid'); if(!iso||iso===r.date){ el.value=dmy(r.date); return; }
+    r.date=iso; v=dmy(iso); bkSort=true; document.querySelectorAll('#bBank [data-bkday]').forEach(x=>{ if(x.dataset.bkday===r.id) x.textContent=v; }); bDayUi();
+  } else { if(S(r[k]).trim()===v) return; r[k]=v; }
   if(k==='inv'){ r.src=''; r.why=''; r.ok=!!v; document.querySelectorAll('#bBank [data-bkauto]').forEach(x=>{ if(x.dataset.bkauto===r.id) x.remove(); }); bMissUi(); }
   bkAll(k,r.id).forEach(x=>{ if(x!==document.activeElement||x===el) x.value=v; const td=k==='inv'&&x.closest('td'); if(td) td.style.background=!v&&isIncome(r)?'#fffbeb':''; });
   if(k==='pt'||k==='pc') document.querySelectorAll('#bBank [data-bkvou]').forEach(x=>{ if(x.dataset.bkvou===r.id) x.hidden=!!(r.pt||r.pc); });
@@ -7157,7 +7224,7 @@ shopBox.addEventListener('pointerdown',e=>e.preventDefault());
 shopBox.addEventListener('mousedown',e=>e.preventDefault());
 shopBox.addEventListener('click',e=>{ const b=e.target.closest('[data-shop]'); if(!b||!shopEl) return; shopEl.value=b.dataset.shop; shopClose(); bkCommit(shopEl); });
 $('bBank').addEventListener('focusin',e=>{ if(e.target.matches('[data-bk="channel"]')) shopLoad(); });
-$('bBank').addEventListener('input',e=>{ if(e.target.matches('[data-bk="channel"]')) shopOpen(e.target); });
+$('bBank').addEventListener('input',e=>{ if(e.target.matches('[data-bk="date"]')) e.target.removeAttribute('aria-invalid'); if(e.target.matches('[data-bk="channel"]')) shopOpen(e.target); });
 addEventListener('scroll',()=>{ if(!shopBox.hidden) shopClose(); },{passive:true,capture:true});
 
 /* Bảng phải vẽ lại khi đang gõ: giữ chữ và vị trí con trỏ */
@@ -7168,7 +7235,7 @@ $('bBank').addEventListener('focusout',e=>{ shopClose(); if(e.target.matches('[d
 $('bBank').addEventListener('keydown',e=>{
   const el=e.target; if(!el.matches('[data-bk]')||e.isComposing) return;
   if(shopKey(e,el)) return;
-  if(e.key==='Escape'){ const r=bl?.rows.find(x=>x.id===el.dataset.id); if(r) el.value=r[el.dataset.bk]; return; }
+  if(e.key==='Escape'){ const r=bl?.rows.find(x=>x.id===el.dataset.id); if(r){ el.value=bkVal(r,el.dataset.bk); el.removeAttribute('aria-invalid'); } return; }
   if(e.key!=='Enter') return;
   e.preventDefault(); const L=[...document.querySelectorAll(`#bBank [data-bk="${el.dataset.bk}"]`)].filter(x=>x.offsetParent), n=L[L.indexOf(el)+(e.shiftKey?-1:1)];
   if(n){ n.focus(); n.select(); } else el.blur();
