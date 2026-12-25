@@ -1899,6 +1899,8 @@ main .tblwrap{
   .dl-row,#dealerSummaryDetailList .dl-row{grid-template-columns:minmax(0,1fr) auto;gap:5px 12px}
   .dl-row>b,.dl-ghead>b,.dl-row .dl-note,.dl-row .dl-tax{grid-column:1/-1}
   .dl-row .dl-note:empty{display:none}
+  .dl-row .dl-hrv{grid-row:4}
+  .dl-row .dl-act{grid-row:4;justify-content:flex-end}
   .dl-tax small{display:block}
   .dl-row .dl-tax{gap:8px;font-size:13.5px;text-align:left}
   .dl-tax.show{width:100%;gap:8px;font-size:14.5px;text-align:left}
@@ -7575,6 +7577,8 @@ function dealerTax(e){
   if(!vat)return 0;
   return (Number(e.divisor)||1)>1?(Number(e.amount)||0)-net:Math.round(net*(1+vat/100))-net;
 }
+/* Tổng có cả khoản đã và chưa chọn thuế thì ghi rõ, để không tưởng tổng thuế đã đủ */
+const dealerNoTaxText=list=>{const n=list.filter(e=>!dealerVat(e)).length;return n&&n<list.length?' · '+n+' khoản chưa có thuế':'';};
 /* Ba số trước thuế / thuế / sau thuế, làm tròn đến đồng và luôn khớp cộng với nhau. Chưa khoản nào có thuế thì để gạch */
 function dealerTaxHtml(list,bare){
   const net=list.reduce((a,e)=>a+dealerNet(e),0),tax=list.reduce((a,e)=>a+dealerTax(e),0),known=list.some(dealerVat);
@@ -7691,7 +7695,7 @@ function dealerRender(){
   $('dealerSummaryKpis').innerHTML='<div><span>Tổng trước thuế'+(selectedMonth?' · Tháng '+selectedMonth:' · Cả năm')+'</span><b>'+whole(total)+' ₫</b></div>'+
     groupTotals.map(g=>'<div class="dl-g-'+g.key+'"><span>'+esc(g.label)+'</span><b>'+whole(g.total)+' ₫</b></div>').join('');
   const tax=records.reduce((a,e)=>a+dealerTax(e),0),noTax=records.filter(e=>!dealerVat(e)).length;
-  $('dealerSummaryInfo').textContent=(tax?'Thuế: '+whole(Math.round(total+tax)-Math.round(total))+' ₫ · Sau thuế: '+whole(total+tax)+' ₫'+(noTax?' (còn '+noTax+' khoản chưa chọn thuế)':'')+' · ':'')+dealerCount+' đại lý có phát sinh · '+records.length+' khoản. Bảng dưới là số trước thuế.';
+  $('dealerSummaryInfo').textContent=(tax?'Thuế: '+whole(Math.round(total+tax)-Math.round(total))+' ₫ · Sau thuế: '+whole(total+tax)+' ₫'+(noTax?' (còn '+noTax+' khoản chưa có thuế)':'')+' · ':'')+dealerCount+' đại lý có phát sinh · '+records.length+' khoản. Bảng dưới là số trước thuế.';
 
   const months=selectedMonth?[selectedMonth]:Array.from({length:12},(_,i)=>i+1);
   const byDealerMonth=new Map();
@@ -7759,7 +7763,7 @@ function dealerRowsByGroup(rows,showMonth){
   const groupOf=e=>{const g=master.get(e.dealerId)||e.group;return known.has(g)?g:'other';};
   return DEALER_DETAIL_GROUPS.map(([key,title])=>{
     const list=rows.filter(e=>groupOf(e)===key);
-    return list.length?'<section class="dl-mgroup dl-g-'+key+'"><div class="dl-row dl-ghead"><b>'+esc(title)+' · '+list.length+' khoản · Haravan '+dealerHaravanCount(list)+'</b>'+dealerTaxHtml(list)+'</div>'+list.map(e=>dealerRowHtml(e,showMonth)).join('')+'</section>':'';
+    return list.length?'<section class="dl-mgroup dl-g-'+key+'"><div class="dl-row dl-ghead"><b>'+esc(title)+' · '+list.length+' khoản · Haravan '+dealerHaravanCount(list)+dealerNoTaxText(list)+'</b>'+dealerTaxHtml(list)+'</div>'+list.map(e=>dealerRowHtml(e,showMonth)).join('')+'</section>':'';
   }).join('');
 }
 function dealerSetView(view){
@@ -7780,7 +7784,7 @@ function dealerRenderEntries(){
     return an.localeCompare(bn)||String(a.sourceCode||'').localeCompare(String(b.sourceCode||''));
   });
   dealerRenderMonthChips(month);
-  $('dealerMonthHead').textContent='Tháng '+month+'/'+$('dealerYear').value+' · '+rows.length+' khoản'+(rows.length?' · đã lên Haravan '+dealerHaravanCount(rows):'')+(rows.some(dealerVat)&&!rows.every(dealerVat)?' · '+rows.filter(e=>!dealerVat(e)).length+' khoản chưa chọn thuế':'');
+  $('dealerMonthHead').textContent='Tháng '+month+'/'+$('dealerYear').value+' · '+rows.length+' khoản'+(rows.length?' · đã lên Haravan '+dealerHaravanCount(rows):'')+dealerNoTaxText(rows);
   $('dealerMonthTotal').innerHTML=dealerTaxHtml(rows,true);
   dealerEntryLabels();
   $('dealerEntriesList').innerHTML=dealerRowsByGroup(rows,false)||'<div class="dl-empty">Chưa có khoản doanh thu trong tháng này.</div>';
