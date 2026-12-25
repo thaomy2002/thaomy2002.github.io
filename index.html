@@ -2804,6 +2804,7 @@ main .tblwrap{
           <button type="button" class="btn-s" id="bImport" title="Nhận cả file sao kê VCB lẫn file Google Sheet sổ tiền về đang dùng (tải về dạng .xlsx)">📥 Tải sao kê VCB / file Sheet (Excel)</button>
           <input type="file" id="bFile" accept=".xlsx,.xls,.csv" hidden>
           <button type="button" class="btn-s" id="bAutoNo" title="Điền tiếp số phiếu thu / chi vào các dòng còn trống, xem trước rồi mới lưu" hidden>🔢 Điền số phiếu</button>
+          <button type="button" class="btn-s" id="bAutoNoUndo" title="Xóa các số phiếu của lượt điền gần nhất trên máy này; số bạn tự gõ không bị đụng tới" hidden>↩ Bỏ số vừa điền</button>
         </div>
         <p class="text-xs text-slate-500 mb-2">💡 Mỗi giao dịch là 1 hàng như sao kê. Nội dung diễn giải tự xuống dòng ngay trong ô, không kéo ngang để đọc; Tổng thu, Chi chính và Phí vẫn tách riêng. Một khoản tiền về cho nhiều hóa đơn: bấm <b>↳ Tách</b> để thêm dòng cùng Mã GD, chỉ nhập “Tiền về Bank” ở dòng đầu. Trạng thái tự cộng Thực nhận theo Mã GD rồi so với Tiền về Bank → <b>Khớp ✓</b>. Thực nhận = Tổng thu − Chi chính − Phí.</p>
         <button type="button" id="bMiss" class="missbar" hidden></button>
@@ -6926,7 +6927,7 @@ function renderBank(){
   ['bOpen','bAcc','bMonth'].forEach(id=>$(id).parentElement.hidden=!ledgerView); ['bVin','bExport','bWipe','bPicBtn'].forEach(id=>$(id).hidden=!ledgerView);
   $('bKpi').hidden=!ledgerView; $('bStatus').hidden=!ledgerView; if(!ledgerView) $('bPic').hidden=true;
   if(blSub==='bank') vFindUi(); if(blSub==='quy') quyRender(); if(blSub==='phieu') vRender(); if(blSub==='cash') ctRender(); if(blSub==='account') uaRender(); if(blSub==='unc') ucRender(); if(blSub==='uncform') ufRender();
-  $('bAutoNo').hidden=!vnoRule();
+  $('bAutoNo').hidden=!vnoRule(); $('bAutoNoUndo').hidden=!vnoRule()||!canBankEdit()||!vnoLog().length;
   const ro=!canBankEdit(); ['bAutoNo','bAddRow','bAddBill','bImport','bVin','bPicBtn'].forEach(id=>$(id).disabled=ro); $('bOpen').disabled=ro;
   if(!bl){ $('bKpi').innerHTML=''; $('bTable').innerHTML=''; $('bRowsMobile').innerHTML=''; $('bBills').innerHTML=''; $('bLots').innerHTML=''; $('bPosSum').innerHTML=''; return; }
   const opening=blOpenValue(bl,blOpenAcc||blAcc,blMonth);
@@ -7215,11 +7216,25 @@ function vnoShow(){
     if(!bl||blOpenAcc!==acc||blMonth!==m) return toast('Đã chuyển sang sổ khác, chưa điền số nào.',true);
     if(key(vnoPlan(bl,R))!==key(plan)){ toast('Sổ vừa thay đổi, xem lại số phiếu rồi bấm điền.',true); return vnoShow(); }
     const at=new Map(bl.rows.map(r=>[r.id,r])); plan.forEach(p=>{ at.get(p.id)[p.k]=p.no; });
-    blChanged(); toast(`Đã điền ${plan.length} số phiếu`);
+    vnoLogSave([...vnoLog(),plan.map(p=>({id:p.id,k:p.k,no:p.no}))].slice(-20));
+    blChanged(); toast(`Đã điền ${plan.length} số phiếu. Thấy sai thì bấm “↩ Bỏ số vừa điền”.`);
     writeAudit('Điền số phiếu',`${accName(acc)} · tháng ${m} · ${plan.length} số`).catch(()=>{});
   });
 }
 $('bAutoNo').addEventListener('click',vnoShow);
+/* Các lượt đã điền của sổ đang mở, nhớ trên máy này để bỏ được cả lượt */
+const vnoLogKey=()=>'hkd_vno_'+ledId(blOpenAcc||blAcc,blMonth);
+function vnoLog(){ try{ const a=JSON.parse(localStorage.getItem(vnoLogKey())||'[]'); return Array.isArray(a)?a:[]; }catch(_){ return []; } }
+function vnoLogSave(a){ try{ a.length?localStorage.setItem(vnoLogKey(),JSON.stringify(a)):localStorage.removeItem(vnoLogKey()); }catch(_){} }
+$('bAutoNoUndo').addEventListener('click',()=>{
+  if(!bl) return; if(!canBankEdit()) return toast('Bạn chưa có quyền sửa sổ tiền về.',true);
+  const log=vnoLog(), last=log.pop(); if(!last) return;
+  const at=new Map(bl.rows.map(r=>[r.id,r])), hit=last.filter(x=>at.get(x.id)?.[x.k]===x.no), left=last.length-hit.length;
+  if(!hit.length){ vnoLogSave(log); renderBank(); return toast('Các số của lượt đó đã được sửa hoặc xóa trước rồi, không còn gì để bỏ.'); }
+  if(!confirm(`Bỏ ${hit.length} số phiếu vừa điền? Các ô đó trở lại trống, số tiền và số bạn tự gõ giữ nguyên.${left?`\n${left} số đã bị sửa hoặc tách sau khi điền nên giữ nguyên.`:''}`)) return;
+  hit.forEach(x=>{ at.get(x.id)[x.k]=''; }); vnoLogSave(log); blChanged(); toast(`Đã bỏ ${hit.length} số phiếu`);
+  writeAudit('Bỏ số phiếu vừa điền',`${accName(blOpenAcc)} · tháng ${blMonth} · ${hit.length} số`).catch(()=>{});
+});
 
 /* ----- Ghép số HĐ từ file "Xuất Excel" của VIN-HOADON ----- */
 const invNo=v=>{ const t=S(v).trim().replace(/\.0+$/,''); return /^\d+$/.test(t)?String(+t):t; };
