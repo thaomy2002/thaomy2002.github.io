@@ -1626,6 +1626,12 @@ main .tblwrap{
 #tab-tien #bRowsMobile .treasury-view-money{
   text-align:right;font-weight:650;font-variant-numeric:tabular-nums;
 }
+/* Gợi ý tên cửa hàng khi gõ */
+#shopBox{position:fixed;z-index:60;max-width:min(320px,calc(100vw - 16px));padding:4px;border:1px solid #E4DBE6;border-radius:10px;background:#fff;box-shadow:0 10px 26px -10px rgba(60,45,65,.35)}
+#shopBox[hidden]{display:none}
+#shopBox button{display:block;width:100%;padding:8px 10px;border-radius:7px;text-align:left;font-size:13px;font-weight:550;color:#45384A}
+#shopBox button:is([aria-selected=true],:hover){background:#FFF1E4;color:#8A4B00}
+@media(max-width:767px){#shopBox button{padding:11px 12px;font-size:15px}}
 /* Thanh lọc + tiêu đề cột đứng yên khi kéo xuống. --pinTop: chiều cao menu đang ghim; --pinBar: chiều cao thanh lọc (JS đo) */
 #bFilt{background:#FFFBF8;z-index:12}
 #tab-tien .bstrip{display:flex;align-items:center;gap:8px}
@@ -7109,13 +7115,59 @@ function bkCommit(el){
   if(k==='pt'||k==='pc') document.querySelectorAll('#bBank [data-bkvou]').forEach(x=>{ if(x.dataset.bkvou===r.id) x.hidden=!!(r.pt||r.pc); });
   bQListUi(); blTouch();
 }
+/* Ô Kênh / Cửa hàng: gõ một chữ (c, x…) là hiện các tên đã dùng; Enter chọn rồi xuống dòng dưới. Không tự điền khi chưa chọn.
+   Tên lấy từ sổ đang mở và 2 tháng trước của cùng tài khoản. */
+let shopPast={key:'',names:[]}, shopEl=null, shopAt=0;
+const shopBox=document.createElement('div'); shopBox.id='shopBox'; shopBox.hidden=true; shopBox.setAttribute('role','listbox'); document.body.appendChild(shopBox);
+function shopNames(){
+  const n=new Map(), add=(c,w)=>{ c=S(c).trim(); if(c) n.set(c,(n.get(c)||0)+w); };
+  (bl?.rows||[]).forEach(r=>{ if(!shopEl||r.id!==shopEl.dataset.id) add(r.channel,1); });
+  if(shopPast.key===ledId(blOpenAcc,blMonth)) shopPast.names.forEach(c=>add(c,1));
+  return [...n].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+}
+async function shopLoad(){
+  const key=ledId(blOpenAcc,blMonth), acc=blOpenAcc; if(!bl||shopPast.key===key) return;
+  shopPast={key,names:[]}; const [y,m]=blMonth.split('-').map(Number);
+  try{ const L=await Promise.all([1,2].map(k=>fbStore.collection('bankLedgers').doc(ledId(acc,new Date(Date.UTC(y,m-1-k,1)).toISOString().slice(0,7))).get()));
+    if(shopPast.key!==key) return; shopPast.names=L.flatMap(s=>s.exists?(s.data().rows||[]).map(r=>r.channel):[]);
+    if(shopEl&&shopEl===document.activeElement&&shopEl.value.trim()) shopOpen(shopEl); }
+  catch(e){ console.warn('Không đọc được tên cửa hàng tháng trước:',e); if(shopPast.key===key) shopPast.key=''; }
+}
+function shopClose(){ shopBox.hidden=true; if(shopEl) shopEl.removeAttribute('aria-expanded'); }
+function shopOpen(el,all){
+  shopEl=el; const q=bNorm(el.value).trim(), names=shopNames(), rank=c=>{ const t=bNorm(c); return t.startsWith(q)?0:t.split(/[^a-z0-9]+/).some(w=>w.startsWith(q))?1:t.includes(q)?2:9; };
+  const L=(all&&!q?names:q?names.filter(c=>rank(c)<9).sort((a,b)=>rank(a)-rank(b)):[]).slice(0,8);
+  if(!L.length||(L.length===1&&L[0]===el.value.trim())) return shopClose();
+  shopAt=0; shopBox.innerHTML=L.map((c,i)=>`<button type="button" role="option" tabindex="-1" data-shop="${esc(c)}" aria-selected="${!i}">${esc(c)}</button>`).join('');
+  shopBox.hidden=false; el.setAttribute('aria-expanded','true');
+  const r=el.getBoundingClientRect(), w=Math.max(r.width,190), h=shopBox.offsetHeight; shopBox.style.minWidth=w+'px';
+  shopBox.style.left=Math.max(8,Math.min(r.left,innerWidth-shopBox.offsetWidth-8))+'px';
+  shopBox.style.top=(r.bottom+4+h>innerHeight&&r.top-4-h>0?r.top-4-h:r.bottom+4)+'px';
+}
+function shopKey(e,el){  // true: phím đã dùng xong cho danh sách
+  if(el.dataset.bk!=='channel') return false;
+  if(shopBox.hidden){ if(e.key==='ArrowDown'){ e.preventDefault(); shopOpen(el,true); return true; } return false; }
+  const o=[...shopBox.children];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); shopAt=(shopAt+(e.key==='ArrowDown'?1:-1)+o.length)%o.length; o.forEach((x,i)=>x.setAttribute('aria-selected',i===shopAt)); return true; }
+  if(e.key==='Escape'){ shopClose(); return true; }  // giữ đúng chữ đang gõ, dùng khi thêm tên mới
+  if(e.key==='Enter'||e.key==='Tab'){ el.value=o[shopAt].dataset.shop; shopClose(); }
+  return false;
+}
+shopBox.addEventListener('pointerdown',e=>e.preventDefault());
+shopBox.addEventListener('mousedown',e=>e.preventDefault());
+shopBox.addEventListener('click',e=>{ const b=e.target.closest('[data-shop]'); if(!b||!shopEl) return; shopEl.value=b.dataset.shop; shopClose(); bkCommit(shopEl); });
+$('bBank').addEventListener('focusin',e=>{ if(e.target.matches('[data-bk="channel"]')) shopLoad(); });
+$('bBank').addEventListener('input',e=>{ if(e.target.matches('[data-bk="channel"]')) shopOpen(e.target); });
+addEventListener('scroll',()=>{ if(!shopBox.hidden) shopClose(); },{passive:true,capture:true});
+
 /* Bảng phải vẽ lại khi đang gõ: giữ chữ và vị trí con trỏ */
 function bkKeep(){ const a=document.activeElement; return a&&a.matches('#bBank [data-bk]')?{k:a.dataset.bk,id:a.dataset.id,v:a.value,s:a.selectionStart,e:a.selectionEnd}:null; }
 function bkRestore(p){ if(!p) return; const el=bkAll(p.k,p.id).find(x=>x.offsetParent); if(!el) return;
   el.focus({preventScroll:true}); if(el.value!==p.v) el.value=p.v; el.setSelectionRange(p.s,p.e); }
-$('bBank').addEventListener('focusout',e=>{ if(e.target.matches('[data-bk]')&&e.target.isConnected) bkCommit(e.target); });
+$('bBank').addEventListener('focusout',e=>{ shopClose(); if(e.target.matches('[data-bk]')&&e.target.isConnected) bkCommit(e.target); });
 $('bBank').addEventListener('keydown',e=>{
   const el=e.target; if(!el.matches('[data-bk]')||e.isComposing) return;
+  if(shopKey(e,el)) return;
   if(e.key==='Escape'){ const r=bl?.rows.find(x=>x.id===el.dataset.id); if(r) el.value=r[el.dataset.bk]; return; }
   if(e.key!=='Enter') return;
   e.preventDefault(); const L=[...document.querySelectorAll(`#bBank [data-bk="${el.dataset.bk}"]`)].filter(x=>x.offsetParent), n=L[L.indexOf(el)+(e.shiftKey?-1:1)];
