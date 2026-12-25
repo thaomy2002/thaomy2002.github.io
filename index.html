@@ -4058,7 +4058,7 @@ const defaultIndustries=()=>[
   {id:'kh',name:'Hoạt động kinh doanh khác',vat:2,pit:1}
 ];
 const PRESET88={law:'Thông tư 88/2021/TT-BTC',threshold:100000000,pitMode:'all',cross:'cum',cut:0,cutFrom:2026,cutTo:2027};
-const PRESET26={law:'NĐ 68/2026/NĐ-CP, NĐ 141/2026/NĐ-CP, NQ 43/2026/QH16, NĐ 398/2026/NĐ-CP, TT 152/2025/TT-BTC',threshold:1000000000,pitMode:'excess',cross:'cum',cut:30,cutFrom:2026,cutTo:2027};
+const PRESET26={law:'NĐ 68/2026/NĐ-CP, NĐ 141/2026/NĐ-CP, NQ 43/2026/QH16, NĐ 398/2026/NĐ-CP, Luật 33/2026/QH16, TT 152/2025/TT-BTC',threshold:1000000000,pitMode:'excess',cross:'cum',cut:30,cutFrom:2026,cutTo:2027};
 const defaultSettings=()=>({name:'',mst:'',addr:'',defInd:'pp',prevOver:false,industries:defaultIndustries(),workshop:normWorkshop(),...PRESET88});
 
 function sampleData(){
@@ -4352,7 +4352,7 @@ function renderOverview(){
   const tot={}; for(const k of ['rev','buy','vatBase','vat','pitBase','pit','total']) tot[k]=tax.rows.reduce((a,r)=>a+r[k],0);
   const tr=(n,r,hl)=>`<tr style="${hl?'background:var(--lilac)':''}"><td class="font-semibold">${n}</td>${['rev','buy','vatBase','vat','pitBase','pit'].map(k=>`<td class="num">${money(r[k])}</td>`).join('')}<td class="num font-bold">${money(r.total)}</td></tr>`;
   $('taxTable').innerHTML=table([['Kỳ'],['Doanh thu',1],['HĐ đầu vào',1],['DT tính GTGT',1],['Thuế GTGT',1],['DT tính TNCN',1],['Thuế TNCN',1],['Cộng',1]],tax.rows.map(r=>tr('Quý '+r.q,r,q===r.q)).join('')+tr('Cả năm',tot),'');
-  $('taxNote').textContent=`Tỷ lệ lấy theo ngành nghề của từng hóa đơn đầu ra. TNCN tính trên ${s.pitMode==='excess'?'phần doanh thu vượt ngưỡng (trừ theo thứ tự ngày)':'toàn bộ doanh thu khi đã vượt ngưỡng'}${tax.cutRate?`, đã giảm ${qnum(tax.cutRate*100)}%`:''}. Giảm 30% TNCN năm 2026–2027 chỉ áp dụng khi doanh thu năm không quá 10 tỷ (NQ 43/2026/QH16). Chưa gồm phương pháp tính theo thu nhập (doanh thu − chi phí); Quốc hội đã nâng mốc được chọn cách tính theo tỷ lệ từ 3 tỷ lên 10 tỷ, hãy hỏi cơ quan thuế thời điểm áp dụng. Chỉ là số ước tính.`;
+  $('taxNote').textContent=`Tỷ lệ lấy theo ngành nghề của từng hóa đơn đầu ra. TNCN tính trên ${s.pitMode==='excess'?'phần doanh thu vượt ngưỡng (trừ theo thứ tự ngày)':'toàn bộ doanh thu khi đã vượt ngưỡng'}${tax.cutRate?`, đã giảm ${qnum(tax.cutRate*100)}%`:''}. Giảm 30% TNCN năm 2026–2027 chỉ áp dụng khi doanh thu năm không quá 10 tỷ (NQ 43/2026/QH16). Chưa gồm phương pháp tính theo thu nhập (doanh thu − chi phí); Luật 33/2026/QH16 nâng mốc được chọn cách tính theo tỷ lệ từ 3 tỷ lên 10 tỷ, áp dụng từ kỳ tính thuế năm 2027 (năm 2026 vẫn theo quy định cũ). Chỉ là số ước tính.`;
 }
 /* Nhãn màu cho hóa đơn */
 function invBadges(i){
