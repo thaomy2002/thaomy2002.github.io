@@ -3372,6 +3372,7 @@ main .tblwrap{
     <div class="grid sm:grid-cols-2 gap-3">
       <div><label class="lbl" for="brDate">Ngày *</label><input id="brDate" type="date" class="inp" required></div>
       <div><label class="lbl" for="brGross" id="brGrossLbl">Số tiền thu *</label><input id="brGross" class="inp text-right font-semibold" inputmode="decimal" placeholder="VD: 2.350.000 hoặc 2tr35"><p class="text-xs text-slate-500 mt-1" id="brGrossHint"></p><button type="button" class="lnk text-left tabular-nums mt-1" data-brfill="brGross" hidden></button></div>
+      <div id="brCardWrap" class="sm:col-span-2" hidden><label class="lbl" for="brCard">Loại thẻ *</label><select id="brCard" class="inp"></select><p class="text-xs text-slate-500 mt-1">Tổng tiền quẹt là số trên bill, chưa trừ phí. Web dựa vào loại thẻ và số này để báo bill đã về bank.</p></div>
       <div class="sm:col-span-2"><label class="lbl" for="brDesc">Người chuyển / Nội dung</label><textarea id="brDesc" class="inp" rows="2" style="min-height:64px;resize:vertical" placeholder="Nhập tên người chuyển / nội dung; có thể xuống dòng"></textarea></div>
       <div id="brCostWrap"><label class="lbl" for="brCost">Chi chính (hàng / dịch vụ)</label><input id="brCost" class="inp text-right" inputmode="decimal" placeholder="0"><button type="button" class="lnk text-left tabular-nums mt-1" data-brfill="brCost" hidden></button></div>
       <div><label class="lbl" for="brFee">Phí (UNC / POS / ship)</label><input id="brFee" class="inp text-right" inputmode="decimal" placeholder="0"><button type="button" class="lnk text-left tabular-nums mt-1" data-brfill="brFee" hidden></button></div>
@@ -5471,7 +5472,7 @@ function confirmState(t,x){ t.src=x.src==='auto'?'auto':''; t.why=S(x.why); t.ok
 function normLedger(d,m){
   d=d||{};
   return {month:m,open:bnum(d.open),
-    rows:(Array.isArray(d.rows)?d.rows:[]).map(x=>confirmState({id:validId(S(x.id)),date:S(x.date),code:S(x.code),desc:S(x.desc),gross:bnum(x.gross),cost:bnum(x.cost),fee:bnum(x.fee),bank:bnum(x.bank),pt:S(x.pt),pc:S(x.pc),inv:S(x.inv),channel:S(x.channel),note:S(x.note),pic:S(x.pic)},x)),
+    rows:(Array.isArray(d.rows)?d.rows:[]).map(x=>confirmState({id:validId(S(x.id)),date:S(x.date),code:S(x.code),desc:S(x.desc),gross:bnum(x.gross),cost:bnum(x.cost),fee:bnum(x.fee),bank:bnum(x.bank),pt:S(x.pt),pc:S(x.pc),inv:S(x.inv),channel:S(x.channel),note:S(x.note),pic:S(x.pic),card:S(x.card).toUpperCase().trim()},x)),
     bills:(Array.isArray(d.bills)?d.bills:[]).map(x=>confirmState(billInv({id:validId(S(x.id)),date:S(x.date),batch:S(x.batch).trim(),card:S(x.card).toUpperCase().trim(),amount:bnum(x.amount),inv:S(x.inv).trim(),note:S(x.note),tr:S(x.tr)}),x)),
     lots:(Array.isArray(d.lots)?d.lots:[]).map(x=>({id:validId(S(x.id)),batch:S(x.batch).trim(),card:S(x.card).toUpperCase().trim()}))};
 }
@@ -5500,31 +5501,38 @@ function bankTotals(L,opening=L.open){
   const sum=k=>L.rows.reduce((a,r)=>a+(r[k]||0),0), net=L.rows.reduce((a,r)=>a+(netOf(r)||0),0), bank=sum('bank');
   return {gross:sum('gross'),cost:sum('cost'),fee:sum('fee'),net,bank,diff:net-bank,end:isBlank(opening)?null:(+opening||0)+bank};
 }
-/* Bảng 2 (lô): tìm Mã GD bank theo loại thẻ + tổng Gross + ngày về trong 7 ngày + chưa lô nào dùng. Bảng 1 (bill) lấy lại từ lô. */
+/* Khoản không có Mã GD (nhập tay) dùng id của dòng làm khóa, giống bankCalc */
+const rowKey=r=>r.code||'#'+r.id;
+/* Diễn giải chỉ ghi chung "quẹt thẻ" / "POS", không nói loại thẻ */
+const descAnyCard=d=>/quet the|\bpos\b/.test(bNorm(d))&&!CARD_TYPES.some(c=>S(d).toUpperCase().includes(c));
+/* Bảng 2 (lô): tìm khoản tiền về theo loại thẻ + tổng Gross + ngày về trong 7 ngày + chưa lô nào dùng. Bảng 1 (bill) lấy lại từ lô.
+   Khoản nhập tay không có Mã GD vẫn được tìm; loại thẻ lấy từ ô Loại thẻ, không có thì từ diễn giải. */
 function posCalc(L,bc){
   const firstDate=b=>{ const x=L.bills.find(y=>y.batch===b); return x?x.date:''; };
-  const used=new Set();
+  const used=new Set(), sumGross=new Map();
+  for(const r of L.rows) sumGross.set(rowKey(r),(sumGross.get(rowKey(r))||0)+(r.gross||0));
   const lots=L.lots.map(lot=>{
     const bs=batchList(lot.batch), bills=L.bills.filter(b=>b.batch&&bs.includes(b.batch)&&b.card===lot.card);
     const gross=bills.reduce((a,b)=>a+(b.amount||0),0), d0=bs.length?firstDate(bs[0]):'';
-    let code='', date='';
+    let key='', code='', date='';
     if(bs.length&&gross&&lot.card&&d0){
       const amtTxt=gross.toLocaleString('en-US');
-      for(const r of L.rows){
-        if(!r.code||used.has(r.code)) continue;
+      // Lượt đầu tìm khoản ghi đúng loại thẻ, lượt sau mới nhận khoản chỉ ghi chung "quẹt thẻ"
+      for(const any of [false,true]) for(const r of key?[]:L.rows){
+        const rk=rowKey(r); if(used.has(rk)) continue;
         const up=(r.desc||'').toUpperCase();
-        const okCard=descCard(r.desc)===lot.card||up.includes(lot.card)||r.code.toUpperCase().includes(lot.card);
-        const g=descGross(r.desc), okAmt=g!==null?g===gross:(r.gross===gross||(r.desc||'').includes(amtTxt));  // có Gross trong nội dung thì so đúng Gross
+        const okCard=r.card?r.card===lot.card:any?descAnyCard(r.desc):descCard(r.desc)===lot.card||up.includes(lot.card)||r.code.toUpperCase().includes(lot.card);
+        const g=descGross(r.desc), okAmt=g!==null?g===gross:(r.gross===gross||(isIncome(r)&&sumGross.get(rk)===gross)||(r.desc||'').includes(amtTxt));  // có Gross trong nội dung thì so đúng Gross
         const okDate=r.date>=d0&&r.date<=addDays(d0,7);
-        if(okCard&&okAmt&&okDate){ code=r.code; date=r.date; used.add(code); break; }
+        if(okCard&&okAmt&&okDate){ key=rk; code=r.code||'Nhập tay'; date=r.date; used.add(rk); break; }
       }
     }
-    const head=code?L.rows.findIndex(r=>r.code===code&&!isBlank(r.bank)):-1;
-    const net=code?L.rows.filter(r=>r.code===code&&!isBlank(r.bank)).reduce((a,r)=>a+r.bank,0):null;
-    const st=!code?'⏳ Chờ về bank':(head>=0?bc[head].st:'')||'Đã có mã, chưa nhập tiền về';
-    return {lot,bills,count:bills.length,gross,code,net,st,date:code?date:d0};
+    const head=key?L.rows.findIndex(r=>rowKey(r)===key&&!isBlank(r.bank)):-1;
+    const net=key?L.rows.filter(r=>rowKey(r)===key&&!isBlank(r.bank)).reduce((a,r)=>a+r.bank,0):null;
+    const st=!code?'⏳ Chờ về bank':(head>=0?bc[head].st:'')||'Đã có khoản, chưa nhập tiền về';
+    return {lot,bills,count:bills.length,gross,key,code,net,st,date:code?date:d0};
   });
-  const bills=L.bills.map(b=>{ const l=lots.find(x=>x.bills.includes(b)); return {b,code:l?.code||'',st:l&&l.code?l.st:'⏳ Chờ về bank',date:l&&l.code?l.date:''}; });
+  const bills=L.bills.map(b=>{ const l=lots.find(x=>x.bills.includes(b)); return {b,key:l?.key||'',code:l?.code||'',st:l&&l.code?l.st:'⏳ Chờ về bank',date:l&&l.code?l.date:''}; });
   return {lots,bills};
 }
 /* Tự thêm lô cho mỗi cặp (Số lô, Loại thẻ) chưa có lô nào chứa. Gộp nhiều lô POS về 1 khoản tiền: sửa ô "Số lô POS" thành "003301, 000331". */
@@ -6682,7 +6690,7 @@ function brNum(id){ const v=$(id).value.trim(); if(!v) return null; const m=/^(\
   return bnum(v); }
 function brCalc(){
   const k=brKind(), g=brNum('brGross'), c=k==='chi'?0:(brNum('brCost')||0), f=brNum('brFee')||0;
-  $('brCostWrap').hidden=k==='chi';
+  $('brCostWrap').hidden=k==='chi'; $('brCardWrap').hidden=k!=='pos';
   $('brGrossLbl').textContent=k==='chi'?'Số tiền chi *':k==='pos'?'Tổng tiền quẹt (Gross) *':'Số tiền thu *';
   $('brGrossHint').textContent=g!==null?'= '+fmtN(g)+' đ':'';
   const net=g===null?null:(k==='chi'?-(g+f):g-c-f);
@@ -6713,9 +6721,11 @@ function brDiffUi(k,g,c,f,net){
     b.textContent=b.hidden?'':`Còn lại ${fmtN(v)} đ · bấm để điền`; });
 }
 function brFill(r,keep){
-  const k=(r.gross||0)<0||(!r.gross&&r.cost)?'chi':/the\s+(VISA|MASTER|JCB|AMEX|NAPAS|UNIONPAY)|POS/i.test(r.desc||'')?'pos':'thu';
+  const k=keep?.kind?keep.kind:(r.gross||0)<0||(!r.gross&&r.cost)?'chi':r.card||/the\s+(VISA|MASTER|JCB|AMEX|NAPAS|UNIONPAY)|POS/i.test(r.desc||'')?'pos':'thu';
   document.querySelectorAll('input[name="brKind"]').forEach(x=>x.checked=x.value===k);
   const set=(id,v)=>{ $(id).value=v??''; };
+  const card=r.card||(CARD_TYPES.includes(descCard(r.desc))?descCard(r.desc):'')||keep?.card||'';
+  $('brCard').innerHTML='<option value="">Chọn loại thẻ</option>'+[...new Set([...CARD_TYPES,card])].filter(Boolean).map(c=>`<option ${c===card?'selected':''}>${esc(c)}</option>`).join('');
   set('brDate',r.date||(keep?.date)||(today().slice(0,7)===blMonth?today():blMonth+'-01'));
   if(k==='chi'){ set('brGross',r.cost?fmtN(r.cost):(r.gross?fmtN(Math.abs(r.gross)):'')); set('brCost',''); }
   else { set('brGross',isBlank(r.gross)?'':fmtN(r.gross)); set('brCost',isBlank(r.cost)||!r.cost?'':fmtN(r.cost)); }
@@ -6737,16 +6747,17 @@ function brSave(more){
   const k=brKind(), {g,c,f}=brCalc(), date=$('brDate').value;
   if(!date) return $('brErr').textContent='Chọn ngày.';
   if(g===null||g<=0) return $('brErr').textContent='Nhập số tiền (lớn hơn 0).', $('brGross').focus();
+  if(k==='pos'&&brIdx<0&&!$('brCard').value) return $('brErr').textContent='Chọn loại thẻ.', $('brCard').focus();
   if(date.slice(0,7)!==blMonth) return $('brErr').textContent=`Ngày phải thuộc tháng đang mở (${blMonth.split('-').reverse().join('/')}). Đổi tháng ở trên nếu cần.`;
   const bank=$('brBank').value.trim()?brNum('brBank'):null;
-  const row={date,code:$('brCode').value.trim(),desc:$('brDesc').value.trim(),
+  const row={date,card:k==='pos'?$('brCard').value:'',code:$('brCode').value.trim(),desc:$('brDesc').value.trim(),
     gross:k==='chi'?null:g,cost:k==='chi'?g:(c||0),fee:f||0,bank:k==='chi'?(bank===null?null:-Math.abs(bank)):bank,
     pt:$('brPt').value.trim(),pc:$('brPc').value.trim(),inv:$('brInv').value.trim(),channel:$('brChannel').value.trim(),note:$('brNote').value.trim()};
   if(brIdx>=0){ const old=bl.rows[brIdx]; if(old.inv!==row.inv){ old.src=''; old.why=''; old.ok=!!row.inv; } Object.assign(old,row); }
   else bl.rows.push({id:uid(),...row,src:'',why:'',ok:!!row.inv});
   bl.rows.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
   blChanged(); toast(brIdx>=0?'Đã sửa khoản tiền':'Đã thêm '+fmtN(k==='chi'?g:g)+' đ');
-  if(more){ const keep={date,channel:row.channel}; brIdx=-1; brBankTouched=false; brLast=''; brFill({},keep); $('brGross').focus(); }
+  if(more){ const keep={date,channel:row.channel,kind:k,card:row.card}; brIdx=-1; brBankTouched=false; brLast=''; brFill({},keep); $('brGross').focus(); }
   else brClose();
 }
 $('brForm').addEventListener('input',e=>{ if(e.target.id==='brBank') brBankTouched=true; if(['brGross','brCost','brFee'].includes(e.target.id)) brLast=e.target.id; brCalc(); });
@@ -7034,7 +7045,7 @@ function renderBank(){
     </div>`;
     return `<tr class="${same?'bank-same-code':''}">
       <td class="bank-date-cell">${viewCell(dmy(r.date),'bank-date')}</td>
-      <td class="bank-code-cell">${viewCell(r.code,'bank-code')}</td>
+      <td class="bank-code-cell">${viewCell(r.code||(r.card?'💳 '+r.card:''),'bank-code')}</td>
       <td class="bank-desc-cell"><div class="bank-description-text">${esc(r.desc||'—')}</div></td>
       <td class="bank-money-cell">${viewAmount(r.gross)}</td>
       <td class="bank-money-cell">${viewAmount(r.cost)}</td>
@@ -7065,7 +7076,7 @@ function renderBank(){
       ?'<label data-bkauto="'+esc(r.id)+'"><span class="treasury-field-label">Số HĐ tự ghép</span><span class="treasury-auto-value"><input type="checkbox" data-tbl="rows" data-r="'+i+'" data-k="ok" '+(r.ok?'checked':'')+' '+(ro?'disabled':'')+'> '+(r.ok?'Đã xác nhận':'Chờ xác nhận')+'</span></label>'
       :'';
     return '<article class="treasury-row-card">'+
-      '<div class="treasury-row-head"><div><span class="treasury-eyebrow">NGÀY GIAO DỊCH</span><b>'+val(dmy(r.date))+'</b></div><div class="treasury-row-code"><span class="treasury-eyebrow">MÃ GD / NGUỒN</span><b>'+val(r.code,'Chưa có mã')+'</b></div></div>'+
+      '<div class="treasury-row-head"><div><span class="treasury-eyebrow">NGÀY GIAO DỊCH</span><b>'+val(dmy(r.date))+'</b></div><div class="treasury-row-code"><span class="treasury-eyebrow">MÃ GD / NGUỒN</span><b>'+val(r.code||(r.card?'💳 '+r.card:''),'Chưa có mã')+'</b></div></div>'+
       (same?'<div class="treasury-same-code">↳ Cùng mã giao dịch với dòng phía trên</div>':'')+
       '<div class="treasury-description"><span class="treasury-field-label">Nội dung diễn giải</span><div class="treasury-view-description">'+val(r.desc)+'</div></div>'+
       '<div class="treasury-money-grid">'+moneyField('Tổng thu',r.gross)+moneyField('Chi chính',r.cost)+moneyField('Phí',r.fee)+moneyField('Tiền về Bank',r.bank)+'</div>'+
@@ -7410,8 +7421,8 @@ function proposeInvoices(L,vin){
     const b=x.b; if(b.inv||!b.amount) return;
     const cands=vin.filter(v=>v.total===b.amount&&(v.date===b.date||v.date===addDays(b.date,1))&&!usedB.has(v.no)).sort((a,c)=>(a.date===b.date?0:1)-(c.date===b.date?0:1));
     let pick='', why='';
-    const linked=x.code?L.rows.filter(r=>r.code===x.code&&r.gross===b.amount&&r.inv&&!usedB.has(invNo(r.inv))):[];
-    if(linked.length===1){ pick=invNo(linked[0].inv); why=`Sổ tiền về (Mã GD ${x.code})`+vtxt(pick); }
+    const linked=x.key?L.rows.filter(r=>rowKey(r)===x.key&&r.gross===b.amount&&r.inv&&!usedB.has(invNo(r.inv))):[];
+    if(linked.length===1){ pick=invNo(linked[0].inv); why=`Sổ tiền về (${x.key[0]==='#'?'khoản nhập tay':'Mã GD '+x.code})`+vtxt(pick); }
     else if(cands.length===1){ pick=cands[0].no; why='Cùng số tiền'+vtxt(pick); }
     else if(cands.length>1) why=`${cands.length} hóa đơn cùng số tiền: `+cands.map(v=>`${v.no} (lập ${dmy(v.date)})`).join(', ')+', hãy chọn';
     else why='Không tìm thấy hóa đơn cùng số tiền (ngày quẹt hoặc hôm sau)';
@@ -7419,10 +7430,10 @@ function proposeInvoices(L,vin){
     if(pick) usedB.add(pick);
     out.push({kind:'bill',idx:i,date:b.date,amount:b.amount,label:`Bill ${b.card} · lô ${b.batch}`,pick,opts,why,vtxt});
   });
-  const lotOf=code=>P.lots.find(l=>l.code===code);
+  const lotOf=key=>P.lots.find(l=>l.key===key);
   L.rows.forEach((r,i)=>{
     if(r.inv||!isIncome(r)) return;
-    const amt=r.gross, lot=r.code?lotOf(r.code):null;
+    const amt=r.gross, lot=lotOf(rowKey(r));
     const linked=lot?lot.bills.filter(b=>b.amount===amt&&b.inv&&!usedR.has(invNo(b.inv))):[];
     const cands=vin.filter(v=>v.total===amt&&v.date>=addDays(r.date,-3)&&v.date<=addDays(r.date,1)&&!usedR.has(v.no)).sort((a,c)=>Math.abs(Date.parse(a.date)-Date.parse(r.date))-Math.abs(Date.parse(c.date)-Date.parse(r.date)));
     let pick='', why='';
