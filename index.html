@@ -1824,12 +1824,15 @@ main .tblwrap{
 .dl-listhead b{font-size:19px;color:#873A25}
 /* Danh sách từng khoản: tên và ghi chú bên trái, tiền bên phải; dùng chung cho máy tính và điện thoại */
 .dl-mgroup .dl-row{padding-left:12px;padding-right:12px}
-.dl-row{display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr) auto auto;align-items:center;gap:4px 18px;padding:11px 8px;border-top:1px solid var(--line)}
+.dl-row{display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr) 104px minmax(165px,auto) auto;align-items:center;gap:4px 18px;padding:11px 8px;border-top:1px solid var(--line)}
 .dl-row:hover{background:#FFF8F4}
 .dl-row>b{font-size:14.5px;font-weight:600;color:#33263A;overflow-wrap:anywhere}
 .dl-note{min-width:0;font-size:13.5px;color:#5F5263;white-space:pre-wrap;overflow-wrap:anywhere}
 .dl-money{text-align:right;font-size:15px;font-weight:600;color:#33263A;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dl-money small{display:block;font-size:12px;font-weight:400;color:#6F6373}
+.dl-hrv{display:inline-flex;align-items:center;gap:7px;width:max-content;padding:5px 0;font-size:13.5px;color:#6F6373;cursor:pointer}
+.dl-hrv input{width:19px;height:19px;accent-color:#2E8B62;cursor:pointer}
+.dl-hrv:has(:checked){color:#1F5C40;font-weight:600}
 .dl-act{display:flex;align-items:center;gap:4px}
 .dl-empty{padding:22px 8px;text-align:center;color:#6F6373;font-size:14px}
 #tab-dealer .dl-kpis{display:grid;gap:8px;grid-template-columns:1.35fr repeat(4,minmax(0,1fr))}
@@ -1858,6 +1861,7 @@ main .tblwrap{
 /* Khung nhóm; trên điện thoại mỗi đại lý một dòng, bấm mới mở số từng tháng */
 .dl-mgroup{margin-bottom:14px;border:1px solid var(--dl-line);border-radius:12px;background:#fff;overflow:hidden}
 .dl-mhead{display:flex;justify-content:space-between;gap:10px;padding:11px 12px;background:var(--dl-bg);color:var(--dl-ink);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.dl-mhead span:last-child{white-space:nowrap}
 .dl-mrow{border-top:1px solid #F0EBF1}
 .dl-mrow :is(summary,.dl-mline){display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;font-size:14px;color:#33263A;font-variant-numeric:tabular-nums}
 .dl-mrow summary{cursor:pointer;list-style:none;font-weight:600}
@@ -1886,8 +1890,9 @@ main .tblwrap{
   .dl-fields>div:nth-child(4){grid-column:1/-1}
   .dl-row{grid-template-columns:minmax(0,1fr) auto;padding:11px 2px;gap:4px 12px}
   .dl-row .dl-money{grid-column:2;grid-row:1}
-  .dl-row .dl-note{grid-column:1;grid-row:2}
-  .dl-row .dl-act{grid-column:2;grid-row:2;justify-content:flex-end}
+  .dl-row .dl-note{grid-column:1/-1;grid-row:2}
+  .dl-row .dl-hrv{grid-column:1;grid-row:3}
+  .dl-row .dl-act{grid-column:2;grid-row:3;justify-content:flex-end}
   #tab-dealer .dl-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dl-kpis b{font-size:15.5px}
 }
@@ -7704,17 +7709,27 @@ function dealerRender(){
 function dealerRowHtml(e,showMonth){
   const d=dealerMaster.find(x=>x.id===e.dealerId),name=d?.name||e.dealerName||'Đại lý cũ',div=Number(e.divisor)||1;
   const note=[showMonth?'Tháng '+Number(e.month):'',e.sourceCode,e.description].filter(Boolean).map(esc).join(' · ');
-  return '<div class="dl-row"><b>'+esc(name)+'</b><div class="dl-note">'+note+'</div><div class="dl-money">'+dealerMoney(dealerNet(e))+(div===1?'':'<small>'+dealerMoney(e.amount)+' ÷ '+String(div).replace('.',',')+'</small>')+'</div>'+
+  return '<div class="dl-row"><b>'+esc(name)+'</b><div class="dl-note">'+note+'</div><label class="dl-hrv" title="Tick khi đã đưa khoản này lên Haravan"><input type="checkbox" data-dl-haravan="'+esc(e.id)+'"'+(e.haravan===true?' checked':'')+(can('dealerRevenue','edit')?'':' disabled')+'>Haravan</label><div class="dl-money">'+dealerMoney(dealerNet(e))+(div===1?'':'<small>'+dealerMoney(e.amount)+' ÷ '+String(div).replace('.',',')+'</small>')+'</div>'+
     (showMonth?'':'<div class="dl-act"><button type="button" class="btn-s !px-3 !py-1" data-dealer-edit="'+esc(e.id)+'" '+(can('dealerRevenue','edit')?'':'hidden')+'>Sửa</button><button type="button" class="del" data-dealer-delete="'+esc(e.id)+'" '+(can('dealerRevenue','delete')?'':'hidden')+'>Xóa</button></div>')+'</div>';
 }
 /* Danh sách từng khoản chia theo nhóm đơn vị, mỗi nhóm có tổng riêng; nhóm không có khoản nào thì không hiện */
 const DEALER_DETAIL_GROUPS=[['supermarket','Siêu thị'],['agency','Đại lý'],['airport','Sân bay'],['other','Khác']];
+const dealerHaravanCount=list=>list.filter(e=>e.haravan===true).length+'/'+list.length;
+/* Ô tick Haravan chỉ để ghi nhớ khoản nào đã đưa lên; không đụng số tiền */
+async function dealerHaravanToggle(input){
+  const id=input.dataset.dlHaravan,e=dealerEntries.find(x=>x.id===id),checked=input.checked;
+  if(!e||!can('dealerRevenue','edit')){input.checked=!checked;return;}
+  input.disabled=true;
+  try{await dealerCol().doc(id).update({haravan:checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});}
+  catch(err){console.error(err);input.checked=!checked;toast('Chưa lưu được tick Haravan: '+viErr(err),true);}
+  finally{input.disabled=false;}
+}
 function dealerRowsByGroup(rows,showMonth){
   const master=new Map(dealerMaster.map(d=>[d.id,d.group])),known=new Set(DEALER_DETAIL_GROUPS.map(g=>g[0]));
   const groupOf=e=>{const g=master.get(e.dealerId)||e.group;return known.has(g)?g:'other';};
   return DEALER_DETAIL_GROUPS.map(([key,title])=>{
     const list=rows.filter(e=>groupOf(e)===key);
-    return list.length?'<section class="dl-mgroup dl-g-'+key+'"><div class="dl-mhead"><span>'+esc(title)+' · '+list.length+' khoản</span><span>'+dealerMoney(list.reduce((a,e)=>a+dealerNet(e),0))+'</span></div>'+list.map(e=>dealerRowHtml(e,showMonth)).join('')+'</section>':'';
+    return list.length?'<section class="dl-mgroup dl-g-'+key+'"><div class="dl-mhead"><span>'+esc(title)+' · '+list.length+' khoản · Haravan '+dealerHaravanCount(list)+'</span><span>'+dealerMoney(list.reduce((a,e)=>a+dealerNet(e),0))+'</span></div>'+list.map(e=>dealerRowHtml(e,showMonth)).join('')+'</section>':'';
   }).join('');
 }
 function dealerSetView(view){
@@ -7736,7 +7751,7 @@ function dealerRenderEntries(){
   });
   const total=rows.reduce((a,e)=>a+dealerNet(e),0);
   dealerRenderMonthChips(month);
-  $('dealerMonthHead').textContent='Tháng '+month+'/'+$('dealerYear').value+' · '+rows.length+' khoản';
+  $('dealerMonthHead').textContent='Tháng '+month+'/'+$('dealerYear').value+' · '+rows.length+' khoản'+(rows.length?' · đã lên Haravan '+dealerHaravanCount(rows):'');
   $('dealerMonthTotal').textContent=dealerMoney(total);
   dealerEntryLabels();
   $('dealerEntriesList').innerHTML=dealerRowsByGroup(rows,false)||'<div class="dl-empty">Chưa có khoản doanh thu trong tháng này.</div>';
@@ -7876,8 +7891,8 @@ function dealerExport(){
     summary.push(['TỔNG '+dealerGroupName(g[0]),...sums,sums.reduce((a,b)=>a+b,0)]);
   });
   summary.push(['TỔNG CÔNG TY',...grand,grand.reduce((a,b)=>a+b,0)]);
-  const details=[['Năm','Tháng','Nhóm','Đại lý','Mã nguồn','Diễn giải','Số tiền nhập','Hệ số chia','Doanh thu trước thuế']];
-  dealerEntries.slice().sort((a,b)=>a.month-b.month).forEach(e=>{const d=all.find(x=>x.id===e.dealerId);details.push([e.year,e.month,dealerGroupName(d?.group||e.group),d?.name||e.dealerName||'',e.sourceCode||'',e.description||'',e.amount,e.divisor,dealerNet(e)]);});
+  const details=[['Năm','Tháng','Nhóm','Đại lý','Mã nguồn','Diễn giải','Số tiền nhập','Hệ số chia','Doanh thu trước thuế','Đã lên Haravan']];
+  dealerEntries.slice().sort((a,b)=>a.month-b.month).forEach(e=>{const d=all.find(x=>x.id===e.dealerId);details.push([e.year,e.month,dealerGroupName(d?.group||e.group),d?.name||e.dealerName||'',e.sourceCode||'',e.description||'',e.amount,e.divisor,dealerNet(e),e.haravan===true?'x':'']);});
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summary),'Tong hop '+year);XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(details),'Chi tiet');
   XLSX.writeFile(wb,'Doanh_thu_dai_ly_'+year+'.xlsx');
 }
@@ -8031,6 +8046,7 @@ $('dealerSeedFile').addEventListener('change',async e=>{const f=e.target.files[0
 
 $('dealerYear').addEventListener('change',()=>{if(curPage.dealer!=='tracking')dealerEntriesStart();});
 $('dealerMonth').addEventListener('change',()=>dealerRender());
+$('dealerSummaryView').addEventListener('change',e=>{const i=e.target.closest('[data-dl-haravan]');if(i)dealerHaravanToggle(i);});
 $('dealerMonthChips').addEventListener('click',e=>{const b=e.target.closest('[data-dl-month]');if(!b)return;$('dealerMonth').value=b.dataset.dlMonth;dealerRender();$('dealerMonthChips').querySelector('[aria-pressed="true"]').focus();});
 document.querySelectorAll('[data-dl-view]').forEach(b=>b.addEventListener('click',()=>dealerSetView(b.dataset.dlView)));
 /* Lọc theo đại lý hoặc từ khóa thì mở sẵn danh sách từng khoản */
