@@ -2803,6 +2803,7 @@ main .tblwrap{
           <button type="button" class="btn-p" id="bAddRow" data-bact="addRow">+ Thêm dòng</button>
           <button type="button" class="btn-s" id="bImport" title="Nhận cả file sao kê VCB lẫn file Google Sheet sổ tiền về đang dùng (tải về dạng .xlsx)">📥 Tải sao kê VCB / file Sheet (Excel)</button>
           <input type="file" id="bFile" accept=".xlsx,.xls,.csv" hidden>
+          <button type="button" class="btn-s" id="bAutoNo" title="Điền tiếp số phiếu thu / chi vào các dòng còn trống, xem trước rồi mới lưu" hidden>🔢 Điền số phiếu</button>
         </div>
         <p class="text-xs text-slate-500 mb-2">💡 Mỗi giao dịch là 1 hàng như sao kê. Nội dung diễn giải tự xuống dòng ngay trong ô, không kéo ngang để đọc; Tổng thu, Chi chính và Phí vẫn tách riêng. Một khoản tiền về cho nhiều hóa đơn: bấm <b>↳ Tách</b> để thêm dòng cùng Mã GD, chỉ nhập “Tiền về Bank” ở dòng đầu. Trạng thái tự cộng Thực nhận theo Mã GD rồi so với Tiền về Bank → <b>Khớp ✓</b>. Thực nhận = Tổng thu − Chi chính − Phí.</p>
         <button type="button" id="bMiss" class="missbar" hidden></button>
@@ -6925,7 +6926,8 @@ function renderBank(){
   ['bOpen','bAcc','bMonth'].forEach(id=>$(id).parentElement.hidden=!ledgerView); ['bVin','bExport','bWipe','bPicBtn'].forEach(id=>$(id).hidden=!ledgerView);
   $('bKpi').hidden=!ledgerView; $('bStatus').hidden=!ledgerView; if(!ledgerView) $('bPic').hidden=true;
   if(blSub==='bank') vFindUi(); if(blSub==='quy') quyRender(); if(blSub==='phieu') vRender(); if(blSub==='cash') ctRender(); if(blSub==='account') uaRender(); if(blSub==='unc') ucRender(); if(blSub==='uncform') ufRender();
-  const ro=!canBankEdit(); ['bAddRow','bAddBill','bImport','bVin','bPicBtn'].forEach(id=>$(id).disabled=ro); $('bOpen').disabled=ro;
+  $('bAutoNo').hidden=!vnoRule();
+  const ro=!canBankEdit(); ['bAutoNo','bAddRow','bAddBill','bImport','bVin','bPicBtn'].forEach(id=>$(id).disabled=ro); $('bOpen').disabled=ro;
   if(!bl){ $('bKpi').innerHTML=''; $('bTable').innerHTML=''; $('bRowsMobile').innerHTML=''; $('bBills').innerHTML=''; $('bLots').innerHTML=''; $('bPosSum').innerHTML=''; return; }
   const opening=blOpenValue(bl,blOpenAcc||blAcc,blMonth);
   if(document.activeElement!==$('bOpen')) $('bOpen').value=isBlank(opening)?'':fmtN(opening);
@@ -7042,7 +7044,7 @@ $('tab-tien').addEventListener('click',e=>{
   if(act==='addRow') return brOpen(-1);
   if(act==='editRow') return brOpen(i);
   if(act==='voucher') return vFromRow(i);
-  else if(act==='split'){ const r=bl.rows[i]; if(!r.code) r.code='Tách-'+String(r.id).slice(-4); bl.rows.splice(i+1,0,{id:uid(),date:r.date,code:r.code,desc:'',gross:null,cost:0,fee:0,bank:null,pt:r.pt,pc:r.pc,inv:'',channel:r.channel,note:''}); }
+  else if(act==='split'){ const r=bl.rows[i]; if(!r.code) r.code='Tách-'+String(r.id).slice(-4); const no=vnoSplit(r); bl.rows.splice(i+1,0,{id:uid(),date:r.date,code:r.code,desc:'',gross:null,cost:0,fee:0,bank:null,pt:no.pt,pc:no.pc,inv:'',channel:r.channel,note:''}); }
   else if(act==='delRow'){ if(!confirm('Xóa dòng này?')) return; bl.rows.splice(i,1); }
   else if(act==='addBill'){ const last=bl.bills[bl.bills.length-1]; bl.bills.push({id:uid(),date:last?.date||today(),batch:last?.batch||'',card:last?.card||'VISA',amount:null,inv:'',note:''}); }
   else if(act==='delBill'){ if(!confirm('Xóa bill này?')) return; bl.bills.splice(i,1); }
@@ -7149,6 +7151,75 @@ $('bExport').addEventListener('click',()=>{
   XLSX.utils.book_append_sheet(wb,w1,blMonth.split('-').reverse().join('.')); XLSX.utils.book_append_sheet(wb,w2,'Quẹt thẻ');
   XLSX.writeFile(wb,`Tien-ve-VCB-${blMonth}.xlsx`);
 });
+
+/* ----- Tự điền số phiếu thu / chi vào Sổ tiền về -----
+   Quy tắc riêng từng tài khoản, mỗi tháng đếm lại từ 01. Thu: BC 01A, BC 02A… · Chi: BN 01A, BN 02A…
+   Khoản tách (các dòng cùng Mã GD): BC 01A1, BC 01A2… Thêm tài khoản khác: thêm 1 dòng vào VNO_RULES. */
+const VNO_RULES={vcba:{pt:'BC',pc:'BN',suf:'A'}};
+const vnoRule=()=>VNO_RULES[blOpenAcc||blAcc]||null;
+const vnoFmt=(R,k,n,sub)=>`${R[k]} ${String(n).padStart(2,'0')}${R.suf}${sub||''}`;
+function vnoParse(R,k,v){ const m=new RegExp(`^${R[k]}[\\s.-]*(\\d+)\\s*${R.suf}\\s*(\\d*)$`,'i').exec(S(v).trim()); return m?{n:+m[1],sub:+m[2]||0}:null; }
+const vnoNeed={pt:r=>(r.gross||0)>0||(isBlank(r.gross)&&!r.cost&&(r.bank||0)>0), pc:r=>(r.cost||0)>0||(r.fee||0)>0||(isBlank(r.gross)&&!r.cost&&(r.bank||0)<0)};
+/* Chỉ điền ô trống; số đã có giữ nguyên, số mới nối tiếp số lớn nhất trong sổ */
+function vnoPlan(L,R){
+  const out=[];
+  for(const k of ['pt','pc']){
+    let max=L.rows.reduce((a,r)=>Math.max(a,vnoParse(R,k,r[k])?.n||0),0);
+    const seen=new Map();  // Mã GD -> số phiếu và số thứ tự tách đã dùng
+    L.rows.forEach(r=>{ const p=vnoParse(R,k,r[k]); if(!p||!r.code) return;
+      const g=seen.get(r.code); if(!g) seen.set(r.code,{n:p.n,sub:Math.max(1,p.sub)}); else if(g.n===p.n) g.sub=Math.max(g.sub+(p.sub?0:1),p.sub); });
+    // Dòng vừa tách chưa nhập tiền vẫn tính là khoản tách, để dòng đầu ra đúng …A1
+    const chi=new Set(L.rows.filter(r=>r.code&&(r.cost||0)>0&&!vnoNeed.pt(r)).map(r=>r.code)), count=new Map();
+    L.rows.forEach(r=>{ if(r.code&&(vnoNeed[k](r)||(!vnoNeed.pt(r)&&!vnoNeed.pc(r)&&chi.has(r.code)===(k==='pc')))) count.set(r.code,(count.get(r.code)||0)+1); });
+    L.rows.forEach(r=>{
+      if(S(r[k]).trim()||!vnoNeed[k](r)) return;
+      let no; const g=r.code&&seen.get(r.code);
+      if(g) no=vnoFmt(R,k,g.n,++g.sub);
+      else if(r.code&&count.get(r.code)>1){ seen.set(r.code,{n:++max,sub:1}); no=vnoFmt(R,k,max,1); }
+      else no=vnoFmt(R,k,++max);
+      out.push({id:r.id,k,no,r});
+    });
+  }
+  return out;
+}
+/* Bấm ↳ Tách trên dòng đã có số: BC 01A -> BC 01A1, dòng mới lấy số tách kế tiếp */
+function vnoSplit(r){
+  const R=vnoRule(), no={pt:r.pt,pc:r.pc}; if(!R) return no;
+  for(const k of ['pt','pc']){ const p=vnoParse(R,k,r[k]); if(!p) continue;
+    if(k==='pc'&&vnoNeed.pt(r)){ no.pc=''; continue; }  // phiếu chi của phần phí ở lại dòng đầu
+    if(!p.sub) r[k]=vnoFmt(R,k,p.n,1);
+    const top=bl.rows.reduce((a,x)=>{ const q=vnoParse(R,k,x[k]); return q&&q.n===p.n?Math.max(a,q.sub):a; },1);
+    no[k]=vnoFmt(R,k,p.n,top+1); }
+  return no;
+}
+function vnoShow(){
+  const R=vnoRule(); if(!R||!bl) return;
+  if(!canBankEdit()) return toast('Bạn chưa có quyền sửa sổ tiền về.',true);
+  const plan=vnoPlan(bl,R), acc=blOpenAcc, m=blMonth, nt=plan.filter(p=>p.k==='pt').length;
+  if(!plan.length) return toast('Mọi dòng thu, chi trong sổ này đều đã có số phiếu.');
+  const byRow=new Map(); plan.forEach(p=>{ const x=byRow.get(p.id)||{r:p.r}; x[p.k]=p.no; byRow.set(p.id,x); });
+  const cell=(x,k)=>x[k]?`<b style="color:#166534">${esc(x[k])}</b>`:`<span class="text-slate-500">${esc(x.r[k])||'—'}</span>`;
+  const rows=bl.rows.filter(r=>byRow.has(r.id)).map(r=>{ const x=byRow.get(r.id);
+    return `<tr><td class="whitespace-nowrap">${dmy(r.date)}</td><td class="whitespace-nowrap">${cell(x,'pt')}</td><td class="whitespace-nowrap">${cell(x,'pc')}</td><td class="num">${fmtN(r.gross)}</td><td class="num">${fmtN((r.cost||0)+(r.fee||0)||null)}</td><td class="!whitespace-normal text-xs min-w-[200px]">${esc(S(r.desc).slice(0,110)||r.code)}</td></tr>`; }).join('');
+  $('ivTitle').textContent='🔢 Điền số phiếu thu / chi';
+  $('ivBody').innerHTML=`<p class="text-sm mb-3">${esc(accName(acc))}, tháng ${m.split('-').reverse().join('/')}: sẽ điền <b>${nt}</b> số phiếu thu và <b>${plan.length-nt}</b> số phiếu chi vào ô đang trống. Số đã có giữ nguyên.</p>
+    <div class="flex flex-wrap gap-2 mb-3"><button type="button" class="btn-p" id="vnoApply">✅ Điền ${plan.length} số phiếu</button><button type="button" class="btn-s" id="vnoCancel">Hủy</button></div>
+    <div class="tblwrap"><table class="tbl">${table([['Ngày'],['Phiếu thu'],['Phiếu chi'],['Thu',1],['Chi + phí',1],['Nội dung']],rows,'')}</table></div>`;
+  $('ivEdit').hidden=true; $('ivDel').hidden=true; $('ivPrint').hidden=true; viewing=null;
+  $('invView').hidden=false; document.body.style.overflow='hidden';
+  $('vnoCancel').addEventListener('click',closeInvoice);
+  $('vnoApply').addEventListener('click',()=>{
+    closeInvoice();
+    // Sổ có thể vừa đổi từ máy khác: tính lại, khác bảng đang xem thì cho xem lại
+    const key=P=>P.map(p=>p.id+p.k+p.no).join('|');
+    if(!bl||blOpenAcc!==acc||blMonth!==m) return toast('Đã chuyển sang sổ khác, chưa điền số nào.',true);
+    if(key(vnoPlan(bl,R))!==key(plan)){ toast('Sổ vừa thay đổi, xem lại số phiếu rồi bấm điền.',true); return vnoShow(); }
+    const at=new Map(bl.rows.map(r=>[r.id,r])); plan.forEach(p=>{ at.get(p.id)[p.k]=p.no; });
+    blChanged(); toast(`Đã điền ${plan.length} số phiếu`);
+    writeAudit('Điền số phiếu',`${accName(acc)} · tháng ${m} · ${plan.length} số`).catch(()=>{});
+  });
+}
+$('bAutoNo').addEventListener('click',vnoShow);
 
 /* ----- Ghép số HĐ từ file "Xuất Excel" của VIN-HOADON ----- */
 const invNo=v=>{ const t=S(v).trim().replace(/\.0+$/,''); return /^\d+$/.test(t)?String(+t):t; };
