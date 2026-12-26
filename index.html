@@ -1230,22 +1230,28 @@ main .tblwrap{
 @container (min-width:1120px){.btwrap{display:block} #bRowsMobile{display:none}}
 #tab-tien #bTable{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;color:#2F2833}
 #tab-tien #bTable th{position:sticky;top:calc(var(--pinTop,0px) + var(--pinBar,0px));z-index:6;padding:9px 6px!important;border-block:1px solid #DDD5DC;background:#fff!important;font-size:12.5px!important;font-weight:600!important;letter-spacing:0!important;line-height:1.25;text-align:left;text-transform:none;vertical-align:bottom;white-space:normal;color:#6F6574!important}
-#tab-tien #bTable td{padding:11px 6px!important;border-bottom:1px solid #EEE9ED;background:none;font-size:14px!important;line-height:1.35;vertical-align:middle;color:#2F2833!important;white-space:normal;overflow-wrap:break-word}
+#tab-tien #bTable td{padding:7px 6px!important;border-bottom:1px solid #EEE9ED;background:none;font-size:14px!important;line-height:1.35;vertical-align:middle;color:#2F2833!important;white-space:normal;overflow-wrap:break-word}
 #tab-tien #bTable .bt-row:hover td{background:#FCFAFC}
 #tab-tien #bTable .bt-row.open td{border-bottom-color:transparent}
 #tab-tien #bTable :is(th,td).bt-n{text-align:right!important;white-space:nowrap;font-variant-numeric:tabular-nums}
 #tab-tien #bTable td.bt-n{font-family:var(--font-number,var(--font-ui));font-weight:650}
-#tab-tien #bTable td.bt-e{padding:6px 1px!important}
+#tab-tien #bTable td.bt-e{padding:3px 1px!important}
+#tab-tien #bTable :is(th,td).bt-s{padding-left:16px!important}
+/* Tiền về Bank: cột duy nhất có màu riêng */
+#tab-tien #bTable td.bt-bank{background:#F1F7FE;color:#1B5FAE!important;font-weight:700}
+#tab-tien #bTable .bt-row:hover td.bt-bank{background:#E6F0FC}
+#tab-tien #bTable th.bt-bank,.bsum b.bank,.bt-card .bank dd>b{color:#1B5FAE!important}
+.bt-card .bank dd>b{font-weight:700}
 #tab-tien #bTable .bk{border-color:transparent;background:transparent;padding:4px 5px!important;font-size:14px!important;color:inherit}
 #tab-tien #bTable .bk::placeholder{font-size:14px;color:#A86400}
 #tab-tien #bTable .bt-row:hover .bk{border-color:#E9E1EA}
 #tab-tien #bTable .bk:hover{border-color:#CDBBD0;background:#fff}
 #tab-tien #bTable .bk:focus{border-color:var(--acc);background:#fff}
-#bTable col.c-day{width:60px} #bTable col.c-m{width:93px} #bTable col.c-fee{width:68px} #bTable col.c-bank{width:102px} #bTable col.c-st{width:72px}
-#bTable col.c-ref{width:76px} #bTable col.c-inv{width:76px} #bTable col.c-shop{width:86px} #bTable col.c-note{width:88px} #bTable col.c-x{width:26px}
+#bTable col.c-day{width:54px} #bTable col.c-m{width:90px} #bTable col.c-fee{width:72px} #bTable col.c-bank{width:106px} #bTable col.c-st{width:92px}
+#bTable col.c-ref{width:74px} #bTable col.c-inv{width:70px} #bTable col.c-shop{width:100px} #bTable col.c-note{width:92px} #bTable col.c-x{width:26px}
 @container (min-width:1500px){
- #bTable col.c-day{width:72px} #bTable col.c-m{width:120px} #bTable col.c-fee{width:90px} #bTable col.c-bank{width:128px} #bTable col.c-st{width:100px}
- #bTable col.c-ref{width:100px} #bTable col.c-inv{width:110px} #bTable col.c-shop{width:140px} #bTable col.c-note{width:180px} #bTable col.c-x{width:34px}
+ #bTable col.c-day{width:70px} #bTable col.c-m{width:126px} #bTable col.c-fee{width:100px} #bTable col.c-bank{width:138px} #bTable col.c-st{width:120px}
+ #bTable col.c-ref{width:108px} #bTable col.c-inv{width:112px} #bTable col.c-shop{width:165px} #bTable col.c-note{width:220px} #bTable col.c-x{width:34px}
 }
 .bt-open{display:block;width:100%;text-align:left;color:inherit;font:inherit}
 .bt-open:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
@@ -1264,6 +1270,7 @@ main .tblwrap{
 .bt-card{padding:12px 2px;border-bottom:1px solid #E4DCE3;color:#2F2833}
 .bt-card .bt-open{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:15px;line-height:1.35}
 .bt-card dl{margin:7px 0 9px;font-size:14px}
+.bt-card dd>b{font-weight:inherit}
 .bt-card dl>div{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
 .bt-card dt{color:#6F6574} .bt-card dd{font-weight:650;font-variant-numeric:tabular-nums;text-align:right}
 .bt-card dd .bt-st{margin-right:8px;font-weight:500} .bt-card dd .bt-st.bad{font-weight:700}
@@ -6645,7 +6652,7 @@ function renderBank(){
   if(ledgerView) blOpenHint();
   const bc=bankCalc(bl), T=bankTotals(bl,opening);
   const k=(t,v,c='')=>`<div><span>${t}</span><b class="${c}">${v}</b></div>`, off=Math.round(T.diff);
-  $('bKpi').innerHTML=k('Tổng thu',fmtN(T.gross))+k('Chi chính',fmtN(T.cost))+k('Phí',fmtN(T.fee))+k('Thực nhận',fmtN(T.net))+k('Tiền về Bank',fmtN(T.bank))
+  $('bKpi').innerHTML=k('Tổng thu',fmtN(T.gross))+k('Chi chính',fmtN(T.cost))+k('Phí',fmtN(T.fee))+k('Thực nhận',fmtN(T.net))+k('Tiền về Bank',fmtN(T.bank),'bank')
     +k('Chênh lệch',off===0?'Khớp ✓':fmtN(T.diff),off===0?'ok':'bad')+k('Số dư cuối kỳ',isBlank(T.end)?'Chưa đủ dữ liệu':fmtN(T.end));
   // Sổ tiền về: mỗi giao dịch một dòng gọn; bấm vào nội dung thì sổ ra nguyên văn ngân hàng và các nút Sửa / Phiếu / Tách / Xóa
   const F=bFilter(), shown=[], cards=[];
@@ -6663,25 +6670,25 @@ function renderBank(){
       ${r.pt||r.pc?'':`<button type="button" class="btn-s !py-1.5 !px-3" data-bact="voucher" data-bkvou="${id}" data-i="${i}" title="Lập phiếu thu/chi">🧾 Phiếu</button>`}
       <button type="button" class="btn-s !py-1.5 !px-3" data-bact="split" data-i="${i}" title="Tách một khoản tiền về cho nhiều hóa đơn">↳ Tách</button>
       <button type="button" class="del !px-2" data-bact="delRow" data-i="${i}">Xóa</button></div>`);
-    const line=(t,v,x='')=>v||x?`<div><dt>${t}</dt><dd>${x}${v}</dd></div>`:'', fld=(t,k,ph)=>`<label>${t}${ro?`<br><b>${esc(bkVal(r,k))||'—'}</b>`:bkCell(r,k,ph)}</label>`;
+    const line=(t,v,x='',cl='')=>v||x?`<div class="${cl}"><dt>${t}</dt><dd>${x}<b>${v}</b></dd></div>`:'', fld=(t,k,ph)=>`<label>${t}${ro?`<br><b>${esc(bkVal(r,k))||'—'}</b>`:bkCell(r,k,ph)}</label>`;
     cards.push(`<article class="bt-card${open?' open':''}" data-bkrow="${id}">
       <button type="button" class="bt-open" data-bkraw="${id}" aria-expanded="${open}"><span>${name}<span class="bt-c"><span data-bkday="${id}">${dmy(r.date)}</span>${r.code?' · '+esc(r.code):''}</span></span><span class="bt-x" aria-hidden="true">▾</span></button>
-      <dl>${line('Tổng thu',amt(r.gross))+line('Chi chính',amt(r.cost))+line('Phí',amt(r.fee))+(c.net!==null&&c.net!==r.gross?line('Thực nhận',fmtN(c.net)):'')+line('Tiền về Bank',amt(r.bank),stTxt(c.st))}</dl>
+      <dl>${line('Tổng thu',amt(r.gross))+line('Chi chính',amt(r.cost))+line('Phí',amt(r.fee))+(c.net!==null&&c.net!==r.gross?line('Thực nhận',fmtN(c.net)):'')+line('Tiền về Bank',amt(r.bank),stTxt(c.st),'bank')}</dl>
       <div class="bt-grid">${fld('Số HĐ','inv',invPh)+fld('Ghi chú','note')}</div>${auto}
       <details${(bkOpen.get(r.id)??innerWidth>=768)?' open':''} data-bkmore="${id}"><summary>Ngày, số phiếu thu / chi, cửa hàng</summary><div class="bt-grid">${fld('Ngày','date')+fld('Cửa hàng','channel')+fld('Phiếu thu','pt')+fld('Phiếu chi','pc')}</div></details>
       <div class="bt-more" ${open?'':'hidden'}>${more}</div></article>`);
     return `<tr class="bt-row${open?' open':''}" data-bkrow="${id}">
       <td class="${ro?'':'bt-e'}">${edit('date')}</td>
       <td><button type="button" class="bt-open" data-bkraw="${id}" aria-expanded="${open}" title="Bấm để xem nguyên văn ngân hàng ghi">${name}${code}</button></td>
-      <td class="bt-n">${amt(r.gross)}</td><td class="bt-n">${amt(r.cost)}</td><td class="bt-n">${amt(r.fee)}</td><td class="bt-n">${c.net===null?'':fmtN(c.net)}</td><td class="bt-n">${amt(r.bank)}</td>
-      <td>${stTxt(c.st)}</td>
+      <td class="bt-n">${amt(r.gross)}</td><td class="bt-n">${amt(r.cost)}</td><td class="bt-n">${amt(r.fee)}</td><td class="bt-n">${c.net===null?'':fmtN(c.net)}</td><td class="bt-n bt-bank">${amt(r.bank)}</td>
+      <td class="bt-s">${stTxt(c.st)}</td>
       ${[['pt'],['pc'],['inv',invPh],['channel'],['note']].map(([k,ph])=>`<td class="${ro?'':'bt-e'}">${edit(k,ph)}${k==='inv'?auto:''}</td>`).join('')}
       <td><button type="button" class="bt-x" data-bkraw="${id}" tabindex="-1" aria-label="Sổ ra xem nguyên văn, sửa, tách, xóa">▾</button></td>
     </tr><tr class="bt-more" ${open?'':'hidden'}><td></td><td colspan="13">${more}</td></tr>`;
   }).join('');
   bMissUi(); bQInfoUi(F,shown);
   const none=bl.rows.length?'Không có dòng nào khớp bộ lọc.':'Chưa có dòng nào. Bấm “+ Thêm dòng” hoặc “Tải sao kê”.';
-  $('bTable').innerHTML=`<colgroup>${['day','','m','m','fee','m','bank','st','ref','ref','inv','shop','note','x'].map(c=>`<col${c?` class="c-${c}"`:''}>`).join('')}</colgroup><thead><tr>${[['Ngày'],['Nội dung diễn giải'],['Tổng thu',1],['Chi chính',1],['Phí',1],['Thực nhận',1],['Tiền về Bank',1],['Trạng thái'],['Phiếu thu'],['Phiếu chi'],['Số HĐ'],['Cửa hàng'],['Ghi chú'],['']].map(h=>`<th class="${h[1]?'bt-n':''}">${h[0]}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="14"><div class="bt-empty">${none}</div></td></tr>`}</tbody>`;
+  $('bTable').innerHTML=`<colgroup>${['day','','m','m','fee','m','bank','st','ref','ref','inv','shop','note','x'].map(c=>`<col${c?` class="c-${c}"`:''}>`).join('')}</colgroup><thead><tr>${[['Ngày'],['Nội dung diễn giải'],['Tổng thu',1],['Chi chính',1],['Phí',1],['Thực nhận',1],['Tiền về Bank',1,'bt-bank'],['Trạng thái',0,'bt-s'],['Phiếu thu'],['Phiếu chi'],['Số HĐ'],['Cửa hàng'],['Ghi chú'],['']].map(h=>`<th class="${h[1]?'bt-n ':''}${h[2]||''}">${h[0]}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="14"><div class="bt-empty">${none}</div></td></tr>`}</tbody>`;
   $('bRowsMobile').innerHTML=cards.join('')||`<div class="bt-empty">${none}</div>`;
 
   bkRestore(keep);
