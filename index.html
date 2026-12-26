@@ -3004,6 +3004,7 @@ main .tblwrap{
     <div class="flex justify-end gap-2 mt-5"><button type="button" class="btn-s" id="xnCancel">Hủy, không làm</button><button type="submit" class="btn-p !bg-red-700" id="xnOk" disabled></button></div>
   </form>
 </div>
+<div id="freshBar" role="status" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));z-index:49;display:flex;gap:10px;align-items:center;width:max-content;max-width:92vw;padding:10px 14px;border-radius:14px;background:#fff;color:#43384A;box-shadow:0 12px 34px -12px rgba(67,56,74,.55);font-size:14px" hidden><span id="freshTxt"></span><button type="button" class="btn-p" id="freshGo">Tải lại</button><button type="button" class="lnk" id="freshLater">Để sau</button></div>
 <div id="toast" role="status" class="fixed left-1/2 -translate-x-1/2 bottom-24 md:bottom-6 z-50 px-4 py-2 rounded-lg text-white text-sm shadow-lg w-max max-w-[92vw]" hidden></div>
 
 <script>
@@ -3425,8 +3426,44 @@ async function startCloudSync(metaFirst){
     }).catch(e=>{console.error('Cloud refresh:',e);cloudStatus('☁ Lỗi tải dữ liệu',false);});
   },e=>{console.error(e);cloudStatus('☁ Mất kết nối',false);});
 }
+/* ===== Máy đang mở sẵn (nhất là app trên điện thoại) tự nhận bản web mới và quyền mới =====
+   Chưa gõ gì thì tự tải lại khi quay lại app; đang nhập dở thì chỉ hiện thanh báo để tự bấm. */
+let pageTyped=false, freshWhy='', freshVer='', profileUnsub=null;
+['input','change'].forEach(t=>document.addEventListener(t,e=>{ if(e.isTrusted&&e.target.closest&&!e.target.closest('#authGate')) pageTyped=true; },true));
+const pageBusy=()=>pageTyped||queue.length>0||NET.unsynced||NET.saving>0||pendingCloudSaves>0||blDirty;
+function freshReload(){
+  if(freshVer) try{ if(sessionStorage.getItem('hkd_fresh')===freshVer) return false; sessionStorage.setItem('hkd_fresh',freshVer); }catch(_){ return false; }  // mỗi bản chỉ tự tải lại một lần
+  location.reload(); return true;
+}
+function needFresh(why,now){
+  freshWhy=why;
+  if(now&&!pageBusy()&&freshReload()) return;
+  $('freshTxt').textContent=why; $('freshBar').hidden=false;
+}
+$('freshGo').addEventListener('click',()=>location.reload());
+$('freshLater').addEventListener('click',()=>{ $('freshBar').hidden=true; });
+let freshAt=Date.now();
+async function checkFresh(back){
+  if(!navigator.onLine||(!freshWhy&&Date.now()-freshAt<60000)) return;
+  freshAt=Date.now();
+  try{
+    const lm=(await fetch('./',{method:'HEAD',cache:'no-cache'})).headers.get('last-modified');
+    if(lm&&Date.parse(lm)>Date.parse(document.lastModified)){ freshVer=lm; needFresh('Web có bản mới.',back); }
+  }catch(_){}
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkFresh(true); });
+setInterval(()=>{ if(!document.hidden) checkFresh(false); },10*60*1000);
+const permKey=p=>[p.role==='admin',...MODULES.flatMap(([k])=>ACTIONS.map(a=>p.permissions?.[k]?.[a]===true))].join();
+function watchProfile(uid){
+  if(profileUnsub) profileUnsub();
+  profileUnsub=fbStore.collection('users').doc(uid).onSnapshot(s=>{
+    if(!signedProfile) return; const p=s.data();
+    if(!p||p.active!==true){ showLoginError('Tài khoản này vừa bị khóa. Hãy liên hệ Admin.'); fbAuth.signOut(); return; }
+    if(permKey(p)!==permKey(signedProfile)){ freshVer=''; needFresh('Quyền của tài khoản này vừa được đổi.',true); }
+  },e=>console.warn('Theo dõi quyền:',e));
+}
 if(fbAuth){fbAuth.onAuthStateChanged(async user=>{
-  if(!user){if(window.authReady)authReady(); if(blUnsub){blUnsub();blUnsub=null;} if(bCfgUnsub){bCfgUnsub();bCfgUnsub=null;} if(typeof vUnsub!=='undefined'&&vUnsub){vUnsub();vUnsub=null;vYearShown='';} if(typeof vAllStop==='function')vAllStop(); if(typeof qFundUnsub!=='undefined'&&qFundUnsub){qFundUnsub();qFundUnsub=null;qFundMonth='';}bl=null;blMonth='';if(cloudMetaUnsub){cloudMetaUnsub();cloudMetaUnsub=null;}cloudReady=false;cloudCache=null;cloudRevision=0;signedProfile=null;routeReady=false;NET.unsynced=false;NET.err='';cloudStatus('☁ Chưa đăng nhập',false);$('authGate').hidden=false;document.querySelector('header').hidden=true;document.querySelector('main').hidden=true;return;}
+  if(!user){if(window.authReady)authReady(); if(usersUnsub){usersUnsub();usersUnsub=null;} if(profileUnsub){profileUnsub();profileUnsub=null;} if(blUnsub){blUnsub();blUnsub=null;} if(bCfgUnsub){bCfgUnsub();bCfgUnsub=null;} if(typeof vUnsub!=='undefined'&&vUnsub){vUnsub();vUnsub=null;vYearShown='';} if(typeof vAllStop==='function')vAllStop(); if(typeof qFundUnsub!=='undefined'&&qFundUnsub){qFundUnsub();qFundUnsub=null;qFundMonth='';}bl=null;blMonth='';if(cloudMetaUnsub){cloudMetaUnsub();cloudMetaUnsub=null;}cloudReady=false;cloudCache=null;cloudRevision=0;signedProfile=null;routeReady=false;NET.unsynced=false;NET.err='';cloudStatus('☁ Chưa đăng nhập',false);$('authGate').hidden=false;document.querySelector('header').hidden=true;document.querySelector('main').hidden=true;return;}
   let authStep='đọc hồ sơ tài khoản';
   try{
     // Xin số phiên bản sổ cùng lúc với hồ sơ cho nhanh; dữ liệu sổ vẫn đọc sau số phiên bản
@@ -3442,7 +3479,8 @@ if(fbAuth){fbAuth.onAuthStateChanged(async user=>{
     { const cur=document.querySelector('.tab[aria-selected="true"]')?.dataset.tab||'tong', first=[cur,...TAB_ORDER].find(canTab);
       if(first){ routeReady=true; if(!routeGo()) showTab(first); }
       else{ TAB_ORDER.forEach(n=>$('tab-'+n).hidden=true); $('periodBar').hidden=true; $('pageTitle').textContent=''; toast('Tài khoản chưa được cấp quyền xem mục nào. Hãy nhờ Admin phân quyền.',true); } }
-    if(isAdmin())loadEmployees();
+    if(isAdmin())watchEmployees();
+    watchProfile(user.uid);
     migrateLegacyImages();
     takeShared().catch(e=>console.error('Ảnh chia sẻ:',e));
   }catch(err){const detail=String(err?.message||err||'').slice(0,220);const code=String(err?.code||'không rõ mã lỗi');console.error('Lỗi khởi tạo sau đăng nhập ('+authStep+'):',err);showLoginError('Không thể '+authStep+': '+viErr(err)+' | Mã: '+code+' | Chi tiết: '+detail);await fbAuth.signOut();}
@@ -3530,25 +3568,33 @@ function setRole(r){ document.querySelectorAll('input[name="empRole"]').forEach(
 document.querySelectorAll('input[name="empRole"]').forEach(x=>x.addEventListener('change',()=>setRole(pickedRole())));
 document.querySelectorAll('#empScopeWrap [data-scope]').forEach(b=>b.addEventListener('click',()=>scopeFromPreset(b.dataset.scope)));
 renderScope(null); scopeFromPreset('nhaplieu');
+/* Danh sách tài khoản tự cập nhật: tạo hay sửa ở máy này thì máy khác thấy ngay */
+let usersUnsub=null;
+function watchEmployees(){
+  if(usersUnsub) usersUnsub();
+  usersUnsub=fbStore.collection('users').onSnapshot(renderEmployees,employeesFailed);
+}
 async function loadEmployees(){
-  const body=$('employeeRows'); body.innerHTML='<tr><td colspan="5">Đang tải…</td></tr>';
-  try{
-    if(!isAdmin()) throw new Error('Chỉ Admin');
-    const snap=await fbStore.collection('users').get(); body.innerHTML='';
-    if(snap.empty){ body.innerHTML='<tr><td colspan="5">Chưa có tài khoản.</td></tr>'; return; }
-    snap.forEach(doc=>{
-      const u=doc.data(), tr=document.createElement('tr'), me=doc.id===signedProfile.uid;
-      [(u.displayName||u.username||'Người dùng')+(me?' (bạn)':''), loginName(u.email)||u.username||'', roleLabel(u), u.active?'Đang hoạt động':'Đã khóa']
-        .forEach(v=>{ const td=document.createElement('td'); td.textContent=v; tr.appendChild(td); });
-      const td=document.createElement('td');
-      if(me) td.textContent='–';
-      else{
-        const b=document.createElement('button'); b.type='button'; b.className='lnk'; b.textContent='Sửa'; b.addEventListener('click',()=>editEmployee(doc.id,u)); td.appendChild(b);
-        const lock=document.createElement('button'); lock.type='button'; lock.className='del'; lock.textContent=u.active?'Khóa':'Mở khóa'; lock.addEventListener('click',()=>toggleEmployee(doc.id,u)); td.appendChild(lock);
-      }
-      tr.appendChild(td); body.appendChild(tr);
-    });
-  }catch(e){ console.error(e); body.innerHTML='<tr><td colspan="5">Không tải được danh sách. Kiểm tra quyền đọc collection users trong Firestore Rules.</td></tr>'; }
+  $('employeeRows').innerHTML='<tr><td colspan="5">Đang tải…</td></tr>';
+  try{ if(!isAdmin()) throw new Error('Chỉ Admin'); renderEmployees(await fbStore.collection('users').get()); }catch(e){ employeesFailed(e); }
+}
+function employeesFailed(e){ console.error(e); $('employeeRows').innerHTML='<tr><td colspan="5">Không tải được danh sách. Kiểm tra quyền đọc collection users trong Firestore Rules.</td></tr>'; }
+function renderEmployees(snap){
+  if(!signedProfile) return;
+  const body=$('employeeRows'); body.innerHTML='';
+  if(snap.empty){ body.innerHTML='<tr><td colspan="5">Chưa có tài khoản.</td></tr>'; return; }
+  snap.forEach(doc=>{
+    const u=doc.data(), tr=document.createElement('tr'), me=doc.id===signedProfile.uid;
+    [(u.displayName||u.username||'Người dùng')+(me?' (bạn)':''), loginName(u.email)||u.username||'', roleLabel(u), u.active?'Đang hoạt động':'Đã khóa']
+      .forEach(v=>{ const td=document.createElement('td'); td.textContent=v; tr.appendChild(td); });
+    const td=document.createElement('td');
+    if(me) td.textContent='–';
+    else{
+      const b=document.createElement('button'); b.type='button'; b.className='lnk'; b.textContent='Sửa'; b.addEventListener('click',()=>editEmployee(doc.id,u)); td.appendChild(b);
+      const lock=document.createElement('button'); lock.type='button'; lock.className='del'; lock.textContent=u.active?'Khóa':'Mở khóa'; lock.addEventListener('click',()=>toggleEmployee(doc.id,u)); td.appendChild(lock);
+    }
+    tr.appendChild(td); body.appendChild(tr);
+  });
 }
 function editEmployee(uid,u){
   $('empUid').value=uid; $('empName').value=u.displayName||u.username||''; $('empEmail').value=loginName(u.email)||u.username||''; $('empEmail').disabled=true;
