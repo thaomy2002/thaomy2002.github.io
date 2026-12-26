@@ -3519,7 +3519,7 @@ function rolePermissions(role){
   return readScope();
 }
 const roleOf=u=>u.role==='admin'?'admin':'member';
-const SHORT={dashboard:'Tổng quan',invoices:'Hóa đơn',inventory:'Tồn kho',bank:'Thủ quỹ',settings:'Cài đặt thuế'};
+const SHORT={dashboard:'Tổng quan',invoices:'Hóa đơn',inventory:'Tồn kho',bank:'Thủ quỹ',dealerRevenue:'Doanh thu đại lý',settings:'Cài đặt thuế'};
 function roleLabel(u){
   if(u.role==='admin') return '👑 Admin';
   const on=Object.keys(SHORT).filter(k=>u.permissions?.[k]?.view).map(k=>SHORT[k]+(u.permissions[k].create||u.permissions[k].edit?'':' (xem)'));
@@ -3570,7 +3570,7 @@ async function toggleEmployee(uid,u){
 $('employeeForm').addEventListener('submit',async e=>{
   e.preventDefault(); if(!isAdmin()) return setEmployeeMessage('Bạn không có quyền quản trị.',true);
   const uid=$('empUid').value, name=$('empName').value.trim(), emailRaw=$('empEmail').value.trim().toLowerCase(), password=$('empPassword').value;
-    if(!uid&&emailRaw==='thaomy') throw new Error('Tên đăng nhập thaomy được dành riêng cho Admin.');
+  if(!uid&&emailRaw==='thaomy') return setEmployeeMessage('Tên đăng nhập thaomy được dành riêng cho Admin.',true);
   const role=pickedRole(), permissions=rolePermissions(role), dbRole=role==='admin'?'admin':'employee';
   if(uid&&uid===signedProfile.uid) return setEmployeeMessage('Không tự đổi vai trò của chính mình.',true);
   if(role!=='admin'&&!Object.keys(SHORT).some(k=>permissions[k]?.view)) return setEmployeeMessage('Hãy cho tài khoản này vào ít nhất 1 mục.',true);
