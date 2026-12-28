@@ -1264,6 +1264,11 @@ main .tblwrap{
 .bt-raw+.bt-act{margin-top:8px}
 .bt-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bt-st{font-size:13px;color:#6F6574} .bt-st.ok{color:#2F7350} .bt-st.bad{font-weight:700;color:#B4332A}
+.bt-dup{display:block;margin:1px 0 2px 5px;padding:1px 7px;border-radius:99px;background:#DC2626;color:#fff;font-size:11.5px;font-weight:600;white-space:nowrap;cursor:pointer}
+#tab-tien .bk.dup,#tab-tien #bBills .ci.dup{border-color:#DC2626!important;background:#FEF2F2!important;color:#991B1B}
+.dupbox{margin:0 0 10px;padding:9px 12px;border:1px solid #FCA5A5;border-radius:12px;background:#FEF2F2;color:#991B1B;font-size:14px}
+.dupbox summary{cursor:pointer;font-weight:600}
+.dupbox p{margin-top:6px;overflow-wrap:anywhere}
 .bt-auto{display:flex;align-items:center;gap:4px;padding:2px 5px;font-size:11.5px;color:#6F6574}
 .bt-empty{padding:24px 12px;text-align:center;font-size:13px;color:#6F6574}
 /* Thẻ trên điện thoại / màn hình hẹp */
@@ -2435,6 +2440,7 @@ main .tblwrap{
       <div id="bPic" class="picbox" hidden></div>
       <div id="bBank" class="pt-3">
         <button type="button" id="bMiss" class="bmiss" hidden></button>
+        <details id="bDupRows" class="dupbox" hidden></details>
         <div class="bfilt" id="bFilt">
           <input id="bQ" class="inp" type="search" list="bQList" autocomplete="off" placeholder="🔎 Gõ số phiếu (BC 01B), số tiền, tên khách, mã GD, số HĐ…" aria-label="Tìm trong sổ tiền về và phiếu thu / chi"><datalist id="bQList"></datalist>
           <div class="bpin" id="bPin">
@@ -2619,6 +2625,7 @@ main .tblwrap{
         <div class="tblwrap"><table class="tbl" id="vTable"></table></div>
       </div>
       <div id="bPos" class="pt-3" hidden>
+        <details id="bDupBills" class="dupbox" hidden></details>
         <div id="bPosSum" class="flex flex-wrap gap-2 text-xs mb-3"></div>
         <p class="text-xs text-slate-500 mb-2">💡 Bảng 1 nhập từng bill quẹt thẻ (ngày, số lô, loại thẻ, số tiền, số HĐ). Bảng 2 tự gom bill theo Số lô + Loại thẻ rồi tìm khoản tiền về ở Sổ tiền về: đúng loại thẻ, đúng tổng Gross, về trong vòng 7 ngày. Nhiều lô về chung 1 khoản: sửa ô “Số lô POS” thành <i>003301, 000331</i> rồi xóa lô thừa.</p>
         <div class="grid gap-5">
@@ -2980,7 +2987,7 @@ main .tblwrap{
       <div><label class="lbl" for="brBank">Tiền về Bank (đối soát)</label><input id="brBank" class="inp text-right" inputmode="decimal"><p class="text-xs text-slate-500 mt-1">Tự điền = Thực nhận. Để trống nếu chưa thấy tiền về.</p></div>
       <div class="rounded-2xl px-3 py-2 self-start" style="background:var(--accsoft)"><p class="text-xs font-semibold opacity-70">Thực nhận</p><p class="text-lg font-bold tabular-nums" id="brNet">0 đ</p></div>
       <p id="brDiff" class="sm:col-span-2 rounded-2xl px-3 py-2 text-sm font-semibold tabular-nums" role="status" hidden></p>
-      <div><label class="lbl" for="brInv">Số hóa đơn</label><input id="brInv" class="inp font-semibold" placeholder="Chưa xuất thì để trống"></div>
+      <div><label class="lbl" for="brInv">Số hóa đơn</label><input id="brInv" class="inp font-semibold" placeholder="Chưa xuất thì để trống"><p id="brInvDup" class="text-sm mt-1" style="color:#B91C1C" role="alert" hidden></p></div>
       <div><label class="lbl" for="brCode">Mã GD / Nguồn</label><input id="brCode" class="inp" placeholder="Không bắt buộc"></div>
     </div>
     <details class="adv mt-3"><summary>Thêm: kênh bán, phiếu thu/chi, ghi chú</summary>
@@ -6397,7 +6404,7 @@ function brFill(r,keep){
   else { set('brGross',isBlank(r.gross)?'':fmtN(r.gross)); set('brCost',isBlank(r.cost)||!r.cost?'':fmtN(r.cost)); }
   set('brFee',isBlank(r.fee)||!r.fee?'':fmtN(r.fee)); set('brBank',isBlank(r.bank)?'':fmtN(Math.abs(r.bank)));
   set('brDesc',r.desc); set('brInv',r.inv); set('brCode',r.code); set('brChannel',r.channel??keep?.channel); set('brPt',r.pt); set('brPc',r.pc); set('brNote',r.note);
-  $('brErr').textContent=''; brCalc();
+  $('brErr').textContent=''; brCalc(); brDupUi();
 }
 function brOpen(i){
   if(!bl) return; if(!canBankEdit()) return toast('Bạn chưa có quyền sửa sổ tiền về.',true);
@@ -6418,10 +6425,11 @@ function brSave(more){
   const row={date,code:$('brCode').value.trim(),desc:$('brDesc').value.trim(),
     gross:k==='chi'?null:g,cost:k==='chi'?g:(c||0),fee:f||0,bank:k==='chi'?(bank===null?null:-Math.abs(bank)):bank,
     pt:$('brPt').value.trim(),pc:$('brPc').value.trim(),inv:$('brInv').value.trim(),channel:$('brChannel').value.trim(),note:$('brNote').value.trim()};
-  if(brIdx>=0){ const old=bl.rows[brIdx]; if(old.inv!==row.inv){ old.src=''; old.why=''; old.ok=!!row.inv; } Object.assign(old,row); }
-  else bl.rows.push({id:uid(),...row,src:'',why:'',ok:!!row.inv});
+  const invWas=brIdx>=0?bl.rows[brIdx].inv:'', saved=brIdx>=0?bl.rows[brIdx]:{id:uid(),...row,src:'',why:'',ok:!!row.inv};
+  if(brIdx>=0){ const old=saved; if(old.inv!==row.inv){ old.src=''; old.why=''; old.ok=!!row.inv; } Object.assign(old,row); }
+  else bl.rows.push(saved);
   bl.rows.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
-  blChanged(); toast(brIdx>=0?'Đã sửa khoản tiền':'Đã thêm '+fmtN(k==='chi'?g:g)+' đ');
+  blChanged(); toast(brIdx>=0?'Đã sửa khoản tiền':'Đã thêm '+fmtN(k==='chi'?g:g)+' đ'); if(row.inv&&row.inv!==invWas) dupTell('rows',saved);
   if(more){ const keep={date,channel:row.channel}; brIdx=-1; brBankTouched=false; brLast=''; brFill({},keep); $('brGross').focus(); }
   else brClose();
 }
@@ -6751,6 +6759,7 @@ function renderBank(){
   const pill=(t)=>`<span class="rounded-lg border border-slate-200 bg-white px-2 py-1">${t}</span>`;
   $('bPosSum').innerHTML=[pill(`📊 Tổng bill: <b>${nb}</b>`),pill(`💰 Tổng tiền quẹt: <b>${fmtN(P.bills.reduce((a,x)=>a+(x.b.amount||0),0))} đ</b>`),pill(`✅ Đã về Bank: <b>${ok}</b> bill`),pill(`⏳ Chờ về Bank: <b>${wait}</b> bill`),
     pill(`📦 Số lô: <b>${P.lots.length}</b>`),pill(`💵 Tiền các lô: <b>${fmtN(P.lots.reduce((a,x)=>a+x.gross,0))} đ</b>`),pill(`⏳ Lô chờ: <b>${P.lots.filter(x=>!x.code).length}</b>`),pill(`☑ Chờ xác nhận: <b style="color:${P.bills.some(x=>x.b.inv&&!x.b.ok)?'#1d4ed8':'#166534'}">${P.bills.filter(x=>x.b.inv&&!x.b.ok).length}</b>`),pill(`🧾 Bill chưa có số HĐ: <b style="color:${P.bills.some(x=>!x.b.inv)?'#b45309':'#166534'}">${P.bills.filter(x=>!x.b.inv).length}</b>`),pill(`✅ Lô đã về: <b>${P.lots.filter(x=>x.st==='Khớp ✓').length}</b>`)].join('');
+  dupUi(); if(ledgerView&&(dupPast.key!==ledId(blOpenAcc,blMonth))) dupLoad().catch(e=>console.warn('Không đọc được sổ tháng khác:',e));
 }
 
 /* Rút gọn diễn giải ngân hàng: chỉ còn tên người và nội dung cần. Chỉ nhận các mẫu câu của ngân hàng; câu khác giữ nguyên, không đoán.
@@ -6807,7 +6816,7 @@ function bkCommit(el){
     el.removeAttribute('aria-invalid'); if(!iso||iso===r.date){ el.value=bkVal(r,'date'); return; }
     r.date=iso; v=bkVal(r,'date'); bkSort=true; document.querySelectorAll('#bBank [data-bkday]').forEach(x=>{ if(x.dataset.bkday===r.id) x.textContent=dmy(iso); }); bDayUi();
   } else { if(S(r[k]).trim()===v) return; r[k]=v; }
-  if(k==='inv'){ r.src=''; r.why=''; r.ok=!!v; document.querySelectorAll('#bBank [data-bkauto]').forEach(x=>{ if(x.dataset.bkauto===r.id) x.remove(); }); bMissUi(); }
+  if(k==='inv'){ r.src=''; r.why=''; r.ok=!!v; document.querySelectorAll('#bBank [data-bkauto]').forEach(x=>{ if(x.dataset.bkauto===r.id) x.remove(); }); bMissUi(); dupTell('rows',r); }
   bkAll(k,r.id).forEach(x=>{ if(x!==document.activeElement||x===el) x.value=v; });
   if(k==='pt'||k==='pc') document.querySelectorAll('#bBank [data-bkvou]').forEach(x=>{ if(x.dataset.bkvou===r.id) x.hidden=!!(r.pt||r.pc); });
   bQListUi(); blTouch();
@@ -6857,6 +6866,60 @@ $('bBank').addEventListener('focusin',e=>{ if(e.target.matches('[data-bk="channe
 $('bBank').addEventListener('input',e=>{ if(e.target.matches('[data-bk="date"]')) e.target.removeAttribute('aria-invalid'); if(e.target.matches('[data-bk="channel"]')) shopOpen(e.target); });
 addEventListener('scroll',()=>{ if(!shopBox.hidden) shopClose(); },{passive:true,capture:true});
 
+/* ----- Báo số hóa đơn trùng -----
+   So khoản thu với khoản thu, bill quẹt thẻ với bill quẹt thẻ, ở mọi tài khoản trong cùng năm (qua năm mới số hóa đơn đánh lại từ đầu).
+   Không so bill với khoản thu vì bill và tiền của nó về ngân hàng vốn cùng một số HĐ. Chỉ báo, không chặn: khách trả nhiều lần thì trùng là đúng. */
+const dupNos=v=>[...new Set(S(v).split(/[\s,;+&\/]+/).filter(x=>/\d/.test(x)).map(invNo))];
+const dupUse=(kind,x)=>kind==='bills'||!((x.gross||0)<0||(!x.gross&&x.cost));  // khoản chi mang số HĐ của người bán, không so
+const DUP_AGE=180000; let dupPast={key:'',at:0,list:[],job:null};
+/* Sổ các tháng và tài khoản khác trong năm; đọc lại khi đổi sổ hoặc đã quá 3 phút */
+function dupLoad(){
+  const key=ledId(blOpenAcc,blMonth), year=blMonth.slice(0,4); if(!bl) return Promise.resolve();
+  if(dupPast.key===key&&(dupPast.job||Date.now()-dupPast.at<DUP_AGE)) return dupPast.job||Promise.resolve();
+  const p=dupPast={key,at:0,list:dupPast.key===key?dupPast.list:[],job:null}, id=firebase.firestore.FieldPath.documentId();
+  return p.job=Promise.all((bCfg||BCFG_DEF()).accounts.map(a=>fbStore.collection('bankLedgers').where(id,'>=',ledId(a.id,year+'-01')).where(id,'<=',ledId(a.id,year+'-12')).get().then(q=>q.docs.filter(d=>d.id!==key).map(d=>({acc:a.id,L:normLedger(d.data(),d.id.slice(-7))})))))
+    .then(x=>{ p.list=x.flat(); p.at=Date.now(); p.job=null; if(dupPast===p) dupUi(); },e=>{ p.job=null; throw e; });
+}
+function dupMap(kind){
+  const M=new Map(), add=(acc,L)=>L[kind].forEach(x=>{ if(x.inv&&dupUse(kind,x)) dupNos(x.inv).forEach(no=>{ if(!M.has(no)) M.set(no,[]); M.get(no).push({acc,x}); }); });
+  if(bl) add(blOpenAcc,bl); if(dupPast.key===ledId(blOpenAcc,blMonth)) dupPast.list.forEach(o=>add(o.acc,o.L));
+  return M;
+}
+const dupWhere=(kind,o)=>{ const x=o.x, amt=kind==='bills'?x.amount:x.gross; return [dmy(x.date)||'chưa có ngày',amt?fmtN(amt)+' đ':'',kind==='bills'?['bill',x.card,x.batch&&'lô '+x.batch].filter(Boolean).join(' '):descShort(x.desc).slice(0,40),accName(o.acc)].filter(Boolean).join(' · '); };
+/* Các chỗ khác đã dùng số HĐ này; trả về câu báo, rỗng nếu không trùng */
+function dupText(kind,inv,selfId,M=dupMap(kind)){
+  return dupNos(inv).map(no=>{ const L=(M.get(no)||[]).filter(o=>o.x.id!==selfId); return L.length?`Số HĐ ${no} bị trùng, đã có ở: ${L.slice(0,3).map(o=>dupWhere(kind,o)).join(' | ')}${L.length>3?` và ${L.length-3} chỗ khác`:''}`:''; }).filter(Boolean).join('. ');
+}
+function dupMark(el,kind,x,M){
+  const t=x&&x.inv&&dupUse(kind,x)?dupText(kind,x.inv,x.id,M):'', old=el.parentNode.querySelector('.bt-dup'); el.classList.toggle('dup',!!t);
+  if(!t){ old?.remove(); return; }
+  const b=old||document.createElement('button'); b.type='button'; b.className='bt-dup'; b.tabIndex=-1; b.textContent='⚠ Trùng'; b.title=t; if(!old) el.after(b);
+}
+function dupUi(){
+  for(const [kind,box] of [['rows',$('bDupRows')],['bills',$('bDupBills')]]){
+    const M=bl?dupMap(kind):new Map(), mine=new Set(bl?bl[kind].filter(x=>x.inv&&dupUse(kind,x)).flatMap(x=>dupNos(x.inv)):[]), D=[...mine].filter(no=>M.get(no).length>1);
+    box.hidden=!D.length;
+    box.innerHTML=D.length?`<summary>⚠️ ${D.length} số hóa đơn bị trùng, bấm để xem</summary>`+D.slice(0,50).map(no=>`<p><b>HĐ ${esc(no)}</b>: ${M.get(no).map(o=>esc(dupWhere(kind,o))).join(' <b>|</b> ')}</p>`).join('')+(D.length>50?`<p>Còn ${D.length-50} số nữa.</p>`:''):'';
+    if(!bl) continue;
+    if(kind==='rows'){ const R=new Map(bl.rows.map(r=>[r.id,r])); document.querySelectorAll('#bBank [data-bk="inv"]').forEach(el=>dupMark(el,kind,R.get(el.dataset.id),M)); }
+    else document.querySelectorAll('#bBills [data-k="inv"]').forEach(el=>dupMark(el,kind,bl.bills[+el.dataset.r],M));
+  }
+}
+/* Vừa điền số HĐ: báo ngay nếu trùng, kể cả với tháng và tài khoản khác */
+async function dupTell(kind,x){
+  dupUi(); const L=bl; let bad=false;
+  if(x.inv&&dupUse(kind,x)&&!dupText(kind,x.inv,x.id)) try{ await dupLoad(); }catch(e){ console.warn('Không đọc được sổ tháng khác:',e); bad=true; }
+  if(bl!==L||!x.inv||!dupUse(kind,x)) return;
+  const t=dupText(kind,x.inv,x.id); if(t) toast('⚠️ '+t,true); else if(bad) toast('Chưa kiểm được số HĐ này có trùng với tháng khác không, vì không đọc được sổ các tháng đó.',true);
+}
+function brDupUi(){
+  const p=$('brInvDup'), t=brKind()==='chi'?'':dupText('rows',$('brInv').value,brIdx>=0?bl?.rows[brIdx]?.id:''); p.hidden=!t; p.textContent=t?'⚠️ '+t:'';
+}
+$('brForm').addEventListener('input',e=>{ if(e.target.id==='brInv'||e.target.name==='brKind') brDupUi(); });
+$('brInv').addEventListener('focus',()=>dupLoad().then(brDupUi,()=>{}));
+/* Bấm thẻ "Trùng": hiện đang trùng với dòng nào (điện thoại không rê chuột được) */
+$('tab-tien').addEventListener('click',e=>{ const b=e.target.closest('.bt-dup'); if(b) toast('⚠️ '+b.title,true); });
+
 /* Bảng phải vẽ lại khi đang gõ: giữ chữ và vị trí con trỏ */
 function bkKeep(){ const a=document.activeElement; return a&&a.matches('#bBank [data-bk]')?{k:a.dataset.bk,id:a.dataset.id,v:a.value,s:a.selectionStart,e:a.selectionEnd}:null; }
 function bkRestore(p){ if(!p) return; const el=bkAll(p.k,p.id).find(x=>x.offsetParent); if(!el) return;
@@ -6896,7 +6959,7 @@ $('tab-tien').addEventListener('change',async e=>{
   if(k==='inv'){ item.src=''; item.why=''; item.ok=!!item.inv; }
   if(t==='bills') autoLots(bl);
   if(t==='rows'&&k==='date') bl.rows.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
-  blChanged();
+  blChanged(); if(k==='inv') dupTell(t,item);
 });
 $('tab-tien').addEventListener('click',e=>{
   const sub=e.target.closest('[data-bsub]'); if(sub){ blSub=sub.dataset.bsub; return renderBank(); }
@@ -7163,6 +7226,7 @@ function showVinReview(vinCount){
     closeInvoice(); $('ivPrint').hidden=false;
     if(!n) return toast('Chưa có số HĐ nào được chọn.',true);
     blChanged(); toast(`Đã điền ${n} số HĐ`);
+    const L=bl; dupLoad().catch(()=>{}).then(()=>{ if(bl!==L) return; const M={rows:dupMap('rows'),bills:dupMap('bills')}, d=picks.filter(p=>{ const kind=p.kind==='bill'?'bills':'rows', x=bl[kind][p.idx]; return x&&x.inv===p.pick&&dupText(kind,x.inv,x.id,M[kind]); }).length; if(d) toast(`⚠️ Đã điền ${n} số HĐ, trong đó ${d} số bị trùng. Xem các dòng có chữ đỏ “Trùng”.`,true); });
   });
 }
 $('bVin').addEventListener('click',()=>{ if(!canBankEdit()) return toast('Bạn chưa có quyền sửa sổ tiền về.',true); $('bVinFile').click(); });
