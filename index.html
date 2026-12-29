@@ -1266,6 +1266,12 @@ main .tblwrap{
 .bt-st{font-size:13px;color:#6F6574} .bt-st.ok{color:#2F7350} .bt-st.bad{font-weight:700;color:#B4332A}
 .bt-dup{display:block;margin:1px 0 2px 5px;padding:1px 7px;border-radius:99px;background:#DC2626;color:#fff;font-size:11.5px;font-weight:600;white-space:nowrap;cursor:pointer}
 #tab-tien .bk.dup,#tab-tien #bBills .ci.dup{border-color:#DC2626!important;background:#FEF2F2!important;color:#991B1B}
+.bt-dupok,.bt-dupwas{display:block;margin:2px 0 3px 5px;padding:1px 7px;border-radius:99px;font-size:11.5px;font-weight:600;white-space:nowrap;cursor:pointer}
+.bt-dupok{border:1px solid #15803D;background:#fff;color:#15803D}
+.bt-dupok:hover{background:#F0FDF4}
+.bt-dupwas{padding-left:2px;color:#6F6574;font-weight:500}
+.dupbox .bt-dupok{display:inline-block;margin:0 0 0 8px;padding:3px 11px;font-size:13px}
+@media(max-width:767px){.bt-dup,.bt-dupok,.bt-dupwas{display:inline-block;padding:6px 12px;font-size:13px}}
 .dupbox{margin:0 0 10px;padding:9px 12px;border:1px solid #FCA5A5;border-radius:12px;background:#FEF2F2;color:#991B1B;font-size:14px}
 .dupbox summary{cursor:pointer;font-weight:600}
 .dupbox p{margin-top:6px;overflow-wrap:anywhere}
@@ -5154,8 +5160,8 @@ function confirmState(t,x){ t.src=x.src==='auto'?'auto':''; t.why=S(x.why); t.ok
 function normLedger(d,m){
   d=d||{};
   return {month:m,open:bnum(d.open),
-    rows:(Array.isArray(d.rows)?d.rows:[]).map(x=>confirmState({id:validId(S(x.id)),date:S(x.date),code:S(x.code),desc:S(x.desc),gross:bnum(x.gross),cost:bnum(x.cost),fee:bnum(x.fee),bank:bnum(x.bank),pt:S(x.pt),pc:S(x.pc),inv:S(x.inv),channel:S(x.channel),note:S(x.note),pic:S(x.pic)},x)),
-    bills:(Array.isArray(d.bills)?d.bills:[]).map(x=>confirmState(billInv({id:validId(S(x.id)),date:S(x.date),batch:S(x.batch).trim(),card:S(x.card).toUpperCase().trim(),amount:bnum(x.amount),inv:S(x.inv).trim(),note:S(x.note),tr:S(x.tr)}),x)),
+    rows:(Array.isArray(d.rows)?d.rows:[]).map(x=>confirmState({id:validId(S(x.id)),date:S(x.date),code:S(x.code),desc:S(x.desc),gross:bnum(x.gross),cost:bnum(x.cost),fee:bnum(x.fee),bank:bnum(x.bank),pt:S(x.pt),pc:S(x.pc),inv:S(x.inv),channel:S(x.channel),note:S(x.note),pic:S(x.pic),dupOk:S(x.dupOk)},x)),
+    bills:(Array.isArray(d.bills)?d.bills:[]).map(x=>confirmState(billInv({id:validId(S(x.id)),date:S(x.date),batch:S(x.batch).trim(),card:S(x.card).toUpperCase().trim(),amount:bnum(x.amount),inv:S(x.inv).trim(),note:S(x.note),tr:S(x.tr),dupOk:S(x.dupOk)}),x)),
     lots:(Array.isArray(d.lots)?d.lots:[]).map(x=>({id:validId(S(x.id)),batch:S(x.batch).trim(),card:S(x.card).toUpperCase().trim()}))};
 }
 /* "T/t T/ung the VISA:... Gross Amt: Not On-Us=2,085,000.00 VND; VAT Amt:65,595.00/11 ..." → loại thẻ, tổng Gross */
@@ -5225,7 +5231,7 @@ const blBusy=()=>blDirty||isTyping()||!$('brModal').hidden;
 /* Hai nơi sửa cùng một dòng: nếu một bên chỉ sửa ô chữ (số phiếu, số HĐ, kênh, ghi chú) thì ghép theo từng ô; trùng đúng một ô mới báo lỗi */
 const BK_KEYS=['pt','pc','inv','channel','note'], INV_KEYS=['inv','src','why','ok'];
 function blMerge(base,mine,theirs){
-  const B=new Map((base?.rows||[]).map(r=>[r.id,r])), M=new Map(mine.rows.map((r,i)=>[r.id,i])), text=new Set([...BK_KEYS,...INV_KEYS]);
+  const B=new Map((base?.rows||[]).map(r=>[r.id,r])), M=new Map(mine.rows.map((r,i)=>[r.id,i])), text=new Set([...BK_KEYS,...INV_KEYS,'dupOk']);
   mine={...mine,rows:[...mine.rows]}; theirs={...theirs,rows:[...theirs.rows]};
   theirs.rows.forEach((t,i)=>{ const b=B.get(t.id), j=M.get(t.id), m=mine.rows[j]; if(!b||!m) return;
     const diff=x=>[...new Set([...Object.keys(b),...Object.keys(x)])].filter(k=>!sameData(b[k],x[k])), dm=diff(m), dt=diff(t);
@@ -6868,7 +6874,8 @@ addEventListener('scroll',()=>{ if(!shopBox.hidden) shopClose(); },{passive:true
 
 /* ----- Báo số hóa đơn trùng -----
    So khoản thu với khoản thu, bill quẹt thẻ với bill quẹt thẻ, ở mọi tài khoản trong cùng năm (qua năm mới số hóa đơn đánh lại từ đầu).
-   Không so bill với khoản thu vì bill và tiền của nó về ngân hàng vốn cùng một số HĐ. Chỉ báo, không chặn: khách trả nhiều lần thì trùng là đúng. */
+   Không so bill với khoản thu vì bill và tiền của nó về ngân hàng vốn cùng một số HĐ. Chỉ báo, không chặn: khách trả nhiều lần thì trùng là đúng.
+   Bấm "Oke" là xác nhận trùng hợp lệ: ô dupOk ghi "số HĐ|mã dòng kia". Xác nhận theo từng cặp dòng, nên có thêm dòng khác dùng số đó thì vẫn báo lại. */
 const dupNos=v=>[...new Set(S(v).split(/[\s,;+&\/]+/).filter(x=>/\d/.test(x)).map(invNo))];
 const dupUse=(kind,x)=>kind==='bills'||!((x.gross||0)<0||(!x.gross&&x.cost));  // khoản chi mang số HĐ của người bán, không so
 const DUP_AGE=180000; let dupPast={key:'',at:0,list:[],job:null};
@@ -6886,20 +6893,37 @@ function dupMap(kind){
   return M;
 }
 const dupWhere=(kind,o)=>{ const x=o.x, amt=kind==='bills'?x.amount:x.gross; return [dmy(x.date)||'chưa có ngày',amt?fmtN(amt)+' đ':'',kind==='bills'?['bill',x.card,x.batch&&'lô '+x.batch].filter(Boolean).join(' '):descShort(x.desc).slice(0,40),accName(o.acc)].filter(Boolean).join(' · '); };
-/* Các chỗ khác đã dùng số HĐ này; trả về câu báo, rỗng nếu không trùng */
+const dupHas=(a,no,b)=>S(a.dupOk).split(' ').includes(no+'|'+b.id), dupAgreed=(no,a,b)=>dupHas(a,no,b)||dupHas(b,no,a);
+/* Các chỗ khác đã dùng số HĐ này mà chưa xác nhận; trả về câu báo, rỗng nếu không trùng */
 function dupText(kind,inv,selfId,M=dupMap(kind)){
-  return dupNos(inv).map(no=>{ const L=(M.get(no)||[]).filter(o=>o.x.id!==selfId); return L.length?`Số HĐ ${no} bị trùng, đã có ở: ${L.slice(0,3).map(o=>dupWhere(kind,o)).join(' | ')}${L.length>3?` và ${L.length-3} chỗ khác`:''}`:''; }).filter(Boolean).join('. ');
+  return dupNos(inv).map(no=>{ const G=M.get(no)||[], me=G.find(o=>o.x.id===selfId)?.x, L=G.filter(o=>o.x.id!==selfId&&!(me&&dupAgreed(no,me,o.x))); return L.length?`Số HĐ ${no} bị trùng, đã có ở: ${L.slice(0,3).map(o=>dupWhere(kind,o)).join(' | ')}${L.length>3?` và ${L.length-3} chỗ khác`:''}`:''; }).filter(Boolean).join('. ');
 }
 function dupMark(el,kind,x,M){
-  const t=x&&x.inv&&dupUse(kind,x)?dupText(kind,x.inv,x.id,M):'', old=el.parentNode.querySelector('.bt-dup'); el.classList.toggle('dup',!!t);
-  if(!t){ old?.remove(); return; }
-  const b=old||document.createElement('button'); b.type='button'; b.className='bt-dup'; b.tabIndex=-1; b.textContent='⚠ Trùng'; b.title=t; if(!old) el.after(b);
+  const use=x&&x.inv&&dupUse(kind,x), t=use?dupText(kind,x.inv,x.id,M):'', ed=canBankEdit(), at=`data-dkind="${kind}" data-did="${x?esc(x.id):''}"`;
+  const was=use&&!t?dupNos(x.inv).filter(no=>(M.get(no)||[]).length>1):[];
+  const h=t?`<button type="button" tabindex="-1" class="bt-dup" title="${esc(t)}">⚠ Trùng</button>`+(ed?`<button type="button" tabindex="-1" class="bt-dupok" ${at} title="Đúng là nhiều khoản chung một hóa đơn, thôi báo trùng">✓ Oke</button>`:'')
+    :was.length?`<button type="button" tabindex="-1" class="bt-dupwas" ${at} title="Đã xác nhận nhiều khoản chung HĐ ${esc(was.join(', '))}. Bấm để báo trùng lại.">✓ Đã oke</button>`:'';
+  let w=el.parentNode.querySelector('.bt-dupw'); el.classList.toggle('dup',!!t);
+  if(!h){ w?.remove(); return; }
+  if(!w){ w=document.createElement('div'); w.className='bt-dupw'; el.after(w); }
+  if(w._h!==h){ w._h=h; w.innerHTML=h; }  // giữ nguyên nút nếu không đổi, để cú bấm không bị mất khi vừa rời ô khác
+}
+/* Xác nhận (on) hoặc bỏ xác nhận trùng cho các số HĐ này, với mọi dòng đang dùng chung số */
+function dupSet(kind,nos,on){
+  if(!bl) return; if(!canBankEdit()) return toast('Bạn chưa có quyền sửa sổ tiền về.',true);
+  const M=dupMap(kind), mine=new Set(bl[kind]);
+  nos.forEach(no=>{ const G=(M.get(no)||[]).map(o=>o.x); G.filter(x=>mine.has(x)).forEach(x=>{
+    const keep=S(x.dupOk).split(' ').filter(k=>k&&!k.startsWith(no+'|')); if(on) G.forEach(y=>{ if(y!==x) keep.push(no+'|'+y.id); }); x.dupOk=keep.join(' '); }); });
+  blTouch(); dupUi(); const n=nos.join(', ');
+  if(on) return toast(`Đã oke HĐ ${n}, không báo trùng nữa`);
+  const left=nos.some(no=>{ const G=M.get(no)||[]; return G.some(a=>mine.has(a.x)&&G.some(b=>b!==a&&dupAgreed(no,a.x,b.x))); });
+  toast(left?`HĐ ${n} được oke ở sổ tháng hoặc tài khoản khác, hãy mở sổ đó để bỏ.`:`HĐ ${n} sẽ báo trùng lại`,left);
 }
 function dupUi(){
   for(const [kind,box] of [['rows',$('bDupRows')],['bills',$('bDupBills')]]){
-    const M=bl?dupMap(kind):new Map(), mine=new Set(bl?bl[kind].filter(x=>x.inv&&dupUse(kind,x)).flatMap(x=>dupNos(x.inv)):[]), D=[...mine].filter(no=>M.get(no).length>1);
+    const M=bl?dupMap(kind):new Map(), mine=new Set(bl?bl[kind].filter(x=>x.inv&&dupUse(kind,x)).flatMap(x=>dupNos(x.inv)):[]), D=[...mine].filter(no=>{ const G=M.get(no); return G.some(a=>bl[kind].includes(a.x)&&G.some(b=>b!==a&&!dupAgreed(no,a.x,b.x))); });
     box.hidden=!D.length;
-    box.innerHTML=D.length?`<summary>⚠️ ${D.length} số hóa đơn bị trùng, bấm để xem</summary>`+D.slice(0,50).map(no=>`<p><b>HĐ ${esc(no)}</b>: ${M.get(no).map(o=>esc(dupWhere(kind,o))).join(' <b>|</b> ')}</p>`).join('')+(D.length>50?`<p>Còn ${D.length-50} số nữa.</p>`:''):'';
+    box.innerHTML=D.length?`<summary>⚠️ ${D.length} số hóa đơn bị trùng, bấm để xem</summary>`+D.slice(0,50).map(no=>`<p><b>HĐ ${esc(no)}</b>: ${M.get(no).map(o=>esc(dupWhere(kind,o))).join(' <b>|</b> ')}${canBankEdit()?` <button type="button" class="bt-dupok" data-dkind="${kind}" data-dno="${esc(no)}">✓ Oke, khỏi báo</button>`:''}</p>`).join('')+(D.length>50?`<p>Còn ${D.length-50} số nữa.</p>`:''):'';
     if(!bl) continue;
     if(kind==='rows'){ const R=new Map(bl.rows.map(r=>[r.id,r])); document.querySelectorAll('#bBank [data-bk="inv"]').forEach(el=>dupMark(el,kind,R.get(el.dataset.id),M)); }
     else document.querySelectorAll('#bBills [data-k="inv"]').forEach(el=>dupMark(el,kind,bl.bills[+el.dataset.r],M));
@@ -6918,7 +6942,13 @@ function brDupUi(){
 $('brForm').addEventListener('input',e=>{ if(e.target.id==='brInv'||e.target.name==='brKind') brDupUi(); });
 $('brInv').addEventListener('focus',()=>dupLoad().then(brDupUi,()=>{}));
 /* Bấm thẻ "Trùng": hiện đang trùng với dòng nào (điện thoại không rê chuột được) */
-$('tab-tien').addEventListener('click',e=>{ const b=e.target.closest('.bt-dup'); if(b) toast('⚠️ '+b.title,true); });
+$('tab-tien').addEventListener('click',e=>{
+  const b=e.target.closest('.bt-dup,.bt-dupok,.bt-dupwas'); if(!b) return;
+  if(b.matches('.bt-dup')) return toast('⚠️ '+b.title,true);
+  const kind=b.dataset.dkind, x=bl?.[kind].find(r=>r.id===b.dataset.did), M=dupMap(kind), nos=(b.dataset.dno?[b.dataset.dno]:dupNos(x?.inv)).filter(no=>(M.get(no)||[]).length>1), on=b.matches('.bt-dupok');
+  if(!nos.length||(!on&&!confirm(`Báo trùng lại cho HĐ ${nos.join(', ')}?`))) return;
+  dupSet(kind,nos,on);
+});
 
 /* Bảng phải vẽ lại khi đang gõ: giữ chữ và vị trí con trỏ */
 function bkKeep(){ const a=document.activeElement; return a&&a.matches('#bBank [data-bk]')?{k:a.dataset.bk,id:a.dataset.id,v:a.value,s:a.selectionStart,e:a.selectionEnd}:null; }
