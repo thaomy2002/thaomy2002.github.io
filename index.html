@@ -5171,6 +5171,8 @@ function descGross(desc){
   let t=0,found=false; for(const x of m[1].matchAll(/=\s*([\d.,]+)/g)){ t+=Number(x[1].replace(/,/g,'')); found=true; }
   return found&&Number.isFinite(t)?Math.round(t):null;
 }
+/* "SLGD:Not On-Us=3" → số giao dịch gộp trong khoản quẹt thẻ */
+function descCount(desc){ const m=/^T\/t T\/ung the.*?SLGD:([^;]*)/i.exec(S(desc).trim()); return m?[...m[1].matchAll(/=\s*(\d+)/g)].reduce((a,x)=>a+Number(x[1]),0):0; }
 /* Cột G: Thực nhận = Tổng thu − Chi chính − Phí (để trống nếu cả 3 ô trống) */
 const netOf=r=>(isBlank(r.gross)&&isBlank(r.cost)&&isBlank(r.fee))?null:(r.gross||0)-(r.cost||0)-(r.fee||0);
 /* Cột I: dòng có "Tiền về Bank" so với tổng Thực nhận của mọi dòng cùng Mã GD (SUMIF) */
@@ -6723,7 +6725,8 @@ function renderBank(){
     const c=bc[i], id=esc(r.id), open=bkRaw.has(r.id), same=i>0&&r.code&&bl.rows[i-1].code===r.code, title=descShort(r.desc);
     const edit=(k,ph)=>ro?esc(bkVal(r,k)):bkCell(r,k,ph), invPh=isIncome(r)?'Chưa có':'';
     const name=title?`<span class="bt-t">${same?'↳ ':''}${esc(title)}</span>`:`<span class="bt-t sub">${same?'↳ tách từ khoản trên':'Chưa có nội dung'}</span>`;
-    const code=r.code&&(title||!same)?`<span class="bt-c">${esc(r.code)}</span>`:'';
+    const n=descCount(r.desc), sub=[n?n+' giao dịch':'',esc(r.code)].filter(Boolean).join(' · ');  // quẹt thẻ: loại thẻ và tổng tiền ở dòng trên, số giao dịch cạnh mã
+    const code=sub&&(title||!same)?`<span class="bt-c">${sub}</span>`:'';
     const auto=r.src==='auto'?`<label class="bt-auto" data-bkauto="${id}" title="${esc(r.why)}"><input type="checkbox" data-tbl="rows" data-r="${i}" data-k="ok" ${r.ok?'checked':''} ${ro?'disabled':''}>${r.ok?'Đã xác nhận':'Chờ xác nhận'}</label>`:'';
     const more=`<div class="bt-raw"><b>Nguyên văn:</b> ${esc(r.desc)||'(trống)'}</div>`+(ro?'':`<div class="bt-act">
       <button type="button" class="btn-s !py-1.5 !px-3" data-bact="editRow" data-i="${i}">✎ Sửa</button>
@@ -6732,7 +6735,7 @@ function renderBank(){
       <button type="button" class="del !px-2" data-bact="delRow" data-i="${i}">Xóa</button></div>`);
     const line=(t,v,x='',cl='')=>v||x?`<div class="${cl}"><dt>${t}</dt><dd>${x}<b>${v}</b></dd></div>`:'', fld=(t,k,ph)=>`<label>${t}${ro?`<br><b>${esc(bkVal(r,k))||'—'}</b>`:bkCell(r,k,ph)}</label>`;
     cards.push(`<article class="bt-card${open?' open':''}" data-bkrow="${id}">
-      <button type="button" class="bt-open" data-bkraw="${id}" aria-expanded="${open}"><span>${name}<span class="bt-c"><span data-bkday="${id}">${dmy(r.date)}</span>${r.code?' · '+esc(r.code):''}</span></span><span class="bt-x" aria-hidden="true">▾</span></button>
+      <button type="button" class="bt-open" data-bkraw="${id}" aria-expanded="${open}"><span>${name}<span class="bt-c"><span data-bkday="${id}">${dmy(r.date)}</span>${sub?' · '+sub:''}</span></span><span class="bt-x" aria-hidden="true">▾</span></button>
       <dl>${line('Tổng thu',amt(r.gross))+line('Chi chính',amt(r.cost))+line('Phí',amt(r.fee))+(c.net!==null&&c.net!==r.gross?line('Thực nhận',fmtN(c.net)):'')+line('Tiền về Bank',amt(r.bank),stTxt(c.st),'bank')}</dl>
       <div class="bt-grid">${fld('Số HĐ','inv',invPh)+fld('Ghi chú','note')}</div>${auto}
       <details${(bkOpen.get(r.id)??innerWidth>=768)?' open':''} data-bkmore="${id}"><summary>Ngày, số phiếu thu / chi, cửa hàng</summary><div class="bt-grid">${fld('Ngày','date')+fld('Cửa hàng','channel')+fld('Phiếu thu','pt')+fld('Phiếu chi','pc')}</div></details>
