@@ -1258,7 +1258,6 @@ main .tblwrap{
 .bt-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-weight:600}
 .bt-t.sub{font-weight:500;color:#6F6574;padding-left:12px}
 .bt-c{display:block;margin-top:1px;font-size:12px;color:#85798A}
-.bt-g{font-size:13px;font-weight:700;color:#3B3140;white-space:nowrap}
 .bt-x{width:100%;text-align:center;color:#85798A;transition:transform .15s}
 .open .bt-x{transform:rotate(180deg)}
 .bt-raw{padding:9px 12px;border-radius:9px;background:#F7F4F7;font-size:13px;line-height:1.5;color:#4C4252;overflow-wrap:anywhere}
@@ -6724,9 +6723,7 @@ function renderBank(){
     const c=bc[i], id=esc(r.id), open=bkRaw.has(r.id), same=i>0&&r.code&&bl.rows[i-1].code===r.code, title=descShort(r.desc);
     const edit=(k,ph)=>ro?esc(bkVal(r,k)):bkCell(r,k,ph), invPh=isIncome(r)?'Chưa có':'';
     const name=title?`<span class="bt-t">${same?'↳ ':''}${esc(title)}</span>`:`<span class="bt-t sub">${same?'↳ tách từ khoản trên':'Chưa có nội dung'}</span>`;
-    // Quẹt thẻ: tổng khách đã quẹt (chưa trừ phí) ngân hàng ghi trong nội dung; khoản tách nhiều đơn thì cột Tổng thu chỉ có tiền từng đơn
-    const g=/^T\/t T\/ung the/i.test(r.desc)?descGross(r.desc):null, swipe=g?`<b class="bt-g">Tổng quẹt ${fmtN(g)}</b>`:'';
-    const code=swipe||(r.code&&(title||!same))?`<span class="bt-c">${[swipe,esc(r.code)].filter(Boolean).join(' · ')}</span>`:'';
+    const code=r.code&&(title||!same)?`<span class="bt-c">${esc(r.code)}</span>`:'';
     const auto=r.src==='auto'?`<label class="bt-auto" data-bkauto="${id}" title="${esc(r.why)}"><input type="checkbox" data-tbl="rows" data-r="${i}" data-k="ok" ${r.ok?'checked':''} ${ro?'disabled':''}>${r.ok?'Đã xác nhận':'Chờ xác nhận'}</label>`:'';
     const more=`<div class="bt-raw"><b>Nguyên văn:</b> ${esc(r.desc)||'(trống)'}</div>`+(ro?'':`<div class="bt-act">
       <button type="button" class="btn-s !py-1.5 !px-3" data-bact="editRow" data-i="${i}">✎ Sửa</button>
@@ -6735,7 +6732,7 @@ function renderBank(){
       <button type="button" class="del !px-2" data-bact="delRow" data-i="${i}">Xóa</button></div>`);
     const line=(t,v,x='',cl='')=>v||x?`<div class="${cl}"><dt>${t}</dt><dd>${x}<b>${v}</b></dd></div>`:'', fld=(t,k,ph)=>`<label>${t}${ro?`<br><b>${esc(bkVal(r,k))||'—'}</b>`:bkCell(r,k,ph)}</label>`;
     cards.push(`<article class="bt-card${open?' open':''}" data-bkrow="${id}">
-      <button type="button" class="bt-open" data-bkraw="${id}" aria-expanded="${open}"><span>${name}<span class="bt-c"><span data-bkday="${id}">${dmy(r.date)}</span>${r.code?' · '+esc(r.code):''}${swipe?'<br>'+swipe:''}</span></span><span class="bt-x" aria-hidden="true">▾</span></button>
+      <button type="button" class="bt-open" data-bkraw="${id}" aria-expanded="${open}"><span>${name}<span class="bt-c"><span data-bkday="${id}">${dmy(r.date)}</span>${r.code?' · '+esc(r.code):''}</span></span><span class="bt-x" aria-hidden="true">▾</span></button>
       <dl>${line('Tổng thu',amt(r.gross))+line('Chi chính',amt(r.cost))+line('Phí',amt(r.fee))+(c.net!==null&&c.net!==r.gross?line('Thực nhận',fmtN(c.net)):'')+line('Tiền về Bank',amt(r.bank),stTxt(c.st),'bank')}</dl>
       <div class="bt-grid">${fld('Số HĐ','inv',invPh)+fld('Ghi chú','note')}</div>${auto}
       <details${(bkOpen.get(r.id)??innerWidth>=768)?' open':''} data-bkmore="${id}"><summary>Ngày, số phiếu thu / chi, cửa hàng</summary><div class="bt-grid">${fld('Ngày','date')+fld('Cửa hàng','channel')+fld('Phiếu thu','pt')+fld('Phiếu chi','pc')}</div></details>
@@ -6787,7 +6784,7 @@ function descJoin(who,text){
 }
 function descShort(desc){
   let d=S(desc).replace(/\s+/g,' ').trim(), m;
-  if(m=/^T\/t T\/ung the (\w+)/i.exec(d)){ const n=/SLGD:[^=]*=\s*(\d+)/i.exec(d), x=/[-–]\s*(Đơn \d+.*)$/.exec(d); return `Quẹt thẻ ${m[1].toUpperCase()}`+(n?` · ${n[1]} giao dịch`:'')+(x?' · '+x[1]:''); }
+  if(m=/^T\/t T\/ung the (\w+)/i.exec(d)){ const g=descGross(d), x=/[-–]\s*(Đơn \d+.*)$/.exec(d); return `Quẹt thẻ ${m[1].toUpperCase()}`+(g?` · ${fmtN(g)}`:'')+(x?' · '+x[1]:''); }
   if(/^PARTNER\./.test(d)){
     if(/Shopee .*withdrawal/i.test(d)) return 'Shopee rút tiền về';
     if(/SPX SOCIAL SELLER COD/i.test(d)) return 'SPX trả tiền COD';
