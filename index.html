@@ -6784,7 +6784,7 @@ function descJoin(who,text){
 }
 function descShort(desc){
   let d=S(desc).replace(/\s+/g,' ').trim(), m;
-  if(m=/^T\/t T\/ung the (\w+)/i.exec(d)){ const n=/SLGD:[^=]*=\s*(\d+)/i.exec(d), x=/[-–]\s*(Đơn \d+.*)$/.exec(d); return `Quẹt thẻ ${m[1].toUpperCase()}`+(n?` · ${n[1]} giao dịch`:'')+(x?' · '+x[1]:''); }
+  if(m=/^T\/t T\/ung the (\w+)/i.exec(d)){ const g=descGross(d), x=/[-–]\s*(Đơn \d+.*)$/.exec(d); return `Quẹt thẻ ${m[1].toUpperCase()}`+(g?` · ${fmtN(g)}`:'')+(x?' · '+x[1]:''); }
   if(/^PARTNER\./.test(d)){
     if(/Shopee .*withdrawal/i.test(d)) return 'Shopee rút tiền về';
     if(/SPX SOCIAL SELLER COD/i.test(d)) return 'SPX trả tiền COD';
