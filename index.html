@@ -1384,6 +1384,17 @@ main .tblwrap{
 </style>
 
 
+<style id="hg-css">
+/* Danh sách hóa đơn: sản phẩm và số lượng dưới từng hóa đơn */
+.hgoods{columns:270px;column-gap:28px;margin-top:6px}
+.hgoods li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:4px 0;break-inside:avoid;border-bottom:1px dotted #E3D8E4;font-size:13px;color:#514556}
+.hgoods li span{min-width:0;overflow-wrap:anywhere}
+.hgoods li b{white-space:nowrap;font-weight:750;color:#4C1D95;font-variant-numeric:tabular-nums}
+.hgoods li i{font-style:normal;font-weight:500;font-size:11.5px;color:#85788A}
+#hTable tr.hg td{white-space:normal;padding:0 16px 12px 44px!important;border-top:0!important}
+#hTable tr:has(+tr.hg)>td{border-bottom:0!important}
+#hTable tr.hg:hover td{background:transparent}
+</style>
 <style id="nxt-css">
 /* Nhập – Xuất – Tồn: tiêu đề và tên hàng đứng yên khi cuộn; chỉ số có phát sinh mới có màu */
 #nxtWrap{overflow:auto;scroll-behavior:auto}
@@ -4190,6 +4201,12 @@ function hGaps(list){
   for(const [serial,nums] of by){ const u=[...new Set(nums)].sort((a,b)=>a-b), miss=[]; for(let j=1;j<u.length;j++) for(let n=u[j-1]+1;n<u[j]&&miss.length<500;n++) miss.push(n); if(miss.length) out.push({serial,miss,from:u[0],to:u[u.length-1]}); }
   return out;
 }
+/* Sản phẩm và số lượng hiện ngay dưới hóa đơn, chia nhiều cột cho gọn; điện thoại hiện 6 món đầu, còn lại bấm xem thêm */
+function hGoods(i,max=0){
+  const L=i.items.filter(l=>l.kind!=='ck'&&l.name), li=l=>`<li><span>${esc(l.name)}${l.kind==='km'?' (tặng)':''}</span><b>${qnum(l.qty)} <i>${esc(l.unit||'')}</i></b></li>`, ul=a=>`<ul class="hgoods">${a.map(li).join('')}</ul>`;
+  if(!L.length) return '';
+  return max&&L.length>max+1?ul(L.slice(0,max))+`<details><summary class="cursor-pointer text-xs font-semibold py-1">Xem thêm ${L.length-max} món</summary>${ul(L.slice(max))}</details>`:ul(L);
+}
 function renderMonth(){
   if(!$('hPick')) return;
   if(!$('hPick').children.length&&hMode!=='a') hPicker();
@@ -4211,10 +4228,10 @@ function renderMonth(){
     <td><button type="button" class="font-bold text-slate-900 hover:underline" data-act="vw" data-id="${i.id}">${esc(i.no)}</button><div class="text-xs text-slate-500">${esc(i.serial)}</div></td>
     <td class="!whitespace-normal min-w-[220px]">${esc(i.partner)}${i.mst?`<div class="text-xs text-slate-500">${esc(i.mst)}</div>`:''}</td>
     <td class="num">${fmtN(invNet(i))}</td><td class="num">${fmtN(invVat(i))}</td><td class="num font-semibold ${i.post?'':'line-through'}">${fmtN(i.total)}</td>
-    <td>${stBadgeH(i)}</td><td class="whitespace-nowrap">${hFileBadge(i)}</td><td class="whitespace-nowrap">${hActions(i)}</td></tr>`).join('');
+    <td>${stBadgeH(i)}</td><td class="whitespace-nowrap">${hFileBadge(i)}</td><td class="whitespace-nowrap">${hActions(i)}</td></tr>${(g=>g?`<tr class="hg"><td colspan="11">${g}</td></tr>`:'')(hGoods(i))}`).join('');
   const allOn=list.length&&list.every(i=>hSel.has(i.id));
   $('hTable').innerHTML=`<thead><tr><th><input type="checkbox" class="w-4 h-4" id="hAll" ${allOn?'checked':''} aria-label="Chọn tất cả"></th><th>Loại</th><th>Ngày lập ▼</th><th>Số / Ký hiệu</th><th>Đối tác / MST</th><th class="!text-right">Chưa thuế</th><th class="!text-right">Thuế</th><th class="!text-right">Tổng tiền</th><th>Trạng thái</th><th>File</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="11" class="!text-center text-slate-400 py-6">Không có hóa đơn trong khoảng này</td></tr>'}</tbody>`;
-  $('hCards').innerHTML=list.length?list.map(i=>`<div class="mcard"><div class="flex justify-between gap-2"><div class="min-w-0"><div class="flex flex-wrap gap-1 mb-1 items-start">${typeB(i)} ${stBadgeH(i)} ${hFileBadge(i)}</div><p class="font-bold">Số ${esc(i.no)} <span class="text-xs font-normal text-slate-500">${esc(i.serial)} · ${dmy(i.date)}</span></p><p class="text-sm truncate">${esc(i.partner)}</p>${i.mst?`<p class="text-xs text-slate-500">MST ${esc(i.mst)}</p>`:''}</div><div class="text-right shrink-0"><p class="font-bold tabular-nums ${i.post?'':'line-through text-slate-400'}">${fmtN(i.total)}</p><p class="text-xs text-slate-500">thuế ${fmtN(invVat(i))}</p></div></div><div class="mt-2 text-sm">${invActions(i)}</div></div>`).join(''):'<p class="text-sm text-slate-400 text-center py-6">Không có hóa đơn trong khoảng này</p>';
+  $('hCards').innerHTML=list.length?list.map(i=>`<div class="mcard"><div class="flex justify-between gap-2"><div class="min-w-0"><div class="flex flex-wrap gap-1 mb-1 items-start">${typeB(i)} ${stBadgeH(i)} ${hFileBadge(i)}</div><p class="font-bold">Số ${esc(i.no)} <span class="text-xs font-normal text-slate-500">${esc(i.serial)} · ${dmy(i.date)}</span></p><p class="text-sm truncate">${esc(i.partner)}</p>${i.mst?`<p class="text-xs text-slate-500">MST ${esc(i.mst)}</p>`:''}</div><div class="text-right shrink-0"><p class="font-bold tabular-nums ${i.post?'':'line-through text-slate-400'}">${fmtN(i.total)}</p><p class="text-xs text-slate-500">thuế ${fmtN(invVat(i))}</p></div></div>${hGoods(i,6)}<div class="mt-2 text-sm">${invActions(i)}</div></div>`).join(''):'<p class="text-sm text-slate-400 text-center py-6">Không có hóa đơn trong khoảng này</p>';
   const lo=list.filter(isListOnly).length;
   $('hInfo').textContent=(hSel.size?`Đã chọn ${hSel.size} hóa đơn (Xuất Excel sẽ chỉ xuất các hóa đơn đã chọn). `:'')+(lo?`${lo} hóa đơn “Thiếu chi tiết”: mới có trong danh sách VIN-HOADON, tải file XML ở tab Nhập HĐ để bổ sung hàng hóa và tên người mua.`:'');
 }
