@@ -2478,6 +2478,7 @@ main .tblwrap{
             <button type="button" id="bVin" title="Tải file “Xuất Excel” từ danh sách hóa đơn VIN-HOADON để tự điền số HĐ">🧾 Ghép số HĐ (VIN-HOADON)</button>
             <button type="button" id="bAutoNo" title="Điền tiếp số phiếu thu / chi vào các dòng còn trống, xem trước rồi mới lưu" hidden>🔢 Điền số phiếu</button>
             <button type="button" id="bAutoNoUndo" title="Xóa các số phiếu của lượt điền gần nhất trên máy này; số bạn tự gõ không bị đụng tới" hidden>↩ Bỏ số vừa điền</button>
+            <button type="button" id="bUndo" title="Quay ngược lại thay đổi vừa làm trong sổ này (phím Ctrl+Z)" hidden>↩ Hoàn tác (Ctrl+Z)</button>
             <button type="button" id="bExport">⬇ Xuất Excel</button>
             <button type="button" id="bWipe" style="color:#B42343" title="Xóa toàn bộ sổ tiền về và bill quẹt thẻ của tháng đang chọn">🗑 Xóa sổ tháng này</button>
           </div></details><input type="file" id="bVinFile" accept=".xlsx,.xls" hidden>
@@ -3444,13 +3445,15 @@ async function syncCloudDataInner(next){
     const prevImg=new Set(prev.invoices.map(i=>i.imgId).filter(Boolean)), nextImg=new Set(snapshot.invoices.map(i=>i.imgId).filter(Boolean));
     const newImgs=[...nextImg].filter(id=>!prevImg.has(id)), oldImgs=[...prevImg].filter(id=>!nextImg.has(id));
     for(const id of newImgs){
-      const data=pendingImages.get(id);
+      const data=pendingImages.get(id)||undoImgs.get(id);
       if(!data) throw new Error('Thiếu dữ liệu ảnh chứng từ. Hãy chọn lại ảnh rồi lưu.');
       if(data.length>900000) throw new Error('Ảnh chứng từ quá lớn. Hãy chụp lại ảnh nhỏ hơn.');
       await fbStore.collection('accountingImages').doc(id).set({data,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:signedProfile.uid});
     }
     for(let i=0;i<tasks.length;i+=400){const batch=fbStore.batch();tasks.slice(i,i+400).forEach(t=>{const ref=fbStore.collection(t.col).doc(t.id);if(t.remove)batch.delete(ref);else batch.set(ref,t.data);});await batch.commit();}
-    for(const id of newImgs){ imageCache.set(id,pendingImages.get(id)); pendingImages.delete(id); }
+    for(const id of newImgs){ imageCache.set(id,pendingImages.get(id)||undoImgs.get(id)); pendingImages.delete(id); }
+    // Giữ ảnh vừa bỏ trong bộ nhớ, để Ctrl+Z mở lại được hóa đơn kèm ảnh
+    if(oldImgs.length<=20) for(const id of oldImgs) try{ undoImgs.set(id,await getImage(id)); }catch(_){}
     for(const id of oldImgs){ imageCache.delete(id); try{ await fbStore.collection('accountingImages').doc(id).delete(); }catch(e){ console.warn('Không xóa được ảnh cũ',id,e); } }
     const newRev=cloudRevision+1;
     await metaRef.update({revision:newRev,lockUid:'',lockAt:firebase.firestore.FieldValue.delete(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});
@@ -3523,7 +3526,7 @@ function watchProfile(uid){
   },e=>console.warn('Theo dõi quyền:',e));
 }
 if(fbAuth){fbAuth.onAuthStateChanged(async user=>{
-  if(!user){if(window.authReady)authReady(); if(usersUnsub){usersUnsub();usersUnsub=null;} if(profileUnsub){profileUnsub();profileUnsub=null;} if(blUnsub){blUnsub();blUnsub=null;} if(bCfgUnsub){bCfgUnsub();bCfgUnsub=null;} if(typeof vUnsub!=='undefined'&&vUnsub){vUnsub();vUnsub=null;vYearShown='';} if(typeof vAllStop==='function')vAllStop(); if(typeof qFundUnsub!=='undefined'&&qFundUnsub){qFundUnsub();qFundUnsub=null;qFundMonth='';}bl=null;blMonth='';if(cloudMetaUnsub){cloudMetaUnsub();cloudMetaUnsub=null;}cloudReady=false;cloudCache=null;cloudRevision=0;signedProfile=null;routeReady=false;NET.unsynced=false;NET.err='';cloudStatus('☁ Chưa đăng nhập',false);$('authGate').hidden=false;document.querySelector('header').hidden=true;document.querySelector('main').hidden=true;return;}
+  if(!user){if(window.authReady)authReady(); if(usersUnsub){usersUnsub();usersUnsub=null;} if(profileUnsub){profileUnsub();profileUnsub=null;} if(blUnsub){blUnsub();blUnsub=null;} if(bCfgUnsub){bCfgUnsub();bCfgUnsub=null;} if(typeof vUnsub!=='undefined'&&vUnsub){vUnsub();vUnsub=null;vYearShown='';} if(typeof vAllStop==='function')vAllStop(); if(typeof qFundUnsub!=='undefined'&&qFundUnsub){qFundUnsub();qFundUnsub=null;qFundMonth='';}undoReset();bl=null;blMonth='';if(cloudMetaUnsub){cloudMetaUnsub();cloudMetaUnsub=null;}cloudReady=false;cloudCache=null;cloudRevision=0;signedProfile=null;routeReady=false;NET.unsynced=false;NET.err='';cloudStatus('☁ Chưa đăng nhập',false);$('authGate').hidden=false;document.querySelector('header').hidden=true;document.querySelector('main').hidden=true;return;}
   let authStep='đọc hồ sơ tài khoản';
   try{
     // Xin số phiên bản sổ cùng lúc với hồ sơ cho nhanh; dữ liệu sổ vẫn đọc sau số phiên bản
@@ -3552,7 +3555,7 @@ function migrateLegacyImages(){
   const old=db.invoices.filter(i=>i.img);
   if(!old.length) return;
   migrateTried=true;
-  commit(()=>{ db.invoices=db.invoices.map(i=>{ if(!i.img) return i; const id='img-'+uid(); pendingImages.set(id,i.img); return {...i,img:'',imgId:id}; }); },`Đã chuyển ${old.length} ảnh chứng từ sang kho ảnh riêng`);
+  commit(()=>{ db.invoices=db.invoices.map(i=>{ if(!i.img) return i; const id='img-'+uid(); pendingImages.set(id,i.img); return {...i,img:'',imgId:id}; }); },`Đã chuyển ${old.length} ảnh chứng từ sang kho ảnh riêng`,true);
 }
 async function writeAudit(action,detail,beforeState=null,afterState=null){
   if(!fbStore||!signedProfile)return;
@@ -3844,7 +3847,7 @@ function load(){
   }
   return sampleData();
 }
-function commit(mutate,okMsg){
+function commit(mutate,okMsg,noUndo){
   const before=JSON.stringify(db);let beforeObj;
   try{beforeObj=JSON.parse(before);mutate();}
   catch(e){try{db=JSON.parse(before);}catch(_){}render();toast('Không lưu được thay đổi: '+viErr(e),true);return false;}
@@ -3856,6 +3859,7 @@ function commit(mutate,okMsg){
     if(beforeObj.invoices.length!==db.invoices.length)detail+='; số hóa đơn: '+beforeObj.invoices.length+' → '+db.invoices.length;
     const snap=x=>({settings:{name:x.settings?.name||'',mst:x.settings?.mst||''},products:{count:x.products?.length||0},invoices:{count:x.invoices?.length||0}});
     const afterObj=JSON.parse(after);
+    if(!noUndo) undoBook(beforeObj,afterObj,okMsg);
     pendingCloudSaves++; const gen=cloudGen;
     cloudSyncQueue=cloudSyncQueue.then(async()=>{
       await syncCloudData(()=>gen===cloudGen?{next:afterObj}:{next:mergeBook(beforeObj,afterObj,cloudCache),merged:true});
@@ -5317,7 +5321,7 @@ function blAdoptLater(L,rev){
   whenIdle('ledger',blBusy,()=>{
     const p=blPend; blPend=null; if(!p||!bl||blMonth!==m||blOpenAcc!==acc) return;
     try{ bl=blMerge(blBase,normLedger(cloneData(bl),m),p.L); }catch(_){ bl=p.L; }
-    bl=cloneData(bl); blBase=cloneData(p.L); blRev=p.rev; renderBank(); bStatus('☁ Đã nhận dữ liệu mới');
+    bl=cloneData(bl); undoSeen(); blBase=cloneData(p.L); blRev=p.rev; renderBank(); bStatus('☁ Đã nhận dữ liệu mới');
   });
 }
 function blOpen(m){
@@ -5333,7 +5337,7 @@ function blOpen(m){
     const d=snap.exists?snap.data():null, rev=d?.rev||0;
     if(bl&&(rev===blRev||rev===blExpect)) return;
     if(bl){ blAdoptLater(normLedger(d,m),rev); return; }
-    bl=normLedger(d,m); blBase=cloneData(bl); blRev=rev; renderBank();
+    bl=normLedger(d,m); undoSeen(); blBase=cloneData(bl); blRev=rev; renderBank();
     bStatus(snap.exists?'☁ Đã đồng bộ':'Sổ tháng này chưa có dữ liệu. Thêm dòng hoặc tải sao kê VCB để bắt đầu.');
   },err=>{ console.error(err); bStatus('Không tải được sổ tiền về: '+viErr(err),true); });
 }
@@ -5347,7 +5351,7 @@ $('bWipe').addEventListener('click',async()=>{
     if(blDirty){const saved=await blSave();if(!saved||blDirty)throw new Error('Không xóa vì sổ chưa lưu được. Dữ liệu hiện tại vẫn được giữ.');}
     await blChain; await fbStore.collection('bankLedgers').doc(ledId(blAcc,m)).delete();
     blDirty=false; await writeAudit('Xóa sổ tiền về','Tháng '+ml);
-    bl=normLedger(null,m); blBase=cloneData(bl); blPend=null; blRev=0; renderBank(); bStatus('Đã xóa sổ tháng '+ml+'. Tải sao kê / file Sheet để nhập lại.'); toast('Đã xóa sổ tiền về tháng '+ml);
+    bl=normLedger(null,m); undoSeen(); undoDrop(ledId(blAcc,m)); blBase=cloneData(bl); blPend=null; blRev=0; renderBank(); bStatus('Đã xóa sổ tháng '+ml+'. Tải sao kê / file Sheet để nhập lại.'); toast('Đã xóa sổ tiền về tháng '+ml);
   }catch(e){ console.error(e); toast('Không xóa được: '+viErr(e),true); }
 });
 /* Tự kế thừa số dư đầu kỳ từ số dư cuối tháng trước, theo đúng từng tài khoản. Không ghi đè sổ tháng mới.
@@ -5433,7 +5437,7 @@ function blChanged(){
   if(!canBankEdit()) return toast('Bạn chưa có quyền sửa sổ tiền về.',true);
   blTouch(); renderBank();
 }
-function blTouch(){ blDirty=true; blEditRev++; bStatus('Đang lưu…'); clearTimeout(blTimer); blTimer=setTimeout(()=>{blTimer=null;blSave();},700); }
+function blTouch(){ undoLedger(); blDirty=true; blEditRev++; bStatus('Đang lưu…'); clearTimeout(blTimer); blTimer=setTimeout(()=>{blTimer=null;blSave();},700); }
 function blSave(){
   if(!bl||!blDirty) return blChain;
   if(blTimer){clearTimeout(blTimer);blTimer=null;}
@@ -5490,6 +5494,131 @@ async function blSwitch(m,acc=blAcc){
   blOpen(m);
   return blMonth===m&&blOpenAcc===acc;
 }
+
+/* ===== Hoàn tác (Ctrl+Z) và làm lại (Ctrl+Y, Ctrl+Shift+Z) =====
+   Mỗi thay đổi ghi lại đúng phần vừa đổi (trước / sau) theo từng trang. Hoàn tác là ghép ngược phần đó vào bản đang mở
+   rồi lưu như một lần sửa bình thường, nên sửa đổi của máy khác không bị đè; trùng đúng một ô thì báo, không làm gì.
+   Chỉ nhớ trong lúc trang đang mở, tải lại trang là hết. */
+const UNDO_MAX=50, undoImgs=new Map();
+let undoStack=[], redoStack=[], undoMode=null, blSeen=null;
+const undoReset=()=>{ undoStack=[]; redoStack=[]; undoImgs.clear(); blSeen=null; };
+const undoSeen=()=>{ blSeen=bl?normLedger(cloneData(bl),blMonth):null; undoUi(); };
+const undoDrop=led=>{ const keep=x=>x.led!==led; undoStack=undoStack.filter(keep); redoStack=redoStack.filter(keep); undoUi(); };
+const undoTab=()=>document.querySelector('.tab[aria-selected="true"]')?.dataset.tab||'';
+/* Trang đang xem; '' là trang chưa hỗ trợ hoàn tác */
+function undoCtx(){
+  const t=undoTab();
+  if(t==='tien') return (blSub==='bank'||blSub==='pos')&&bl?ledId(blOpenAcc||blAcc,blMonth)+'|'+blSub:'';
+  return ['cai','dealer','tong'].includes(t)?'':location.hash||t;
+}
+function undoPush(x){
+  x.ctx=undoCtx(); if(!x.ctx) return;
+  if(undoMode) x.what=undoMode.what; else redoStack=redoStack.filter(y=>y.ctx!==x.ctx);
+  const st=undoMode?.back?redoStack:undoStack; st.push(x); if(st.length>UNDO_MAX) st.shift();
+  undoUi();
+}
+function undoUi(){ const b=$('bUndo'); if(b) b.hidden=!canBankEdit()||!undoStack.some(x=>x.led&&x.ctx===undoCtx()); }
+/* Chỉ giữ phần khác nhau giữa hai bản, kèm dòng đứng ngay trước để biết chỗ chèn lại */
+function undoSlim(a,b){
+  if(sameData(a,b)) return [undefined,undefined];
+  if(isIdList(a)&&isIdList(b)){
+    const A=new Map(a.map(x=>[x.id,x])), B=new Map(b.map(x=>[x.id,x])), ids=new Set();
+    [[a,B],[b,A]].forEach(([l,O])=>l.forEach((x,i)=>{ const o=O.get(x.id); if(o&&sameData(o,x)) return; ids.add(x.id); if(!o&&i) ids.add(l[i-1].id); }));
+    return [a,b].map(l=>l.filter(x=>ids.has(x.id)));
+  }
+  if(isPlain(a)&&isPlain(b)){
+    const p={}, q={};
+    for(const k of new Set([...Object.keys(a),...Object.keys(b)])){ const [x,y]=undoSlim(a[k],b[k]); if(x!==undefined) p[k]=x; if(y!==undefined) q[k]=y; }
+    return [p,q];
+  }
+  return [a,b];
+}
+/* Sổ tiền về và Quẹt thẻ: gọi ở mỗi lần sửa, trước khi lưu */
+function undoLedger(){
+  if(!bl) return; const was=blSeen, now=normLedger(cloneData(bl),blMonth); blSeen=now; if(!was) return;
+  const before={month:blMonth}, after={month:blMonth}; let n=0;
+  if(was.open!==now.open) n++; before.open=was.open; after.open=now.open; const open=n>0;
+  ['rows','bills','lots'].forEach(k=>{ const [x,y]=undoSlim(was[k],now[k]); before[k]=x||[]; after[k]=y||[]; n+=before[k].length+after[k].length; });
+  if(n) undoPush({led:ledId(blOpenAcc||blAcc,blMonth),open,before,after,...undoWhat(before,after,open)});
+}
+const UNDO_COL={date:'ngày',code:'mã giao dịch',desc:'nội dung',gross:'tổng thu',cost:'chi chính',fee:'phí',bank:'tiền về bank',pt:'phiếu thu',pc:'phiếu chi',inv:'số HĐ',channel:'cửa hàng',note:'ghi chú',ok:'xác nhận',batch:'số lô',card:'loại thẻ',amount:'số tiền',dupOk:'xác nhận trùng'};
+function undoWhat(a,b,open){
+  const out=[]; let row='';
+  for(const [k,name] of [['rows','khoản'],['bills','bill'],['lots','lô']]){
+    const A=new Map(a[k].map(x=>[x.id,x])), B=new Map(b[k].map(x=>[x.id,x])), del=a[k].filter(x=>!B.has(x.id)), add=b[k].filter(x=>!A.has(x.id)), ed=b[k].filter(x=>A.has(x.id)&&!sameData(A.get(x.id),x));
+    if(k==='lots'&&out.length) continue;  // lô tự sinh theo bill, không cần kể
+    if(k==='rows') row=(del[0]||add[0]||ed[0])?.id||'';
+    const one=x=>{ const t=k==='rows'?descShort(x.desc):S(x.batch)&&'lô '+x.batch, v=k==='rows'?x.gross||x.bank||x.cost:x.amount; return `${name} ${[x.date?dmy(x.date).slice(0,5):'',t&&t.length>45?t.slice(0,45)+'…':t,v?fmtN(v)+' đ':''].filter(Boolean).join(' · ')}`.trim(); };
+    const say=(verb,l)=>{ if(l.length) out.push(verb+' '+(l.length===1?one(l[0]):l.length+' '+name)); };
+    say('xóa',del); say('thêm',add);
+    if(ed.length===1){ const o=A.get(ed[0].id), f=Object.keys(UNDO_COL).filter(c=>!sameData(o[c],ed[0][c])&&!(c==='ok'&&o.inv!==ed[0].inv)).map(c=>UNDO_COL[c]); out.push(`sửa ${f.join(', ')} của ${one(ed[0])}`); } else say('sửa',ed);
+  }
+  if(open) out.push('sửa số dư đầu kỳ');
+  return {what:out.join('; '),row};
+}
+/* Các trang lưu chung qua commit(): hóa đơn, hàng hóa, sản xuất, bảng giá, tồn kho… */
+function undoBook(a,b,msg){
+  if(!cloudReady||!undoCtx()||undoTab()==='tien') return;
+  const [before,after]=undoSlim(a,b); let t=S(msg).split(/[.;·] /)[0].replace(/^Đã /,'').trim()||'thay đổi vừa rồi'; if(t.length>90) t=t.slice(0,90)+'…';
+  undoPush({before,after,what:t.charAt(0).toLowerCase()+t.slice(1)});
+}
+function undoBookRun(x){
+  const cur=normalize(cloneData(db)), next=normalize(cloneData(merge3(x.after,x.before,cur)));
+  if(sameData(next,cur)) return 'none';
+  const added=k=>{ const o=new Set(cur[k].map(y=>y.id)); return next[k].filter(y=>!o.has(y.id)); };
+  if(added('invoices').some(a=>S(a.no).trim()&&cur.invoices.some(b=>sameInvoice(a,b)))||added('products').some(a=>S(a.code).trim()&&cur.products.some(b=>norm(a.code)===norm(b.code)))) throw clashErr();
+  if((!sameData(next.invoices,cur.invoices)||!sameData(next.products,cur.products))&&!okNegative(next.invoices,next.products)) return 'stop';
+  const hit=(k,id)=>id&&!sameData(cur[k].find(y=>y.id===id),next[k].find(y=>y.id===id));
+  if(!commit(()=>{ db=next; },(undoMode.back?'Đã hoàn tác: ':'Đã làm lại: ')+x.what)) return 'stop';
+  if(hit('invoices',draft?.id)) openDraft(blankDraft());
+  if(hit('products',$('pId').value)) $('pForm').reset();
+  if(!formTouched.sForm) loadSettingsForm();
+  return 'ok';
+}
+function undoLedgerRun(x){
+  if(!canBankEdit()){ toast('Bạn chưa có quyền sửa sổ tiền về.',true); return 'stop'; }
+  const cur=normLedger(cloneData(bl),blMonth), base={...x.after}, mine={...x.before};
+  if(!x.open) base.open=mine.open=cur.open;
+  const next=blMerge(base,mine,cur); if(sameData(next,cur)) return 'none';
+  bl=cloneData(next); bkSort=true;
+  // Con trỏ đang ở ô vừa được trả lại: ô phải hiện giá trị mới, không thì rời ô sẽ lưu lại chữ cũ
+  const el=document.activeElement, r=el?.matches?.('#bBank [data-bk]')&&bl.rows.find(y=>y.id===el.dataset.id); if(r) el.value=bkVal(r,el.dataset.bk);
+  blChanged();
+  const tr=x.row&&[...document.querySelectorAll('#bBank [data-bkrow]')].find(y=>y.dataset.bkrow===x.row&&y.getClientRects().length);
+  if(tr){ const b=tr.getBoundingClientRect(); if(b.top<160||b.bottom>innerHeight-60) tr.scrollIntoView({block:'center'}); tr.animate?.([{backgroundColor:'#FDE68A'},{backgroundColor:'transparent'}],{duration:2500}); }
+  return 'ok';
+}
+function undoRun(back){
+  const ctx=undoCtx(); if(!ctx) return toast('Trang này chưa dùng được Ctrl+Z.');
+  for(;;){
+    const st=back?undoStack:redoStack, i=st.map(x=>x.ctx).lastIndexOf(ctx);
+    if(i<0) return toast(back?'Không còn gì để hoàn tác ở trang này.':'Không còn gì để làm lại ở trang này.');
+    const x=st[i]; let res; undoMode={back,what:x.what};
+    try{ res=x.led?undoLedgerRun(x):undoBookRun(x); }
+    catch(e){ if(e.code!=='hkd/clash') console.error(e); st.splice(st.indexOf(x),1); undoUi();
+      return toast(e.code==='hkd/clash'?`Không ${back?'hoàn tác':'làm lại'} được “${x.what}” vì chỗ này đã được sửa ở nơi khác sau đó. Bản mới được giữ nguyên.`:'Không hoàn tác được: '+viErr(e),true); }
+    finally{ undoMode=null; }
+    if(res==='stop') return;
+    st.splice(st.indexOf(x),1); undoUi();
+    if(res==='ok'){ toast((back?'↩ Đã hoàn tác: ':'↪ Đã làm lại: ')+x.what+(back?'. Bấm Ctrl+Y để làm lại.':'')); return; }
+  }
+}
+/* Đang gõ dở trong một ô, một biểu mẫu hay hộp thoại: để trình duyệt tự hoàn tác chữ như thường */
+function undoTyping(){
+  const el=document.activeElement;
+  if([...document.querySelectorAll('.fixed.inset-0,[role="dialog"]')].some(x=>x.getClientRects().length)) return true;
+  if(!el?.matches?.('textarea,select,[contenteditable="true"],input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=file])')) return false;
+  if(el.matches('#bBank [data-bk]')){ const r=bl?.rows.find(y=>y.id===el.dataset.id); return !r||el.value.trim()!==bkVal(r,el.dataset.bk).trim(); }
+  if(el.matches('#bOpen,#tab-tien .ci')) return el===typedEl&&el.value!==typedFrom;
+  return true;
+}
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.altKey||e.isComposing||!signedProfile) return;
+  const z=e.code==='KeyZ'||S(e.key).toLowerCase()==='z', y=(e.code==='KeyY'||S(e.key).toLowerCase()==='y')&&!e.shiftKey;
+  if((!z&&!y)||undoTyping()) return;
+  e.preventDefault(); if(!e.repeat) undoRun(z&&!e.shiftKey);
+});
+$('bUndo').addEventListener('click',()=>undoRun(true));
 
 /* ----- Hiển thị ----- */
 const ci=(tbl,i,k,v,type,extra)=>`<input class="ci" data-tbl="${tbl}" data-r="${i}" data-k="${k}" ${type==='num'?'inputmode="decimal"':`type="${type||'text'}"`} value="${esc(type==='num'?fmtN(v):v)}" ${extra||''} ${canBankEdit()?'':'disabled'}>`;
@@ -6771,7 +6900,7 @@ function renderBank(){
   ['bTools','bSum'].forEach(id=>$(id).hidden=!ledgerView); ['bAddRow','bImport'].forEach(id=>$(id).hidden=blSub!=='bank'); if(!ledgerView) $('bOpenHint').hidden=true;
   $('bStatus').hidden=!ledgerView; if(!ledgerView) $('bPic').hidden=true;
   if(blSub==='bank') vFindUi(); if(blSub==='quy') quyRender(); if(blSub==='phieu') vRender(); if(blSub==='cash') ctRender(); if(blSub==='account') uaRender(); if(blSub==='unc') ucRender(); if(blSub==='uncform') ufRender();
-  $('bAutoNo').hidden=blSub!=='bank'||!vnoRule(); $('bAutoNoUndo').hidden=blSub!=='bank'||!vnoRule()||!canBankEdit()||!vnoLog().length;
+  $('bAutoNo').hidden=blSub!=='bank'||!vnoRule(); $('bAutoNoUndo').hidden=blSub!=='bank'||!vnoRule()||!canBankEdit()||!vnoLog().length; undoUi();
   const ro=!canBankEdit(); ['bAutoNo','bAddRow','bAddBill','bImport','bVin','bPicBtn'].forEach(id=>$(id).disabled=ro); $('bOpen').disabled=ro;
   const keep=bkKeep(); bQListUi(); bDayUi();
   if(!bl){ $('bKpi').innerHTML=''; $('bTable').innerHTML=''; $('bRowsMobile').innerHTML=''; $('bBills').innerHTML=''; $('bLots').innerHTML=''; $('bPosSum').innerHTML=''; return; }
