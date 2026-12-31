@@ -1382,7 +1382,7 @@ main .tblwrap{
 
 <style id="pls-css">
 /* Tồn Phúc Linh: tiêu đề và tên hàng đứng yên khi cuộn; nhập xanh lá, xuất cam, tồn đầu xanh dương, tồn cuối (chốt) tím đậm */
-#plsWrap{overflow:auto;scroll-behavior:auto;scrollbar-width:auto;scrollbar-color:#B9A9BD #F1ECF3}
+#plsWrap{contain:content;overflow:auto;scroll-behavior:auto;scrollbar-width:auto;scrollbar-color:#B9A9BD #F1ECF3}
 #plsWrap::-webkit-scrollbar{width:14px;height:14px}
 #plsWrap::-webkit-scrollbar-track{background:#F1ECF3}
 #plsWrap::-webkit-scrollbar-thumb{background:#B9A9BD;border-radius:14px;border:3px solid #F1ECF3}
@@ -2044,6 +2044,7 @@ main .tblwrap{
       <div class="flex justify-end mb-2"><button type="button" class="viewtog btn-s !py-1 !px-3 text-xs" data-view="nxt">▦ Xem dạng bảng</button></div>
       <div class="tblwrap hidden md:block" id="nxtWrap"><table class="tbl" id="nxtTable" data-stick="0,1"></table></div>
       <div id="nxtCards" class="md:hidden space-y-2"></div>
+      <p id="nxtMore" class="text-sm text-slate-500 text-center py-6" hidden></p>
       <p class="text-xs text-slate-500 mt-2">Tô đỏ: tồn dưới 5. Giá trị tồn theo giá bình quân gia quyền; giá nhập gồm cả thuế trên hóa đơn đầu vào. “Tồn đầu kỳ” là số tồn trước hóa đơn đầu tiên trong sổ.</p>
     </div>
     <div class="card" id="plsCard" data-page="pls_stock" hidden>
@@ -4209,16 +4210,29 @@ function renderStock(){
     if(typeof av==='number'&&typeof bv==='number')return (av-bv)*direction;
     return String(av).localeCompare(String(bv),'vi',{numeric:true,sensitivity:'base'})*direction;
   });
-  const rows=data.map(r=>{
+  const row=r=>{
     const sv=r.p.service, low=!sv&&r.end<LOW, v=x=>sv?'–':qnum(x);
     return `<tr style="${low?'background:#fee2e2;color:#b91c1c':''}"><td class="font-semibold">${esc(r.p.code)}</td><td>${esc(r.p.name)}${low?' ⚠️':''}</td><td>${esc(r.p.unit)}</td><td class="num">${r.p.buy?money(r.p.buy):'–'}</td><td class="num">${money(r.p.sell)}</td><td class="num">${v(r.begin)}</td><td class="num">${v(r.inQ)}</td><td class="num">${v(r.outQ)}</td><td class="num font-bold">${v(r.end)}</td><td class="num">${sv?'–':money(r.value)}</td><td>${can('inventory','edit')?`<button class="lnk" data-act="ep" data-id="${r.p.id}">Sửa</button>`:''}${can('inventory','delete')?`<button class="del" data-act="dp" data-id="${r.p.id}">Xóa</button>`:''}</td></tr>`;
-  }).join('');
-  $('nxtCards').innerHTML=data.length?data.map(r=>{
+  }, card=r=>{
     const sv=r.p.service, low=!sv&&r.end<LOW;
     return `<div class="mcard" style="${low?'border-color:#fca5a5;background:#fef2f2':''}"><div class="flex justify-between gap-2"><div class="min-w-0"><p class="font-semibold">${esc(r.p.name)}${low?' ⚠️':''}</p><p class="text-xs text-slate-500">${esc(r.p.code)} · ${esc(r.p.unit)} · Bán ${money(r.p.sell)}</p></div><div class="text-right shrink-0"><p class="text-lg font-bold ${low?'text-red-700':''}">${sv?'–':qnum(r.end)}</p><p class="text-xs text-slate-500">tồn cuối</p></div></div>${sv?'<p class="text-xs text-slate-500 mt-1">Dịch vụ, không theo dõi tồn</p>':`<div class="grid grid-cols-4 gap-1 text-center text-xs mt-2 bg-slate-50 rounded-lg p-2"><div><p class="text-slate-500">Đầu</p><b>${qnum(r.begin)}</b></div><div><p class="text-slate-500">Nhập</p><b class="text-blue-700">+${qnum(r.inQ)}</b></div><div><p class="text-slate-500">Xuất</p><b class="text-green-700">−${qnum(r.outQ)}</b></div><div><p class="text-slate-500">Giá trị</p><b>${money(r.value)}</b></div></div>`}<div class="mt-2 text-sm">${can('inventory','edit')?`<button class="lnk" data-act="ep" data-id="${r.p.id}">Sửa</button>`:''}${can('inventory','delete')?`<button class="del" data-act="dp" data-id="${r.p.id}">Xóa</button>`:''}</div></div>`;
-  }).join(''):'<p class="text-sm text-slate-400 text-center py-6">Chưa có hàng hóa</p>';
-  $('nxtTable').innerHTML=table([['Mã'],['Tên hàng'],['ĐVT'],['Giá nhập',1],['Giá bán',1],['Tồn đầu',1],['Nhập',1],['Xuất',1],['Tồn cuối',1],['Giá trị tồn',1],['Thao tác']],rows,'Chưa có hàng hóa');
+  };
+  nxtV={data,row,card,at:Math.min(data.length,NXT_STEP)}; const first=data.slice(0,nxtV.at);
+  $('nxtCards').innerHTML=first.map(card).join('')||'<p class="text-sm text-slate-400 text-center py-6">Chưa có hàng hóa</p>';
+  $('nxtTable').innerHTML=table([['Mã'],['Tên hàng'],['ĐVT'],['Giá nhập',1],['Giá bán',1],['Tồn đầu',1],['Nhập',1],['Xuất',1],['Tồn cuối',1],['Giá trị tồn',1],['Thao tác']],first.map(row).join(''),'Chưa có hàng hóa');
+  nxtMore();
 }
+/* Danh mục có thể tới vài trăm món: vẽ trước 60 món, kéo gần tới cuối thì vẽ tiếp */
+const NXT_STEP=60; let nxtV=null;
+function nxtMore(){ const m=$('nxtMore'), left=nxtV.data.length-nxtV.at; m.hidden=!left; m.textContent=`Đang hiện ${nxtV.at}/${nxtV.data.length} món, kéo xuống để xem tiếp`; }
+new IntersectionObserver(es=>{ const m=$('nxtMore');
+  if(!es.some(e=>e.isIntersecting)||!nxtV) return;
+  const grow=()=>{ if(m.hidden||!m.offsetParent||m.getBoundingClientRect().top>innerHeight+900) return;
+    const part=nxtV.data.slice(nxtV.at,nxtV.at+NXT_STEP); nxtV.at+=part.length;
+    $('nxtTable').tBodies[0].insertAdjacentHTML('beforeend',part.map(nxtV.row).join('')); $('nxtCards').insertAdjacentHTML('beforeend',part.map(nxtV.card).join(''));
+    nxtMore(); if($('nxtTable').offsetParent) stickify($('nxtTable')); requestAnimationFrame(grow); };
+  grow();
+},{rootMargin:'900px'}).observe($('nxtMore'));
 function filtered(){
   const k=norm($('qText').value), per=$('qPeriod').value, yy=$('qYear').value, tp=$('qType').value;
   return byDate(db.invoices).reverse().filter(i=>
@@ -4265,11 +4279,14 @@ function lineStock(l){
   return {chip:`<span class="chip chip-ok">✓ ${esc(p.code)} · tồn hiện tại ${qnum(now)} ${esc(p.unit)}</span>`,after:qnum(a),neg:a<0};
 }
 let stockCache=new Map();
+const pickLazy={}, pickFill=sel=>{ const f=pickLazy[sel.dataset.lazy]; if(!f) return; const v=sel.value; delete sel.dataset.lazy; sel.innerHTML=f(); sel.value=v; };
+document.addEventListener('focusin',e=>{ if(e.target.matches?.('select[data-lazy]')) pickFill(e.target); });
 function renderLines(){
   if(!draft) return;
   stockCache=new Map(stockReport(9999,0).map(r=>[r.p.id,r.end]));
   $('prodList').innerHTML=db.products.map(p=>`<option value="${esc(p.name)}">${esc(p.code)} · tồn ${qnum(stockCache.get(p.id)||0)} ${esc(p.unit)}</option>`).join('');
-  const opts=`<option value="+">➕ Thêm mới vào danh mục</option><option value="">Không theo dõi kho (chi phí / dịch vụ)</option>`+db.products.map(p=>`<option value="${p.id}">${esc(p.code)} – ${esc(p.name)} (${esc(p.unit)})</option>`).join('');
+  const opts=`<option value="+">➕ Thêm mới vào danh mục</option><option value="">Không theo dõi kho (chi phí / dịch vụ)</option>`, optOf=p=>`<option value="${p.id}">${esc(p.code)} – ${esc(p.name)} (${esc(p.unit)})</option>`;
+  pickLazy.prod=()=>opts+db.products.map(optOf).join('');  // danh mục dài: chỉ nạp đủ khi bấm vào ô chọn
   const inp=(n,key,type,val,ph,extra='')=>`<input class="inp ${type==='number'?'text-right tabular-nums':''}" data-line="${n}" data-key="${key}" type="${type}" ${type==='number'?'step="any" inputmode="decimal"':''} value="${esc(val)}" placeholder="${ph}" aria-label="${ph}" ${extra}>`;
   $('lines').innerHTML=draft.items.map((l,n)=>{
     const p=db.products.find(p=>p.id===l.pid), unitWarn=p&&l.unit&&p.unit&&norm(p.unit)!==norm(l.unit), st=lineStock(l);
@@ -4284,7 +4301,7 @@ function renderLines(){
       <div class="c-x text-right"><button type="button" class="li-x" data-act="rmLine" data-id="${n}" title="Xóa dòng" aria-label="Xóa dòng">×</button></div>
       <div class="li-sub"><span data-chip="${n}">${st.chip}</span>
         <details ${open?'open':''} class="inline"><summary class="cursor-pointer text-xs">⚙ Khớp kho / quy đổi</summary>
-          <div class="flex flex-wrap gap-2 mt-1 items-center"><select class="inp !w-auto !py-1 text-xs" data-line="${n}" data-key="pid" data-pick="1" data-pick-ph="🔎 Gõ tên hoặc mã hàng để tìm…" ${l.kind==='ck'?'disabled':''}>${opts}</select>
+          <div class="flex flex-wrap gap-2 mt-1 items-center"><select class="inp !w-auto !py-1 text-xs" data-line="${n}" data-key="pid" data-lazy="prod" data-pick="1" data-pick-ph="🔎 Gõ tên hoặc mã hàng để tìm…" ${l.kind==='ck'?'disabled':''}>${opts}${p?optOf(p):''}</select>
           <label class="text-xs flex items-center gap-1" title="1 đơn vị trên hóa đơn bằng bao nhiêu đơn vị trong kho">× quy đổi<input class="inp !w-20 !py-1 text-xs" data-line="${n}" data-key="factor" type="number" step="any" min="0" value="${l.factor}"></label></div>
         </details>
         ${unitWarn?`<span class="chip chip-bad">ĐVT “${esc(l.unit)}” khác kho “${esc(p.unit)}” – nhập hệ số quy đổi</span>`:''}
@@ -10335,7 +10352,7 @@ window.__workshopReady=true;try{renderWorkshop();}catch(e){console.warn('Worksho
     place();
   }
   function open(sel){
-    close(); cur=sel;
+    close(); if(sel.dataset.lazy) pickFill(sel); cur=sel;
     box=document.createElement('div'); box.className='pickbox';
     box.style.cssText='position:fixed;z-index:90;background:#fff;border:1px solid var(--line,#eee);border-radius:14px;box-shadow:0 12px 32px rgba(67,56,74,.18);padding:8px;display:flex;flex-direction:column;gap:6px';
     place();
@@ -10609,18 +10626,23 @@ function plsView(){
   return {T,rows,show,list,cols};
 }
 /* Bảng có thể tới 688 dòng × 150 cột: chỉ vẽ các dòng đang nhìn thấy, cuộn tới đâu vẽ tới đó */
-const PLS_H=38; let plsV=null, plsAt=-1;
+const PLS_H=38; let plsV=null, plsAt='';
 function plsDraw(){
-  if(!plsV) return; const w=$('plsWrap'), L=plsV.list, n=Math.ceil(w.clientHeight/PLS_H)+16, at=Math.max(0,Math.min(L.length-n,Math.floor(w.scrollTop/PLS_H)-8)); if(Math.abs(at-plsAt)<5&&plsAt>=0&&at!==0&&at!==L.length-n) return; if(at===plsAt) return; plsAt=at;
-  const part=L.slice(at,at+n), wide=plsV.cols.length+3, sp=h=>h>0?`<tr class="sp"><td colspan="${wide}" style="height:${h}px"></td></tr>`:'';
+  if(!plsV) return; const w=$('plsWrap'), L=plsV.list, C=plsV.cols, X=plsV.xs, h=w.clientHeight, wd=w.clientWidth, top=w.scrollTop, x0=w.scrollLeft;
+  // vẽ theo khối 8 dòng × 4 cột: chỉ vẽ lại khi cuộn sang khối khác
+  const at=Math.max(0,Math.floor(top/PLS_H/8)*8-8), to=Math.min(L.length,Math.ceil((top+h)/PLS_H/8)*8+8);
+  let a=0, b=C.length; while(a<C.length&&X[a+1]<x0) a++; while(b>a&&X[b-1]>x0+wd) b--; a=Math.max(0,Math.floor(a/4)*4-4); b=Math.min(C.length,Math.ceil(b/4)*4+4);
+  const k=[at,to,a,b].join(); if(k===plsAt) return; plsAt=k;
+  const part=L.slice(at,to), cs=C.slice(a,b), sp=h=>h>0?`<tr class="sp"><td colspan="${C.length+3}" style="height:${h}px"></td></tr>`:'', gap=n=>n>0?`<td class="gap" colspan="${n}"></td>`:'', l=gap(a), e=gap(C.length-b);
   const cell=(c,r)=>{ const v=c.f(r), neg=c.k==='end'&&v<0, s=!v?(c.k==='end'?'0':'·'):c.k==='end'?sxFmt(v,4):((c.k==='in')===(v>0)?'+':'−')+sxFmt(Math.abs(v),4); return `<td class="${c.k} ${c.cls}${v?'':' z'}${neg?' neg':''}">${s}</td>`; };
-  $('plsTable').tBodies[0].innerHTML=sp(at*PLS_H)+part.map(r=>`<tr><td class="n" title="${esc(r.i.name)}">${esc(r.i.name)}</td><td class="c" title="${esc(r.i.code)}">${esc(r.i.code)}</td><td class="c">${esc(r.i.unit)}</td>${plsV.cols.map(c=>cell(c,r)).join('')}</tr>`).join('')+sp((L.length-at-part.length)*PLS_H);
+  $('plsTable').tBodies[0].innerHTML=sp(at*PLS_H)+part.map(r=>`<tr><td class="n" title="${esc(r.i.name)}">${esc(r.i.name)}</td><td class="c" title="${esc(r.i.code)}">${esc(r.i.code)}</td><td class="c">${esc(r.i.unit)}</td>${l}${cs.map(c=>cell(c,r)).join('')}${e}</tr>`).join('')+sp((L.length-to)*PLS_H);
 }
 /* Khung bảng vừa phần màn hình còn lại, để thanh kéo ngang luôn nằm trong tầm nhìn */
-function plsFit(){ const w=$('plsWrap'); if(!w.offsetParent) return; w.style.maxHeight=Math.max(340,innerHeight-w.getBoundingClientRect().top-scrollY-28)+'px'; plsAt=-1; plsDraw(); }
+function plsFit(){ const w=$('plsWrap'); if(!w.offsetParent) return; w.style.maxHeight=Math.max(340,innerHeight-w.getBoundingClientRect().top-scrollY-28)+'px'; plsAt=''; plsDraw(); }
 function plsRender(){
   const V=plsV=plsView(), {T,show,list,cols}=V, phone=innerWidth<768, W=[phone?150:270,130,58,...cols.map(c=>c.k==='end'?116:phone?84:98)]; $('plsImport').hidden=!sxCan();
   $('plsDesc').textContent=T.items.length?T.items.length+' mặt hàng, số liệu từ '+dmy(PLS_FROM)+' đến '+dmy(T.cols.reduce((a,c)=>c.date>a?c.date:a,''))+(T.src?' · từ file '+T.src:'')+'.':'Chưa có số liệu.';
+  V.xs=[W[0]+W[1]+W[2]]; cols.forEach((c,n)=>V.xs.push(V.xs[n]+W[n+3]));
   $('plsTable').style.width=W.reduce((a,b)=>a+b,0)+'px';
   $('plsTable').innerHTML='<colgroup>'+W.map(x=>`<col style="width:${x}px">`).join('')+'</colgroup><thead><tr><th class="n">Tên hàng</th><th>Mã hàng</th><th>ĐVT</th>'+cols.map(c=>`<th class="${c.k} ${c.cls}"><small>${c.tag}</small>${c.sub}</th>`).join('')+'</tr></thead><tbody></tbody>';
   if(!list.length) $('plsTable').tBodies[0].innerHTML=`<tr><td colspan="${W.length}" class="c">${T.items.length?'Không có mặt hàng phù hợp.':'Chưa nhập tồn kho Phúc Linh Shop.'}</td></tr>`;
