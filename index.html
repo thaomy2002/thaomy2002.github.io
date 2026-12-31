@@ -1381,13 +1381,13 @@ main .tblwrap{
 
 
 <style id="pls-css">
-/* Tồn Phúc Linh: tiêu đề và tên hàng đứng yên khi cuộn; nhập xanh lá, xuất cam, tồn xanh dương */
+/* Tồn Phúc Linh: tiêu đề và tên hàng đứng yên khi cuộn; nhập xanh lá, xuất cam, tồn đầu xanh dương, tồn cuối (chốt) tím đậm */
 #plsWrap{overflow:auto;scroll-behavior:auto;scrollbar-width:auto;scrollbar-color:#B9A9BD #F1ECF3}
 #plsWrap::-webkit-scrollbar{width:14px;height:14px}
 #plsWrap::-webkit-scrollbar-track{background:#F1ECF3}
 #plsWrap::-webkit-scrollbar-thumb{background:#B9A9BD;border-radius:14px;border:3px solid #F1ECF3}
 #plsTable{table-layout:fixed;border-collapse:separate;border-spacing:0;min-width:100%;font-size:13px;color:#46394C}
-#plsTable :is(th,td){box-sizing:border-box;padding:0 10px;border-bottom:1px solid #EEE6EE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;background:#fff}
+#plsTable :is(th,td){box-sizing:border-box;padding:0 10px;border-bottom:1px solid #EEE6EE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;vertical-align:middle;background:#fff}
 #plsTable th{position:sticky;top:0;z-index:2;height:50px;font-size:12px;font-weight:700;line-height:1.35;background:#F8F5F8;border-bottom:2px solid #D9CEDB}
 #plsTable th small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.04em}
 #plsTable tbody tr:not(.sp) td{height:38px}
@@ -1395,13 +1395,17 @@ main .tblwrap{
 #plsTable .n{position:sticky;left:0;z-index:1;font-weight:600;box-shadow:1px 0 0 #D9CEDB}
 #plsTable th.n{z-index:3}
 #plsTable .c{color:#766A7A}
-#plsTable :is(.in,.out,.end){text-align:right;font-variant-numeric:tabular-nums}
+#plsTable :is(.in,.out,.end){font-variant-numeric:tabular-nums}
 #plsTable td.in{background:#F1FAF4;color:#14713F;font-weight:700}
 #plsTable td.out{background:#FFF6EF;color:#B4480F;font-weight:700}
 #plsTable td.end{background:#EEF4FF;color:#1E3A8A;font-weight:800}
 #plsTable th.in{background:#CFEEDB;color:#0F5B32}
 #plsTable th.out{background:#FFDCC4;color:#8F3608}
 #plsTable th.end{background:#D3E1FF;color:#1E3A8A}
+/* cột chốt (tồn cuối kỳ): tím đậm, chữ to và đậm hơn hẳn */
+#plsTable th.chot{background:#6D28D9;color:#fff}
+#plsTable td.chot{background:#E9DDFF;color:#4C1D95;font-weight:900;font-size:14.5px}
+#plsTable td.chot.z{color:#8F7BB5;font-weight:800}
 #plsTable td.sum{box-shadow:inset 0 0 0 99px rgba(0,0,0,.025)}
 #plsTable td.z{color:#C9BFCB;font-weight:400}
 #plsTable td.neg{color:#B42343;background:#FFDDE3}
@@ -10599,7 +10603,7 @@ function plsView(){
   // cột: tồn đầu, rồi mỗi kỳ (từng ngày nếu chọn) nhập, xuất, tồn cuối
   const cols=[], add=(k,tag,sub,f,cls='')=>cols.push({k,tag,sub,f,cls});
   if(show.length) add('end','TỒN ĐẦU',plsPName(show[0]),r=>r.q[show[0]].begin,'p1');
-  show.forEach(p=>{ const n=plsPShort(p); let first=true; const one=(...a)=>{ add(...a,(first?'p1 ':'')+(a[0]==='end'?'':'sum')); first=false; };
+  show.forEach(p=>{ const n=plsPShort(p); let first=true; const one=(...a)=>{ add(...a,(first?'p1 ':'')+(a[0]==='end'?'chot':'sum')); first=false; };
     if(days) T.cols.filter(c=>plsKey[mode](c.date)===p).sort((a,b)=>a.date.localeCompare(b.date)).forEach(c=>{ add(c.kind,c.kind==='in'?'NHẬP':'XUẤT',dmy(c.date).slice(0,5),r=>c.v[r.i.id]||0,first?'p1':''); first=false; });
     one('in',days?'TỔNG NHẬP':'NHẬP',n,r=>r.q[p].in); one('out',days?'TỔNG XUẤT':'XUẤT',n,r=>r.q[p].out); one('end','TỒN CUỐI',n,r=>r.q[p].end); });
   return {T,rows,show,list,cols};
@@ -10615,14 +10619,14 @@ function plsDraw(){
 /* Khung bảng vừa phần màn hình còn lại, để thanh kéo ngang luôn nằm trong tầm nhìn */
 function plsFit(){ const w=$('plsWrap'); if(!w.offsetParent) return; w.style.maxHeight=Math.max(340,innerHeight-w.getBoundingClientRect().top-scrollY-28)+'px'; plsAt=-1; plsDraw(); }
 function plsRender(){
-  const V=plsV=plsView(), {T,show,list,cols}=V, phone=innerWidth<768, W=[phone?150:270,130,58,...cols.map(()=>phone?84:98)]; $('plsImport').hidden=!sxCan();
+  const V=plsV=plsView(), {T,show,list,cols}=V, phone=innerWidth<768, W=[phone?150:270,130,58,...cols.map(c=>c.k==='end'?116:phone?84:98)]; $('plsImport').hidden=!sxCan();
   $('plsDesc').textContent=T.items.length?T.items.length+' mặt hàng, số liệu từ '+dmy(PLS_FROM)+' đến '+dmy(T.cols.reduce((a,c)=>c.date>a?c.date:a,''))+(T.src?' · từ file '+T.src:'')+'.':'Chưa có số liệu.';
   $('plsTable').style.width=W.reduce((a,b)=>a+b,0)+'px';
   $('plsTable').innerHTML='<colgroup>'+W.map(x=>`<col style="width:${x}px">`).join('')+'</colgroup><thead><tr><th class="n">Tên hàng</th><th>Mã hàng</th><th>ĐVT</th>'+cols.map(c=>`<th class="${c.k} ${c.cls}"><small>${c.tag}</small>${c.sub}</th>`).join('')+'</tr></thead><tbody></tbody>';
   if(!list.length) $('plsTable').tBodies[0].innerHTML=`<tr><td colspan="${W.length}" class="c">${T.items.length?'Không có mặt hàng phù hợp.':'Chưa nhập tồn kho Phúc Linh Shop.'}</td></tr>`;
   // không cộng tổng số lượng vì mỗi món một đơn vị (cái, gr, kg…)
   const last=show[show.length-1], neg=last?V.rows.filter(r=>r.q[last].end<0).length:0, key=(c,s)=>`<span class="pls-key"><i style="background:${c}"></i>${s}</span>`;
-  $('plsSum').innerHTML=!last?'':`<b>${list.length} mặt hàng</b> đang hiện · cuối ${plsPName(last)}: `+(neg?`<b style="color:#B42343">${neg} món âm kho</b>`:'<b class="text-green-700">không có món âm kho</b>')+' <span style="margin-left:12px"></span>'+key('#7FD1A0','Nhập')+key('#FFA873','Xuất')+key('#8DB0FF','Tồn');
+  $('plsSum').innerHTML=!last?'':`<b>${list.length} mặt hàng</b> đang hiện · cuối ${plsPName(last)}: `+(neg?`<b style="color:#B42343">${neg} món âm kho</b>`:'<b class="text-green-700">không có món âm kho</b>')+' <span style="margin-left:12px"></span>'+key('#7FD1A0','Nhập')+key('#FFA873','Xuất')+key('#8DB0FF','Tồn đầu')+key('#6D28D9','Tồn cuối (chốt)');
   plsV=list.length?V:null; $('plsWrap').scrollTop=0; plsFit();
 }
 $('plsWrap').addEventListener('scroll',()=>requestAnimationFrame(plsDraw),{passive:true});
