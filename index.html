@@ -1380,6 +1380,38 @@ main .tblwrap{
 </style>
 
 
+<style id="pls-css">
+/* Tồn Phúc Linh: tiêu đề và tên hàng đứng yên khi cuộn; nhập xanh lá, xuất cam, tồn xanh dương */
+#plsWrap{overflow:auto;scroll-behavior:auto;scrollbar-width:auto;scrollbar-color:#B9A9BD #F1ECF3}
+#plsWrap::-webkit-scrollbar{width:14px;height:14px}
+#plsWrap::-webkit-scrollbar-track{background:#F1ECF3}
+#plsWrap::-webkit-scrollbar-thumb{background:#B9A9BD;border-radius:14px;border:3px solid #F1ECF3}
+#plsTable{table-layout:fixed;border-collapse:separate;border-spacing:0;min-width:100%;font-size:13px;color:#46394C}
+#plsTable :is(th,td){box-sizing:border-box;padding:0 10px;border-bottom:1px solid #EEE6EE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;background:#fff}
+#plsTable th{position:sticky;top:0;z-index:2;height:50px;font-size:12px;font-weight:700;line-height:1.35;background:#F8F5F8;border-bottom:2px solid #D9CEDB}
+#plsTable th small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.04em}
+#plsTable tbody tr:not(.sp) td{height:38px}
+#plsTable .sp td{padding:0;border:0}
+#plsTable .n{position:sticky;left:0;z-index:1;font-weight:600;box-shadow:1px 0 0 #D9CEDB}
+#plsTable th.n{z-index:3}
+#plsTable .c{color:#766A7A}
+#plsTable :is(.in,.out,.end){text-align:right;font-variant-numeric:tabular-nums}
+#plsTable td.in{background:#F1FAF4;color:#14713F;font-weight:700}
+#plsTable td.out{background:#FFF6EF;color:#B4480F;font-weight:700}
+#plsTable td.end{background:#EEF4FF;color:#1E3A8A;font-weight:800}
+#plsTable th.in{background:#CFEEDB;color:#0F5B32}
+#plsTable th.out{background:#FFDCC4;color:#8F3608}
+#plsTable th.end{background:#D3E1FF;color:#1E3A8A}
+#plsTable td.sum{box-shadow:inset 0 0 0 99px rgba(0,0,0,.025)}
+#plsTable td.z{color:#C9BFCB;font-weight:400}
+#plsTable td.neg{color:#B42343;background:#FFDDE3}
+#plsTable .p1{border-left:2px solid #B9A9BD}
+#plsTable tbody tr:hover td:not(.neg){background:#FFF9DB}
+.pls-key{display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12.5px;font-weight:600}
+.pls-key i{width:12px;height:12px;border-radius:4px}
+@media(max-width:767px){#plsTable .n{font-size:12px}}
+</style>
+
 <style id="sx-lean">
 /* Tồn kho thuế: mỗi mục chỉ hiện tiêu đề, ô tìm và bảng; nút ít dùng nằm trong “Khác” */
 #sxCard.sx-lean :is(#sxDesc,.sx-intro,#stSum,#sxExport,#stExport,#stNewChk,#stMapGo,#sxBomView>details){display:none!important}
@@ -1688,7 +1720,7 @@ main .tblwrap{
     </div>
     <div class="grp" data-grp="kho">
       <button type="button" class="grph" aria-expanded="false" title="Tồn kho Hộ Phúc Linh"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></span><span class="slabel">Tồn kho Hộ Phúc Linh</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><a class="sub" href="#kho/page:danhmuc" data-tab="kho" data-go="page:danhmuc">Danh mục hàng hóa</a><a class="sub" href="#kho/page:nxt" data-tab="kho" data-go="page:nxt">Nhập – Xuất – Tồn</a></div>
+      <div class="subs"><a class="sub" href="#kho/page:danhmuc" data-tab="kho" data-go="page:danhmuc">Danh mục hàng hóa</a><a class="sub" href="#kho/page:nxt" data-tab="kho" data-go="page:nxt">Nhập – Xuất – Tồn</a><a class="sub" href="#kho/page:pls_stock" data-tab="kho" data-go="page:pls_stock">Tồn theo tháng, quý, năm</a></div>
     </div>
     <div class="grp" data-grp="khoct">
       <button type="button" class="grph" aria-expanded="false" title="Tồn kho Châu Thông"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 16h.01"/><path d="M16 16h.01"/><path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path d="M8 16h.01"/></svg></span><span class="slabel">Tồn kho Châu Thông</span><span class="chev" aria-hidden="true">›</span></button>
@@ -1696,7 +1728,7 @@ main .tblwrap{
     </div>
     <div class="grp" data-grp="khothue">
       <button type="button" class="grph" aria-expanded="false" title="Tồn kho thuế"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 16h.01"/><path d="M16 16h.01"/><path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path d="M8 16h.01"/></svg></span><span class="slabel">Tồn kho thuế</span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="subs"><a class="sub" href="#kho/page:hm_bom" data-tab="kho" data-go="page:hm_bom">Định mức Hoàng My</a><a class="sub" href="#kho/page:hm_stock" data-tab="kho" data-go="page:hm_stock">Tồn nguyên liệu Hoàng My</a><a class="sub" href="#kho/page:ndv_bom" data-tab="kho" data-go="page:ndv_bom">Định mức Nguyễn Đức Vũ</a><a class="sub" href="#kho/page:ndv_stock" data-tab="kho" data-go="page:ndv_stock">Tồn nguyên liệu Nguyễn Đức Vũ</a><a class="sub" href="#kho/page:pls_stock" data-tab="kho" data-go="page:pls_stock">Tồn hàng hóa Phúc Linh Shop</a></div>
+      <div class="subs"><a class="sub" href="#kho/page:hm_bom" data-tab="kho" data-go="page:hm_bom">Định mức Hoàng My</a><a class="sub" href="#kho/page:hm_stock" data-tab="kho" data-go="page:hm_stock">Tồn nguyên liệu Hoàng My</a><a class="sub" href="#kho/page:ndv_bom" data-tab="kho" data-go="page:ndv_bom">Định mức Nguyễn Đức Vũ</a><a class="sub" href="#kho/page:ndv_stock" data-tab="kho" data-go="page:ndv_stock">Tồn nguyên liệu Nguyễn Đức Vũ</a></div>
     </div>
     <div class="grp" data-grp="banggia">
       <button type="button" class="grph" aria-expanded="false" title="Bảng giá xuất hóa đơn"><span class="sic"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span><span class="slabel">Bảng giá xuất hóa đơn</span><span class="chev" aria-hidden="true">›</span></button>
@@ -1949,7 +1981,7 @@ main .tblwrap{
   </section>
   <section id="tab-kho" class="space-y-4" hidden>
     <div class="pgbar md:hidden" role="tablist" aria-label="Các trang tồn kho">
-      <button type="button" class="pgb" data-pg="danhmuc">🗂 Danh mục PL</button><button type="button" class="pgb" data-pg="nxt">📊 Nhập–Xuất–Tồn PL</button><button type="button" class="pgb" data-pg="sx_bom">🏭 Định mức CT</button><button type="button" class="pgb" data-pg="sx_need">✍️ Nhập đợt CT</button><button type="button" class="pgb" data-pg="sx_mat">🧮 Quy đổi CT</button><button type="button" class="pgb" data-pg="sx_stock">📦 Tồn NL CT</button><button type="button" class="pgb" data-pg="sx_map">🔗 Ghép NL CT</button><button type="button" class="pgb" data-pg="hm_bom">🏭 Định mức HM</button><button type="button" class="pgb" data-pg="hm_stock">📦 Tồn NL HM</button><button type="button" class="pgb" data-pg="ndv_bom">🏭 Định mức NĐV</button><button type="button" class="pgb" data-pg="ndv_stock">📦 Tồn NL NĐV</button><button type="button" class="pgb" data-pg="pls_stock">📦 Tồn PL Shop</button>
+      <button type="button" class="pgb" data-pg="danhmuc">🗂 Danh mục PL</button><button type="button" class="pgb" data-pg="nxt">📊 Nhập–Xuất–Tồn PL</button><button type="button" class="pgb" data-pg="pls_stock">📦 Tồn PL theo kỳ</button><button type="button" class="pgb" data-pg="sx_bom">🏭 Định mức CT</button><button type="button" class="pgb" data-pg="sx_need">✍️ Nhập đợt CT</button><button type="button" class="pgb" data-pg="sx_mat">🧮 Quy đổi CT</button><button type="button" class="pgb" data-pg="sx_stock">📦 Tồn NL CT</button><button type="button" class="pgb" data-pg="sx_map">🔗 Ghép NL CT</button><button type="button" class="pgb" data-pg="hm_bom">🏭 Định mức HM</button><button type="button" class="pgb" data-pg="hm_stock">📦 Tồn NL HM</button><button type="button" class="pgb" data-pg="ndv_bom">🏭 Định mức NĐV</button><button type="button" class="pgb" data-pg="ndv_stock">📦 Tồn NL NĐV</button>
     </div>
     <div class="card" id="poCard" data-page="goiy" hidden>
       <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
@@ -2012,12 +2044,12 @@ main .tblwrap{
     </div>
     <div class="card" id="plsCard" data-page="pls_stock" hidden>
       <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
-        <div><h2 class="h2 mb-1">📦 Tồn kho thuế Phúc Linh Shop</h2><p class="text-[13px] text-slate-500" id="plsDesc"></p></div>
+        <div><h2 class="h2 mb-1">📦 Tồn kho Phúc Linh Shop</h2><p class="text-[13px] text-slate-500" id="plsDesc"></p></div>
         <div class="flex flex-wrap gap-2"><button type="button" class="btn-s" id="plsImport">📥 Nhập từ file Excel</button><input type="file" id="plsFile" accept=".xlsx,.xlsm,.xls" hidden><button type="button" class="btn-s" id="plsExport">⬇ Xuất Excel</button></div>
       </div>
-      <div class="flex flex-wrap gap-2 items-end mb-2"><div><label class="lbl" for="plsQuarter">Xem quý</label><select id="plsQuarter" class="inp !w-auto"></select></div><div class="flex-1 min-w-[200px]"><label class="lbl" for="plsQ">Tìm hàng</label><input id="plsQ" class="inp" placeholder="Tìm theo mã hoặc tên hàng…"></div><label class="text-sm flex items-center gap-2"><input type="checkbox" id="plsMoved"> Chỉ món có nhập / xuất</label><label class="text-sm flex items-center gap-2"><input type="checkbox" id="plsNeg"> Chỉ hiện âm kho</label><label class="text-sm flex items-center gap-2"><input type="checkbox" id="plsDays"> Hiện từng ngày nhập, xuất</label></div>
+      <div class="flex flex-wrap gap-2 items-end mb-2"><div><label class="lbl" for="plsMode">Xem theo</label><select id="plsMode" class="inp !w-auto"><option value="m">Tháng</option><option value="q" selected>Quý</option><option value="y">Năm</option></select></div><div><label class="lbl" for="plsPeriod">Kỳ</label><select id="plsPeriod" class="inp !w-auto"></select></div><div class="flex-1 min-w-[200px]"><label class="lbl" for="plsQ">Tìm hàng</label><input id="plsQ" class="inp" placeholder="Tìm theo mã hoặc tên hàng…"></div><label class="text-sm flex items-center gap-2"><input type="checkbox" id="plsMoved"> Chỉ món có nhập / xuất</label><label class="text-sm flex items-center gap-2"><input type="checkbox" id="plsNeg"> Chỉ hiện âm kho</label><label class="text-sm flex items-center gap-2"><input type="checkbox" id="plsDays"> Hiện từng ngày nhập, xuất</label></div>
       <p id="plsSum" class="text-sm mb-2"></p>
-      <div class="tblwrap" style="max-height:75vh;overflow:auto"><table class="tbl" id="plsTable" data-stick="1"></table></div>
+      <div class="tblwrap" id="plsWrap"><table id="plsTable"></table></div>
     </div>
     <div class="card" id="sxCard" data-page="sx_bom sx_need sx_mat sx_stock sx_map hm_bom hm_need hm_mat hm_stock hm_map ndv_bom ndv_need ndv_mat ndv_stock ndv_map">
       <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
@@ -2945,7 +2977,7 @@ main .tblwrap{
               <label class="flex gap-2 items-start"><input type="checkbox" value="sx" class="mt-1"><span>🏭 Tồn kho Châu Thông (định mức, đợt sản xuất, nguyên liệu, Workshop) <small class="wipeN" data-k="sx"></small></span></label>
               <label class="flex gap-2 items-start"><input type="checkbox" value="sxhm" class="mt-1"><span>🏭 Tồn kho thuế Hoàng My (định mức, đợt sản xuất, nguyên liệu) <small class="wipeN" data-k="sxhm"></small></span></label>
               <label class="flex gap-2 items-start"><input type="checkbox" value="sxndv" class="mt-1"><span>🏭 Tồn kho thuế Nguyễn Đức Vũ (định mức, đợt sản xuất, nguyên liệu) <small class="wipeN" data-k="sxndv"></small></span></label>
-              <label class="flex gap-2 items-start"><input type="checkbox" value="pls" class="mt-1"><span>📦 Tồn kho thuế Phúc Linh Shop <small class="wipeN" data-k="pls"></small></span></label>
+              <label class="flex gap-2 items-start"><input type="checkbox" value="pls" class="mt-1"><span>📦 Tồn kho Phúc Linh Shop theo file Excel <small class="wipeN" data-k="pls"></small></span></label>
               <label class="flex gap-2 items-start"><input type="checkbox" value="price" class="mt-1"><span>🏷 Bảng giá xuất hóa đơn <small class="wipeN" data-k="price"></small></span></label>
               <label class="flex gap-2 items-start"><input type="checkbox" value="bank" class="mt-1"><span>🏦 Sổ tiền về, quẹt thẻ POS &amp; bảng kê UNC (mọi tài khoản, mọi tháng) <small class="wipeN" data-k="bank"></small></span></label>
               <label class="flex gap-2 items-start"><input type="checkbox" value="fund" class="mt-1"><span>💵 Tồn quỹ cuối ngày <small class="wipeN" data-k="fund"></small></span></label>
@@ -5068,7 +5100,7 @@ window.homeRender=homeRender; window.todoRender=todoRender;
 /* ================= XÓA DỮ LIỆU CŨ ĐỂ NHẬP MỚI (chỉ Admin) =================
    Đọc hết phần được chọn, tải file sao lưu về máy, hỏi gõ xác nhận, rồi mới xóa.
    Không bao giờ xóa: users, auditLogs, thông tin hộ/thuế/giao diện, bankLedgers/_config, unc_accounts_v1, dealerRevenue/_config. */
-const WIPE_NAME={inv:'Hóa đơn, hàng hóa & tồn kho Hộ Phúc Linh',sx:'Tồn kho Châu Thông',sxhm:'Tồn kho thuế Hoàng My',sxndv:'Tồn kho thuế Nguyễn Đức Vũ',pls:'Tồn kho thuế Phúc Linh Shop',price:'Bảng giá xuất hóa đơn',bank:'Sổ tiền về, quẹt thẻ POS & bảng kê UNC',fund:'Tồn quỹ cuối ngày',vou:'Phiếu thu / chi',dealer:'Doanh thu đại lý'};
+const WIPE_NAME={inv:'Hóa đơn, hàng hóa & tồn kho Hộ Phúc Linh',sx:'Tồn kho Châu Thông',sxhm:'Tồn kho thuế Hoàng My',sxndv:'Tồn kho thuế Nguyễn Đức Vũ',pls:'Tồn kho Phúc Linh Shop theo file Excel',price:'Bảng giá xuất hóa đơn',bank:'Sổ tiền về, quẹt thẻ POS & bảng kê UNC',fund:'Tồn quỹ cuối ngày',vou:'Phiếu thu / chi',dealer:'Doanh thu đại lý'};
 function wipeKind(id){  // phân loại tài liệu trong bankLedgers
   if(/^vouchers_/.test(id)) return 'vou';
   if(/^fund_/.test(id)||id==='cashTrack_main') return 'fund';
@@ -8313,7 +8345,7 @@ $('dealerTrackingView').addEventListener('click',e=>{
 dealerTrackClear();
 
 /* ===== Trang con trong một mục: mỗi khoản là một trang riêng ===== */
-const PAGES={kho:{danhmuc:'Danh mục hàng hóa',nxt:'Nhập – Xuất – Tồn',sx_bom:'Định mức sản xuất',sx_need:'Nhập số lượng theo đợt',sx_mat:'Tổng quy đổi nguyên liệu',sx_stock:'Tồn nguyên liệu',sx_map:'Ghép nguyên liệu',hm_bom:'Định mức · Hoàng My',hm_need:'Nhập số lượng theo đợt · Hoàng My',hm_mat:'Tổng quy đổi nguyên liệu · Hoàng My',hm_stock:'Tồn nguyên liệu · Hoàng My',hm_map:'Ghép nguyên liệu · Hoàng My',ndv_bom:'Định mức · Nguyễn Đức Vũ',ndv_need:'Nhập số lượng theo đợt · Nguyễn Đức Vũ',ndv_mat:'Tổng quy đổi nguyên liệu · Nguyễn Đức Vũ',ndv_stock:'Tồn nguyên liệu · Nguyễn Đức Vũ',ndv_map:'Ghép nguyên liệu · Nguyễn Đức Vũ',pls_stock:'Tồn kho thuế · Phúc Linh Shop',workshop:'Nguyên liệu Workshop',bg_ctpls:'Bảng giá xuất HĐ: Châu Thông',bg_hm:'Bảng giá xuất HĐ: Hộ Hoàng My',bg_ndv:'Bảng giá xuất HĐ: Hộ Nguyễn Đức Vũ',bg_master:'Bảng giá Châu Thông (chuẩn)'},
+const PAGES={kho:{danhmuc:'Danh mục hàng hóa',nxt:'Nhập – Xuất – Tồn',sx_bom:'Định mức sản xuất',sx_need:'Nhập số lượng theo đợt',sx_mat:'Tổng quy đổi nguyên liệu',sx_stock:'Tồn nguyên liệu',sx_map:'Ghép nguyên liệu',hm_bom:'Định mức · Hoàng My',hm_need:'Nhập số lượng theo đợt · Hoàng My',hm_mat:'Tổng quy đổi nguyên liệu · Hoàng My',hm_stock:'Tồn nguyên liệu · Hoàng My',hm_map:'Ghép nguyên liệu · Hoàng My',ndv_bom:'Định mức · Nguyễn Đức Vũ',ndv_need:'Nhập số lượng theo đợt · Nguyễn Đức Vũ',ndv_mat:'Tổng quy đổi nguyên liệu · Nguyễn Đức Vũ',ndv_stock:'Tồn nguyên liệu · Nguyễn Đức Vũ',ndv_map:'Ghép nguyên liệu · Nguyễn Đức Vũ',pls_stock:'Tồn kho Phúc Linh theo tháng, quý, năm',workshop:'Nguyên liệu Workshop',bg_ctpls:'Bảng giá xuất HĐ: Châu Thông',bg_hm:'Bảng giá xuất HĐ: Hộ Hoàng My',bg_ndv:'Bảng giá xuất HĐ: Hộ Nguyễn Đức Vũ',bg_master:'Bảng giá Châu Thông (chuẩn)'},
   dealer:{summary:'Chi tiết doanh thu',month:'Doanh thu cả năm',list:'Danh sách đại lý',tracking:'Theo dõi hồ sơ tháng'},
   cai:{thongtin:'Thông tin & Thuế',taikhoan:'Tài khoản nội bộ',dulieu:'Dữ liệu & Nhật ký',giaodien:'Giao diện & menu'}};
 const curPage={kho:'danhmuc',dealer:'summary',cai:'thongtin'};
@@ -9418,7 +9450,7 @@ netPaint();
    Lưu trong db.settings.sx = {materials:[{id,name,unit}], boms:[{id,name,unit,group,pid,items:[{m,q}]}], batches:[{id,date,group,note,items:{bomId:SL}}]}
    Đơn giá NVL tính theo 1 ml / 1 gr (tinh dầu, hương, cồn…) hoặc 1 cái (chai lọ, nhãn, hộp). */
 function sxGrpName(g){ g=S(g).trim(); return g==='Châu Thông'?'Tinh dầu':g; } // nhóm “Châu Thông” đổi tên thành “Tinh dầu”
-/* Tồn kho thuế Phúc Linh Shop: db.settings.pls = {src, items:[{id,code,name,unit,open}], cols:[{label,kind:'in'|'out',date,v:{id:SL}}]}
+/* Tồn kho Phúc Linh Shop theo file Excel: db.settings.pls = {src, items:[{id,code,name,unit,open}], cols:[{label,kind:'in'|'out',date,v:{id:SL}}]}
    open = tồn đầu quý 3/2026. Không lưu cột “Chốt” vì tính lại được từ nhập / xuất. */
 function normPls(x){
   x=x&&typeof x==='object'?x:{};
@@ -10548,34 +10580,53 @@ window.__uiReady=true; try{ applyUi(); }catch(_){}
 
 /* ===================== TỒN KHO THUẾ PHÚC LINH SHOP ===================== */
 const PLS_FROM='2026-07-01';  // chỉ lấy số liệu từ quý 3/2026
-const plsQOf=d=>d.slice(0,4)+'-Q'+Math.ceil(+d.slice(5,7)/3), plsQName=q=>'Quý '+q.slice(6)+'/'+q.slice(0,4), plsR=v=>Math.round(v*1e6)/1e6;
-/* Mỗi quý: tồn đầu, tổng nhập, tổng xuất, tồn cuối theo ngày ghi trên cột (phiếu ghi bổ sung sau vẫn tính vào đúng quý của nó) */
-function plsReport(){
-  const T=db.settings.pls||(db.settings.pls=normPls(null)), qs=[...new Set(T.cols.map(c=>plsQOf(c.date)))].sort();
-  const rows=T.items.map(i=>{ let end=i.open; const q={};
-    qs.forEach(k=>{ const r=q[k]={begin:end,in:0,out:0}; T.cols.forEach(c=>{ if(c.v[i.id]&&plsQOf(c.date)===k) r[c.kind]+=c.v[i.id]; }); end=r.end=plsR(r.begin+r.in-r.out); r.in=plsR(r.in); r.out=plsR(r.out); });
-    return {i,q,end}; });
-  return {T,qs,rows};
+const plsR=v=>Math.round(v*1e6)/1e6;
+const plsKey={m:d=>d.slice(0,7),q:d=>d.slice(0,4)+'-Q'+Math.ceil(+d.slice(5,7)/3),y:d=>d.slice(0,4)};  // kỳ của một ngày: tháng, quý, năm
+const plsPShort=k=>k.length===4?'Năm '+k:k[5]==='Q'?'Quý '+k[6]:'Tháng '+(+k.slice(5)), plsPName=k=>k.length===4?plsPShort(k):plsPShort(k)+'/'+k.slice(0,4);
+/* Mỗi kỳ: tồn đầu, tổng nhập, tổng xuất, tồn cuối theo ngày ghi trên cột (phiếu ghi bổ sung sau vẫn tính vào đúng kỳ của nó) */
+function plsReport(mode='q'){
+  const T=db.settings.pls||(db.settings.pls=normPls(null)), key=plsKey[mode], ks=T.cols.map(c=>key(c.date)), ps=[...new Set(ks)].sort();
+  const rows=T.items.map(i=>({i,q:Object.fromEntries(ps.map(p=>[p,{begin:0,in:0,out:0,end:0}])),end:i.open})), by=new Map(rows.map(r=>[r.i.id,r]));
+  T.cols.forEach((c,n)=>{ for(const id in c.v) by.get(id).q[ks[n]][c.kind]+=c.v[id]; });
+  rows.forEach(r=>ps.forEach(p=>{ const x=r.q[p]; x.begin=r.end; x.in=plsR(x.in); x.out=plsR(x.out); r.end=x.end=plsR(x.begin+x.in-x.out); }));
+  return {T,ps,rows};
 }
 function plsView(){
-  const {T,qs,rows}=plsReport(), sel=$('plsQuarter'), cur=sel.value; sel.innerHTML='<option value="">Tất cả các quý</option>'+qs.map(q=>`<option value="${q}">${plsQName(q)}</option>`).join(''); if(qs.includes(cur)) sel.value=cur;
-  const show=sel.value?[sel.value]:qs, q=$('plsQ').value, last=show[show.length-1];
-  const list=rows.filter(r=>(sxNameHit(r.i.name,q)||sxNameHit(r.i.code,q))&&(!$('plsMoved').checked||show.some(k=>r.q[k].in||r.q[k].out))&&(!$('plsNeg').checked||r.q[last].end<0));
-  // cột bảng: tồn đầu, rồi mỗi quý (từng ngày nếu chọn) nhập, xuất, tồn cuối
-  const heads=[], get=[]; const add=(h,f,b)=>{ heads.push(h); get.push([f,b]); };
-  if(show.length) add('Tồn đầu '+plsQName(show[0]),r=>r.q[show[0]].begin);
-  show.forEach(k=>{ if($('plsDays').checked) T.cols.filter(c=>plsQOf(c.date)===k).sort((a,b)=>a.date.localeCompare(b.date)).forEach(c=>add((c.kind==='in'?'Nhập ':'Xuất ')+dmy(c.date).slice(0,5),r=>c.v[r.i.id]||0));
-    const n=plsQName(k).slice(0,5); add('Tổng nhập '+n,r=>r.q[k].in); add('Tổng xuất '+n,r=>r.q[k].out); add('Tồn cuối '+n,r=>r.q[k].end,true); });
-  return {T,qs,rows,show,list,heads,get};
+  const mode=$('plsMode').value, {T,ps,rows}=plsReport(mode), sel=$('plsPeriod'), cur=sel.value;
+  sel.innerHTML=(ps.length>1?`<option value="">Tất cả các ${mode==='m'?'tháng':mode==='q'?'quý':'năm'}</option>`:'')+ps.map(p=>`<option value="${p}">${plsPName(p)}</option>`).join(''); if(ps.includes(cur)) sel.value=cur;
+  const show=sel.value?[sel.value]:ps, q=$('plsQ').value, last=show[show.length-1], days=$('plsDays').checked;
+  const list=rows.filter(r=>(sxNameHit(r.i.name,q)||sxNameHit(r.i.code,q))&&(!$('plsMoved').checked||show.some(p=>r.q[p].in||r.q[p].out))&&(!$('plsNeg').checked||r.q[last].end<0));
+  // cột: tồn đầu, rồi mỗi kỳ (từng ngày nếu chọn) nhập, xuất, tồn cuối
+  const cols=[], add=(k,tag,sub,f,cls='')=>cols.push({k,tag,sub,f,cls});
+  if(show.length) add('end','TỒN ĐẦU',plsPName(show[0]),r=>r.q[show[0]].begin,'p1');
+  show.forEach(p=>{ const n=plsPShort(p); let first=true; const one=(...a)=>{ add(...a,(first?'p1 ':'')+(a[0]==='end'?'':'sum')); first=false; };
+    if(days) T.cols.filter(c=>plsKey[mode](c.date)===p).sort((a,b)=>a.date.localeCompare(b.date)).forEach(c=>{ add(c.kind,c.kind==='in'?'NHẬP':'XUẤT',dmy(c.date).slice(0,5),r=>c.v[r.i.id]||0,first?'p1':''); first=false; });
+    one('in',days?'TỔNG NHẬP':'NHẬP',n,r=>r.q[p].in); one('out',days?'TỔNG XUẤT':'XUẤT',n,r=>r.q[p].out); one('end','TỒN CUỐI',n,r=>r.q[p].end); });
+  return {T,rows,show,list,cols};
 }
+/* Bảng có thể tới 688 dòng × 150 cột: chỉ vẽ các dòng đang nhìn thấy, cuộn tới đâu vẽ tới đó */
+const PLS_H=38; let plsV=null, plsAt=-1;
+function plsDraw(){
+  if(!plsV) return; const w=$('plsWrap'), L=plsV.list, n=Math.ceil(w.clientHeight/PLS_H)+16, at=Math.max(0,Math.min(L.length-n,Math.floor(w.scrollTop/PLS_H)-8)); if(Math.abs(at-plsAt)<5&&plsAt>=0&&at!==0&&at!==L.length-n) return; if(at===plsAt) return; plsAt=at;
+  const part=L.slice(at,at+n), wide=plsV.cols.length+3, sp=h=>h>0?`<tr class="sp"><td colspan="${wide}" style="height:${h}px"></td></tr>`:'';
+  const cell=(c,r)=>{ const v=c.f(r), neg=c.k==='end'&&v<0, s=!v?(c.k==='end'?'0':'·'):c.k==='end'?sxFmt(v,4):((c.k==='in')===(v>0)?'+':'−')+sxFmt(Math.abs(v),4); return `<td class="${c.k} ${c.cls}${v?'':' z'}${neg?' neg':''}">${s}</td>`; };
+  $('plsTable').tBodies[0].innerHTML=sp(at*PLS_H)+part.map(r=>`<tr><td class="n" title="${esc(r.i.name)}">${esc(r.i.name)}</td><td class="c" title="${esc(r.i.code)}">${esc(r.i.code)}</td><td class="c">${esc(r.i.unit)}</td>${plsV.cols.map(c=>cell(c,r)).join('')}</tr>`).join('')+sp((L.length-at-part.length)*PLS_H);
+}
+/* Khung bảng vừa phần màn hình còn lại, để thanh kéo ngang luôn nằm trong tầm nhìn */
+function plsFit(){ const w=$('plsWrap'); if(!w.offsetParent) return; w.style.maxHeight=Math.max(340,innerHeight-w.getBoundingClientRect().top-scrollY-28)+'px'; plsAt=-1; plsDraw(); }
 function plsRender(){
-  const V=plsView(), {T,show,list}=V; $('plsImport').hidden=!sxCan();
-  $('plsDesc').textContent=T.items.length?T.items.length+' mặt hàng, số liệu đến '+dmy(T.cols.reduce((a,c)=>c.date>a?c.date:a,''))+(T.src?' · từ file '+T.src:'')+'.':'Chưa có số liệu.';
-  $('plsTable').innerHTML=table([['Mã hàng'],['Tên hàng'],['ĐVT'],...V.heads.map(h=>[h,1])],list.map(r=>`<tr><td>${esc(r.i.code)}</td><td class="!whitespace-normal min-w-[190px] font-medium">${esc(r.i.name)}</td><td>${esc(r.i.unit)}</td>${V.get.map(([f,b])=>{ const v=f(r); return `<td class="num${b?' font-bold':''}"${v<0?' style="color:#B42343"':''}>${v?sxFmt(v,4):b?'0':'–'}</td>`; }).join('')}</tr>`).join(''),T.items.length?'Không có mặt hàng phù hợp.':'Chưa nhập tồn kho Phúc Linh Shop.');
+  const V=plsV=plsView(), {T,show,list,cols}=V, phone=innerWidth<768, W=[phone?150:270,130,58,...cols.map(()=>phone?84:98)]; $('plsImport').hidden=!sxCan();
+  $('plsDesc').textContent=T.items.length?T.items.length+' mặt hàng, số liệu từ '+dmy(PLS_FROM)+' đến '+dmy(T.cols.reduce((a,c)=>c.date>a?c.date:a,''))+(T.src?' · từ file '+T.src:'')+'.':'Chưa có số liệu.';
+  $('plsTable').style.width=W.reduce((a,b)=>a+b,0)+'px';
+  $('plsTable').innerHTML='<colgroup>'+W.map(x=>`<col style="width:${x}px">`).join('')+'</colgroup><thead><tr><th class="n">Tên hàng</th><th>Mã hàng</th><th>ĐVT</th>'+cols.map(c=>`<th class="${c.k} ${c.cls}"><small>${c.tag}</small>${c.sub}</th>`).join('')+'</tr></thead><tbody></tbody>';
+  if(!list.length) $('plsTable').tBodies[0].innerHTML=`<tr><td colspan="${W.length}" class="c">${T.items.length?'Không có mặt hàng phù hợp.':'Chưa nhập tồn kho Phúc Linh Shop.'}</td></tr>`;
   // không cộng tổng số lượng vì mỗi món một đơn vị (cái, gr, kg…)
-  const last=show[show.length-1], neg=last?V.rows.filter(r=>r.q[last].end<0).length:0;
-  $('plsSum').innerHTML=!last?'':`<b>${list.length} mặt hàng</b> đang hiện · cuối ${plsQName(last)}: `+(neg?`<b style="color:#B42343">${neg} món âm kho</b>`:'<b class="text-green-700">không có món âm kho</b>');
+  const last=show[show.length-1], neg=last?V.rows.filter(r=>r.q[last].end<0).length:0, key=(c,s)=>`<span class="pls-key"><i style="background:${c}"></i>${s}</span>`;
+  $('plsSum').innerHTML=!last?'':`<b>${list.length} mặt hàng</b> đang hiện · cuối ${plsPName(last)}: `+(neg?`<b style="color:#B42343">${neg} món âm kho</b>`:'<b class="text-green-700">không có món âm kho</b>')+' <span style="margin-left:12px"></span>'+key('#7FD1A0','Nhập')+key('#FFA873','Xuất')+key('#8DB0FF','Tồn');
+  plsV=list.length?V:null; $('plsWrap').scrollTop=0; plsFit();
 }
+$('plsWrap').addEventListener('scroll',()=>requestAnimationFrame(plsDraw),{passive:true});
+addEventListener('resize',()=>{ if(!$('plsCard').hidden) plsFit(); });
 /* Đọc file “TỒN KHO THUẾ HỘ PLS”: tính dồn mọi cột (kể cả cột ẩn) đến trước quý 3 để ra tồn đầu, sau đó giữ từng cột nhập / xuất */
 function plsParse(ws){
   const A=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null}), h=A.findIndex(r=>r&&r.some(c=>/^mã hàng/i.test(S(c).trim()))); if(h<0) throw new Error('Không thấy cột “Mã hàng”');
@@ -10610,15 +10661,15 @@ $('plsFile').addEventListener('change',async e=>{
     const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}), sn=wb.SheetNames.find(n=>/báo cáo/i.test(n))||wb.SheetNames[0], {data,diff}=plsParse(wb.Sheets[sn]);
     if(!confirm('Nhập tồn kho Phúc Linh Shop: '+data.items.length+' mặt hàng, '+data.cols.length+' cột nhập / xuất từ quý 3/2026.\n'+(diff.length?'\n⚠️ '+diff.length+' món không khớp cột chốt cuối của file:\n'+diff.slice(0,8).join('\n')+'\n':'Khớp cột chốt cuối của file.\n')+(db.settings.pls?.items?.length?'\nThay toàn bộ số liệu đã nhập trước đó.':'')+'\n\nTiếp tục?')) return;
     const G=can('inventory','create')&&can('inventory','edit')?plsToProducts(data,db.settings.pls):{next:db.products,added:0};
-    if(commit(()=>{ db.settings.pls={...data,src:f.name}; db.products=G.next; },'Nhập tồn kho thuế Phúc Linh Shop từ '+f.name+' · '+data.items.length+' mặt hàng'+(G.added?', thêm '+G.added+' món vào danh mục':''))) plsRender();
+    if(commit(()=>{ db.settings.pls={...data,src:f.name}; db.products=G.next; },'Nhập tồn kho Phúc Linh Shop từ '+f.name+' · '+data.items.length+' mặt hàng'+(G.added?', thêm '+G.added+' món vào danh mục':''))) plsRender();
   }catch(err){ console.error(err); toast('Không đọc được file: '+err.message,true); }
 });
 $('plsExport').addEventListener('click',()=>{
   const V=plsView(); if(!V.list.length) return toast('Không có dữ liệu để xuất.',true);
-  const a=[['STT','Mã hàng','Tên hàng','ĐVT',...V.heads],...V.list.map((r,k)=>[k+1,r.i.code,r.i.name,r.i.unit,...V.get.map(([f])=>f(r))])];
-  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'Tồn kho PLS'); XLSX.writeFile(wb,'Ton kho thue Phuc Linh Shop '+today()+'.xlsx');
+  const a=[['STT','Mã hàng','Tên hàng','ĐVT',...V.cols.map(c=>c.tag+' '+c.sub)],...V.list.map((r,k)=>[k+1,r.i.code,r.i.name,r.i.unit,...V.cols.map(c=>c.f(r))])];
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'Tồn kho PLS'); XLSX.writeFile(wb,'Ton kho Phuc Linh Shop '+today()+'.xlsx');
 });
-['plsQuarter','plsQ','plsMoved','plsNeg','plsDays'].forEach(id=>$(id).addEventListener('input',plsRender));
+['plsMode','plsPeriod','plsQ','plsMoved','plsNeg','plsDays'].forEach(id=>$(id).addEventListener('input',plsRender));
 
 window.__sxReady=true; try{ renderSx(); if(curPage.kho==='pls_stock') plsRender(); }catch(_){}
 </script>
