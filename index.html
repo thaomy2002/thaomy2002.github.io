@@ -4186,6 +4186,7 @@ function renderMonth(){
   const lo=list.filter(isListOnly).length;
   $('hInfo').textContent=(hSel.size?`Đã chọn ${hSel.size} hóa đơn (Xuất Excel sẽ chỉ xuất các hóa đơn đã chọn). `:'')+(lo?`${lo} hóa đơn “Thiếu chi tiết”: mới có trong danh sách VIN-HOADON, tải file XML ở tab Nhập HĐ để bổ sung hàng hóa và tên người mua.`:'');
 }
+const viSort=new Intl.Collator('vi',{numeric:true,sensitivity:'base'});
 function renderStock(){
   const y=curYear(), q=curQ(), k=norm($('pSearch').value), mode=$('nMode').value;
   let from,to,label;
@@ -4208,7 +4209,7 @@ function renderStock(){
     else if(sortBy==='value'){av=N(a.value);bv=N(b.value);}
     else {av=norm(a.p.name);bv=norm(b.p.name);}
     if(typeof av==='number'&&typeof bv==='number')return (av-bv)*direction;
-    return String(av).localeCompare(String(bv),'vi',{numeric:true,sensitivity:'base'})*direction;
+    return viSort.compare(String(av),String(bv))*direction;
   });
   const row=r=>{
     const sv=r.p.service, low=!sv&&r.end<LOW, v=x=>sv?'–':qnum(x);
@@ -9520,7 +9521,8 @@ const sxCan=()=>isAdmin()||can('settings','edit');
 const sxMat=id=>sxData().materials.find(m=>m.id===id);
 const sxIsPiece=m=>/^(cái|cai|chiếc|bộ|tờ|hộp)$/i.test(S(m?.unit).trim());
 const sxCost=b=>b.items.reduce((n,i)=>n+i.q*(sxMat(i.m)?.price||0),0);
-const sxFmt=(v,d=3)=>{ const n=+v||0; return n.toLocaleString('vi-VN',{maximumFractionDigits:d}); };
+// giữ sẵn bộ định dạng: tạo lại cho từng ô rất chậm khi bảng có hàng nghìn ô
+const sxNF=[]; function sxFmt(v,d=3){ return (sxNF[d]||(sxNF[d]=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:d}))).format(+v||0); }
 const sxKey=v=>bNorm(S(v)).toLowerCase().replace(/\(.*?\)/g,' ').replace(/\b(tinh dau|huong|1 ?ml)\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
 let sxView='bom', sxEditId='', sxDraft=null;
 function sxGroups(){ return [...new Set(sxData().boms.map(b=>b.group).filter(Boolean))]; }
@@ -10118,7 +10120,7 @@ $('sxExport').addEventListener('click',()=>{
    legacyDrops là tổng tiêu hao trước đây trong file Excel (file gốc không ghi ngày cho từng lần). */
 const wkData=()=>{const s=db.settings;if(!s.workshop)s.workshop=normWorkshop();return s.workshop;};
 let wkDraft=null;
-const wkFmt=n=>(Math.round((N(n)||0)*1000)/1000).toLocaleString('vi-VN',{maximumFractionDigits:3});
+const wkFmt=n=>sxFmt(Math.round((N(n)||0)*1000)/1000);
 const wkVoucherDrops=v=>(v.items||[]).reduce((a,i)=>a+N(i.drops),0);
 function wkRenderVouchers(){
   const list=wkData().vouchers.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
@@ -10626,19 +10628,25 @@ function plsView(){
   return {T,rows,show,list,cols};
 }
 /* Bảng có thể tới 688 dòng × 150 cột: chỉ vẽ các dòng đang nhìn thấy, cuộn tới đâu vẽ tới đó */
-const PLS_H=38; let plsV=null, plsAt='';
+const PLS_H=38; let plsV=null, plsAt=null;
 function plsDraw(){
   if(!plsV) return; const w=$('plsWrap'), L=plsV.list, C=plsV.cols, X=plsV.xs, h=w.clientHeight, wd=w.clientWidth, top=w.scrollTop, x0=w.scrollLeft;
   // vẽ theo khối 8 dòng × 4 cột: chỉ vẽ lại khi cuộn sang khối khác
   const at=Math.max(0,Math.floor(top/PLS_H/8)*8-8), to=Math.min(L.length,Math.ceil((top+h)/PLS_H/8)*8+8);
   let a=0, b=C.length; while(a<C.length&&X[a+1]<x0) a++; while(b>a&&X[b-1]>x0+wd) b--; a=Math.max(0,Math.floor(a/4)*4-4); b=Math.min(C.length,Math.ceil(b/4)*4+4);
-  const k=[at,to,a,b].join(); if(k===plsAt) return; plsAt=k;
-  const part=L.slice(at,to), cs=C.slice(a,b), sp=h=>h>0?`<tr class="sp"><td colspan="${C.length+3}" style="height:${h}px"></td></tr>`:'', gap=n=>n>0?`<td class="gap" colspan="${n}"></td>`:'', l=gap(a), e=gap(C.length-b);
+  const o=plsAt; if(o&&o.at===at&&o.to===to&&o.a===a&&o.b===b) return; plsAt={at,to,a,b};
+  const cs=C.slice(a,b), tb=$('plsTable').tBodies[0], sp=n=>`<tr class="sp"><td colspan="${C.length+3}" style="height:${n*PLS_H}px"></td></tr>`, gap=n=>n>0?`<td class="gap" colspan="${n}"></td>`:'', l=gap(a), e=gap(C.length-b);
   const cell=(c,r)=>{ const v=c.f(r), neg=c.k==='end'&&v<0, s=!v?(c.k==='end'?'0':'·'):c.k==='end'?sxFmt(v,4):((c.k==='in')===(v>0)?'+':'−')+sxFmt(Math.abs(v),4); return `<td class="${c.k} ${c.cls}${v?'':' z'}${neg?' neg':''}">${s}</td>`; };
-  $('plsTable').tBodies[0].innerHTML=sp(at*PLS_H)+part.map(r=>`<tr><td class="n" title="${esc(r.i.name)}">${esc(r.i.name)}</td><td class="c" title="${esc(r.i.code)}">${esc(r.i.code)}</td><td class="c">${esc(r.i.unit)}</td>${l}${cs.map(c=>cell(c,r)).join('')}${e}</tr>`).join('')+sp((L.length-to)*PLS_H);
+  const rows=(m,n)=>L.slice(m,n).map(r=>`<tr><td class="n" title="${esc(r.i.name)}">${esc(r.i.name)}</td><td class="c" title="${esc(r.i.code)}">${esc(r.i.code)}</td><td class="c">${esc(r.i.unit)}</td>${l}${cs.map(c=>cell(c,r)).join('')}${e}</tr>`).join('');
+  if(o&&o.a===a&&o.b===b&&at<o.to&&to>o.at){   // cùng các cột: chỉ bỏ dòng đã trôi qua và thêm dòng mới
+    const first=tb.firstElementChild, last=tb.lastElementChild;
+    for(let n=o.at;n<at;n++) first.nextElementSibling.remove(); for(let n=to;n<o.to;n++) last.previousElementSibling.remove();
+    if(at<o.at) first.insertAdjacentHTML('afterend',rows(at,o.at)); if(to>o.to) last.insertAdjacentHTML('beforebegin',rows(o.to,to));
+    first.firstElementChild.style.height=at*PLS_H+'px'; last.firstElementChild.style.height=(L.length-to)*PLS_H+'px';
+  }else tb.innerHTML=sp(at)+rows(at,to)+sp(L.length-to);
 }
 /* Khung bảng vừa phần màn hình còn lại, để thanh kéo ngang luôn nằm trong tầm nhìn */
-function plsFit(){ const w=$('plsWrap'); if(!w.offsetParent) return; w.style.maxHeight=Math.max(340,innerHeight-w.getBoundingClientRect().top-scrollY-28)+'px'; plsAt=''; plsDraw(); }
+function plsFit(){ const w=$('plsWrap'); if(!w.offsetParent) return; w.style.maxHeight=Math.max(340,innerHeight-w.getBoundingClientRect().top-scrollY-28)+'px'; plsAt=null; plsDraw(); }
 function plsRender(){
   const V=plsV=plsView(), {T,show,list,cols}=V, phone=innerWidth<768, W=[phone?150:270,130,58,...cols.map(c=>c.k==='end'?116:phone?84:98)]; $('plsImport').hidden=!sxCan();
   $('plsDesc').textContent=T.items.length?T.items.length+' mặt hàng, số liệu từ '+dmy(PLS_FROM)+' đến '+dmy(T.cols.reduce((a,c)=>c.date>a?c.date:a,''))+(T.src?' · từ file '+T.src:'')+'.':'Chưa có số liệu.';
