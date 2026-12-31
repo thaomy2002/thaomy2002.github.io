@@ -1982,7 +1982,7 @@ main .tblwrap{
         <div><label class="lbl" for="pUnit">Đơn vị tính *</label><input id="pUnit" class="inp" required></div>
         <div><label class="lbl" for="pBuy">Đơn giá nhập</label><input id="pBuy" type="number" min="0" step="any" class="inp" placeholder="Có thể để trống"></div>
         <div><label class="lbl" for="pSell">Đơn giá bán</label><input id="pSell" type="number" min="0" step="any" class="inp" required></div>
-        <div><label class="lbl" for="pOpen">Tồn đầu kỳ</label><input id="pOpen" type="number" min="0" step="any" class="inp" value="0"></div>
+        <div><label class="lbl" for="pOpen">Tồn đầu kỳ</label><input id="pOpen" type="number" step="any" class="inp" value="0"></div>
       </div>
       <label class="flex gap-2 text-sm mt-3"><input type="checkbox" id="pService"> Là dịch vụ (không theo dõi tồn kho)</label>
       <div class="mt-3 flex gap-2"><button class="btn-p">Lưu hàng hóa</button><button type="reset" class="btn-s">Làm mới</button></div>
@@ -4702,7 +4702,8 @@ $('pForm').addEventListener('submit',e=>{
   const id=$('pId').value||uid(), service=$('pService').checked;
   const p={id,code:$('pCode').value.trim(),name:$('pName').value.trim(),unit:$('pUnit').value.trim(),buy:N($('pBuy').value),sell:N($('pSell').value),open:service?0:N($('pOpen').value),service,sample:false};
   if(!p.code||!p.name||!p.unit) return toast('Vui lòng nhập đủ mã, tên, ĐVT',true);
-  if([p.buy,p.sell,p.open].some(v=>!Number.isFinite(v)||v<0)) return toast('Đơn giá và tồn đầu kỳ phải là số không âm',true);
+  const was=db.products.find(x=>x.id===id);
+  if([p.buy,p.sell,p.open].some(v=>!Number.isFinite(v)||v<0)&&!(p.buy>=0&&p.sell>=0&&was&&was.open===p.open)) return toast('Đơn giá và tồn đầu kỳ phải là số không âm',true);
   if(db.products.some(x=>x.id!==id&&norm(x.code)===norm(p.code))) return toast('Mã hàng đã tồn tại',true);
   const next=db.products.some(x=>x.id===id)?db.products.map(x=>x.id===id?p:x):[...db.products,p];
   if(!okNegative(db.invoices,next)) return;
@@ -10589,13 +10590,27 @@ function plsParse(ws){
   P.cols.slice(from).forEach(c=>{ if(c.kind!=='close'&&c.date<PLS_FROM) P.items.forEach(i=>{ i.open=plsR(i.open+(c.kind==='in'?1:-1)*(c.v[i.id]||0)); }); });
   return {diff,data:normPls({items:P.items.map(i=>({...i,id:id.get(i.id)})),cols:P.cols.slice(from).filter(c=>c.kind!=='close'&&c.date>=PLS_FROM).map(c=>({...c,v:Object.fromEntries(Object.entries(c.v).map(([k,q])=>[id.get(k),q]))}))})};
 }
+/* Đưa hàng Phúc Linh Shop vào Danh mục hàng hóa: thêm món chưa có (so theo mã, rồi tên), tồn đầu = tồn cuối trong file.
+   Món đã có thì giữ nguyên, trừ khi tồn đầu vẫn là số lấy từ file trước và chưa có hóa đơn nào: cập nhật theo file mới. */
+const plsEnds=T=>new Map(T.items.map(i=>[i.id,plsR(T.cols.reduce((a,c)=>a+(c.kind==='in'?1:-1)*(c.v[i.id]||0),i.open))]));
+function plsToProducts(T,old){
+  const byCode=new Map(db.products.map(p=>[norm(p.code),p])), byName=new Map(db.products.map(p=>[norm(p.name),p])), used=new Set(db.invoices.flatMap(i=>i.items.map(l=>l.pid)));
+  const ends=plsEnds(T), oldEnds=old?.items?.length?plsEnds(old):new Map(), was=new Map((old?.items||[]).map(i=>[norm(i.name),oldEnds.get(i.id)]));
+  const codes=new Set([...byCode.keys(),...T.items.map(i=>norm(i.code))]), next=[...db.products]; let n=0, added=0, updated=0;
+  T.items.forEach(i=>{ const p=(i.code&&byCode.get(norm(i.code)))||byName.get(norm(i.name)), open=ends.get(i.id);
+    if(p){ if(!used.has(p.id)&&!p.service&&p.open===was.get(norm(i.name))&&p.open!==open){ next[next.indexOf(p)]={...p,open}; updated++; } return; }
+    let code=i.code; while(!code||(!i.code&&codes.has(norm(code)))) code='HH'+String(++n).padStart(3,'0'); codes.add(norm(code));
+    next.push({id:uid(),code,name:i.name,unit:i.unit||(/\d\s*ml$/i.test(i.name)?'Chai':'Cái'),buy:0,sell:0,open,service:false,sample:false}); added++; });
+  return {next,added,updated};
+}
 $('plsImport').addEventListener('click',()=>{ if(sxCan()) $('plsFile').click(); });
 $('plsFile').addEventListener('change',async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f||!sxCan()) return;
   try{
     const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}), sn=wb.SheetNames.find(n=>/báo cáo/i.test(n))||wb.SheetNames[0], {data,diff}=plsParse(wb.Sheets[sn]);
     if(!confirm('Nhập tồn kho Phúc Linh Shop: '+data.items.length+' mặt hàng, '+data.cols.length+' cột nhập / xuất từ quý 3/2026.\n'+(diff.length?'\n⚠️ '+diff.length+' món không khớp cột chốt cuối của file:\n'+diff.slice(0,8).join('\n')+'\n':'Khớp cột chốt cuối của file.\n')+(db.settings.pls?.items?.length?'\nThay toàn bộ số liệu đã nhập trước đó.':'')+'\n\nTiếp tục?')) return;
-    if(commit(()=>{ db.settings.pls={...data,src:f.name}; },'Nhập tồn kho thuế Phúc Linh Shop từ '+f.name+' · '+data.items.length+' mặt hàng')) plsRender();
+    const G=can('inventory','create')&&can('inventory','edit')?plsToProducts(data,db.settings.pls):{next:db.products,added:0};
+    if(commit(()=>{ db.settings.pls={...data,src:f.name}; db.products=G.next; },'Nhập tồn kho thuế Phúc Linh Shop từ '+f.name+' · '+data.items.length+' mặt hàng'+(G.added?', thêm '+G.added+' món vào danh mục':''))) plsRender();
   }catch(err){ console.error(err); toast('Không đọc được file: '+err.message,true); }
 });
 $('plsExport').addEventListener('click',()=>{
