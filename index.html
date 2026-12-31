@@ -1390,6 +1390,10 @@ main .tblwrap{
 #stETable tr>:is(th,td):not([colspan]):is(:nth-child(1),:nth-child(2)){display:none}
 #stETable td:nth-child(3){min-width:0!important;overflow-wrap:anywhere}
 #stETable td input{width:84px!important}
+#stETable.gia tr>:is(th,td):not([colspan]):nth-child(5){display:none}
+#stETable.gia td input{width:70px!important;padding-inline:7px}
+#stETable.gia td input[data-stp]{width:92px!important}
+#stETable.gia td{padding-inline:6px}
 }
 </style>
 <style id="hg-css">
@@ -1474,6 +1478,29 @@ html #nxtTable thead th.end{background:#6D28D9!important;color:#fff!important}
 #stDays th.need{background:#FFE9A8;color:#7A4B00}
 #stDays td.need{background:#FFFAE8;color:#B45309;font-weight:800}
 #stDays td.need.z{color:#C9BFCB;font-weight:400}
+/* Danh sách phiếu nhập dưới bảng tồn: mỗi phiếu một khối, ghi thẳng NCC và đơn giá */
+#stSlips h3{font-size:16px;font-weight:800;margin-bottom:8px}
+#stSlips h3 small{font-weight:500;font-size:13px;color:#766A7A}
+.slip{border:1px solid #D5E9DC;border-radius:16px;background:#fff;margin-bottom:12px;overflow:hidden}
+.slip header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:9px 14px;background:#EAF7EF}
+.slip header b{font-size:14.5px;color:#0F5B32}
+.slip header span{font-size:12.5px;color:#5F6F65}
+.slip header label{display:flex;align-items:center;gap:7px;flex:1 1 230px;font-size:12.5px;font-weight:700;color:#0F5B32}
+.slip input{border:1px solid #D9CEDB;border-radius:9px;background:#fff;padding:5px 9px;font-size:13.5px;min-width:0;color:inherit}
+.slip input:focus{outline:2px solid #7FD1A0;outline-offset:0}
+.slip header button{margin-left:auto}
+.slip header input{flex:1;max-width:460px;font-weight:500}
+.slip table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.slip :is(th,td){padding:6px 14px;text-align:center;border-top:1px solid #EEF3EF}
+.slip th{font-size:11.5px;color:#766A7A;font-weight:700}
+.slip :is(th,td):first-child{text-align:left;overflow-wrap:anywhere}
+.slip td:first-child{font-weight:600}
+.slip td:nth-child(2){color:#14713F;font-weight:750;white-space:nowrap}
+.slip td:nth-child(4){font-weight:700;white-space:nowrap}
+.slip td input{width:130px;text-align:right}
+.slip :is(th,td):not(:first-child){width:170px}
+.slip tfoot td{background:#FAFDFB;font-weight:800;color:#4C1D95!important}
+@media(max-width:767px){.slip :is(th,td){padding:6px 7px}.slip :is(th,td):not(:first-child){width:auto}.slip td input{width:86px;padding:5px 6px}.slip :is(td,th){font-size:12.5px}}
 </style>
 
 <style id="sx-lean">
@@ -2159,12 +2186,12 @@ html #nxtTable thead th.end{background:#6D28D9!important;color:#fff!important}
         <div class="flex flex-wrap gap-2 items-center mb-3"><button type="button" class="btn-s" id="stImport">📥 Nhập tồn từ file Excel</button><input type="file" id="stImportFile" accept=".xlsx,.xlsm,.xls" hidden><button type="button" class="btn-p" id="stNewIn">＋ Phiếu nhập NL</button><button type="button" class="btn-s" id="stNewOut">－ Phiếu xuất NL</button><button type="button" class="btn-s" id="stNewItem">＋ Nguyên liệu mới</button><button type="button" class="btn-s" id="stNewChk">✔ Chốt kiểm kê</button><button type="button" class="btn-s" id="stMapGo">🔗 Ghép nguyên liệu trừ tồn</button><button type="button" class="btn-s ml-auto" id="stExport">⬇ Xuất Excel</button></div>
         <div id="stItem" class="rounded-2xl p-3 sm:p-4 mb-4" style="background:var(--bg);border:2px solid var(--acc)" hidden>
           <h3 class="font-bold text-base mb-3" id="stItTitle">Thêm nguyên liệu mới</h3>
-          <div class="flex flex-wrap items-end gap-3"><div class="flex-1 min-w-[220px]"><label class="lbl" for="stItName">Tên nguyên liệu *</label><input id="stItName" class="inp" autocomplete="off" placeholder="VD: Tinh dầu cam ngọt"></div><div><label class="lbl" for="stItUnit">Đơn vị tính *</label><input id="stItUnit" class="inp !w-28" list="stItUnits" autocomplete="off"><datalist id="stItUnits"><option value="kg"><option value="lít"><option value="ml"><option value="gr"><option value="cái"></datalist></div><div><label class="lbl" for="stItCode">Mã (nếu có)</label><input id="stItCode" class="inp !w-36" autocomplete="off"></div><div id="stItQtyBox"><label class="lbl" for="stItQty" id="stItQtyL">Số lượng nhập</label><input id="stItQty" class="inp !w-32 text-right" inputmode="decimal" autocomplete="off" placeholder="0"></div><div id="stItDateBox"><label class="lbl" for="stItDate">Ngày nhập</label><input id="stItDate" type="date" class="inp !w-auto"></div></div>
+          <div class="flex flex-wrap items-end gap-3"><div class="flex-1 min-w-[220px]"><label class="lbl" for="stItName">Tên nguyên liệu *</label><input id="stItName" class="inp" autocomplete="off" placeholder="VD: Tinh dầu cam ngọt"></div><div><label class="lbl" for="stItUnit">Đơn vị tính *</label><input id="stItUnit" class="inp !w-28" list="stItUnits" autocomplete="off"><datalist id="stItUnits"><option value="kg"><option value="lít"><option value="ml"><option value="gr"><option value="cái"></datalist></div><div><label class="lbl" for="stItCode">Mã (nếu có)</label><input id="stItCode" class="inp !w-36" autocomplete="off"></div><div id="stItQtyBox"><label class="lbl" for="stItQty" id="stItQtyL">Số lượng nhập</label><input id="stItQty" class="inp !w-32 text-right" inputmode="decimal" autocomplete="off" placeholder="0"></div><div id="stItDateBox"><label class="lbl" for="stItDate">Ngày nhập</label><input id="stItDate" type="date" class="inp !w-auto"></div><div id="stItGiaBox"><label class="lbl" for="stItGia">Đơn giá (₫)</label><input id="stItGia" class="inp !w-32 text-right" inputmode="decimal" autocomplete="off" placeholder="0"></div><div id="stItNccBox" class="flex-1 min-w-[180px]"><label class="lbl" for="stItNcc">Nhà cung cấp</label><input id="stItNcc" class="inp" list="stNccs" autocomplete="off" placeholder="Tên NCC"></div></div>
           <div id="stItHist" class="mt-3" hidden></div>
           <div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn-p" id="stItSave">💾 Lưu nguyên liệu</button><button type="button" class="btn-s" id="stItCancel">Hủy</button><button type="button" class="del ml-auto" id="stItDel" hidden>Xóa nguyên liệu này</button></div>
         </div>
         <div id="stEdit" class="rounded-2xl p-3 sm:p-4 mb-4" style="background:var(--bg);border:2px solid var(--acc)" hidden>
-          <div class="flex flex-wrap items-end gap-3 mb-3"><h3 class="font-bold text-base w-full sm:w-auto sm:mr-auto" id="stEditTitle">Phiếu</h3><div><label class="lbl" for="stEDate">Ngày *</label><input id="stEDate" type="date" class="inp !w-auto"></div><div class="flex-1 min-w-[180px]"><label class="lbl" for="stELabel">Tên cột / ghi chú</label><input id="stELabel" class="inp" placeholder="VD: Nhập 20.12"></div></div>
+          <div class="flex flex-wrap items-end gap-3 mb-3"><h3 class="font-bold text-base w-full sm:w-auto sm:mr-auto" id="stEditTitle">Phiếu</h3><div><label class="lbl" for="stEDate">Ngày *</label><input id="stEDate" type="date" class="inp !w-auto"></div><div class="flex-1 min-w-[180px]"><label class="lbl" for="stELabel">Tên cột / ghi chú</label><input id="stELabel" class="inp" placeholder="VD: Nhập 20.12"></div><div class="flex-1 min-w-[180px]" id="stENccBox"><label class="lbl" for="stENcc">Nhà cung cấp</label><input id="stENcc" class="inp" list="stNccs" autocomplete="off" placeholder="Tên NCC"></div></div>
           <div class="flex flex-wrap gap-2 items-center mb-2"><input id="stEQ" class="inp !w-auto" style="flex:1 1 240px;min-width:240px" placeholder="🔎 Gõ tên hoặc mã nguyên liệu để thêm vào phiếu…" autocomplete="off"><button type="button" class="btn-s !py-1.5" id="stENewItem">＋ Nguyên liệu mới</button><label class="text-sm flex items-center gap-2" id="stEOnlyBox"><input type="checkbox" id="stEOnly"> Chỉ hiện món đã nhập</label><span id="stETotal" class="text-sm font-bold ml-auto"></span></div>
           <div class="tblwrap" style="max-height:55vh;overflow:auto"><table class="tbl" id="stETable"></table></div>
           <div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn-p" id="stESave">💾 Lưu phiếu</button><button type="button" class="btn-s" id="stECancel">Hủy</button><button type="button" class="del ml-auto" id="stEDelete" hidden>Xóa phiếu này</button></div>
@@ -2176,6 +2203,7 @@ html #nxtTable thead th.end{background:#6D28D9!important;color:#fff!important}
         <p id="stKey" class="text-sm mb-2"></p>
         <div class="tblwrap mb-4" id="stDaysWrap"><table id="stDays"></table></div>
         <div class="tblwrap mb-4" id="stTblWrap" style="max-height:75vh;overflow:auto"><table class="tbl" id="stTable" data-stick="2"></table></div>
+        <div id="stSlips"></div><datalist id="stNccs"></datalist>
       </div>
     </div>
     <div class="card" id="bgCard" data-page="bg_ctpls bg_hm bg_ndv bg_master" hidden>
@@ -9875,10 +9903,12 @@ function normStock(x,matIds){
   const items=(Array.isArray(x.items)?x.items:[]).map(i=>({id:validId(i.id),key:S(i.key),code:S(i.code).trim(),name:S(i.name).trim(),unit:S(i.unit).trim(),merged:S(i.merged),...(i.own?{own:true}:{})})).filter(i=>i.name);
   const iid=new Set(items.map(i=>i.id));
   const cols=(Array.isArray(x.cols)?x.cols:[]).map(c=>{ const v={}; if(c.v&&typeof c.v==='object') for(const [k,q] of Object.entries(c.v)) if(iid.has(S(k))&&Number.isFinite(+q)) v[S(k)]=+q;
-    return {id:validId(c.id),label:S(c.label),kind:['in','out','close'].includes(c.kind)?c.kind:'in',date:/^\d{4}-\d{2}-\d{2}$/.test(S(c.date))?S(c.date):'',src:c.src==='excel'?'excel':'manual',by:S(c.by),at:S(c.at),v}; });
+    return {id:validId(c.id),label:S(c.label),kind:['in','out','close'].includes(c.kind)?c.kind:'in',date:/^\d{4}-\d{2}-\d{2}$/.test(S(c.date))?S(c.date):'',src:c.src==='excel'?'excel':'manual',by:S(c.by),at:S(c.at),v,...stNote(c,v)}; });
   const map={}; if(x.map&&typeof x.map==='object') for(const [m,o] of Object.entries(x.map)) if((!matIds||matIds.has(S(m)))&&o&&typeof o==='object') map[S(m)]={s:iid.has(S(o.s))?S(o.s):'',f:N(o.f)||1};
   return {items,cols,map,autoFrom:/^\d{4}-\d{2}-\d{2}$/.test(S(x.autoFrom))?S(x.autoFrom):''};
 }
+/* Ghi chú của phiếu nhập: nhà cung cấp (ncc) và đơn giá từng món (p) */
+function stNote(c,v){ const o={}, ncc=S(c.ncc).trim(), p={}; if(ncc) o.ncc=ncc; if(c.p&&typeof c.p==='object') for(const [k,q] of Object.entries(c.p)) if(v[k]!==undefined&&+q>0&&Number.isFinite(+q)) p[k]=+q; if(Object.keys(p).length) o.p=p; return o; }
 const stData=(bk=sxBk)=>{ const D=sxData(bk); if(!D.stock) D.stock=normStock(null); return D.stock; };
 const stNz=v=>S(v).toLowerCase().split(/\s+/).filter(Boolean).join(' ');
 /* ghép mặc định (lấy theo cột “Xuất 01.10–31.10” của file): tên NL định mức → mã vật tư kho, hệ số */
@@ -10058,6 +10088,29 @@ function stDaysDraw({list,inC,ds,b0,b1,need,pn,day}){
   $('stKey').innerHTML='<b>'+list.length+' nguyên liệu</b> · '+esc(pn)+' <span style="margin-left:12px"></span>'+key('#7FD1A0','Nhập')+key('#FFA873','Xuất')+key('#8DB0FF','Tồn đầu')+key('#A78BDA','Chốt kiểm kê')+key('#6D28D9','Tồn cuối');
   w.dataset.k=sxBk+pn; stDaysFit(); w.scrollTop=same?top:0; w.scrollLeft=same?left:w.scrollWidth;   // mở ra thấy ngay các ngày mới nhất và tồn cuối
 }
+/* Danh sách phiếu nhập của kỳ đang xem: ngày nào, món gì, bao nhiêu, đơn giá, nhà cung cấp */
+const stAmt=(c,id)=>N(c.p?.[id])*N(c.v[id]), stTot=c=>Object.keys(c.v).reduce((a,k)=>a+stAmt(c,k),0);
+function stSlipsDraw(inC,pn,q){
+  const box=$('stSlips'), ae=document.activeElement; $('stNccs').innerHTML=[...new Set(['ct','hm','ndv'].flatMap(b=>stData(b).cols.map(c=>c.ncc)).filter(Boolean))].sort(viSort.compare).map(n=>'<option value="'+esc(n)+'">').join('');
+  if(box.contains(ae)&&ae.value!==ae.defaultValue) return;   // đang gõ dở thì không vẽ lại
+  const im=new Map(stData().items.map(i=>[i.id,i])), ro=sxCan()?'':' disabled', hit=c=>!q.trim()||sxNameHit(c.ncc||'',q)||Object.keys(c.v).some(k=>im.has(k)&&(sxNameHit(im.get(k).name,q)||sxNameHit(im.get(k).code,q)));
+  const L=inC.map((c,k)=>({c,k})).filter(({c})=>c.kind==='in'&&Object.values(c.v).some(Boolean)&&hit(c)).sort((a,b)=>b.c.date.localeCompare(a.c.date)||b.k-a.k).map(x=>x.c);
+  box.innerHTML='<h3>🧾 Phiếu nhập <small>'+esc(pn||'tất cả')+' · '+L.length+' phiếu, mới nhất ở trên</small></h3>'+(L.map(c=>{ const t=stTot(c), ids=Object.keys(c.v).filter(k=>im.has(k)&&c.v[k]);
+    return '<section class="slip" data-slip="'+esc(c.id)+'"><header><b>'+(c.date?dmy(c.date):'Chưa rõ ngày')+'</b><span>'+esc(c.label.replace(/\s+/g,' '))+' · '+ids.length+' món'+(c.src==='excel'?' · từ file Excel':'')+'</span><label>NCC <input data-sf="ncc" list="stNccs" autocomplete="off" placeholder="Ghi nhà cung cấp" value="'+esc(c.ncc||'')+'"'+ro+'></label>'+(c.src==='manual'?'<button type="button" class="btn-s !py-1 !px-3 text-xs" data-stopen="'+esc(c.id)+'">✏️ Sửa phiếu</button>':'')+'</header><table><thead><tr><th>Nguyên liệu</th><th>Số lượng</th><th>Đơn giá (₫)</th><th>Thành tiền</th></tr></thead><tbody>'+
+      ids.map(k=>{ const i=im.get(k); return '<tr><td>'+esc(i.name)+'</td><td>'+stF(c.v[k])+' '+esc(i.unit)+'</td><td><input data-sf="'+esc(k)+'" inputmode="decimal" autocomplete="off" aria-label="Đơn giá '+esc(i.name)+'" placeholder="0" value="'+(c.p?.[k]?sxFmt(c.p[k],2):'')+'"'+ro+'></td><td data-amt="'+esc(k)+'">'+(c.p?.[k]?money(stAmt(c,k)):'–')+'</td></tr>'; }).join('')+'</tbody>'+(t&&ids.length>1?'<tfoot><tr><td>Tổng tiền</td><td></td><td></td><td>'+money(t)+'</td></tr></tfoot>':'')+'</table></section>'; }).join('')||'<p class="text-sm text-slate-500 mb-3">Không có phiếu nhập nào.</p>');
+}
+function stSlipSet(el){
+  const id=el.closest('[data-slip]').dataset.slip, f=el.dataset.sf, c=stData().cols.find(x=>x.id===id); if(!c||!sxCan()) return; const raw=el.value.replace(/\s+/g,' ').trim(), n=stNum(raw);
+  if(f!=='ncc'&&raw&&(n===null||n<0)){ toast('Đơn giá chưa đúng.',true); el.value=c.p?.[f]?sxFmt(c.p[f],2):''; return; }
+  const name=f==='ncc'?'':stData().items.find(i=>i.id===f)?.name||'';
+  setTimeout(()=>{   // để con trỏ sang ô kế rồi mới lưu, xong trả con trỏ về đúng ô đó
+    const a=document.activeElement, at=a?.dataset?.sf&&a.closest('[data-slip]')?.dataset.slip, af=a?.dataset?.sf; el.defaultValue=el.value;
+    if(!commit(()=>{ const x=stData().cols.find(y=>y.id===id); if(!x) return; if(f==='ncc'){ if(raw) x.ncc=raw; else delete x.ncc; } else { x.p={...x.p}; if(n>0) x.p[f]=n; else delete x.p[f]; } },(f==='ncc'?'Ghi NCC phiếu nhập ':'Ghi đơn giá '+name+' phiếu ')+dmy(c.date)+(raw?': '+raw:''))) return;
+    if(at&&a.value!==a.defaultValue) return; stRender(); if(at) [...document.querySelectorAll('#stSlips [data-sf]')].find(e=>e.dataset.sf===af&&e.closest('[data-slip]').dataset.slip===at)?.focus({preventScroll:true}); },0);
+}
+$('stSlips').addEventListener('change',e=>{ if(e.target.dataset.sf) stSlipSet(e.target); });
+$('stSlips').addEventListener('keydown',e=>{ if(e.key!=='Enter'||!e.target.dataset.sf) return; e.preventDefault(); const I=[...$('stSlips').querySelectorAll('[data-sf]')], k=I.indexOf(e.target); (I[k+1]||e.target).focus(); if(!I[k+1]) e.target.blur(); });
+$('stSlips').addEventListener('click',e=>{ const b=e.target.closest('[data-stopen]'); if(b) stEditOpen(stData().cols.find(c=>c.id===b.dataset.stopen)); });
 function stDaysFit(){ const w=$('stDaysWrap'); if(w.offsetParent) w.style.maxHeight=Math.max(340,innerHeight-w.getBoundingClientRect().top-scrollY-28)+'px'; }
 addEventListener('resize',stDaysFit);
 function stRender(){
@@ -10079,6 +10132,7 @@ function stRender(){
   const list=T.items.filter(i=>(sxNameHit(i.name,q)||sxNameHit(i.code,q))&&(!$('stNeg').checked||(filt?b1:bal)[i.id]<-1e-9)&&(!need||!$('stNeedOnly').checked||need[i.id]>0));
   $('stNeedBox').hidden=!need;
   const negSt=v=>v<-1e-9?' style="color:#DC2626;font-weight:700"':'';
+  stSlipsDraw(inC,pn,q);
   const byDay=!short&&!!T.items.length; $('stDaysWrap').hidden=$('stKey').hidden=!byDay; $('stTblWrap').hidden=byDay;
   if(!T.items.length){ $('stTable').innerHTML='<tbody><tr><td class="text-slate-500 py-5">Chưa có dữ liệu. Bấm “＋ Nguyên liệu mới” để thêm từng món, hoặc “📥 Nhập tồn từ file Excel” và chọn file có sheet “'+esc(sxBook().stockHint)+'”.</td></tr></tbody>'; return; }
   if(byDay) stDaysDraw({list,inC,ds:cols.map((c,k)=>inP(ds[k])?ds[k]:null).filter(d=>d!==null),b0,b1,need,pn,day});
@@ -10108,17 +10162,17 @@ function stEditOpen(col,kind){
   const T=stData(); const d=today(); if(stItId) stItemClose();
   stEditCol=col?JSON.parse(JSON.stringify(col)):{id:'',label:'',kind,date:d,src:'manual',v:{}};
   const k=stEditCol.kind; $('stEditTitle').textContent=(col?'Sửa ':'')+({in:'Phiếu nhập nguyên liệu',out:'Phiếu xuất nguyên liệu',close:'Chốt kiểm kê (số tồn thực tế)'}[k]);
-  $('stEDate').value=stEditCol.date; $('stELabel').value=stEditCol.label; $('stEQ').value=''; $('stEOnly').checked=!!col; $('stEOnlyBox').hidden=k!=='close';
+  $('stEDate').value=stEditCol.date; $('stELabel').value=stEditCol.label; $('stENcc').value=stEditCol.ncc||''; $('stENccBox').hidden=k!=='in'; $('stEQ').value=''; $('stEOnly').checked=!!col; $('stEOnlyBox').hidden=k!=='close';
   $('stEHelp').innerHTML=k==='close'?'Gõ <b>số tồn thực tế</b> đếm được của các món muốn chốt. Món nào bỏ trống thì giữ nguyên số đang tính.':'Gõ số lượng theo <b>đơn vị của kho</b> (kg, lít, ml…) rồi bấm 💾 Lưu phiếu.';
-  const ro=!sxCan(); ['stEDate','stELabel','stESave','stEDelete'].forEach(id=>$(id).disabled=ro); $('stEDelete').hidden=!col||ro; $('stEdit').hidden=false; stEditRender(); $('stEdit').scrollIntoView({behavior:'smooth',block:'start'});
+  const ro=!sxCan(); ['stEDate','stELabel','stENcc','stESave','stEDelete'].forEach(id=>$(id).disabled=ro); $('stEDelete').hidden=!col||ro; $('stEdit').hidden=false; stEditRender(); $('stEdit').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function stEditRender(){
-  if(!stEditCol) return; const T=stData(), {bal}=stBalances(stAllCols().filter(c=>c.id!==stEditCol.id)), eq=$('stEQ').value.trim(), slip=stEditCol.kind!=='close', ro=!sxCan(), hit=i=>sxNameHit(i.name,eq)||sxNameHit(i.code,eq), on=i=>stEditCol.v[i.id]!==undefined;
+  if(!stEditCol) return; const T=stData(), {bal}=stBalances(stAllCols().filter(c=>c.id!==stEditCol.id)), eq=$('stEQ').value.trim(), gia=stEditCol.kind==='in', slip=stEditCol.kind!=='close', ro=!sxCan(), hit=i=>sxNameHit(i.name,eq)||sxNameHit(i.code,eq), on=i=>stEditCol.v[i.id]!==undefined;
   // Phiếu nhập / xuất: gõ tìm mới hiện món khớp, còn lại chỉ giữ các món đã có số trong phiếu. Chốt kiểm kê: hiện cả kho để đếm lần lượt.
   const found=eq?T.items.filter(hit):[], list=slip?[...found,...T.items.filter(i=>on(i)&&!found.includes(i))]:T.items.filter(i=>hit(i)&&(eq||!$('stEOnly').checked||on(i)));
-  const none=!eq||found.length?'':'<tr><td colspan="6" class="py-3">Kho chưa có “'+esc(eq)+'”.'+(ro?'':' <button type="button" class="btn-p !py-1.5 ml-2" data-stenew>＋ Thêm “'+esc(eq)+'” là nguyên liệu mới</button>')+'</td></tr>';
-  $('stETable').innerHTML='<thead><tr><th>STT</th><th>Mã VT</th><th>Tên VT</th><th>ĐVT</th><th class="text-right">Đang tồn</th><th class="text-right" style="background:#FFF4CC">'+({in:'SL nhập',out:'SL xuất',close:'Tồn thực tế'}[stEditCol.kind])+'</th></tr></thead><tbody>'+none+
-    (list.map((i,k)=>'<tr'+(slip&&eq&&found.includes(i)?' style="background:#FFFBEC"':'')+'><td>'+(k+1)+'</td><td class="text-xs">'+esc(i.code)+'</td><td class="!whitespace-normal min-w-[200px] font-medium">'+esc(i.name)+'</td><td class="text-xs">'+esc(i.unit)+'</td><td class="num text-xs">'+(stF(bal[i.id])||'0')+'</td><td style="background:#FFFBEB"><input class="inp !py-1 text-right tabular-nums w-28" data-stq="'+esc(i.id)+'" inputmode="decimal" value="'+(stEditCol.v[i.id]!==undefined?sxFmt(stEditCol.v[i.id],6):'')+'" '+(ro?'disabled':'')+'></td></tr>').join('')||(none?'':'<tr><td colspan="6" class="text-slate-500 py-3">'+(slip?'Gõ tên nguyên liệu vào ô tìm ở trên, món khớp sẽ hiện ở đây để nhập số lượng.':'Không có nguyên liệu.')+'</td></tr>'))+'</tbody>';
+  const none=!eq||found.length?'':'<tr><td colspan="7" class="py-3">Kho chưa có “'+esc(eq)+'”.'+(ro?'':' <button type="button" class="btn-p !py-1.5 ml-2" data-stenew>＋ Thêm “'+esc(eq)+'” là nguyên liệu mới</button>')+'</td></tr>';
+  $('stETable').classList.toggle('gia',gia); $('stETable').innerHTML='<thead><tr><th>STT</th><th>Mã VT</th><th>Tên VT</th><th>ĐVT</th><th class="text-right">Đang tồn</th><th class="text-right" style="background:#FFF4CC">'+({in:'SL nhập',out:'SL xuất',close:'Tồn thực tế'}[stEditCol.kind])+'</th>'+(gia?'<th class="text-right">Đơn giá (₫)</th>':'')+'</tr></thead><tbody>'+none+
+    (list.map((i,k)=>'<tr'+(slip&&eq&&found.includes(i)?' style="background:#FFFBEC"':'')+'><td>'+(k+1)+'</td><td class="text-xs">'+esc(i.code)+'</td><td class="!whitespace-normal min-w-[200px] font-medium">'+esc(i.name)+'</td><td class="text-xs">'+esc(i.unit)+'</td><td class="num text-xs">'+(stF(bal[i.id])||'0')+'</td><td style="background:#FFFBEB"><input class="inp !py-1 text-right tabular-nums w-28" data-stq="'+esc(i.id)+'" inputmode="decimal" value="'+(stEditCol.v[i.id]!==undefined?sxFmt(stEditCol.v[i.id],6):'')+'" '+(ro?'disabled':'')+'></td>'+(gia?'<td><input class="inp !py-1 text-right tabular-nums w-28" data-stp="'+esc(i.id)+'" inputmode="decimal" placeholder="0" value="'+(stEditCol.p?.[i.id]?sxFmt(stEditCol.p[i.id],2):'')+'" '+(ro?'disabled':'')+'></td>':'')+'</tr>').join('')||(none?'':'<tr><td colspan="7" class="text-slate-500 py-3">'+(slip?'Gõ tên nguyên liệu vào ô tìm ở trên, món khớp sẽ hiện ở đây để nhập số lượng.':'Không có nguyên liệu.')+'</td></tr>'))+'</tbody>';
   const n=Object.keys(stEditCol.v).length; $('stETotal').textContent=n?n+' món':'Chưa nhập món nào';
 }
 function stEditClose(){ stEditCol=null; $('stEdit').hidden=true; stRender(); }
@@ -10182,7 +10236,7 @@ function stItemOpen(it,name=''){
   // sửa món: hiện từng lần nhập trên web để sửa ngày, số lượng; đang lập phiếu dở thì chỉ sửa tên
   const lock=!!it&&!it.own, H=it&&!stEditCol?stItIns(it.id):[], xl=it?stData().cols.filter(c=>c.src==='excel'&&c.kind==='in'&&c.v[it.id]).slice(-6).reverse():[];
   ['stItName','stItUnit','stItCode'].forEach(k=>{ $(k).disabled=lock; $(k).title=lock?'Món lấy từ file Excel nên giữ nguyên tên, đơn vị, mã':''; });
-  $('stItQtyBox').hidden=!!it&&!!stEditCol; $('stItDateBox').hidden=!!stEditCol; $('stItQtyL').textContent=it?'Nhập thêm số lượng':'Số lượng nhập'; $('stItDel').hidden=!it||lock;
+  $('stItQtyBox').hidden=!!it&&!!stEditCol; $('stItDateBox').hidden=$('stItNccBox').hidden=!!stEditCol; $('stItGiaBox').hidden=$('stItQtyBox').hidden||(!!stEditCol&&stEditCol.kind!=='in'); $('stItGia').value=$('stItNcc').value=''; $('stItQtyL').textContent=it?'Nhập thêm số lượng':'Số lượng nhập'; $('stItDel').hidden=!it||lock;
   $('stItHist').hidden=!it||!!stEditCol;
   $('stItHist').innerHTML=(H.length?'<p class="text-sm font-bold mb-2">Các lần đã nhập (sửa được ngày và số lượng, để trống số lượng là bỏ lần nhập đó)</p>'+H.map(c=>'<div class="flex flex-wrap items-center gap-2 mb-2" data-sth="'+esc(c.id)+'"><input type="date" class="inp !w-auto" aria-label="Ngày nhập" value="'+esc(c.date)+'"><input class="inp !w-32 text-right" inputmode="decimal" autocomplete="off" aria-label="Số lượng" value="'+esc(sxFmt(c.v[it.id],6))+'"><span class="text-sm">'+esc(it.unit)+'</span></div>').join(''):'<p class="text-sm text-slate-500">Món này chưa có lần nhập nào trên web. Gõ số lượng và ngày ở trên rồi bấm Lưu.</p>')+
     (xl.length?'<p class="text-xs text-slate-500 mt-1">Từ file Excel: '+xl.map(c=>dmy(c.date)+' nhập '+sxFmt(c.v[it.id],6)).join(' · ')+'</p>':''); $('stItem').hidden=false; $('stItem').scrollIntoView({behavior:'smooth',block:'center'}); $(it||name?'stItQty':'stItName').focus({preventScroll:true});
@@ -10193,6 +10247,8 @@ function stItemSave(){
   const lock=$('stItName').disabled; if(!name) return toast('Nhập tên nguyên liệu.',true); if(!unit&&!lock) return toast('Nhập đơn vị tính.',true);
   const dup=!lock&&stData().items.find(i=>i.id!==id&&(stNz(i.name)===stNz(name)||(code&&stNz(i.code)===stNz(code)))); if(dup) return toast('Kho đã có “'+dup.name+'”'+(dup.code?' (mã '+dup.code+')':'')+'.',true);
   const raw=$('stItQtyBox').hidden?'':$('stItQty').value.trim(), qty=stNum(raw); if(raw&&(qty===null||qty<0)) return toast('Số lượng nhập chưa đúng.',true);
+  const gia=$('stItGiaBox').hidden?null:stNum($('stItGia').value); if(!$('stItGiaBox').hidden&&$('stItGia').value.trim()&&(gia===null||gia<0)) return toast('Đơn giá chưa đúng.',true);
+  if(!qty&&!stEditCol&&(gia>0||$('stItNcc').value.trim())) return toast('Nhập số lượng để ghi kèm đơn giá, nhà cung cấp.',true);
   const inSlip=!!stEditCol&&!id, d=$('stItDate').value; if(qty&&!inSlip&&!/^\d{4}-\d{2}-\d{2}$/.test(d)) return toast('Chọn ngày nhập.',true);
   const old=id?stData().items.find(i=>i.id===id):null; if(id&&!old) return stItemClose();
   const chg=[]; for(const el of $('stItHist').hidden?[]:$('stItHist').querySelectorAll('[data-sth]')){ const c=stData().cols.find(x=>x.id===el.dataset.sth), [di,qi]=el.querySelectorAll('input'), t=qi.value.trim(), v=stNum(t); if(!c) continue;
@@ -10202,11 +10258,11 @@ function stItemSave(){
   if(!commit(()=>{ const T=stData(), k=T.items.findIndex(i=>i.id===it.id); if(k>=0) T.items[k]=it; else T.items.unshift(it);
     chg.forEach(x=>{ const c=T.cols.find(y=>y.id===x.id); if(!c) return; const alone=Object.keys(c.v).length===1;   // phiếu chung nhiều món: chỉ tách món này ra
       if(x.q&&(alone||x.d===c.date)){ c.v[id]=x.q; c.date=x.d; return; }
-      delete c.v[id]; if(alone) T.cols.splice(T.cols.indexOf(c),1); if(x.q) T.cols.push({id:uid(),label:'Nhập '+name,kind:'in',date:x.d,src:'manual',v:{[id]:x.q},by:signedProfile?.uid||'',at:new Date().toISOString()}); });
-    if(qty&&!inSlip) T.cols.push({id:uid(),label:'Nhập '+name,kind:'in',date:d,src:'manual',v:{[it.id]:qty},by:signedProfile?.uid||'',at:new Date().toISOString()});
+      const nt=stNote({ncc:c.ncc,p:{[id]:c.p?.[id]}},{[id]:x.q}); delete c.v[id]; if(c.p) delete c.p[id]; if(alone) T.cols.splice(T.cols.indexOf(c),1); if(x.q) T.cols.push({id:uid(),label:'Nhập '+name,kind:'in',date:x.d,src:'manual',v:{[id]:x.q},...nt,by:signedProfile?.uid||'',at:new Date().toISOString()}); });
+    if(qty&&!inSlip) T.cols.push({id:uid(),label:'Nhập '+name,kind:'in',date:d,src:'manual',v:{[it.id]:qty},...stNote({ncc:$('stItNcc').value,p:{[it.id]:gia}},{[it.id]:qty}),by:signedProfile?.uid||'',at:new Date().toISOString()});
   },(id?'Sửa':'Thêm')+' nguyên liệu '+sxBook().name+': '+name+(chg.length?' · sửa '+chg.length+' lần nhập':'')+(qty&&!inSlip?' · nhập '+sxFmt(qty,6)+' '+unit:''))) return;
   stItemClose();
-  if(inSlip){ if(qty) stEditCol.v[it.id]=qty; $('stEQ').value=qty?'':name; stEditRender(); if(qty) $('stEQ').focus(); else $('stETable').querySelector('[data-stq="'+it.id+'"]')?.focus(); }
+  if(inSlip){ if(qty){ stEditCol.v[it.id]=qty; if(gia>0) stEditCol.p={...stEditCol.p,[it.id]:gia}; } $('stEQ').value=qty?'':name; stEditRender(); if(qty) $('stEQ').focus(); else $('stETable').querySelector('[data-stq="'+it.id+'"]')?.focus(); }
   else { ['stQ','stMonth','stDay'].forEach(k=>$(k).value=''); ['stNeg','stNeedOnly'].forEach(k=>$(k).checked=false); stRender(); }
 }
 $('stNewItem').addEventListener('click',()=>stItemOpen(null));
@@ -10230,16 +10286,18 @@ $('stNewChk').addEventListener('click',()=>stEditOpen(null,'close'));
 $('stDays').addEventListener('click',e=>{ const b=e.target.closest('[data-stitem],[data-stopen]'); if(!b) return; if(b.dataset.stitem) stItemOpen(stData().items.find(i=>i.id===b.dataset.stitem)); else stEditOpen(stData().cols.find(c=>c.id===b.dataset.stopen)); });
 $('stManual').addEventListener('click',e=>{ const b=e.target.closest('[data-stopen]'); if(!b) return; stEditOpen(stData().cols.find(c=>c.id===b.dataset.stopen)); });
 ['stEQ','stEOnly'].forEach(id=>$(id).addEventListener('input',()=>stEditRender()));
-$('stETable').addEventListener('input',e=>{ const el=e.target.closest('[data-stq]'); if(!el||!stEditCol) return; const n=stNum(el.value); if(n===null) delete stEditCol.v[el.dataset.stq]; else stEditCol.v[el.dataset.stq]=n; const k=Object.keys(stEditCol.v).length; $('stETotal').textContent=k?k+' món':'Chưa nhập món nào'; });
+$('stETable').addEventListener('input',e=>{ const pe=e.target.closest('[data-stp]'); if(pe&&stEditCol){ const n=stNum(pe.value); stEditCol.p={...stEditCol.p}; if(n>0) stEditCol.p[pe.dataset.stp]=n; else delete stEditCol.p[pe.dataset.stp]; return; }
+  const el=e.target.closest('[data-stq]'); if(!el||!stEditCol) return; const n=stNum(el.value); if(n===null) delete stEditCol.v[el.dataset.stq]; else stEditCol.v[el.dataset.stq]=n; const k=Object.keys(stEditCol.v).length; $('stETotal').textContent=k?k+' món':'Chưa nhập món nào'; });
 $('stETable').addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault();
+  if(e.target.dataset.stq&&stEditCol?.kind==='in'){ e.target.closest('tr').querySelector('[data-stp]')?.focus(); return; }  // gõ xong số lượng thì sang đơn giá
   if(stEditCol&&stEditCol.kind!=='close'&&$('stEQ').value.trim()){ $('stEQ').value=''; stEditRender(); $('stEQ').focus(); return; }  // xong một món: quay lại ô tìm để gõ món tiếp
-  const ins=[...$('stETable').querySelectorAll('[data-stq]')], k=ins.indexOf(e.target); if(k>=0&&ins[k+1]) ins[k+1].focus(); });
+  const ins=[...$('stETable').querySelectorAll('[data-stq]')], k=ins.indexOf(e.target.closest('tr').querySelector('[data-stq]')); if(k>=0&&ins[k+1]) ins[k+1].focus(); });
 $('stEQ').addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault(); ($('stETable').querySelector('[data-stenew]')||$('stETable').querySelector('[data-stq]'))?.focus(); });
 $('stECancel').addEventListener('click',()=>{ if(stEditCol&&!stEditCol.id&&Object.keys(stEditCol.v).length&&!confirm('Bỏ phiếu đang nhập (chưa lưu)?')) return; stEditClose(); });
 $('stESave').addEventListener('click',()=>{
   if(!stEditCol||!sxCan()) return; const date=$('stEDate').value; if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return toast('Chọn ngày.',true);
   if(!Object.keys(stEditCol.v).length) return toast('Chưa nhập món nào.',true);
-  const kn={in:'Nhập',out:'Xuất',close:'Chốt'}[stEditCol.kind], c={...stEditCol,id:stEditCol.id||uid(),date,label:$('stELabel').value.trim()||kn+' '+date.slice(8,10)+'.'+date.slice(5,7),by:signedProfile?.uid||'',at:stEditCol.at||new Date().toISOString()}, isNew=!stEditCol.id;
+  const kn={in:'Nhập',out:'Xuất',close:'Chốt'}[stEditCol.kind], c={...stEditCol,id:stEditCol.id||uid(),date,label:$('stELabel').value.trim()||kn+' '+date.slice(8,10)+'.'+date.slice(5,7),by:signedProfile?.uid||'',at:stEditCol.at||new Date().toISOString()}, isNew=!stEditCol.id; delete c.ncc; delete c.p; if(c.kind==='in') Object.assign(c,stNote({ncc:$('stENcc').value,p:stEditCol.p},c.v));
   if(commit(()=>{ const T=stData(); const k=T.cols.findIndex(x=>x.id===c.id); if(k>=0) T.cols[k]=c; else T.cols.push(c); },(isNew?'Lập':'Sửa')+' phiếu '+kn.toLowerCase()+' nguyên liệu '+dmy(date)+' · '+Object.keys(c.v).length+' món')){ toast('Đã lưu phiếu '+c.label); stEditClose(); }
 });
 $('stEDelete').addEventListener('click',()=>{ if(!stEditCol?.id||!sxCan()) return; const c=stEditCol; if(!confirm('Xóa phiếu “'+c.label+'” ('+Object.keys(c.v).length+' món)?')) return; if(commit(()=>{ const T=stData(); T.cols=T.cols.filter(x=>x.id!==c.id); },'Xóa phiếu nguyên liệu '+c.label)){ toast('Đã xóa phiếu'); stEditClose(); } });
@@ -10268,6 +10326,7 @@ $('stImportFile').addEventListener('change',async e=>{
       P.cols.forEach(c=>{ const v={}; for(const [k,q] of Object.entries(c.v)) v[remap[k]||k]=q; c.v=v; });
       const ids=new Set(P.items.map(i=>i.id));
       X.items=[...X.items.filter(i=>!ids.has(i.id)&&i.own),...P.items,...X.items.filter(i=>!ids.has(i.id)&&!i.own&&X.cols.some(c=>c.src!=='excel'&&c.v[i.id]!==undefined))];
+      P.cols.forEach(c=>{ const o=X.cols.find(z=>z.src==='excel'&&z.kind===c.kind&&z.date===c.date&&z.label===c.label); if(o) Object.assign(c,stNote(o,c.v)); });   // giữ NCC, đơn giá đã ghi
       X.cols=[...P.cols,...X.cols.filter(c=>c.src!=='excel')]; X.autoFrom=nd;
       const D=sxData(); D.materials.forEach(m=>{ if(!X.map[m.id]){ const mp=stMapOf(m); if(mp.s) X.map[m.id]=mp; } });
     },'Nhập tồn nguyên liệu '+sxBook().name+' từ '+f.name+' · '+P.items.length+' NL');
