@@ -4347,10 +4347,17 @@ function hFileBadge(i){
 }
 /* Số hóa đơn bán ra bị thiếu: theo từng ký hiệu, xét dãy số từ nhỏ nhất đến lớn nhất trong kỳ đang xem */
 function hGaps(list){
-  const by=new Map();
-  for(const i of list) if(i.type==='ra'&&/^\d+$/.test(noKey(i.no))){ const k=i.serial||'(không ký hiệu)'; (by.get(k)||by.set(k,[]).get(k)).push(+noKey(i.no)); }
-  const out=[];
-  for(const [serial,nums] of by){ const u=[...new Set(nums)].sort((a,b)=>a-b), miss=[]; for(let j=1;j<u.length;j++) for(let n=u[j-1]+1;n<u[j]&&miss.length<500;n++) miss.push(n); if(miss.length) out.push({serial,miss,from:u[0],to:u[u.length-1]}); }
+  const by=new Map(), L=list.filter(i=>i.type==='ra'&&/^\d+$/.test(noKey(i.no))), put=(k,i)=>(by.get(k)||by.set(k,[]).get(k)).push(i);
+  // hóa đơn nhập tay không ghi ký hiệu: xếp chung với ký hiệu của cùng năm, nếu năm đó chỉ có một ký hiệu
+  const yr=new Map(); L.forEach(i=>{ if(i.serial){ const y=i.date.slice(0,4); (yr.get(y)||yr.set(y,new Set()).get(y)).add(i.serial); } });
+  for(const i of L){ const y=yr.get(i.date.slice(0,4)); put(i.serial||(y?.size===1?[...y][0]:'(không ký hiệu)'),i); }
+  // các số nằm đúng vào ngày đã nhập gộp Shopee: không tính là thiếu, chỉ nhắc
+  const shop=list.filter(i=>i.type==='ra'&&/shopee/i.test(i.no+' '+i.partner)&&!/^\d+$/.test(noKey(i.no))), out=[];
+  for(const [serial,a] of by){ const at=new Map(a.map(i=>[+noKey(i.no),i.date])), u=[...at.keys()].sort((x,y)=>x-y), miss=[], merged=[];
+    for(let j=1;j<u.length;j++){ if(u[j]-u[j-1]<2) continue; const d1=at.get(u[j-1]), d2=at.get(u[j]), g=shop.find(i=>i.date>=d1&&i.date<=d2);
+      if(g){ merged.push({from:u[j-1]+1,to:u[j]-1,no:g.no}); continue; }
+      for(let n=u[j-1]+1;n<u[j]&&miss.length<500;n++) miss.push(n); }
+    if(miss.length||merged.length) out.push({serial,miss,merged,from:u[0],to:u[u.length-1]}); }
   return out;
 }
 /* Sản phẩm và số lượng hiện ngay dưới hóa đơn, chia nhiều cột cho gọn; điện thoại hiện 6 món đầu, còn lại bấm xem thêm */
@@ -4373,8 +4380,9 @@ function renderMonth(){
     +tile('↓ Mua vào',money(V.tot),`${V.n} hóa đơn · chưa thuế ${fmtN(V.net)}`,'border-color:#bfdbfe;background:var(--lilac)')
     +tile('Tiền thuế',money(R.vat+V.vat),`Bán ra ${fmtN(R.vat)} · Mua vào ${fmtN(V.vat)}`)
     +tile('Thiếu số HĐ bán ra',missCount?`⚠️ ${missCount} số`:'✓ Đủ dãy số',[['huy','hủy'],['bithaythe','bị thay thế'],['thaythe','thay thế'],['dieuchinh','điều chỉnh']].filter(([k])=>stCount(k)).map(([k,t])=>`${stCount(k)} ${t}`).join(' · ')||'Toàn hóa đơn gốc',missCount?'border-color:#fca5a5;background:#fef2f2;color:#991b1b':'border-color:#bbf7d0;background:#f0fdf4;color:#166534');
-  const gb=$('hGap'); gb.hidden=!missCount;
-  gb.innerHTML=missCount?`<div class="rounded-xl border p-3 text-sm" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b"><b>⚠️ Thiếu ${missCount} số hóa đơn bán ra trong kỳ</b> (dãy số bị nhảy cóc, chưa có trong sổ):${gaps.map(g=>`<div class="mt-1">Ký hiệu <b>${esc(g.serial)}</b> (từ số ${g.from} đến ${g.to}): ${g.miss.slice(0,60).join(', ')}${g.miss.length>60?` … và ${g.miss.length-60} số nữa`:''}</div>`).join('')}<p class="text-xs mt-1 opacity-80">Kiểm tra trên VIN-HOADON rồi bấm “📥 Nhập từ VIN-HOADON” (hoặc tải XML) để bổ sung. Hóa đơn đã hủy / bị thay thế vẫn cần có trong sổ để dãy số liền mạch.</p></div>`:'';
+  const gb=$('hGap'), merged=gaps.flatMap(g=>g.merged); gb.hidden=!missCount&&!merged.length;
+  gb.innerHTML=missCount?`<div class="rounded-xl border p-3 text-sm" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b"><b>⚠️ Thiếu ${missCount} số hóa đơn bán ra trong kỳ</b> (dãy số bị nhảy cóc, chưa có trong sổ):${gaps.filter(g=>g.miss.length).map(g=>`<div class="mt-1">Ký hiệu <b>${esc(g.serial)}</b> (từ số ${g.from} đến ${g.to}): ${g.miss.slice(0,60).join(', ')}${g.miss.length>60?` … và ${g.miss.length-60} số nữa`:''}</div>`).join('')}<p class="text-xs mt-1 opacity-80">Kiểm tra trên VIN-HOADON rồi bấm “📥 Nhập từ VIN-HOADON” (hoặc tải XML) để bổ sung. Hóa đơn đã hủy / bị thay thế vẫn cần có trong sổ để dãy số liền mạch.</p></div>`:'';
+  if(merged.length) gb.innerHTML+=`<p class="text-xs text-slate-500 mt-1">${merged.map(m=>`Số ${m.from}${m.to>m.from?' đến '+m.to:''} không có hóa đơn riêng, có thể đã gộp trong “${esc(m.no)}”.`).join(' ')} Muốn chắc thì bấm “🔍 So file doanh thu”.</p>`;
   const typeB=i=>(i.type==='ra'?'<span class="badge b-new">↑ Bán ra</span>':'<span class="badge b-in">↓ Mua vào</span>');
   const rows=list.map(i=>`<tr style="${i.post?'':'color:#94a3b8'}"><td><input type="checkbox" class="w-4 h-4" data-hsel="${i.id}" ${hSel.has(i.id)?'checked':''} aria-label="Chọn hóa đơn ${esc(i.no)}"></td><td>${typeB(i)}</td><td>${dmy(i.date)}</td>
     <td><button type="button" class="font-bold text-slate-900 hover:underline" data-act="vw" data-id="${i.id}">${esc(i.no)}</button><div class="text-xs text-slate-500">${esc(i.serial)}</div></td>
@@ -9258,58 +9266,73 @@ const spKey=s=>S(s).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,''
 const spR=v=>Math.round(v*1e6)/1e6;
 function spParse(rows){
   const h=rows.findIndex(r=>{ const k=r.map(excelKey); return k.includes('sohoadon')&&k.includes('ngayhd')&&k.includes('soluong'); }); if(h<0) return null;
-  const k=rows[h].map(excelKey), c=n=>k.indexOf(n), ci={form:c('mauso'),serial:c('kyhieu'),no:c('sohoadon'),date:c('ngayhd'),mst:c('mstnguoimua'),buyer:c('tennguoimua'),qty:c('soluong'),sum:c('thanhtiensauthue')<0?c('thanhtien'):c('thanhtiensauthue')};
+  const k=rows[h].map(excelKey), c=n=>k.indexOf(n), ci={form:c('mauso'),serial:c('kyhieu'),no:c('sohoadon'),date:c('ngayhd'),mst:c('mstnguoimua'),buyer:c('tennguoimua'),qty:c('soluong'),sum:c('thanhtiensauthue')<0?c('thanhtien'):c('thanhtiensauthue'),note:c('ghichu')};
   const out=[]; let name='';
   for(const r of rows.slice(h+1)){
     const t=/^\s*Tên sản phẩm:\s*(.+)$/i.exec(S(r[0]).normalize('NFC')); if(t){ name=t[1].trim(); continue; }
-    const no=invNo(r[ci.no]), date=cellDate(r[ci.date]), qty=bnum(r[ci.qty])||0; if(!name||!no||!date||qty<=0) continue;  // số lượng 0: bị từ chối hoặc bị thay thế
+    const no=invNo(r[ci.no]), date=cellDate(r[ci.date]), qty=bnum(r[ci.qty])||0, sum=bnum(r[ci.sum])||0, note=S(r[ci.note]).normalize('NFC').trim(); if(!name||!no||!date) continue;
+    // st: 'bithaythe' / 'huy' / 'tuchoi' là hóa đơn không còn hiệu lực; hóa đơn “bị điều chỉnh” vẫn còn hiệu lực như hóa đơn gốc
+    const st=/từ chối/i.test(note)?'tuchoi':/bị điều chỉnh/i.test(note)?'goc':stFromText(note); if(!qty&&!sum&&st!=='bithaythe'&&st!=='huy'&&st!=='tuchoi') continue;
     const b=S(r[ci.buyer]).trim(), shop=/^(.*?)\s*\(.*Shopee/i.exec(b), who=/^bán.*?tiêu dùng\s*-\s*(.+)$/i.exec(b);
-    out.push({name,key:spKey(name),no,date,qty,sum:bnum(r[ci.sum])||0,serial:S(r[ci.form]).trim()+S(r[ci.serial]).trim(),mst:S(r[ci.mst]).trim(),shop:!!shop,buyer:shop?shop[1]+' (Shopee)':who?who[1]:/^bán/i.test(b)||!b?'Khách lẻ':b});
+    out.push({name,key:spKey(name),no,date,qty,sum,st,note,serial:S(r[ci.form]).trim()+S(r[ci.serial]).trim(),mst:S(r[ci.mst]).trim(),shop:!!shop,buyer:shop?shop[1]+' (Shopee)':who?who[1]:/^bán/i.test(b)||!b?'Khách lẻ':b});
   }
   return out;
 }
-function spPlan(lines){
+const spDead=st=>st==='bithaythe'||st==='huy'||st==='tuchoi';
+function spPlan(all){
+  const find=v=>db.invoices.find(i=>i.type==='ra'&&noKey(i.no)===noKey(v.no)&&i.date.slice(0,4)===v.date.slice(0,4)&&(!i.serial||norm(i.serial).endsWith(norm(v.serial).replace(/^\d/,''))));
+  // hóa đơn đã bị thay thế / hủy mà web còn tính: chuyển sang không ghi sổ để cộng lại tồn. Bị từ chối thì chỉ báo, vì thuế có thể nhận lại sau
+  const gone=new Map(), denied=new Map(); all.forEach(l=>{ if(!spDead(l.st)) return; const i=find(l); if(i&&i.post) (l.st==='tuchoi'?denied:gone).set(i.id,{i,st:l.st}); });
+  const lines=all.filter(l=>!spDead(l.st)&&l.qty>0);
   const byKey=new Map(), names=new Map(); db.products.forEach(p=>{ const k=spKey(p.name); if(!byKey.has(k)) byKey.set(k,p); });
-  const T=db.settings.pls||{items:[],cols:[]}, cut=T.cols.reduce((a,c)=>c.date>a?c.date:a,''), days=new Set(lines.map(l=>l.date)), pid=new Map(db.products.map(p=>[p.id,p]));
+  const T=db.settings.pls||{items:[],cols:[]}, cut=T.cols.reduce((a,c)=>c.date>a?c.date:a,''), days=new Set([...lines.map(l=>l.date),...[...gone.values()].map(g=>g.i.date)]), pid=new Map(db.products.map(p=>[p.id,p]));
   const diff=new Map(), add=(d,k,q,n)=>{ const id=d+'|'+k; diff.set(id,spR((diff.get(id)||0)+q)); if(!names.has(k)) names.set(k,n); };
   lines.forEach(l=>add(l.date,l.key,l.qty,l.name));
   const item=new Map(T.items.map(i=>[i.id,i.name]));
   T.cols.forEach(c=>{ if(c.kind==='out'&&days.has(c.date)) for(const id in c.v) add(c.date,spKey(item.get(id)),-c.v[id],item.get(id)); });
-  db.invoices.forEach(i=>{ if(i.type==='ra'&&i.post&&days.has(i.date)) i.items.forEach(l=>{ if(l.kind==='ck') return; const n=pid.get(l.pid)?.name||l.name; add(i.date,spKey(n),-l.qty*l.factor,n); }); });
+  db.invoices.forEach(i=>{ if(i.type==='ra'&&i.post&&!gone.has(i.id)&&days.has(i.date)) i.items.forEach(l=>{ if(l.kind==='ck'||l.qty<0) return; const n=pid.get(l.pid)?.name||l.name; add(i.date,spKey(n),-l.qty*l.factor,n); }); });
   const invs=new Map(); lines.forEach(l=>{ if(l.date>cut){ const k=l.serial+'|'+l.no; if(!invs.has(k)) invs.set(k,{...l,items:[]}); invs.get(k).items.push(l); } });
-  const sold=db.invoices.filter(i=>i.type==='ra'), plan=[];
+  const plan=[];
   // hóa đơn lẻ trước, Shopee sau: hàng Shopee thường đã nhập gộp một phiếu mỗi ngày nên không có số hóa đơn trên web
   for(const v of [...invs.values()].sort((a,b)=>a.shop-b.shop||a.no-b.no)){
-    const old=sold.find(i=>noKey(i.no)===noKey(v.no)&&i.date.slice(0,4)===v.date.slice(0,4)&&(!i.serial||norm(i.serial).endsWith(norm(v.serial).replace(/^\d/,'')))); if(old&&!isListOnly(old)) continue;
+    const old=find(v); if(old&&old.post&&!isListOnly(old)) continue;
     const items=[]; for(const l of v.items){ const id=l.date+'|'+l.key, q=Math.min(l.qty,Math.max(0,diff.get(id)||0)); if(!q) continue; diff.set(id,spR(diff.get(id)-q)); items.push({name:l.name,key:l.key,qty:q,amount:Math.round(l.sum*q/l.qty),p:byKey.get(l.key)||null}); }
-    if(items.length) plan.push({...v,items,old,part:items.reduce((a,l)=>a+l.qty,0)<v.items.reduce((a,l)=>a+l.qty,0),on:items.some(l=>l.p)});
+    if(items.length) plan.push({...v,items,old,part:items.reduce((a,l)=>a+l.qty,0)<v.items.reduce((a,l)=>a+l.qty,0),on:items.some(l=>l.p)&&!(old&&!old.post)&&v.st!=='dieuchinh'});
   }
+  // điều chỉnh giảm: số lượng âm, cộng lại tồn. Điều chỉnh chỉ đổi tiền thì báo để nhập tay
+  const cutAdj=[], adj=new Map(); all.forEach(l=>{ if(spDead(l.st)||l.qty>0) return; if(!l.qty||l.date<=cut) { if(!find(l)) cutAdj.push(l); return; } const k=l.serial+'|'+l.no; if(!adj.has(k)) adj.set(k,{...l,items:[]}); adj.get(k).items.push({name:l.name,key:l.key,qty:l.qty,amount:Math.round(l.sum),p:byKey.get(l.key)||null}); });
+  for(const v of adj.values()){ const same=plan.find(x=>x.no===v.no&&x.serial===v.serial); if(same){ same.items.push(...v.items); continue; } if(!find(v)) plan.push({...v,part:false,on:false}); }
   plan.sort((a,b)=>a.date.localeCompare(b.date)||a.no-b.no);
   const left=[...diff].filter(([,q])=>Math.abs(q)>1e-6).map(([id,q])=>{ const [d,k]=id.split('|'); return {d,q,name:names.get(k),inFile:d<=cut}; }).sort((a,b)=>a.d.localeCompare(b.d)||a.name.localeCompare(b.name,'vi'));
-  return {plan,left,cut,days:[...days].sort()};
+  return {plan,left,cut,days:[...days].sort(),gone:[...gone.values()],denied:[...denied.values()],adj:cutAdj};
 }
 /* Dựng hóa đơn từ các dòng đã chọn; món chưa có trong danh mục thì thêm mới với tồn đầu 0 */
-function spBuild(plan){
+function spBuild(plan,gone=[]){
   const products=[...db.products], made=new Map(), invs=plan.map(v=>{
     const items=v.items.map(l=>{ let p=l.p||made.get(l.key);
       if(!p){ let n=products.length+1, code; do code='HH'+String(n++).padStart(3,'0'); while(products.some(x=>norm(x.code)===norm(code))); p={id:uid(),code,name:l.name,unit:/\d\s*ml$/i.test(l.name)?'Chai':'Cái',buy:0,sell:0,open:0,service:false,sample:false}; products.push(p); made.set(l.key,p); }
       return {pid:p.id,code:p.code,name:p.name,unit:p.unit,qty:l.qty,price:Math.round(l.amount/l.qty),amount:l.amount,factor:1,kind:'hh'}; });
-    const base={id:uid(),type:'ra',no:v.no,serial:v.serial,date:v.date,partner:v.buyer,mst:v.mst,total:items.reduce((a,l)=>a+l.amount,0),ind:db.settings.defInd,link:'',img:'',imgId:'',createdAt:today(),net:null,vat:null,src:'',st:'goc',post:true,stockPost:true,sample:false,items};
-    return v.old?{...v.old,src:'',items}:base; });
+    const base={id:uid(),type:'ra',no:v.no,serial:v.serial,date:v.date,partner:v.buyer,mst:v.mst,total:items.reduce((a,l)=>a+l.amount,0),ind:db.settings.defInd,link:'',img:'',imgId:'',createdAt:today(),net:null,vat:null,src:'',st:['thaythe','dieuchinh'].includes(v.st)?v.st:'goc',post:true,stockPost:true,sample:false,items};
+    return v.old?{...v.old,src:'',st:base.st,post:true,items}:base; });
   const ids=new Set(invs.map(i=>i.id));
-  return {products,invoices:[...db.invoices.filter(i=>!ids.has(i.id)),...invs]};
+  const off=new Map(gone.map(g=>[g.i.id,g.st]));
+  return {products,invoices:[...db.invoices.filter(i=>!ids.has(i.id)).map(i=>off.has(i.id)?{...i,post:false,st:off.get(i.id)}:i),...invs]};
 }
 let spV=null;
 function spRender(){
-  const {plan,left,cut,days}=spV, on=plan.filter(v=>v.on), num=v=>v.toLocaleString('vi-VN',{maximumFractionDigits:3}), box=(bg,h)=>`<div class="rounded-xl p-3 mt-3" style="background:${bg}">${h}</div>`;
+  const {plan,left,cut,days,gone,denied,adj}=spV, on=plan.filter(v=>v.on), num=v=>v.toLocaleString('vi-VN',{maximumFractionDigits:3}), box=(bg,h)=>`<div class="rounded-xl p-3 mt-3" style="background:${bg}">${h}</div>`;
   const wrong=left.filter(x=>!x.inFile), old=left.filter(x=>x.inFile);
   const list=a=>'<ul class="list-disc ml-5 mt-1">'+a.map(x=>`<li>${dmy(x.d)} · ${esc(x.name)}: ${x.q>0?'web thiếu '+num(x.q):'web dư '+num(-x.q)}</li>`).join('')+'</ul>';
   $('spTitle').textContent='So file doanh thu với web';
-  $('spBody').innerHTML=`<p class="text-slate-500">File từ ${dmy(days[0])} đến ${dmy(days[days.length-1])}.</p>`+
-    (plan.length?`<p class="font-bold mt-3">${plan.length} hóa đơn chưa có trên web. Bỏ chọn hóa đơn bạn không muốn nhập.</p><div class="tblwrap mt-2" style="max-height:44vh;overflow:auto"><table class="tbl"><thead><tr><th></th><th>Ngày</th><th>Số HĐ</th><th>Người mua</th><th>Hàng hóa</th><th class="num">Tiền</th></tr></thead><tbody>${plan.map((v,i)=>`<tr><td><input type="checkbox" class="w-4 h-4" data-sp="${i}" ${v.on?'checked':''} aria-label="Nhập hóa đơn ${esc(v.no)}"></td><td>${dmy(v.date)}</td><td class="font-semibold">${esc(v.no)}</td><td class="!whitespace-normal">${esc(v.buyer)}</td><td class="!whitespace-normal">${v.items.map(l=>`${esc(l.name)} × <b>${num(l.qty)}</b>${l.p?'':' <span class="text-red-700">(chưa có trong danh mục)</span>'}`).join('<br>')}${v.part?'<br><span class="text-slate-500">Các món khác của hóa đơn này đã trừ rồi</span>':''}</td><td class="num">${v.items.reduce((a,l)=>a+l.amount,0).toLocaleString('vi-VN')}</td></tr>`).join('')}</tbody></table></div>`:box('#E4F7EB','<b>✔ Không thiếu hóa đơn nào.</b>'))+
+  $('spBody').innerHTML=`<p class="text-slate-500">${days.length?`File từ ${dmy(days[0])} đến ${dmy(days[days.length-1])}.`:''}</p>`+
+    (gone.length?box('#FFE9EC',`<b>${gone.length} hóa đơn web đang tính nhưng đã bị thay thế hoặc hủy.</b> Khi bấm nút bên dưới, web ngừng tính các hóa đơn này và cộng lại tồn.<ul class="list-disc ml-5 mt-1">${gone.map(g=>`<li>Số <b>${esc(g.i.no)}</b> · ${dmy(g.i.date)} · ${INV_ST[g.st][0]}: ${g.i.items.map(l=>esc(l.name)+' × '+num(l.qty)).join(', ')}</li>`).join('')}</ul>`):'')+
+    (plan.length?`<p class="font-bold mt-3">${plan.length} hóa đơn chưa có trên web. Bỏ chọn hóa đơn bạn không muốn nhập.</p><div class="tblwrap mt-2" style="max-height:44vh;overflow:auto"><table class="tbl"><thead><tr><th></th><th>Ngày</th><th>Số HĐ</th><th>Người mua</th><th>Hàng hóa</th><th class="num">Tiền</th></tr></thead><tbody>${plan.map((v,i)=>`<tr><td><input type="checkbox" class="w-4 h-4" data-sp="${i}" ${v.on?'checked':''} aria-label="Nhập hóa đơn ${esc(v.no)}"></td><td>${dmy(v.date)}</td><td class="font-semibold">${esc(v.no)}${['thaythe','dieuchinh'].includes(v.st)?`<br><span class="badge ${INV_ST[v.st][1]}">${INV_ST[v.st][0]}</span>${v.st==='dieuchinh'?'<br><span class="text-red-700">Xem đúng tăng, giảm chưa rồi chọn</span>':''}`:''}${v.old&&!v.old.post?'<br><span class="text-red-700">Web đang ghi đã hủy</span>':''}</td><td class="!whitespace-normal">${esc(v.buyer)}</td><td class="!whitespace-normal">${v.items.map(l=>`${esc(l.name)} × <b>${num(l.qty)}</b>${l.p?'':' <span class="text-red-700">(chưa có trong danh mục)</span>'}`).join('<br>')}${v.part?'<br><span class="text-slate-500">Các món khác của hóa đơn này đã trừ rồi</span>':''}</td><td class="num">${v.items.reduce((a,l)=>a+l.amount,0).toLocaleString('vi-VN')}</td></tr>`).join('')}</tbody></table></div>`:box('#E4F7EB','<b>✔ Không thiếu hóa đơn nào.</b>'))+
+    (denied.length?box('#FFF1E6',`<b>Thuế từ chối nhưng web vẫn đang trừ tồn:</b> số ${denied.map(g=>esc(g.i.no)).join(', ')}. Nếu không xuất lại thì vào sửa hóa đơn, bỏ chọn “Ghi sổ hóa đơn”.`):'')+
+    (adj.length?box('#FFF1E6',`<b>Hóa đơn điều chỉnh cần nhập tay:</b><ul class="list-disc ml-5 mt-1">${adj.map(l=>`<li>Số ${esc(l.no)} · ${dmy(l.date)} · ${esc(l.name)}: số lượng ${num(l.qty)}, tiền ${num(l.sum)}</li>`).join('')}</ul>`):'')+
     (wrong.length?box('#FFF1E6',`<b>Còn lệch, cần xem lại bằng tay (${wrong.length})</b>${list(wrong)}`):'')+
     (old.length?box('#FFF8DC',`<b>Lệch trong file tồn kho đã nạp, đến hết ${dmy(cut)} (${old.length})</b><br>Những ngày này không tự nhập, để khỏi trừ tồn hai lần.${list(old)}`):'');
-  $('spGo').hidden=!plan.length; $('spGo').disabled=!on.length; $('spGo').textContent=`Nhập ${on.length} hóa đơn, trừ ${num(spR(on.reduce((a,v)=>a+v.items.reduce((b,l)=>b+l.qty,0),0)))} món`;
+const sum=spR(on.reduce((a,v)=>a+v.items.reduce((b,l)=>b+l.qty,0),0)), todo=[on.length?`Nhập ${on.length} hóa đơn, ${sum<0?'cộng lại '+num(-sum):'trừ '+num(sum)} món`:'',gone.length?`${on.length?'hủy':'Hủy'} ${gone.length} hóa đơn cũ`:''].filter(Boolean);
+  $('spGo').hidden=!plan.length&&!gone.length; $('spGo').disabled=!todo.length; $('spGo').textContent=todo.join(', ')||'Nhập 0 hóa đơn';
   $('spModal').hidden=false;
 }
 $('hSp').addEventListener('click',()=>{ if(!can('invoices','create')) return toast('Bạn chưa có quyền thêm hóa đơn.',true); $('hSpFile').click(); });
@@ -9326,9 +9349,10 @@ $('spBody').addEventListener('change',e=>{ const i=e.target.dataset.sp; if(i===u
 const spHide=()=>{ $('spModal').hidden=true; spV=null; };
 $('spClose').addEventListener('click',spHide);
 $('spGo').addEventListener('click',()=>{
-  const on=spV?.plan.filter(v=>v.on)||[]; if(!on.length||!can('invoices','create')) return;
-  const ds=on.map(v=>v.date).sort(), N=spBuild(on);
-  if(!commit(()=>{ db.products=N.products; db.invoices=N.invoices; },`Đã nhập ${on.length} hóa đơn bán ra từ file doanh thu`)) return;
+  const on=spV?.plan.filter(v=>v.on)||[], gone=spV?.gone||[]; if(!on.length&&!gone.length||!can('invoices','create')) return;
+  if(gone.length&&!can('invoices','edit')) return toast('Bạn chưa có quyền sửa hóa đơn cũ đã bị thay thế.',true);
+  const ds=[...on.map(v=>v.date),...gone.map(g=>g.i.date)].sort(), N=spBuild(on,gone);
+  if(!commit(()=>{ db.products=N.products; db.invoices=N.invoices; },`Đã nhập ${on.length} hóa đơn bán ra từ file doanh thu${gone.length?`, hủy ${gone.length} hóa đơn cũ`:''}`)) return;
   spHide(); hType='ra'; hMode='r'; hFrom=ds[0]; hTo=ds[ds.length-1]; hPicker(); renderMonth();
 });
 /* Nhập danh sách hóa đơn bán ra từ file "Xuất Excel" của VIN-HOADON */
