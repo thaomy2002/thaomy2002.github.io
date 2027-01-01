@@ -2798,7 +2798,7 @@ html #nxtTable thead th.end{background:#6D28D9!important;color:#fff!important}
         <details id="bDupBills" class="dupbox" hidden></details>
         <div id="bAway" hidden></div>
         <div id="bPosSum" class="flex flex-wrap gap-2 text-xs mb-3"></div>
-        <p class="text-xs text-slate-500 mb-2">💡 Bảng 1 nhập từng bill quẹt thẻ (ngày, số lô, loại thẻ, số tiền, số HĐ). Cứ nhập lộn xộn, nhập xong một dòng là dòng đó tự về đúng ngày, rồi theo số lô và loại thẻ; bill ghi ngày tháng trước hoặc tháng sau thì tự qua sổ tháng đó. Bảng 2 tự gom bill theo Số lô + Loại thẻ rồi tìm khoản tiền về ở Sổ tiền về: đúng loại thẻ, đúng tổng Gross, về trong vòng 7 ngày. Nhiều lô về chung 1 khoản: bấm <b>Gộp lại</b> ở Bảng 2, hoặc sửa ô “Số lô POS” thành <i>003301, 000331</i>. Khi tiền đã về, các đơn ở Bảng 1 (số tiền, số HĐ) tự điền qua Sổ tiền về, không cần nhập lại.</p>
+        <p class="text-xs text-slate-500 mb-2">💡 Bảng 1 nhập từng bill quẹt thẻ (ngày, số lô, loại thẻ, số tiền, số HĐ). Cứ nhập lộn xộn, nhập xong một dòng là dòng đó tự về đúng ngày, rồi theo số lô và loại thẻ; bill ghi ngày tháng trước hoặc tháng sau thì tự qua sổ tháng đó. Bảng 2 tự gom bill theo Số lô + Loại thẻ rồi tìm khoản tiền về ở Sổ tiền về: đúng loại thẻ, đúng tổng Gross, về trong vòng 7 ngày. Nhiều lô về chung 1 khoản: web tự ghép khi tổng tiền và số giao dịch đều đúng; nếu chưa ghép thì bấm <b>Gộp lại</b> ở Bảng 2. Khi tiền đã về, các đơn ở Bảng 1 (số tiền, số HĐ) tự điền qua Sổ tiền về, không cần nhập lại.</p>
         <div class="grid gap-5">
           <div class="min-w-0"><div class="flex items-center justify-between mb-2"><h3 class="font-bold text-sm">Bảng 1 · Bill quẹt thẻ</h3><button type="button" class="btn-p !py-1.5" id="bAddBill" data-bact="addBill">+ Thêm bill</button></div><div class="tblwrap"><table class="tbl" id="bBills" data-stick="1,2"></table></div></div>
           <div class="min-w-0"><h3 class="font-bold text-sm mb-2 py-1.5">Bảng 2 · Lô tiền về Bank</h3><div class="tblwrap"><table class="tbl" id="bLots" data-stick="0"></table></div></div>
@@ -5474,9 +5474,21 @@ function posWhy(x,lots,rows,used){
   }
   return `${miss}Sổ tiền về chưa có khoản ${card} nào từ ${d(x.d0)} đến ${d(end)}`;
 }
+/* Ngân hàng trả chung nhiều lô vào một khoản: các lô cùng loại thẻ cộng lại đúng cả số tiền lẫn số giao dịch. Có từ hai cách ghép trở lên thì không tự chọn, trả về null.
+   want: [{total,n,date,card}] · free: [{card,gross,n,d0,d1}] → Map(khoản → các lô) */
+function posJoin(want,free){
+  const out=new Map();
+  for(const g of want){
+    if(!g.total||!g.n) continue; const c=free.filter(x=>cardKey(x.card)===g.card&&x.gross>0&&x.n&&x.d0&&g.date>=x.d0&&g.date<=addDays(x.d1||x.d0,7)).slice(0,14), found=[];
+    (function go(i,sum,n,l){ if(found.length>1) return; if(sum===g.total&&n===g.n){ if(l.length>1) found.push(l); return; } for(let k=i;k<c.length;k++) if(sum+c[k].gross<=g.total&&n+c[k].n<=g.n) go(k+1,sum+c[k].gross,n+c[k].n,[...l,c[k]]); })(0,0,0,[]);
+    if(found.length) out.set(g,found);
+  }
+  const all=[...out]; for(const [g,f] of all) if(f.length>1||all.some(([o,h])=>o!==g&&h.flat().some(x=>f[0].includes(x)))) out.delete(g); else out.set(g,f[0]);
+  return out;
+}
 /* near: sổ tháng trước và tháng sau cùng tài khoản. Lô quẹt cuối tháng có tiền về đầu tháng sau, và lô có bill nằm ở hai sổ, vẫn dò được; khoản của lô tháng trước thì lô tháng này không nhận. */
 function posCalc(L,bc,near=L===bl?posNear():{}){
-  const S=[near.prev,{L,bc},near.next].filter(Boolean), used=new Set(), done=new Map(), lots=[], jobs=[];
+  const S=[near.prev,{L,bc},near.next].filter(Boolean), used=new Set(), done=new Map(), lots=[], jobs=[], res=[];
   S.forEach(s=>s.L.lots.forEach((lot,i)=>{
     const bs=batchList(lot.batch), pick=l=>l.filter(b=>b.batch&&bs.includes(b.batch)&&b.card===lot.card), span=l=>{ const d=l.map(b=>b.date).filter(Boolean).sort(); return [d[0]||'',d[d.length-1]||'']; };
     const own=pick(s.L.bills), [o0,o1]=span(own), far=o0?S.filter(x=>x!==s).flatMap(x=>pick(x.L.bills)).filter(b=>b.date&&b.date>=addDays(o0,-7)&&b.date<=addDays(o1,7)):[];
@@ -5499,13 +5511,20 @@ function posCalc(L,bc,near=L===bl?posNear():{}){
       for(const any of [false,true]) for(const at of hit?[]:S){ const row=at.L.rows.find(r=>fit(r,at.L.rows,any)); if(row){ hit={row,at}; used.add(rk(row)); break; } }
     }
     if(!twin) done.set(key,{s,hit});
+    res.push({s,lot,i,bills,far,d0,d1,gross,key,hit,with:[]});
+  });
+  // Lô còn chờ: thử ghép vài lô vào một khoản ngân hàng trả chung
+  const want=new Map(); S.forEach(at=>at.L.rows.forEach(row=>{ const total=descGross(row.desc); if(total&&!used.has(rk(row))&&!want.has(rk(row))) want.set(rk(row),{total,n:descCount(row.desc),date:row.date,card:descCard(row.desc),row,at}); }));
+  const wait=new Map(); res.forEach(x=>{ if(!x.hit&&x.bills.length&&!wait.has(x.key)) wait.set(x.key,{card:x.lot.card,gross:x.gross,n:x.bills.filter(b=>b.amount>0).length,d0:x.d0,d1:x.d1,key:x.key,batch:x.lot.batch}); });
+  posJoin([...want.values()],[...wait.values()]).forEach((l,g)=>{ used.add(rk(g.row)); res.forEach(x=>{ const me=l.find(y=>y.key===x.key); if(me&&!x.hit){ x.hit={row:g.row,at:g.at}; x.with=l.filter(y=>y!==me).map(y=>y.batch); x.head=me===l[0]; } }); });
+  res.forEach(({s,lot,i,bills,far,d0,d1,gross,hit,with:mate,head:first})=>{
     if(s.L!==L) return;
     const code=hit?hit.row.code||'Nhập tay':'', key1=hit?rk(hit.row):'', R=hit?.at.L.rows||[], head=code?R.findIndex(r=>rk(r)===key1&&!isBlank(r.bank)):-1;
     const net=code?R.filter(r=>rk(r)===key1&&!isBlank(r.bank)).reduce((a,r)=>a+r.bank,0):null;
     const st=!code?'⏳ Chờ về bank':(head>=0?hit.at.bc[head].st:'')||'Đã có mã, chưa nhập tiền về';
-    lots[i]={lot,i,bills,far,month:hit&&hit.at.L!==L?hit.at.L.month:'',count:bills.length,gross,code,net,st,d0,d1,date:code?hit.row.date:d0};
+    lots[i]={lot,i,bills,far,month:hit&&hit.at.L!==L?hit.at.L.month:'',count:bills.length,gross,code,net:mate.length&&!first?null:net,mate,st,d0,d1,date:code?hit.row.date:d0};
   });
-  lots.forEach(x=>{ x.why=x.code?'':posWhy(x,lots,S.flatMap(s=>s.L.rows),used); });
+  lots.forEach(x=>{ x.why=x.mate.length?`Ngân hàng trả chung với lô ${x.mate.join(', ')}${x.net===null?'':', tiền về là của cả các lô'}`:x.code?'':posWhy(x,lots,S.flatMap(s=>s.L.rows),used); });
   const bills=L.bills.map(b=>{ const l=lots.find(x=>x.bills.includes(b)); return {b,code:l?.code||'',st:l&&l.code?l.st:'⏳ Chờ về bank',date:l&&l.code?l.date:''}; });
   return {lots:lots.slice().sort((a,b)=>billCmp({...a.lot,date:a.date},{...b.lot,date:b.date})),bills};  // i: vị trí thật trong L.lots · far: số bill nằm ở sổ tháng bên cạnh · month: tháng của sổ chứa khoản tiền, '' là sổ này
 }
@@ -7764,16 +7783,20 @@ function posHas(g,x){
 function posPlan(L,past){
   const G=new Map(), lots=posLots(L,past);
   L.rows.forEach(r=>{ if(!r.code) return; if(!G.has(r.code)) G.set(r.code,{code:r.code,rows:[]}); G.get(r.code).rows.push(r); });
-  const groups=[...G.values()].map(g=>{
+  const every=[...G.values()].map(g=>{
     const h=g.rows.find(r=>descCard(r.desc))||g.rows[0], up=(h.desc+' '+h.code).toUpperCase(), card=descCard(h.desc), n=descCount(h.desc), total=descGross(h.desc)??g.rows.reduce((a,r)=>a+(r.gross||0),0);
     const fit=lots.filter(x=>(card?card===cardKey(x.lot.card):up.includes(x.lot.card))&&x.gross===total&&(!n||n===x.bills.length)&&h.date>=x.d0&&h.date<=addDays(x.d1,7));
     // Khoản đã có số HĐ trùng bill của lô nào thì chắc chắn là lô đó
     const own=fit.filter(x=>g.rows.some(r=>r.inv&&x.bills.some(b=>b.inv&&b.amount===r.gross&&invNo(b.inv)===invNo(r.inv))));
     return Object.assign(g,{h,total,fit:own.length?own:fit,lot:null});
-  }).filter(g=>g.fit.length).sort((a,b)=>a.h.date.localeCompare(b.h.date));
+  }).sort((a,b)=>a.h.date.localeCompare(b.h.date)), groups=every.filter(g=>g.fit.length);
   for(let go=true;go;){ go=false;
     for(const g of groups){ if(g.lot||g.fit.length!==1||groups.some(o=>o!==g&&!o.lot&&o.fit.length===1&&o.fit[0]===g.fit[0])) continue;
       g.lot=g.fit[0]; groups.forEach(o=>{ if(o!==g&&!o.lot) o.fit=o.fit.filter(x=>x!==g.lot); }); go=true; } }
+  // Khoản ngân hàng trả chung nhiều lô: ghép các lô chưa thuộc khoản nào
+  const taken=new Set(groups.flatMap(g=>g.fit)), want=every.filter(g=>!g.fit.length&&descGross(g.h.desc)).map(g=>({g,total:g.total,n:descCount(g.h.desc),date:g.h.date,card:descCard(g.h.desc)}));
+  posJoin(want,lots.filter(x=>!taken.has(x)).map(x=>({x,card:x.lot.card,gross:x.gross,n:x.bills.length,d0:x.d0,d1:x.d1}))).forEach((l,{g})=>{
+    const xs=l.map(y=>y.x); g.lot={lot:{batch:xs.map(x=>x.lot.batch).join(', '),card:xs[0].lot.card},bills:xs.flatMap(x=>x.bills).sort(billCmp),gross:g.total,d0:xs.map(x=>x.d0).sort()[0],d1:xs.map(x=>x.d1).sort().pop()}; g.fit=[g.lot]; groups.push(g); });
   const late=past===undefined?L.month+'-07':'', ok=g=>g.h.date>late;  // chưa đọc được tháng trước: chưa biết chắc các khoản đầu tháng
   return {sure:groups.filter(g=>ok(g)&&g.lot&&posHas(g,g.lot)), ask:groups.filter(g=>ok(g)&&!g.lot&&(g.fit=g.fit.filter(x=>posHas(g,x))).length)};
 }
@@ -7860,7 +7883,7 @@ function proposeInvoices(L,vin){
     if(pick) usedB.add(pick);
     out.push({kind:'bill',idx:i,date:b.date,amount:b.amount,label:`Bill ${b.card} · lô ${b.batch}`,pick,opts,why,vtxt});
   });
-  const lotOf=code=>P.lots.find(l=>l.code===code);
+  const lotOf=code=>{ const l=P.lots.filter(l=>l.code===code); return l.length?{bills:l.flatMap(x=>x.bills)}:null; };
   L.rows.forEach((r,i)=>{
     if(r.inv||!isIncome(r)) return;
     const amt=r.gross, lot=r.code?lotOf(r.code):null;
