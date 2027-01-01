@@ -2446,6 +2446,7 @@ html #nxtTable thead th.end{background:#6D28D9!important;color:#fff!important}
         <h2 class="text-xl font-bold text-blue-950">Hóa đơn</h2>
         <div class="flex gap-2">
           <button type="button" class="btn-s !px-3 !py-1.5" id="hVin" title="Nhập danh sách hóa đơn bán ra từ file “Xuất Excel” của VIN-HOADON">📥 Nhập từ VIN-HOADON</button><input type="file" id="hVinFile" accept=".xlsx,.xls" hidden>
+          <button type="button" class="btn-s !px-3 !py-1.5" id="hSp" title="So file “Doanh thu theo sản phẩm” với web theo từng ngày, từng món, rồi nhập hóa đơn còn thiếu">🔍 So file doanh thu</button><input type="file" id="hSpFile" accept=".xlsx,.xls" hidden>
           <button type="button" class="btn-p !px-3 !py-1.5" id="hExport">⬇ Xuất Excel</button>
         </div>
       </div>
@@ -3194,6 +3195,12 @@ html #nxtTable thead th.end{background:#6D28D9!important;color:#fff!important}
     <p id="brErr" class="text-sm mt-2" style="color:#B42343" role="alert"></p>
     <div class="flex flex-wrap justify-end gap-2 mt-4"><button type="button" class="btn-s" data-brclose>Hủy</button><button type="button" class="btn-s" id="brMore">Lưu &amp; nhập tiếp</button><button type="submit" class="btn-p" id="brSave">Lưu</button></div>
   </form>
+</div>
+<div id="spModal" class="fixed inset-0 z-50 p-4 grid place-items-center" style="background:rgba(15,23,42,.6)" hidden>
+  <div class="w-full bg-white rounded-2xl shadow-2xl p-5" style="max-width:860px;max-height:92vh;overflow:auto" role="dialog" aria-modal="true" aria-labelledby="spTitle">
+    <h3 id="spTitle" class="h2 mb-1"></h3><div id="spBody" class="text-sm"></div>
+    <div class="flex flex-wrap justify-end gap-2 mt-4"><button type="button" class="btn-s" id="spClose">Đóng</button><button type="button" class="btn-p" id="spGo"></button></div>
+  </div>
 </div>
 <div id="xnModal" class="fixed inset-0 z-[60] p-4 grid place-items-center" style="background:rgba(15,23,42,.6)" hidden>
   <form id="xnForm" class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-5" role="alertdialog" aria-modal="true" aria-labelledby="xnTitle" aria-describedby="xnMsg">
@@ -9244,6 +9251,85 @@ $('hExport').addEventListener('click',()=>{
     ...l.map(i=>[i.type==='ra'?'Bán ra':'Mua vào',dmy(i.date),i.serial,i.no,i.partner,i.mst,invNet(i),invVat(i),i.total,(INV_ST[i.st]||INV_ST.goc)[0]+(i.post?'':' (không ghi sổ)'),i.items.map(x=>`${x.name} (${qnum(x.qty)} ${x.unit})`).join('; ')])];
   const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[8,11,10,10,45,14,14,12,14,9,60].map(w=>({wch:w}));
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Hoa don'); { const [f,t]=hRange(); XLSX.writeFile(wb,`hoa-don-${f||'tat-ca'}_${t||''}.xlsx`); }
+});
+/* ===== So file “Doanh thu theo sản phẩm” (hóa đơn đã ký) với web, rồi nhập hóa đơn bán ra còn thiếu =====
+   Đến hết ngày cuối trong file tồn kho Phúc Linh thì hàng bán đã trừ sẵn trong tồn đầu: chỉ báo lệch, không nhập thêm để khỏi trừ hai lần. */
+const spKey=s=>S(s).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+const spR=v=>Math.round(v*1e6)/1e6;
+function spParse(rows){
+  const h=rows.findIndex(r=>{ const k=r.map(excelKey); return k.includes('sohoadon')&&k.includes('ngayhd')&&k.includes('soluong'); }); if(h<0) return null;
+  const k=rows[h].map(excelKey), c=n=>k.indexOf(n), ci={form:c('mauso'),serial:c('kyhieu'),no:c('sohoadon'),date:c('ngayhd'),mst:c('mstnguoimua'),buyer:c('tennguoimua'),qty:c('soluong'),sum:c('thanhtiensauthue')<0?c('thanhtien'):c('thanhtiensauthue')};
+  const out=[]; let name='';
+  for(const r of rows.slice(h+1)){
+    const t=/^\s*Tên sản phẩm:\s*(.+)$/i.exec(S(r[0]).normalize('NFC')); if(t){ name=t[1].trim(); continue; }
+    const no=invNo(r[ci.no]), date=cellDate(r[ci.date]), qty=bnum(r[ci.qty])||0; if(!name||!no||!date||qty<=0) continue;  // số lượng 0: bị từ chối hoặc bị thay thế
+    const b=S(r[ci.buyer]).trim(), shop=/^(.*?)\s*\(.*Shopee/i.exec(b), who=/^bán.*?tiêu dùng\s*-\s*(.+)$/i.exec(b);
+    out.push({name,key:spKey(name),no,date,qty,sum:bnum(r[ci.sum])||0,serial:S(r[ci.form]).trim()+S(r[ci.serial]).trim(),mst:S(r[ci.mst]).trim(),shop:!!shop,buyer:shop?shop[1]+' (Shopee)':who?who[1]:/^bán/i.test(b)||!b?'Khách lẻ':b});
+  }
+  return out;
+}
+function spPlan(lines){
+  const byKey=new Map(), names=new Map(); db.products.forEach(p=>{ const k=spKey(p.name); if(!byKey.has(k)) byKey.set(k,p); });
+  const T=db.settings.pls||{items:[],cols:[]}, cut=T.cols.reduce((a,c)=>c.date>a?c.date:a,''), days=new Set(lines.map(l=>l.date)), pid=new Map(db.products.map(p=>[p.id,p]));
+  const diff=new Map(), add=(d,k,q,n)=>{ const id=d+'|'+k; diff.set(id,spR((diff.get(id)||0)+q)); if(!names.has(k)) names.set(k,n); };
+  lines.forEach(l=>add(l.date,l.key,l.qty,l.name));
+  const item=new Map(T.items.map(i=>[i.id,i.name]));
+  T.cols.forEach(c=>{ if(c.kind==='out'&&days.has(c.date)) for(const id in c.v) add(c.date,spKey(item.get(id)),-c.v[id],item.get(id)); });
+  db.invoices.forEach(i=>{ if(i.type==='ra'&&i.post&&days.has(i.date)) i.items.forEach(l=>{ if(l.kind==='ck') return; const n=pid.get(l.pid)?.name||l.name; add(i.date,spKey(n),-l.qty*l.factor,n); }); });
+  const invs=new Map(); lines.forEach(l=>{ if(l.date>cut){ const k=l.serial+'|'+l.no; if(!invs.has(k)) invs.set(k,{...l,items:[]}); invs.get(k).items.push(l); } });
+  const sold=db.invoices.filter(i=>i.type==='ra'), plan=[];
+  // hóa đơn lẻ trước, Shopee sau: hàng Shopee thường đã nhập gộp một phiếu mỗi ngày nên không có số hóa đơn trên web
+  for(const v of [...invs.values()].sort((a,b)=>a.shop-b.shop||a.no-b.no)){
+    const old=sold.find(i=>noKey(i.no)===noKey(v.no)&&i.date.slice(0,4)===v.date.slice(0,4)&&(!i.serial||norm(i.serial).endsWith(norm(v.serial).replace(/^\d/,'')))); if(old&&!isListOnly(old)) continue;
+    const items=[]; for(const l of v.items){ const id=l.date+'|'+l.key, q=Math.min(l.qty,Math.max(0,diff.get(id)||0)); if(!q) continue; diff.set(id,spR(diff.get(id)-q)); items.push({name:l.name,key:l.key,qty:q,amount:Math.round(l.sum*q/l.qty),p:byKey.get(l.key)||null}); }
+    if(items.length) plan.push({...v,items,old,part:items.reduce((a,l)=>a+l.qty,0)<v.items.reduce((a,l)=>a+l.qty,0),on:items.some(l=>l.p)});
+  }
+  plan.sort((a,b)=>a.date.localeCompare(b.date)||a.no-b.no);
+  const left=[...diff].filter(([,q])=>Math.abs(q)>1e-6).map(([id,q])=>{ const [d,k]=id.split('|'); return {d,q,name:names.get(k),inFile:d<=cut}; }).sort((a,b)=>a.d.localeCompare(b.d)||a.name.localeCompare(b.name,'vi'));
+  return {plan,left,cut,days:[...days].sort()};
+}
+/* Dựng hóa đơn từ các dòng đã chọn; món chưa có trong danh mục thì thêm mới với tồn đầu 0 */
+function spBuild(plan){
+  const products=[...db.products], made=new Map(), invs=plan.map(v=>{
+    const items=v.items.map(l=>{ let p=l.p||made.get(l.key);
+      if(!p){ let n=products.length+1, code; do code='HH'+String(n++).padStart(3,'0'); while(products.some(x=>norm(x.code)===norm(code))); p={id:uid(),code,name:l.name,unit:/\d\s*ml$/i.test(l.name)?'Chai':'Cái',buy:0,sell:0,open:0,service:false,sample:false}; products.push(p); made.set(l.key,p); }
+      return {pid:p.id,code:p.code,name:p.name,unit:p.unit,qty:l.qty,price:Math.round(l.amount/l.qty),amount:l.amount,factor:1,kind:'hh'}; });
+    const base={id:uid(),type:'ra',no:v.no,serial:v.serial,date:v.date,partner:v.buyer,mst:v.mst,total:items.reduce((a,l)=>a+l.amount,0),ind:db.settings.defInd,link:'',img:'',imgId:'',createdAt:today(),net:null,vat:null,src:'',st:'goc',post:true,stockPost:true,sample:false,items};
+    return v.old?{...v.old,src:'',items}:base; });
+  const ids=new Set(invs.map(i=>i.id));
+  return {products,invoices:[...db.invoices.filter(i=>!ids.has(i.id)),...invs]};
+}
+let spV=null;
+function spRender(){
+  const {plan,left,cut,days}=spV, on=plan.filter(v=>v.on), num=v=>v.toLocaleString('vi-VN',{maximumFractionDigits:3}), box=(bg,h)=>`<div class="rounded-xl p-3 mt-3" style="background:${bg}">${h}</div>`;
+  const wrong=left.filter(x=>!x.inFile), old=left.filter(x=>x.inFile);
+  const list=a=>'<ul class="list-disc ml-5 mt-1">'+a.map(x=>`<li>${dmy(x.d)} · ${esc(x.name)}: ${x.q>0?'web thiếu '+num(x.q):'web dư '+num(-x.q)}</li>`).join('')+'</ul>';
+  $('spTitle').textContent='So file doanh thu với web';
+  $('spBody').innerHTML=`<p class="text-slate-500">File từ ${dmy(days[0])} đến ${dmy(days[days.length-1])}.</p>`+
+    (plan.length?`<p class="font-bold mt-3">${plan.length} hóa đơn chưa có trên web. Bỏ chọn hóa đơn bạn không muốn nhập.</p><div class="tblwrap mt-2" style="max-height:44vh;overflow:auto"><table class="tbl"><thead><tr><th></th><th>Ngày</th><th>Số HĐ</th><th>Người mua</th><th>Hàng hóa</th><th class="num">Tiền</th></tr></thead><tbody>${plan.map((v,i)=>`<tr><td><input type="checkbox" class="w-4 h-4" data-sp="${i}" ${v.on?'checked':''} aria-label="Nhập hóa đơn ${esc(v.no)}"></td><td>${dmy(v.date)}</td><td class="font-semibold">${esc(v.no)}</td><td class="!whitespace-normal">${esc(v.buyer)}</td><td class="!whitespace-normal">${v.items.map(l=>`${esc(l.name)} × <b>${num(l.qty)}</b>${l.p?'':' <span class="text-red-700">(chưa có trong danh mục)</span>'}`).join('<br>')}${v.part?'<br><span class="text-slate-500">Các món khác của hóa đơn này đã trừ rồi</span>':''}</td><td class="num">${v.items.reduce((a,l)=>a+l.amount,0).toLocaleString('vi-VN')}</td></tr>`).join('')}</tbody></table></div>`:box('#E4F7EB','<b>✔ Không thiếu hóa đơn nào.</b>'))+
+    (wrong.length?box('#FFF1E6',`<b>Còn lệch, cần xem lại bằng tay (${wrong.length})</b>${list(wrong)}`):'')+
+    (old.length?box('#FFF8DC',`<b>Lệch trong file tồn kho đã nạp, đến hết ${dmy(cut)} (${old.length})</b><br>Những ngày này không tự nhập, để khỏi trừ tồn hai lần.${list(old)}`):'');
+  $('spGo').hidden=!plan.length; $('spGo').disabled=!on.length; $('spGo').textContent=`Nhập ${on.length} hóa đơn, trừ ${num(spR(on.reduce((a,v)=>a+v.items.reduce((b,l)=>b+l.qty,0),0)))} món`;
+  $('spModal').hidden=false;
+}
+$('hSp').addEventListener('click',()=>{ if(!can('invoices','create')) return toast('Bạn chưa có quyền thêm hóa đơn.',true); $('hSpFile').click(); });
+$('hSpFile').addEventListener('change',async e=>{
+  const f=e.target.files?.[0]; e.target.value=''; if(!f) return;
+  try{
+    if(!window.XLSX) throw new Error('Không tải được bộ đọc Excel. Kiểm tra mạng rồi tải lại trang.');
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true}), lines=spParse(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:true}));
+    if(!lines||!lines.length) throw new Error('Không nhận ra file. Hãy dùng báo cáo “Doanh thu theo sản phẩm” của VIN-HOADON.');
+    spV=spPlan(lines); spRender();
+  }catch(err){ console.error(err); toast('Không đọc được file: '+viErr(err),true); }
+});
+$('spBody').addEventListener('change',e=>{ const i=e.target.dataset.sp; if(i===undefined) return; spV.plan[i].on=e.target.checked; const y=$('spBody').querySelector('.tblwrap').scrollTop; spRender(); $('spBody').querySelector('.tblwrap').scrollTop=y; });
+const spHide=()=>{ $('spModal').hidden=true; spV=null; };
+$('spClose').addEventListener('click',spHide);
+$('spGo').addEventListener('click',()=>{
+  const on=spV?.plan.filter(v=>v.on)||[]; if(!on.length||!can('invoices','create')) return;
+  const ds=on.map(v=>v.date).sort(), N=spBuild(on);
+  if(!commit(()=>{ db.products=N.products; db.invoices=N.invoices; },`Đã nhập ${on.length} hóa đơn bán ra từ file doanh thu`)) return;
+  spHide(); hType='ra'; hMode='r'; hFrom=ds[0]; hTo=ds[ds.length-1]; hPicker(); renderMonth();
 });
 /* Nhập danh sách hóa đơn bán ra từ file "Xuất Excel" của VIN-HOADON */
 $('hVin').addEventListener('click',()=>{ if(!can('invoices','create')) return toast('Bạn chưa có quyền thêm hóa đơn.',true); $('hVinFile').click(); });
