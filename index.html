@@ -1153,6 +1153,8 @@ main .tblwrap{
 #tab-tien .bdaybox #bQDate.on+#bQDay{color:#8A4B00;font-weight:650}
 #tab-tien .bdaybox:has([aria-invalid=true]) #bQDate{border-color:#D9534F!important;background:#FFF1F0}
 .dtxt{position:relative}
+.dtxt:has(>.\!w-auto){width:max-content;max-width:100%}
+#bBills .dtxt{width:8.6rem}
 .dtxt>input[type=text]{padding-right:40px!important}
 .dtxt>.dtic{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none}
 .dtxt>input[type=date]{position:absolute;right:0;top:0;width:40px!important;min-width:0!important;height:100%;min-height:0!important;padding:0!important;opacity:0;cursor:pointer}
@@ -1162,6 +1164,17 @@ main .tblwrap{
 #shopBox{position:fixed;z-index:60;max-width:min(320px,calc(100vw - 16px));padding:4px;border:1px solid #E4DBE6;border-radius:10px;background:#fff;box-shadow:0 10px 26px -10px rgba(60,45,65,.35)}
 #shopBox[hidden]{display:none}
 #shopBox button{display:block;width:100%;padding:8px 10px;border-radius:7px;text-align:left;font-size:13px;font-weight:550;color:#45384A}
+.mtxt{display:flex;align-items:center;gap:4px;width:max-content;max-width:100%}
+.mtxt>input[type=text]{width:auto!important;min-width:0;text-align:center}
+.mtxt>.btn-s{padding:6px 9px!important}
+#moBox{position:fixed;z-index:60;width:264px;padding:10px;border:1px solid #E4DBE6;border-radius:12px;background:#fff;box-shadow:0 10px 26px -10px rgba(60,45,65,.35);color:#45384A;font-size:14px}
+#moBox[hidden]{display:none}
+#moBox .mo-y{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#moBox .mo-y b{font-size:16px}
+#moBox .mo-g{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#moBox button{padding:9px 8px;border-radius:8px;font-weight:600}
+#moBox .now{box-shadow:inset 0 0 0 1px #E4C9A8}
+#moBox button:is([aria-pressed=true],:hover){background:#FFF1E4;color:#8A4B00}
 #shopBox button:is([aria-selected=true],:hover){background:#FFF1E4;color:#8A4B00}
 @media(max-width:767px){#shopBox button{padding:11px 12px;font-size:15px}}
 /* Thanh lọc + tiêu đề cột đứng yên khi kéo xuống. --pinTop: chiều cao menu đang ghim; --pinBar: chiều cao thanh lọc (JS đo) */
@@ -2413,7 +2426,7 @@ html #nxtTable thead th.end{background:#6D28D9!important;color:#fff!important}
         <select id="hSt" class="inp !w-auto !py-1.5" aria-label="Trạng thái hóa đơn"><option value="">Mọi trạng thái</option><option value="goc">Hóa đơn gốc</option><option value="thaythe">Thay thế</option><option value="bithaythe">Bị thay thế</option><option value="huy">Đã hủy</option><option value="dieuchinh">Điều chỉnh</option></select>
         <div class="flex items-center gap-1">
           <button type="button" class="btn-s !px-2.5 !py-1.5" id="hPrev" title="Kỳ trước">◀</button>
-          <div id="hPick" class="flex items-center gap-1"></div>
+          <div id="hPick" class="flex flex-wrap items-center gap-1"></div>
           <button type="button" class="btn-s !px-2.5 !py-1.5" id="hNext" title="Kỳ sau">▶</button>
         </div>
         <div class="relative flex-1 min-w-[200px]"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">🔍</span><input id="hSearch" type="search" class="inp !pl-9 !py-1.5" placeholder="Số HĐ, MST, tên đối tác, hàng hóa…"></div>
@@ -3802,31 +3815,74 @@ const qnum=n=>(Math.round((n||0)*1000)/1000).toLocaleString('vi-VN');
 const dmy=d=>d?d.split('-').reverse().join('/'):'';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
-/* Ngày gõ tay kiểu Việt Nam: 25 · 25/12 · 25-12 · 2512 · 25/12/26 · 25/12/2026. Thiếu tháng, năm thì theo ym (YYYY-MM). Không phải ngày thật thì trả '' */
-function dayParse(v,ym){
+/* Ngày gõ tay kiểu Việt Nam: 25 · 25/12 · 25-12 · 2512 · 25/12/26 · 25/12/2026. Thiếu tháng, năm thì theo ym (YYYY-MM); đang ở tháng 1 mà gõ 30/12 thì hiểu là năm trước (roll). Không phải ngày thật thì trả '' */
+function dayParse(v,ym,roll=true){
   const t=S(v).trim(), [y0,m0]=(ym||today().slice(0,7)).split('-');
   const m=/^(\d{1,2})(?:[\/.\-\s]+(\d{1,2})(?:[\/.\-\s]+(\d{4}|\d{2}))?)?$/.exec(t)||/^(\d{2})(\d{2})(\d{4}|\d{2})?$/.exec(t); if(!m) return '';
-  const y=m[3]?(m[3].length===2?'20'+m[3]:m[3]):y0, iso=`${y}-${(m[2]||m0).padStart(2,'0')}-${m[1].padStart(2,'0')}`, d=new Date(iso+'T00:00:00Z');
+  const y=m[3]?(m[3].length===2?'20'+m[3]:m[3]):roll&&m0==='01'&&+m[2]===12?String(y0-1):y0; if(!/^20\d\d$/.test(y)) return '';
+  const iso=`${y}-${(m[2]||m0).padStart(2,'0')}-${m[1].padStart(2,'0')}`, d=new Date(iso+'T00:00:00Z');
   return !isNaN(d)&&d.toISOString().slice(0,10)===iso?iso:'';
 }
 const DAY_BAD=v=>`Ngày “${S(v).trim()}” không đúng. Gõ kiểu ngày/tháng/năm, ví dụ 25/12 hoặc 25/12/2026.`;
-/* Ô <input type=date> gõ tay được dd/mm/yyyy, bấm 📅 vẫn mở lịch. .value của ô gốc vẫn là YYYY-MM-DD như cũ, gõ sai thì là '' */
-function dateTyping(id,ym=()=>''){
-  const n=$(id), P=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'), box=document.createElement('div'), t=document.createElement('input');
-  box.className='dtxt'; t.type='text'; t.id=id+'Txt'; t.className=n.className; t.autocomplete='off'; t.inputMode='numeric'; t.placeholder='ngày/tháng/năm'; t.required=n.required; n.required=false; n.tabIndex=-1;
+/* Ô <input type=date> gõ tay được dd/mm/yyyy, bấm 📅 vẫn mở lịch. .value của ô gốc vẫn là YYYY-MM-DD như cũ, gõ sai thì là ''.
+   Không để người dùng gõ thẳng vào ô gốc: trình duyệt báo "đã đổi" ngay từ số đầu của năm (0002), bảng vẽ lại là mất chỗ gõ.
+   keep: gõ sai thì giữ ngày cũ, không lưu ô trống (dùng cho ô lưu ngay trong bảng). */
+function dateTyping(el,ym=()=>'',{roll=true,keep=false}={}){
+  const n=typeof el==='string'?$(el):el, D=k=>{ for(let o=HTMLInputElement.prototype;o;o=Object.getPrototypeOf(o)){ const d=Object.getOwnPropertyDescriptor(o,k); if(d) return d; } };
+  if(!n||n.closest('.dtxt')) return;
+  const P=D('value'), box=document.createElement('div'), t=document.createElement('input');
+  box.className='dtxt'; t.type='text'; if(n.id) t.id=n.id+'Txt'; t.className=n.className; t.size=12; t.autocomplete='off'; t.inputMode='numeric'; t.placeholder='ngày/tháng/năm'; t.title='Gõ 25, 25/12 hoặc 25/12/2026'; t.required=n.required; n.required=false; n.tabIndex=-1;
+  if(n.ariaLabel) t.ariaLabel=n.ariaLabel;
   n.before(box); box.append(t,n); box.insertAdjacentHTML('beforeend','<span class="dtic" aria-hidden="true">📅</span>');
-  const lb=document.querySelector(`label[for="${id}"]`); if(lb) lb.htmlFor=t.id;
-  let own=false; const show=()=>{ t.value=dmy(P.get.call(n)); t.removeAttribute('aria-invalid'); };
+  const lb=n.id&&document.querySelector(`label[for="${n.id}"]`); if(lb) lb.htmlFor=t.id;
+  let own=false; const show=()=>{ const v=P.get.call(n); t.value=dmy(v); if(v&&!/^20/.test(v)) t.setAttribute('aria-invalid','true'); else t.removeAttribute('aria-invalid'); };
   Object.defineProperty(n,'value',{configurable:true,get(){ return P.get.call(n); },set(v){ P.set.call(n,v); show(); }});
-  n.focus=()=>t.focus(); n.addEventListener('input',e=>{ if(e.isTrusted||!own) show(); });
-  const take=()=>{ const v=t.value.trim(), iso=v?dayParse(v,ym()):''; if(iso===P.get.call(n)&&(iso||!v)) return show();
+  for(const [k,o] of [['disabled',t],['hidden',box]]){ const d=D(k); o[k]=d.get.call(n); Object.defineProperty(n,k,{configurable:true,get(){ return d.get.call(n); },set(v){ d.set.call(n,v); o[k]=v; }}); }
+  if(n.form) n.form.addEventListener('reset',()=>setTimeout(show));
+  n.focus=o=>t.focus(o); n.addEventListener('input',e=>{ if(e.isTrusted||!own) show(); });
+  const take=()=>{ const v=t.value.trim(), old=P.get.call(n), iso=v?dayParse(v,ym(),roll):''; if(v===dmy(old)||(iso===old&&(iso||!v))) return show();
+    if(!iso&&v&&keep){ show(); return toast(DAY_BAD(v)+` Vẫn giữ ngày ${dmy(old)||'trống'}.`,true); }
     P.set.call(n,iso); if(iso||!v) show(); else { t.setAttribute('aria-invalid','true'); toast(DAY_BAD(v),true); }
     own=true; ['input','change'].forEach(k=>n.dispatchEvent(new Event(k,{bubbles:true}))); own=false; };
+  t.addEventListener('focus',()=>t.select());
   t.addEventListener('input',e=>{ e.stopPropagation(); t.removeAttribute('aria-invalid'); });
   t.addEventListener('change',e=>{ e.stopPropagation(); take(); });
   t.addEventListener('keydown',e=>{ if(e.key==='Enter') take(); });
   show();
 }
+const dateBoxes=(root,ym,opt)=>root.querySelectorAll('input[type=date]').forEach(n=>dateTyping(n,ym,opt));
+/* Ô <input type=month>: gõ được 12 · 12/2026 · 122026, bấm vào thì sổ bảng 12 tháng có ◀ năm ▶, hai bên ô có ◀ ▶ để lùi / tới một tháng.
+   .value của ô gốc vẫn là YYYY-MM như cũ. Chỉ gõ số tháng thì theo năm đang xem. */
+const monthParse=(v,y)=>{ const m=/^(\d{1,2})(?:[\/.\-\s]+(\d{4}|\d{2}))?$/.exec(v)||/^(\d{2})(\d{4})$/.exec(v); if(!m||+m[1]<1||+m[1]>12) return ''; const Y=m[2]?(m[2].length===2?'20'+m[2]:m[2]):y; return /^20\d\d$/.test(Y)?Y+'-'+m[1].padStart(2,'0'):''; };
+const moBox=document.createElement('div'); moBox.id='moBox'; moBox.hidden=true; document.body.appendChild(moBox); let moCur=null;
+function monthTyping(n,arrows=true){
+  if(!n||n.closest('.mtxt')) return;
+  const P=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'), box=document.createElement('div'), t=document.createElement('input'), nav=(d,c,l)=>{ const b=document.createElement('button'); b.type='button'; b.className='btn-s'; b.textContent=c; b.title=l; b.setAttribute('aria-label',l); b.onclick=()=>{ const [y,m]=(n.value||today().slice(0,7)).split('-').map(Number); set(new Date(Date.UTC(y,m-1+d,1)).toISOString().slice(0,7)); }; return b; };
+  box.className='mtxt'; t.type='text'; if(n.id) t.id=n.id+'Txt'; t.className=n.className; t.size=9; t.autocomplete='off'; t.inputMode='numeric'; t.placeholder='tháng/năm'; t.title='Bấm để chọn tháng, hoặc gõ 12/2026'; t.ariaLabel=n.ariaLabel||'Tháng'; t.setAttribute('aria-haspopup','true');
+  n.before(box); if(arrows) box.append(nav(-1,'◀','Tháng trước')); box.append(t); if(arrows) box.append(nav(1,'▶','Tháng sau')); box.append(n); n.hidden=true;
+  const lb=n.id&&document.querySelector(`label[for="${n.id}"]`); if(lb) lb.htmlFor=t.id;
+  const show=()=>{ t.value=P.get.call(n).split('-').reverse().join('/'); t.removeAttribute('aria-invalid'); };
+  const set=v=>{ const old=P.get.call(n); moClose(); P.set.call(n,v); show(); if(v!==old) ['input','change'].forEach(k=>n.dispatchEvent(new Event(k,{bubbles:true}))); };
+  const take=()=>{ const v=t.value.trim(), iso=monthParse(v,(n.value||today()).slice(0,4)); if(iso) return set(iso); show(); if(v) toast(`Tháng “${v}” không đúng. Gõ kiểu tháng/năm, ví dụ 12/2026.`,true); };
+  Object.defineProperty(n,'value',{configurable:true,get(){ return P.get.call(n); },set(v){ P.set.call(n,v); show(); }});
+  n.focus=o=>t.focus(o);
+  const open=()=>{ moCur={t,set,val:n.value,y:+(n.value||today()).slice(0,4)}; moDraw(); };
+  t.addEventListener('focus',()=>{ t.select(); open(); }); t.addEventListener('click',()=>{ if(moBox.hidden) open(); });
+  t.addEventListener('blur',()=>moClose());
+  t.addEventListener('input',e=>e.stopPropagation()); t.addEventListener('change',e=>{ e.stopPropagation(); take(); });
+  t.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); take(); } else if(e.key==='Escape'){ show(); moClose(); } });
+  show();
+}
+function moClose(){ moBox.hidden=true; moCur=null; }
+function moDraw(){
+  const {t,y,val}=moCur, now=today().slice(0,7);
+  moBox.innerHTML=`<div class="mo-y"><button type="button" tabindex="-1" data-moy="-1" aria-label="Năm trước">◀ ${y-1}</button><b>${y}</b><button type="button" tabindex="-1" data-moy="1" aria-label="Năm sau">${y+1} ▶</button></div><div class="mo-g">${Array.from({length:12},(_,i)=>{ const v=y+'-'+String(i+1).padStart(2,'0'); return `<button type="button" tabindex="-1" data-mo="${v}" class="${v===now?'now':''}" aria-pressed="${v===val}">Th ${i+1}</button>`; }).join('')}</div>`;
+  moBox.hidden=false; const r=t.getBoundingClientRect(), h=moBox.offsetHeight;
+  moBox.style.left=Math.max(8,Math.min(r.left,innerWidth-moBox.offsetWidth-8))+'px'; moBox.style.top=(r.bottom+4+h>innerHeight&&r.top-4-h>0?r.top-4-h:r.bottom+4)+'px';
+}
+['pointerdown','mousedown'].forEach(k=>moBox.addEventListener(k,e=>e.preventDefault()));
+moBox.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!moCur) return; if(b.dataset.moy){ moCur.y+=+b.dataset.moy; moDraw(); } else moCur.set(b.dataset.mo); });
+addEventListener('scroll',e=>{ if(!moBox.hidden&&e.target!==moBox) moClose(); },{passive:true,capture:true});
 const yearOf=d=>+d.slice(0,4), quarterOf=d=>Math.ceil(+d.slice(5,7)/3);
 const norm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
@@ -4230,6 +4286,7 @@ function hPicker(){
   else if(hMode==='y') el.innerHTML=`<span class="text-sm text-slate-500">Năm</span><input type="number" class="inp !w-24 !py-1.5" data-hp="y" value="${y}" aria-label="Năm">`;
   else if(hMode==='r') el.innerHTML=`<input type="date" class="inp !w-auto !py-1.5" data-hp="from" value="${hFrom}" aria-label="Từ ngày"><span class="text-sm text-slate-500">→</span><input type="date" class="inp !w-auto !py-1.5" data-hp="to" value="${hTo}" aria-label="Đến ngày">`;
   else el.innerHTML='';
+  dateBoxes(el,()=>hAnchor.slice(0,7),{keep:true}); el.querySelectorAll('input[type=month]').forEach(n=>monthTyping(n,false));
 }
 function hList(){
   const [from,to]=hRange();
@@ -6757,7 +6814,9 @@ function brSave(more){
 $('brForm').addEventListener('input',e=>{ if(e.target.id==='brBank') brBankTouched=true; if(['brGross','brCost','brFee'].includes(e.target.id)) brLast=e.target.id; brCalc(); });
 $('brForm').addEventListener('click',e=>{ const b=e.target.closest('[data-brfill]'); if(!b||!b.dataset.v) return; const id=b.dataset.brfill; $(id).value=fmtN(+b.dataset.v); brLast=id; brCalc(); });
 $('brForm').addEventListener('change',e=>{ if(['brGross','brCost','brFee','brBank'].includes(e.target.id)){ const v=brNum(e.target.id); if(v!==null) e.target.value=fmtN(v); brCalc(); } });
-dateTyping('brDate',()=>blMonth); dateTyping('vDate'); dateTyping('vFDate',()=>($('vYear').value||today().slice(0,4))+today().slice(4,7));
+dateTyping('brDate',()=>blMonth); dateTyping('vFDate',()=>($('vYear').value||today().slice(0,4))+today().slice(4,7),{roll:false});
+dateTyping('dealerEntryDate',()=>$('dealerYear').value+'-'+String($('dealerMonth').value).padStart(2,'0')); dateBoxes(document);  // mọi ô ngày còn lại có sẵn trong trang
+document.querySelectorAll('input[type=month]').forEach(n=>monthTyping(n));
 $('brForm').addEventListener('submit',e=>{ e.preventDefault(); brSave(false); });
 $('brMore').addEventListener('click',()=>brSave(true));
 $('brModal').addEventListener('click',e=>{ if(e.target.closest('[data-brclose]')||e.target===$('brModal')) brClose(); });
@@ -7073,7 +7132,7 @@ function renderBank(){
   const P=posCalc(bl,bc);
   const brs=P.bills.map((x,i)=>`<tr><td class="text-slate-500">${i+1}</td><td>${ci('bills',i,'date',x.b.date,'date')}</td><td>${ci('bills',i,'batch',x.b.batch,'text','style="width:6rem"')}</td><td>${cardSel('bills',i,x.b.card)}</td><td>${ci('bills',i,'amount',x.b.amount,'num','style="min-width:7rem;text-align:right"')}</td>
     <td class="font-semibold">${esc(x.code)}</td><td>${stBadge(x.st)}</td><td>${dmy(x.date)}</td><td style="${!x.b.inv?'background:#fffbeb':x.b.ok?'':'background:var(--lilac)'}">${ci('bills',i,'inv',x.b.inv,'text','style="width:6.5rem;font-weight:600" placeholder="Chưa có"')}${x.b.src==='auto'?`<div class="text-[11px] text-blue-800 px-1.5 max-w-[14rem] whitespace-normal leading-tight" title="${esc(x.b.why)}">🤖 ${esc(x.b.why)}</div>`:''}</td><td class="text-center">${x.b.inv?`<label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" class="w-5 h-5 accent-green-700" data-tbl="bills" data-r="${i}" data-k="ok" ${x.b.ok?'checked':''} ${ro?'disabled':''}>${x.b.ok?'':'<span class="text-[11px] text-blue-800">Chờ</span>'}</label>`:''}</td><td>${ci('bills',i,'note',x.b.note,'text','style="min-width:7rem"')}</td><td>${ro?'':`<button type="button" class="del" data-bact="delBill" data-i="${i}">Xóa</button>`}</td></tr>`).join('');
-  $('bBills').innerHTML=table([['STT'],['Ngày quẹt'],['Số lô (Batch)'],['Loại thẻ'],['Số tiền bill',1],['Mã lô Bank'],['Trạng thái'],['Ngày về Bank'],['Số HĐ'],['Xác nhận'],['Ghi chú'],['']],brs,'Chưa có bill nào. Bấm “+ Thêm bill”.');
+  $('bBills').innerHTML=table([['STT'],['Ngày quẹt'],['Số lô (Batch)'],['Loại thẻ'],['Số tiền bill',1],['Mã lô Bank'],['Trạng thái'],['Ngày về Bank'],['Số HĐ'],['Xác nhận'],['Ghi chú'],['']],brs,'Chưa có bill nào. Bấm “+ Thêm bill”.'); dateBoxes($('bBills'),()=>blMonth,{keep:true});
   const lrs=P.lots.map((x,i)=>`<tr><td class="font-semibold">${x.code?esc(x.code):'<span class="text-amber-700">⏳ Chờ về bank</span>'}</td><td>${dmy(x.date)}</td><td>${ci('lots',i,'batch',x.lot.batch,'text','style="min-width:7rem" title="Nhiều lô về chung 1 khoản: ghi 003301, 000331"')}</td><td>${cardSel('lots',i,x.lot.card)}</td>
     <td class="num">${x.count}</td><td class="num">${fmtN(x.gross)}</td><td class="num">${x.net===null?'':fmtN(x.net)}</td><td>${stBadge(x.st)}</td><td>${ro?'':`<button type="button" class="del" data-bact="delLot" data-i="${i}">Xóa</button>`}</td></tr>`).join('');
   $('bLots').innerHTML=table([['Mã lô Bank'],['Ngày GD / về'],['Số lô POS'],['Loại thẻ'],['Số bill',1],['Tổng Gross',1],['Tiền về (Net)',1],['Trạng thái'],['']],lrs,'Lô được tạo tự động khi thêm bill.');
@@ -7321,8 +7380,17 @@ $('tab-tien').addEventListener('click',e=>{
   else if(act==='delLot'){ bl.lots.splice(i,1); autoLots(bl); }
   else return;
   blChanged();
-  if(act==='addBill'){ const tb=$('bBills'); const ins=tb.querySelectorAll('tbody tr'); ins[ins.length-1]?.querySelector('input:not([type=date])')?.focus(); }
+  if(act==='addBill'){ const tb=$('bBills'); const ins=tb.querySelectorAll('tbody tr'); ins[ins.length-1]?.querySelector('[data-k="batch"]')?.focus(); }
 });
+/* Quẹt thẻ: lưu một ô là vẽ lại bảng, nên phải đưa con trỏ tới đúng ô kế tiếp. Tab: ô bên cạnh · Enter: cùng cột, dòng dưới · bấm chuột: ô vừa bấm */
+{ const box=$('bPos'), cells=()=>[...box.querySelectorAll('[data-tbl]')].filter(x=>!x.disabled&&x.offsetParent), keyOf=x=>{ const c=x.closest?.('[data-tbl]')||x.closest?.('.dtxt')?.querySelector('[data-tbl]'); return c?[c.dataset.tbl,c.dataset.r,c.dataset.k].join('|'):''; },
+    go=k=>{ const c=cells().find(x=>keyOf(x)===k); if(c){ c.focus(); if(c.matches('input:not([type=date],[type=checkbox])')) c.select(); } };
+  box.addEventListener('keydown',e=>{
+    if((e.key!=='Tab'&&e.key!=='Enter')||e.altKey||e.ctrlKey||e.metaKey) return; const k=keyOf(e.target); if(!k||(e.key==='Enter'&&e.target.matches('select,[type=checkbox]'))) return;
+    const L=cells().map(keyOf), i=L.indexOf(k), [t,r,c]=k.split('|'), d=e.shiftKey?-1:1, to=e.key==='Tab'?L[i+d]:[t,+r+d,c].join('|');
+    if(!to){ return; } e.preventDefault(); e.stopPropagation(); e.target.blur(); go(L.includes(to)?to:k);
+  },true);
+  box.addEventListener('mousedown',e=>{ const x=e.target, k=keyOf(x); if(k&&!x.matches('[type=checkbox],[type=date]')) setTimeout(()=>{ if(!x.isConnected) go(k); }); },true); }
 $('bImport').addEventListener('click',()=>$('bFile').click());
 function cellDate(v){
   if(v instanceof Date&&!isNaN(v)) return `${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;
@@ -7721,6 +7789,7 @@ function qcSaveInvoice(){
   if(!can('invoices','create')) return toast('Tài khoản chưa được cấp quyền thêm hóa đơn.',true);
   if(!qcCart.length) return toast('Chưa có sản phẩm trong giỏ.',true);
   const no=$('qcInvoiceNo')?.value.trim()||'';
+  if($('qcInvoiceDateTxt')?.getAttribute('aria-invalid')==='true') return toast(DAY_BAD($('qcInvoiceDateTxt').value),true);
   const date=$('qcInvoiceDate')?.value||today();
   if(!no) return toast('Nhập số hóa đơn trước khi lưu.',true);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return toast('Ngày hóa đơn chưa hợp lệ.',true);
@@ -7781,6 +7850,7 @@ function renderQc(){
     </div>
     <p class="text-[11px] text-slate-500 mt-1">Người mua mặc định: Khách lẻ. Khi lưu, hóa đơn được ghi vào sổ và tự trừ tồn kho.</p>
   </div>`;
+  dateBoxes($('qcCart'));
 }
 $('qcCart').addEventListener('input',e=>{
   if(e.target.id==='qcInvoiceNo') qcInvoiceNo=e.target.value;
@@ -8766,7 +8836,7 @@ $('tab-vao').addEventListener('change',e=>{
     if(hp==='q') hAnchor=`${a.slice(0,4)}-${pad2(+el.value*3-2)}-01`;
     if(hp==='y'&&/^\d{4}$/.test(el.value)) hAnchor=`${el.value}-${a.slice(5)}`;
     if(hp==='from') hFrom=el.value; if(hp==='to') hTo=el.value;
-    hPicker(); return renderMonth(); }
+    if(!el.value||hp==='q'||hp==='y') hPicker(); return renderMonth(); }
 });
 $('hSearch').addEventListener('input',renderMonth); $('hSt').addEventListener('change',renderMonth);
 $('hExport').addEventListener('click',()=>{
@@ -10239,7 +10309,7 @@ function stItemOpen(it,name=''){
   $('stItQtyBox').hidden=!!it&&!!stEditCol; $('stItDateBox').hidden=$('stItNccBox').hidden=!!stEditCol; $('stItGiaBox').hidden=$('stItQtyBox').hidden||(!!stEditCol&&stEditCol.kind!=='in'); $('stItGia').value=$('stItNcc').value=''; $('stItQtyL').textContent=it?'Nhập thêm số lượng':'Số lượng nhập'; $('stItDel').hidden=!it||lock;
   $('stItHist').hidden=!it||!!stEditCol;
   $('stItHist').innerHTML=(H.length?'<p class="text-sm font-bold mb-2">Các lần đã nhập (sửa được ngày và số lượng, để trống số lượng là bỏ lần nhập đó)</p>'+H.map(c=>'<div class="flex flex-wrap items-center gap-2 mb-2" data-sth="'+esc(c.id)+'"><input type="date" class="inp !w-auto" aria-label="Ngày nhập" value="'+esc(c.date)+'"><input class="inp !w-32 text-right" inputmode="decimal" autocomplete="off" aria-label="Số lượng" value="'+esc(sxFmt(c.v[it.id],6))+'"><span class="text-sm">'+esc(it.unit)+'</span></div>').join(''):'<p class="text-sm text-slate-500">Món này chưa có lần nhập nào trên web. Gõ số lượng và ngày ở trên rồi bấm Lưu.</p>')+
-    (xl.length?'<p class="text-xs text-slate-500 mt-1">Từ file Excel: '+xl.map(c=>dmy(c.date)+' nhập '+sxFmt(c.v[it.id],6)).join(' · ')+'</p>':''); $('stItem').hidden=false; $('stItem').scrollIntoView({behavior:'smooth',block:'center'}); $(it||name?'stItQty':'stItName').focus({preventScroll:true});
+    (xl.length?'<p class="text-xs text-slate-500 mt-1">Từ file Excel: '+xl.map(c=>dmy(c.date)+' nhập '+sxFmt(c.v[it.id],6)).join(' · ')+'</p>':''); dateBoxes($('stItHist')); $('stItem').hidden=false; $('stItem').scrollIntoView({behavior:'smooth',block:'center'}); $(it||name?'stItQty':'stItName').focus({preventScroll:true});
 }
 function stItemClose(){ stItId=''; $('stItem').hidden=true; }
 function stItemSave(){
@@ -10251,7 +10321,7 @@ function stItemSave(){
   if(!qty&&!stEditCol&&(gia>0||$('stItNcc').value.trim())) return toast('Nhập số lượng để ghi kèm đơn giá, nhà cung cấp.',true);
   const inSlip=!!stEditCol&&!id, d=$('stItDate').value; if(qty&&!inSlip&&!/^\d{4}-\d{2}-\d{2}$/.test(d)) return toast('Chọn ngày nhập.',true);
   const old=id?stData().items.find(i=>i.id===id):null; if(id&&!old) return stItemClose();
-  const chg=[]; for(const el of $('stItHist').hidden?[]:$('stItHist').querySelectorAll('[data-sth]')){ const c=stData().cols.find(x=>x.id===el.dataset.sth), [di,qi]=el.querySelectorAll('input'), t=qi.value.trim(), v=stNum(t); if(!c) continue;
+  const chg=[]; for(const el of $('stItHist').hidden?[]:$('stItHist').querySelectorAll('[data-sth]')){ const c=stData().cols.find(x=>x.id===el.dataset.sth), di=el.querySelector('input[type=date]'), qi=el.querySelector('[aria-label="Số lượng"]'), t=qi.value.trim(), v=stNum(t); if(!c) continue;
     if(t&&(v===null||v<0)) return toast('Số lượng lần nhập '+dmy(c.date)+' chưa đúng.',true); if(v&&!/^\d{4}-\d{2}-\d{2}$/.test(di.value)) return toast('Chọn ngày cho lần nhập '+sxFmt(v,6)+' '+unit+'.',true);
     const same=t===sxFmt(c.v[id],6); if(same&&di.value===c.date) continue; chg.push({id:c.id,d:di.value,q:same?c.v[id]:v||0}); }
   const it=old&&!old.own?old:{id:id||uid(),key:code?'c:'+stNz(code):'n:'+stNz(name),code,name,unit,merged:'',own:true};
