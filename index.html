@@ -1157,6 +1157,9 @@ main .tblwrap{
 #bBills .dtxt{width:8.6rem}
 [data-style="tuoi"] #bPos .tbl th.stk{background:#FFFDFC!important}
 [data-style="tuoi"] #bPos .tbl td.stk{background:#FFFEFC!important}
+#bAway{margin:0 0 10px;padding:9px 12px;border:1px solid #F3D28B;border-radius:12px;background:#FFF8E6;color:#7A4B00;font-size:14px}
+#bAway p+p{margin-top:8px}
+#bAway button{margin-left:4px}
 #bBills tr.dnew>td{border-top:2px solid var(--line2)}
 #bBills tr.moved>td{animation:billMoved 2.5s ease-out}
 @keyframes billMoved{0%,40%{background-color:#FDE68A}}
@@ -2791,8 +2794,9 @@ html #nxtTable thead th.end{background:#6D28D9!important;color:#fff!important}
       </div>
       <div id="bPos" class="pt-3" hidden>
         <details id="bDupBills" class="dupbox" hidden></details>
+        <div id="bAway" hidden></div>
         <div id="bPosSum" class="flex flex-wrap gap-2 text-xs mb-3"></div>
-        <p class="text-xs text-slate-500 mb-2">💡 Bảng 1 nhập từng bill quẹt thẻ (ngày, số lô, loại thẻ, số tiền, số HĐ). Cứ nhập lộn xộn, nhập xong một dòng là dòng đó tự về đúng ngày, rồi theo số lô và loại thẻ. Bảng 2 tự gom bill theo Số lô + Loại thẻ rồi tìm khoản tiền về ở Sổ tiền về: đúng loại thẻ, đúng tổng Gross, về trong vòng 7 ngày. Nhiều lô về chung 1 khoản: sửa ô “Số lô POS” thành <i>003301, 000331</i> rồi xóa lô thừa.</p>
+        <p class="text-xs text-slate-500 mb-2">💡 Bảng 1 nhập từng bill quẹt thẻ (ngày, số lô, loại thẻ, số tiền, số HĐ). Cứ nhập lộn xộn, nhập xong một dòng là dòng đó tự về đúng ngày, rồi theo số lô và loại thẻ; bill ghi ngày tháng trước hoặc tháng sau thì tự qua sổ tháng đó. Bảng 2 tự gom bill theo Số lô + Loại thẻ rồi tìm khoản tiền về ở Sổ tiền về: đúng loại thẻ, đúng tổng Gross, về trong vòng 7 ngày. Nhiều lô về chung 1 khoản: sửa ô “Số lô POS” thành <i>003301, 000331</i> rồi xóa lô thừa.</p>
         <div class="grid gap-5">
           <div class="min-w-0"><div class="flex items-center justify-between mb-2"><h3 class="font-bold text-sm">Bảng 1 · Bill quẹt thẻ</h3><button type="button" class="btn-p !py-1.5" id="bAddBill" data-bact="addBill">+ Thêm bill</button></div><div class="tblwrap"><table class="tbl" id="bBills" data-stick="1,2"></table></div></div>
           <div class="min-w-0"><h3 class="font-bold text-sm mb-2 py-1.5">Bảng 2 · Lô tiền về Bank</h3><div class="tblwrap"><table class="tbl" id="bLots" data-stick="0"></table></div></div>
@@ -3638,7 +3642,7 @@ function watchProfile(uid){
   },e=>console.warn('Theo dõi quyền:',e));
 }
 if(fbAuth){fbAuth.onAuthStateChanged(async user=>{
-  if(!user){if(window.authReady)authReady(); if(usersUnsub){usersUnsub();usersUnsub=null;} if(profileUnsub){profileUnsub();profileUnsub=null;} if(blUnsub){blUnsub();blUnsub=null;} if(bCfgUnsub){bCfgUnsub();bCfgUnsub=null;} if(typeof vUnsub!=='undefined'&&vUnsub){vUnsub();vUnsub=null;vYearShown='';} if(typeof vAllStop==='function')vAllStop(); if(typeof qFundUnsub!=='undefined'&&qFundUnsub){qFundUnsub();qFundUnsub=null;qFundMonth='';}undoReset();bl=null;blMonth='';if(cloudMetaUnsub){cloudMetaUnsub();cloudMetaUnsub=null;}cloudReady=false;cloudCache=null;cloudRevision=0;signedProfile=null;routeReady=false;NET.unsynced=false;NET.err='';cloudStatus('☁ Chưa đăng nhập',false);$('authGate').hidden=false;document.querySelector('header').hidden=true;document.querySelector('main').hidden=true;return;}
+  if(!user){if(window.authReady)authReady(); if(usersUnsub){usersUnsub();usersUnsub=null;} if(profileUnsub){profileUnsub();profileUnsub=null;} if(blUnsub){blUnsub();blUnsub=null;} nearStop(); if(bCfgUnsub){bCfgUnsub();bCfgUnsub=null;} if(typeof vUnsub!=='undefined'&&vUnsub){vUnsub();vUnsub=null;vYearShown='';} if(typeof vAllStop==='function')vAllStop(); if(typeof qFundUnsub!=='undefined'&&qFundUnsub){qFundUnsub();qFundUnsub=null;qFundMonth='';}undoReset();bl=null;blMonth='';if(cloudMetaUnsub){cloudMetaUnsub();cloudMetaUnsub=null;}cloudReady=false;cloudCache=null;cloudRevision=0;signedProfile=null;routeReady=false;NET.unsynced=false;NET.err='';cloudStatus('☁ Chưa đăng nhập',false);$('authGate').hidden=false;document.querySelector('header').hidden=true;document.querySelector('main').hidden=true;return;}
   let authStep='đọc hồ sơ tài khoản';
   try{
     // Xin số phiên bản sổ cùng lúc với hồ sơ cho nhanh; dữ liệu sổ vẫn đọc sau số phiên bản
@@ -5444,34 +5448,40 @@ function bankTotals(L,opening=L.open){
 /* Thứ tự bảng Quẹt thẻ: ngày, rồi số lô, rồi loại thẻ; dòng chưa có ngày nằm cuối */
 const billCmp=(a,b)=>(a.date||'9').localeCompare(b.date||'9')||S(a.batch).localeCompare(S(b.batch),'vi',{numeric:true})||S(a.card).localeCompare(S(b.card));
 /* Bảng 2 (lô): tìm Mã GD bank theo loại thẻ + tổng Gross + ngày về trong 7 ngày + chưa lô nào dùng. Bảng 1 (bill) lấy lại từ lô. */
-function posCalc(L,bc){
-  const firstDate=b=>{ const x=L.bills.find(y=>y.batch===b); return x?x.date:''; };
-  const used=new Set(), lots=[];
+/* near: sổ tháng trước và tháng sau cùng tài khoản. Lô quẹt cuối tháng có tiền về đầu tháng sau, và lô có bill nằm ở hai sổ, vẫn dò được; khoản của lô tháng trước thì lô tháng này không nhận. */
+function posCalc(L,bc,near=L===bl?posNear():{}){
+  const S=[near.prev,{L,bc},near.next].filter(Boolean), used=new Set(), done=new Map(), lots=[], jobs=[];
+  S.forEach(s=>s.L.lots.forEach((lot,i)=>{
+    const bs=batchList(lot.batch), pick=l=>l.filter(b=>b.batch&&bs.includes(b.batch)&&b.card===lot.card), span=l=>{ const d=l.map(b=>b.date).filter(Boolean).sort(); return [d[0]||'',d[d.length-1]||'']; };
+    const own=pick(s.L.bills), [o0,o1]=span(own), far=o0?S.filter(x=>x!==s).flatMap(x=>pick(x.L.bills)).filter(b=>b.date&&b.date>=addDays(o0,-7)&&b.date<=addDays(o1,7)):[];
+    const bills=[...own,...far], [d0,d1]=span(bills);
+    jobs.push({s,lot,i,bs,bills,far:far.length,d0:d0||(s.L.bills.find(b=>b.batch===bs[0])?.date||''),d1});
+  }));
   // Dò tiền về cho lô quẹt trước rồi tới lô quẹt sau, không theo thứ tự nhập: hai lô cùng loại thẻ, cùng số tiền không bị nhận nhầm khoản của nhau
-  L.lots.map((lot,i)=>{
-    const bs=batchList(lot.batch), bills=L.bills.filter(b=>b.batch&&bs.includes(b.batch)&&b.card===lot.card), ds=bills.map(b=>b.date).filter(Boolean).sort();
-    return {lot,i,bs,bills,d0:ds[0]||(bs.length?firstDate(bs[0]):''),d1:ds[ds.length-1]||''};
-  }).sort((a,b)=>(a.d0||'9').localeCompare(b.d0||'9')).forEach(({lot,i,bs,bills,d0,d1})=>{
-    const gross=bills.reduce((a,b)=>a+(b.amount||0),0);
-    let code='', date='';
-    if(bs.length&&gross&&lot.card&&d0){
+  jobs.sort((a,b)=>(a.d0||'9').localeCompare(b.d0||'9')).forEach(({s,lot,i,bs,bills,far,d0,d1})=>{
+    const gross=bills.reduce((a,b)=>a+(b.amount||0),0), key=lot.card+'|'+bills.map(b=>b.id).sort().join(), twin=bills.length?done.get(key):null;
+    let hit=null;
+    if(twin&&twin.s!==s) hit=twin.hit;  // cùng một lô, ghi ở cả hai sổ
+    else if(bs.length&&gross&&lot.card&&d0){
       const amtTxt=gross.toLocaleString('en-US');
-      for(const r of L.rows){
-        if(!r.code||used.has(r.code)) continue;
+      const fit=r=>{
+        if(!r.code||used.has(r.code)) return false;
         const up=(r.desc||'').toUpperCase();
         const okCard=descCard(r.desc)===lot.card||up.includes(lot.card)||r.code.toUpperCase().includes(lot.card);
         const g=descGross(r.desc), okAmt=g!==null?g===gross:(r.gross===gross||(r.desc||'').includes(amtTxt));  // có Gross trong nội dung thì so đúng Gross
-        const okDate=r.date>=d0&&r.date<=addDays(d1||d0,7);
-        if(okCard&&okAmt&&okDate){ code=r.code; date=r.date; used.add(code); break; }
-      }
+        return okCard&&okAmt&&r.date>=d0&&r.date<=addDays(d1||d0,7);
+      };
+      for(const at of S){ const row=at.L.rows.find(fit); if(row){ hit={row,at}; used.add(row.code); break; } }
     }
-    const head=code?L.rows.findIndex(r=>r.code===code&&!isBlank(r.bank)):-1;
-    const net=code?L.rows.filter(r=>r.code===code&&!isBlank(r.bank)).reduce((a,r)=>a+r.bank,0):null;
-    const st=!code?'⏳ Chờ về bank':(head>=0?bc[head].st:'')||'Đã có mã, chưa nhập tiền về';
-    lots[i]={lot,i,bills,count:bills.length,gross,code,net,st,date:code?date:d0};
+    if(!twin) done.set(key,{s,hit});
+    if(s.L!==L) return;
+    const code=hit?.row.code||'', R=hit?.at.L.rows||[], head=code?R.findIndex(r=>r.code===code&&!isBlank(r.bank)):-1;
+    const net=code?R.filter(r=>r.code===code&&!isBlank(r.bank)).reduce((a,r)=>a+r.bank,0):null;
+    const st=!code?'⏳ Chờ về bank':(head>=0?hit.at.bc[head].st:'')||'Đã có mã, chưa nhập tiền về';
+    lots[i]={lot,i,bills,far,month:hit&&hit.at.L!==L?hit.at.L.month:'',count:bills.length,gross,code,net,st,date:code?hit.row.date:d0};
   });
   const bills=L.bills.map(b=>{ const l=lots.find(x=>x.bills.includes(b)); return {b,code:l?.code||'',st:l&&l.code?l.st:'⏳ Chờ về bank',date:l&&l.code?l.date:''}; });
-  return {lots:lots.slice().sort((a,b)=>billCmp({...a.lot,date:a.date},{...b.lot,date:b.date})),bills};  // i: vị trí thật trong L.lots
+  return {lots:lots.slice().sort((a,b)=>billCmp({...a.lot,date:a.date},{...b.lot,date:b.date})),bills};  // i: vị trí thật trong L.lots · far: số bill nằm ở sổ tháng bên cạnh · month: tháng của sổ chứa khoản tiền, '' là sổ này
 }
 /* Tự thêm lô cho mỗi cặp (Số lô, Loại thẻ) chưa có lô nào chứa. Gộp nhiều lô POS về 1 khoản tiền: sửa ô "Số lô POS" thành "003301, 000331". */
 function autoLots(L){
@@ -5479,6 +5489,63 @@ function autoLots(L){
     if(!b.batch||!b.card) continue;
     if(!L.lots.some(l=>l.card===b.card&&batchList(l.batch).includes(b.batch))) L.lots.push({id:uid(),batch:b.batch,card:b.card});
   }
+}
+
+/* ----- Sổ tháng trước / tháng sau, và bill ghi ngày của tháng khác ----- */
+const mLabel=m=>m.split('-').reverse().join('/');
+const blNextMonth=m=>{ const [y,mm]=m.split('-').map(Number); return mm===12?`${y+1}-01`:`${y}-${String(mm+1).padStart(2,'0')}`; };
+let nearKey='', nearOff=[];   // sổ đang mở mà hai tháng bên cạnh đang được theo dõi
+const nearBook=new Map();     // mã sổ → {L,bc}
+function nearWatch(){
+  const acc=blOpenAcc||blAcc, key=signedProfile&&bl?ledId(acc,blMonth):''; if(key===nearKey) return;
+  nearStop(); nearKey=key; if(!key) return;
+  nearOff=[blPrevMonth(blMonth),blNextMonth(blMonth)].map(m=>fbStore.collection('bankLedgers').doc(ledId(acc,m)).onSnapshot(snap=>{
+    if(nearKey!==key) return; const L=normLedger(snap.exists?snap.data():null,m), old=nearBook.get(ledId(acc,m));
+    nearBook.set(ledId(acc,m),{L,bc:bankCalc(L)}); if(!old||!sameData(old.L,L)) whenIdle('near',blBusy,()=>{ if(nearKey===key) posRepaint(); });
+  },e=>console.warn('Không đọc được sổ tháng '+m+':',e)));
+}
+function nearStop(){ nearOff.forEach(f=>f()); nearOff=[]; nearKey=''; nearBook.clear(); }
+const nearOf=m=>nearBook.get(ledId(blOpenAcc||blAcc,m));
+const posNear=()=>blMonth&&nearKey===ledId(blOpenAcc||blAcc,blMonth)?{prev:nearOf(blPrevMonth(blMonth)),next:nearOf(blNextMonth(blMonth))}:{};
+let blOut=[], blMv=null, billNote={led:'',by:{}}, billPrev=null;  // bill chờ chuyển sổ ở lần lưu tới · lượt chuyển đang ghi vào Ctrl+Z · câu báo đã chuyển · bill vừa chuyển đi
+const billAway=b=>/^20\d\d-\d\d-\d\d$/.test(b.date)&&b.date.slice(0,7)!==blMonth?b.date.slice(0,7):'';
+const billTwin=(b,L)=>L.bills.some(x=>x.id!==b.id&&['date','batch','card','amount'].every(k=>x[k]===b[k])&&['inv','tr'].every(k=>!x[k]||!b[k]||x[k]===b[k]));
+/* Đưa bill qua sổ đúng tháng của nó. Ở đây chỉ bỏ khỏi sổ đang mở và ghi vào blOut; blSave lưu cả hai sổ trong cùng một lần, không thể mất hay có ở cả hai bên */
+function billMove(ids,force){
+  if(!bl||!canBankEdit()) return 0;
+  const want=new Set(ids), go=bl.bills.filter(b=>{ const m=want.has(b.id)&&billAway(b), T=m&&nearOf(m); return T&&(force||!billTwin(b,T.L)); }); if(!go.length) return 0;
+  const gone=new Set(go), has=(l,b)=>b.card===l.card&&batchList(l.batch).includes(b.batch), items=go.map(b=>({b:normLedger({bills:[b]},'').bills[0],to:billAway(b),lots:[],out:true}));
+  bl.bills=bl.bills.filter(b=>!gone.has(b));
+  bl.lots=bl.lots.filter(l=>{ const it=items.find(x=>has(l,x.b)); if(!it||bl.bills.some(b=>has(l,b))) return true; it.lots.push({...l}); return false; });
+  const last=go[go.length-1]; billPrev={led:ledId(blOpenAcc||blAcc,blMonth),date:last.date,batch:last.batch,card:last.card}; billLast='';
+  const led=ledId(blOpenAcc||blAcc,blMonth); if(billNote.led!==led) billNote={led,by:{}}; items.forEach(x=>{ billNote.by[x.to]=(billNote.by[x.to]||0)+1; });
+  blOut.push(...items); blMv={out:true,items}; try{ blChanged(); } finally { blMv=null; }
+  toast(`Đã đưa ${go.length} bill qua sổ tháng ${[...new Set(items.map(x=>mLabel(x.to)))].join(', ')}`);
+  return go.length;
+}
+/* Ghi các bill chuyển đi (hoặc rút về khi hoàn tác) vào sổ tháng kia */
+function billOutApply(T,outs){
+  const has=(l,b)=>b.card===l.card&&batchList(l.batch).includes(b.batch);
+  for(const o of outs){
+    if(o.out){
+      if(!T.bills.some(b=>b.id===o.b.id)) T.bills.push({...o.b});
+      o.lots.forEach(l=>{ if(!T.lots.some(x=>x.id===l.id||(x.card===l.card&&batchList(x.batch).some(k=>batchList(l.batch).includes(k))))) T.lots.push({...l}); });
+    }else{
+      T.bills=T.bills.filter(b=>b.id!==o.b.id); T.lots=T.lots.filter(l=>!has(l,o.b)||T.bills.some(b=>has(l,b)));
+    }
+  }
+  autoLots(T); T.bills.sort(billCmp); return T;
+}
+function billAwayUi(){
+  const box=$('bAway'), by={}, led=ledId(blOpenAcc||blAcc,blMonth); bl?.bills.forEach(b=>{ const m=billAway(b); if(m) (by[m]=by[m]||[]).push(b); });
+  const ed=canBankEdit(), btn=(k,m,t)=>`<button type="button" class="btn-s !py-1.5 !px-3" data-${k}="${m}">${t}</button>`, out=[];
+  if(bl&&billNote.led===led) Object.keys(billNote.by).sort().forEach(m=>{ if(billNote.by[m]>0) out.push(`<p>✓ Đã đưa <b>${billNote.by[m]} bill</b> qua sổ tháng ${mLabel(m)}. ${btn('bgo',m,'Mở sổ tháng '+mLabel(m))}</p>`); });
+  Object.keys(by).sort().forEach(m=>{
+    const T=nearOf(m), twin=T?by[m].filter(b=>billTwin(b,T.L)):[], n=by[m].length-twin.length, blank=by[m].filter(b=>!b.amount).length;
+    if(n) out.push(`<p><b>${n} bill</b> ghi ngày của tháng ${mLabel(m)} mà đang nằm ở sổ tháng ${mLabel(blMonth)}${blank?` (${blank} bill chưa có số tiền)`:''}. ${ed?btn('bmv',m,'Chuyển qua tháng '+mLabel(m)):''}</p>`);
+    if(twin.length) out.push(`<p>⚠️ <b>${twin.length} bill</b> giống hệt bill đã có ở sổ tháng ${mLabel(m)} (${twin.slice(0,3).map(b=>[dmy(b.date),b.batch&&'lô '+esc(b.batch),b.amount&&fmtN(b.amount)+' đ'].filter(Boolean).join(' · ')).join(' | ')}). Nhập trùng thì xóa ở đây, còn khách quẹt hai lần thì bấm ${ed?btn('bmvf',m,'Vẫn chuyển'):'chuyển'}</p>`);
+  });
+  box.hidden=!out.length; box.innerHTML=out.join('');
 }
 
 /* ----- Lưu / tải Firestore ----- */
@@ -5553,7 +5620,7 @@ function blMonthSumGet(acc,m){
     blMonthSum[key]=undefined;
     const done=v=>{
       blMonthSum[key]=v;
-      if(blMonth>m&&(blOpenAcc||blAcc)===acc&&bl) renderBank();
+      if(blMonth>m&&(blOpenAcc||blAcc)===acc&&bl) whenIdle('sum',isTyping,()=>{ if(bl) posRepaint(); });
       if(typeof quySoon==='function') quySoon();
       if(typeof dashboardFundRender==='function') dashboardFundRender();
     };
@@ -5631,20 +5698,24 @@ function blSave(){
     if(blEditRev===editRev&&!blDirty) return true;
     if(!navigator.onLine){ const e=new Error('Mất kết nối mạng'); e.code='unavailable'; throw e; }
     NET.saving++; netPaint();
-    let savedRev=blRev, merged=null;
+    let savedRev=blRev, merged=null; const outs=blOut.slice(), tos=[...new Set(outs.map(o=>o.to))];
     try{
       const ref=fbStore.collection('bankLedgers').doc(ledId(acc,m));
       await fbStore.runTransaction(async tx=>{
-        const snap=await tx.get(ref), rev=snap.exists?(snap.data().rev||0):0;
+        const snap=await tx.get(ref), rev=snap.exists?(snap.data().rev||0):0, far=[];
+        for(const to of tos){ const fr=fbStore.collection('bankLedgers').doc(ledId(acc,to)); far.push({to,fr,fs:await tx.get(fr)}); }
         merged=null;
         if(rev!==blRev){  // nơi khác vừa lưu: ghép phần sửa ở đây vào bản mới nhất
           try{ merged=blMerge(blBase,normLedger(cloneData(data),m),normLedger(snap.exists?snap.data():null,m)); }
           catch(_){ throw new Error('Đúng dòng này vừa được sửa ở tab hoặc máy khác. Hãy tải lại trang để xem bản mới rồi sửa tiếp.'); }
         }
         savedRev=rev+1; blExpect=savedRev;
-        tx.set(ref,{...(merged||data),rev:savedRev,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid});
+        const stamp={updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:signedProfile.uid};
+        tx.set(ref,{...(merged||data),rev:savedRev,...stamp});
+        far.forEach(({to,fr,fs})=>{ const d=fs.exists?fs.data():null; tx.set(fr,{...billOutApply(normLedger(cloneData(d),to),outs.filter(o=>o.to===to)),rev:(d?.rev||0)+1,...stamp}); });
       });
     } finally { NET.saving--; netPaint(); }
+    if(outs.length){ blOut=blOut.filter(o=>!outs.includes(o)); dupPast.key=''; writeAudit('Chuyển bill quẹt thẻ',tos.map(to=>{ const l=outs.filter(o=>o.to===to), n=l.filter(o=>o.out).length; return [n&&`${n} bill từ sổ ${m} qua sổ ${to}`,l.length-n&&`rút ${l.length-n} bill từ sổ ${to} về sổ ${m}`].filter(Boolean).join(', '); }).join(' · ')).catch(()=>{}); }
     if(blMonth===m&&blOpenAcc===acc){
       blDirty=blEditRev!==editRev; blBase=normLedger(cloneData(data),m);
       if(merged) blAdoptLater(merged,savedRev); else blRev=savedRev;
@@ -5723,7 +5794,7 @@ function undoLedger(){
   const before={month:blMonth}, after={month:blMonth}; let n=0;
   if(was.open!==now.open) n++; before.open=was.open; after.open=now.open; const open=n>0;
   ['rows','bills','lots'].forEach(k=>{ const [x,y]=undoSlim(was[k],now[k]); before[k]=x||[]; after[k]=y||[]; n+=before[k].length+after[k].length; });
-  if(n) undoPush({led:ledId(blOpenAcc||blAcc,blMonth),open,before,after,...undoWhat(before,after,open)});
+  if(n) undoPush({led:ledId(blOpenAcc||blAcc,blMonth),open,before,after,...undoWhat(before,after,open),...(blMv?{mv:blMv,what:`chuyển ${blMv.items.length} bill qua sổ tháng ${[...new Set(blMv.items.map(x=>mLabel(x.to)))].join(', ')}`}:{})});
 }
 const UNDO_COL={date:'ngày',code:'mã giao dịch',desc:'nội dung',gross:'tổng thu',cost:'chi chính',fee:'phí',bank:'tiền về bank',pt:'phiếu thu',pc:'phiếu chi',inv:'số HĐ',channel:'cửa hàng',note:'ghi chú',ok:'xác nhận',batch:'số lô',card:'loại thẻ',amount:'số tiền',dupOk:'xác nhận trùng'};
 function undoWhat(a,b,open){
@@ -5764,10 +5835,16 @@ function undoLedgerRun(x){
   const cur=normLedger(cloneData(bl),blMonth), base={...x.after}, mine={...x.before};
   if(!x.open) base.open=mine.open=cur.open;
   const next=blMerge(base,mine,cur); if(sameData(next,cur)) return 'none';
+  const mv=x.mv&&{out:!x.mv.out,items:x.mv.items};
+  if(mv&&!mv.out){  // rút bill về: bản ở sổ kia phải còn y nguyên
+    const bad=mv.items.find(o=>!blOut.some(p=>p.out&&p.b.id===o.b.id)&&!sameData(nearOf(o.to)?.L.bills.find(b=>b.id===o.b.id),o.b));
+    if(bad){ toast(nearOf(bad.to)?`Chưa rút bill về được: bill đã được sửa hoặc xóa ở sổ tháng ${mLabel(bad.to)}, hoặc sổ đó còn đang lưu.`:`Chưa đọc được sổ tháng ${mLabel(bad.to)}, thử lại sau vài giây.`,true); return 'stop'; }
+  }
+  if(mv){ blOut.push(...mv.items.map(o=>({...o,out:mv.out}))); if(billNote.led===x.led) mv.items.forEach(o=>{ billNote.by[o.to]=(billNote.by[o.to]||0)+(mv.out?1:-1); }); }
   bl=cloneData(next); bkSort=true;
   // Con trỏ đang ở ô vừa được trả lại: ô phải hiện giá trị mới, không thì rời ô sẽ lưu lại chữ cũ
   const el=document.activeElement, r=el?.matches?.('#bBank [data-bk]')&&bl.rows.find(y=>y.id===el.dataset.id); if(r) el.value=bkVal(r,el.dataset.bk);
-  blChanged();
+  blMv=mv||null; try{ blChanged(); } finally { blMv=null; }
   const tr=x.row&&[...document.querySelectorAll('#bBank [data-bkrow]')].find(y=>y.dataset.bkrow===x.row&&y.getClientRects().length);
   if(tr){ const b=tr.getBoundingClientRect(); if(b.top<160||b.bottom>innerHeight-60) tr.scrollIntoView({block:'center'}); tr.animate?.([{backgroundColor:'#FDE68A'},{backgroundColor:'transparent'}],{duration:2500}); }
   return 'ok';
@@ -6895,14 +6972,14 @@ async function picRead(files){
 function picAdd(){
   if(!bl||picBusy) return; picCheck(); const chosen=picItems.filter(i=>i.pick);
   if(!chosen.length) return;
-  let nb=0,nr=0;
+  let nb=0,nr=0; const had=new Set(bl.bills.map(b=>b.id));
   chosen.forEach(({d})=>{
     if(d.kind==='pos'){ bl.bills.push({id:uid(),date:d.date,batch:d.batch,card:CARD_TYPES.includes(d.card)?d.card:(d.card||''),amount:d.amount,inv:'',note:['📷',d.time,d.trace&&'Trace '+d.trace,d.approval&&'Mã CN '+d.approval].filter(Boolean).join(' · '),tr:d.trace,src:'',why:'',ok:false}); nb++; }
     else { bl.rows.push({id:uid(),date:d.date,code:'',desc:'📷 Ảnh CK: '+[d.sender,d.content].filter(Boolean).join(' – '),gross:d.amount,cost:0,fee:0,bank:null,pt:'',pc:'',inv:'',channel:'',note:'Chờ đối chiếu sao kê'+(d.ref?' · Mã CK '+d.ref:''),pic:'ck',src:'',why:'',ok:false}); nr++; }
   });
   bl.bills.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')); bl.rows.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
   if(nb) autoLots(bl);
-  picItems=[]; picRender(); blSub=nb&&!nr?'pos':'bank'; blChanged();
+  picItems=[]; picRender(); blSub=nb&&!nr?'pos':'bank'; blChanged(); billMove(bl.bills.filter(b=>!had.has(b.id)).map(b=>b.id));
   writeAudit('Đọc ảnh bill/CK',`Thêm ${nb} bill quẹt thẻ, ${nr} chuyển khoản · tháng ${blMonth}`).catch(()=>{});
   toast(`Đã thêm ${nb?nb+' bill quẹt thẻ':''}${nb&&nr?', ':''}${nr?nr+' khoản chuyển khoản':''}. Nhớ điền số HĐ.`);
 }
@@ -7088,7 +7165,7 @@ function renderBank(){
   if(blSub==='bank') vFindUi(); if(blSub==='quy') quyRender(); if(blSub==='phieu') vRender(); if(blSub==='cash') ctRender(); if(blSub==='account') uaRender(); if(blSub==='unc') ucRender(); if(blSub==='uncform') ufRender();
   $('bAutoNo').hidden=blSub!=='bank'||!vnoRule(); $('bAutoNoUndo').hidden=blSub!=='bank'||!vnoRule()||!canBankEdit()||!vnoLog().length; undoUi();
   const ro=!canBankEdit(); ['bAutoNo','bAddRow','bAddBill','bImport','bVin','bPicBtn'].forEach(id=>$(id).disabled=ro); $('bOpen').disabled=ro;
-  const keep=bkKeep(); bQListUi(); bDayUi();
+  const keep=bkKeep(); bQListUi(); bDayUi(); nearWatch(); billAwayUi();
   if(!bl){ $('bKpi').innerHTML=''; $('bTable').innerHTML=''; $('bRowsMobile').innerHTML=''; $('bBills').innerHTML=''; $('bLots').innerHTML=''; $('bPosSum').innerHTML=''; return; }
   if(bkSort){ bl.rows.sort(bkByDate); bkSort=false; }
   const opening=blOpenValue(bl,blOpenAcc||blAcc,blMonth);
@@ -7145,7 +7222,7 @@ function renderBank(){
     <td class="font-semibold">${esc(x.code)}</td><td>${stBadge(x.st)}</td><td>${dmy(x.date)}</td><td style="${!x.b.inv?'background:#fffbeb':x.b.ok?'':'background:var(--lilac)'}">${ci('bills',i,'inv',x.b.inv,'text','style="width:6.5rem;font-weight:600" placeholder="Chưa có"')}${x.b.src==='auto'?`<div class="text-[11px] text-blue-800 px-1.5 max-w-[14rem] whitespace-normal leading-tight" title="${esc(x.b.why)}">🤖 ${esc(x.b.why)}</div>`:''}</td><td class="text-center">${x.b.inv?`<label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" class="w-5 h-5 accent-green-700" data-tbl="bills" data-r="${i}" data-k="ok" ${x.b.ok?'checked':''} ${ro?'disabled':''}>${x.b.ok?'':'<span class="text-[11px] text-blue-800">Chờ</span>'}</label>`:''}</td><td>${ci('bills',i,'note',x.b.note,'text','style="min-width:7rem"')}</td><td>${ro?'':`<button type="button" class="del" data-bact="delBill" data-i="${i}">Xóa</button>`}</td></tr>`).join('');
   $('bBills').innerHTML=table([['STT'],['Ngày quẹt'],['Số lô (Batch)'],['Loại thẻ'],['Số tiền bill',1],['Mã lô Bank'],['Trạng thái'],['Ngày về Bank'],['Số HĐ'],['Xác nhận'],['Ghi chú'],['']],brs,'Chưa có bill nào. Bấm “+ Thêm bill”.'); dateBoxes($('bBills'),()=>blMonth,{keep:true});
   const lrs=P.lots.map(x=>`<tr data-rid="${esc(x.lot.id)}"><td class="font-semibold">${x.code?esc(x.code):'<span class="text-amber-700">⏳ Chờ về bank</span>'}</td><td>${dmy(x.date)}</td><td>${ci('lots',x.i,'batch',x.lot.batch,'text','style="min-width:7rem" title="Nhiều lô về chung 1 khoản: ghi 003301, 000331"')}</td><td>${cardSel('lots',x.i,x.lot.card)}</td>
-    <td class="num">${x.count}</td><td class="num">${fmtN(x.gross)}</td><td class="num">${x.net===null?'':fmtN(x.net)}</td><td>${stBadge(x.st)}</td><td>${ro?'':`<button type="button" class="del" data-bact="delLot" data-i="${x.i}">Xóa</button>`}</td></tr>`).join('');
+    <td class="num">${x.count}${x.far?`<div class="text-[11px] text-slate-500">${x.far} bill ở sổ tháng bên</div>`:''}</td><td class="num">${fmtN(x.gross)}</td><td class="num">${x.net===null?'':fmtN(x.net)}</td><td>${stBadge(x.st)}</td><td>${ro?'':`<button type="button" class="del" data-bact="delLot" data-i="${x.i}">Xóa</button>`}</td></tr>`).join('');
   $('bLots').innerHTML=table([['Mã lô Bank'],['Ngày GD / về'],['Số lô POS'],['Loại thẻ'],['Số bill',1],['Tổng Gross',1],['Tiền về (Net)',1],['Trạng thái'],['']],lrs,'Lô được tạo tự động khi thêm bill.');
   const nb=P.bills.length, ok=P.bills.filter(x=>x.st==='Khớp ✓').length, wait=P.bills.filter(x=>x.st.includes('Chờ về')).length;
   const pill=(t)=>`<span class="rounded-lg border border-slate-200 bg-white px-2 py-1">${t}</span>`;
@@ -7361,7 +7438,7 @@ $('bBank').addEventListener('click',e=>{
 document.addEventListener('click',e=>{ const m=$('bMenu'); if(m.open&&!e.target.closest('#bMenu summary')) m.open=false; });
 
 /* ----- Thao tác ----- */
-let billHold='', billLast='', billTyping=false, billSettleSoon=()=>{};  // Quẹt thẻ: dòng đang nhập (chưa xếp lại) · dòng vừa nhập gần nhất (bill mới chép ngày, lô, thẻ theo dòng này)
+let billHold='', billLast='', billTyping=false, billSettleSoon=()=>{}, billSettleNow=()=>{}, posRepaint=()=>renderBank();  // Quẹt thẻ: dòng đang nhập (chưa xếp lại) · dòng vừa nhập gần nhất (bill mới chép ngày, lô, thẻ theo dòng này)
 const NUMK=new Set(['gross','cost','fee','bank','amount']);
 $('tab-tien').addEventListener('change',async e=>{
   const el=e.target;
@@ -7374,7 +7451,7 @@ $('tab-tien').addEventListener('change',async e=>{
   if(k==='ok'){ item.ok=el.checked; return blChanged(); }
   item[k]=NUMK.has(k)?bnum(el.value):(k==='card'?el.value.toUpperCase():el.value.trim());
   if(k==='inv'){ item.src=''; item.why=''; item.ok=!!item.inv; }
-  if(t==='bills'){ autoLots(bl); billLast=item.id; billTyping=false; if(k==='date'||k==='batch'||k==='card') billHold=item.id; billSettleSoon(); }
+  if(t==='bills'){ autoLots(bl); billLast=item.id; billTyping=false; billHold=item.id; billSettleSoon(); }
   if(t==='rows'&&k==='date') bl.rows.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
   blChanged(); if(k==='inv') dupTell(t,item);
 });
@@ -7387,7 +7464,7 @@ $('tab-tien').addEventListener('click',e=>{
   if(act==='voucher') return vFromRow(i);
   else if(act==='split'){ const r=bl.rows[i]; if(!r.code) r.code='Tách-'+String(r.id).slice(-4); const no=vnoSplit(r); bl.rows.splice(i+1,0,{id:uid(),date:r.date,code:r.code,desc:'',gross:null,cost:0,fee:0,bank:null,pt:no.pt,pc:no.pc,inv:'',channel:r.channel,note:''}); }
   else if(act==='delRow'){ if(!confirm('Xóa dòng này?')) return; bl.rows.splice(i,1); }
-  else if(act==='addBill'){ bl.bills.sort(billCmp); const last=bl.bills.find(b=>b.id===billLast)||bl.bills[bl.bills.length-1]; billHold=billLast=uid(); bl.bills.push({id:billHold,date:last?.date||today(),batch:last?.batch||'',card:last?.card||'VISA',amount:null,inv:'',note:''}); }
+  else if(act==='addBill'){ billSettleNow(); bl.bills.sort(billCmp); const last=bl.bills.find(b=>b.id===billLast)||(billPrev?.led===ledId(blOpenAcc||blAcc,blMonth)?billPrev:null)||bl.bills[bl.bills.length-1]; billHold=billLast=uid(); bl.bills.push({id:billHold,date:last?.date||today(),batch:last?.batch||'',card:last?.card||'VISA',amount:null,inv:'',note:''}); }
   else if(act==='delBill'){ if(!confirm('Xóa bill này?')) return; bl.bills.splice(i,1); }
   else if(act==='delLot'){ bl.lots.splice(i,1); autoLots(bl); }
   else return;
@@ -7405,21 +7482,32 @@ $('tab-tien').addEventListener('click',e=>{
   box.addEventListener('mousedown',e=>{ const x=e.target, k=keyOf(x); if(k&&!x.matches('[type=checkbox],[type=date]')) setTimeout(()=>{ if(!x.isConnected&&!box.contains(document.activeElement)) go(k); }); },true);
   /* Sửa ngày, số lô, loại thẻ: dòng đứng yên khi còn đang nhập, rời dòng mới tự về đúng chỗ. Chờ nhả chuột để không vẽ lại bảng giữa lúc bấm nút */
   let down=false;
-  const settle=()=>{
-    if(!billHold||!bl||down||billTyping) return; const a=document.activeElement, id=billHold;
-    if(box.contains(a)&&a.closest('tr')?.dataset.rid===id) return;
+  const settle=force=>{
+    if(!billHold||!bl||(!force&&(down||billTyping))) return; const a=document.activeElement, id=billHold;
+    if(!force&&box.contains(a)&&a.closest('tr')?.dataset.rid===id) return;
     const at=()=>bl.bills.findIndex(b=>b.id===id), was=at(), k=box.contains(a)?keyOf(a):''; billHold=''; if(was<0) return;
+    if(bl.bills[was].amount&&billMove([id])){ if(k) go(k); return; }  // bill đủ ngày và số tiền, ghi ngày tháng trước / tháng sau: tự qua sổ đó
     const before=bl.bills.map(b=>b.id).join(); bl.bills.sort(billCmp); if(bl.bills.map(b=>b.id).join()===before) return;
     renderBank(); if(k) go(k);
     const now=at(); if(now===was) return;
     const b=bl.bills[now], tr=box.querySelectorAll('#bBills tbody tr')[now]; tr?.classList.add('moved');
     if(blSub==='pos'&&!$('tab-tien').hidden) toast(`Đã xếp bill ${b.amount?fmtN(b.amount)+' đ ':''}về ${b.date?'ngày '+dmy(b.date):'cuối bảng'}, dòng ${now+1}`);
   };
-  billSettleSoon=()=>setTimeout(settle);
+  billSettleSoon=()=>setTimeout(settle); billSettleNow=()=>settle(true);
+  posRepaint=()=>{ const a=document.activeElement, k=box.contains(a)?keyOf(a):''; renderBank(); if(k) go(k); };  // vẽ lại vì có số mới từ sổ khác: giữ con trỏ
   box.addEventListener('input',e=>{ if(e.target.matches('input:not([type=checkbox])')) billTyping=true; },true);
   box.addEventListener('focusin',()=>{ billTyping=false; billSettleSoon(); }); box.addEventListener('focusout',()=>{ billTyping=false; billSettleSoon(); });
   document.addEventListener('pointerdown',()=>{ down=true; },true);
   ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{ down=false; if(billHold) billSettleSoon(); },true)); }
+$('bAway').addEventListener('click',async e=>{
+  const b=e.target.closest('button'), m=b&&(b.dataset.bmv||b.dataset.bmvf||b.dataset.bgo); if(!m||!bl) return;
+  if(b.dataset.bgo){ await blSwitch(m,blAcc); return; }
+  const L=bl, id=ledId(blOpenAcc||blAcc,m); b.disabled=true;
+  try{ if(!nearOf(m)||![blPrevMonth(blMonth),blNextMonth(blMonth)].includes(m)){ const s=await fbStore.collection('bankLedgers').doc(id).get(), T=normLedger(s.exists?s.data():null,m); if(bl?.month!==L.month||ledId(blOpenAcc||blAcc,m)!==id) return; nearBook.set(id,{L:T,bc:bankCalc(T)}); } }
+  catch(err){ b.disabled=false; return toast('Chưa đọc được sổ tháng '+mLabel(m)+': '+viErr(err),true); }
+  const ids=bl.bills.filter(x=>billAway(x)===m&&(!b.dataset.bmvf||billTwin(x,nearOf(m).L))).map(x=>x.id); billHold='';
+  if(!billMove(ids,!!b.dataset.bmvf)) renderBank();
+});
 $('bImport').addEventListener('click',()=>$('bFile').click());
 function cellDate(v){
   if(v instanceof Date&&!isNaN(v)) return `${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;
