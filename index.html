@@ -5461,18 +5461,19 @@ function posWhy(x,lots,rows,used){
   if(!x.bills.length) return 'Chưa có bill nào thuộc lô này'; if(!x.gross||!x.d0) return miss||'Bill chưa có ngày';
   const end=addDays(x.d1||x.d0,7), G=new Map(); rows.forEach(r=>{ if(used.has(rk(r))||!r.date) return; const g=G.get(rk(r)); if(!g) G.set(rk(r),{r,sum:descGross(r.desc)??(r.gross||0),fix:descGross(r.desc)!==null}); else if(!g.fix) g.sum+=r.gross||0; });
   const free=[...G.values()].filter(g=>g.sum>0&&(CARD_TYPES.some(c=>rowCard(g.r,c))||anyCard(g.r))), inDay=g=>g.r.date>=x.d0&&g.r.date<=end, mine=free.filter(g=>inDay(g)&&(rowCard(g.r,card)||anyCard(g.r)));
-  const same=free.filter(g=>g.sum===x.gross), off=same.find(g=>rowCard(g.r,card)&&!inDay(g)&&Math.abs(new Date(g.r.date)-new Date(x.d0))<=31*864e5), other=same.find(g=>inDay(g)&&!rowCard(g.r,card));
+  const same=free.filter(g=>g.sum===x.gross), off=same.find(g=>rowCard(g.r,card)&&!inDay(g)&&g.r.date>=addDays(x.d0,-5)&&g.r.date<=addDays(x.d1||x.d0,31)), other=same.find(g=>inDay(g)&&!rowCard(g.r,card));
   // Ngân hàng hay trả chung nhiều lô (quẹt tối hôm trước và sáng hôm sau): thử cộng với các lô cùng loại thẻ cũng đang chờ
   const mates=g=>lots.filter(y=>y!==x&&!y.code&&y.lot.card===card&&y.gross&&y.d0&&g.r.date>=y.d0&&g.r.date<=addDays(y.d1||y.d0,7)), sum=l=>l.reduce((a,y)=>a+y.gross,x.gross), names=l=>l.map(y=>y.lot.batch).join(', ');
   for(const g of mine){ const m=mates(g), l=[...m.map(y=>[y]),m].find(l=>l.length&&sum(l)===g.sum); if(l){ x.join=names(l); return `Cộng với lô ${x.join} là đúng khoản ${fmtN(g.sum)} về ${d(g.r.date)}`; } }
   if(other) return `Có khoản ${fmtN(x.gross)} về ${d(other.r.date)} nhưng ghi thẻ ${descCard(other.r.desc)||CARD_TYPES.find(c=>rowCard(other.r,c))||'khác'}, bill ghi ${card}`;
-  if(off) x.pick=rk(off.r);
-  if(off) return `Có khoản ${card} ${fmtN(x.gross)} nhưng ngày về là ${d(off.r.date)}, ${off.r.date<x.d0?'trước ngày quẹt':'cách ngày quẹt khá xa'}`;
-  const near=mine.sort((a,b)=>Math.abs(a.sum-x.gross)-Math.abs(b.sum-x.gross))[0];
-  if(near){
-    x.pick=rk(near.r); const n=descCount(near.r.desc), m=mates(near), all=m.length&&sum(m)<=near.sum&&x.gross<near.sum?m:[], t=sum(all), k=all.reduce((a,y)=>a+y.count,x.count), gap=near.sum-t;
-    return `${miss}Khoản ${card} về ${d(near.r.date)} là ${fmtN(near.sum)}${n?` (${n} giao dịch)`:''}. ${all.length?`Lô này cộng lô ${names(all)}`:'Lô này'} có ${fmtN(t)} (${k} bill), ${gap>0?'thiếu':'dư'} ${fmtN(Math.abs(gap))}${n&&n!==k?`, lệch ${Math.abs(n-k)} giao dịch`:''}`;
+  if(x.guess){
+    const {g,lots:l}=x.guess, t=l.reduce((a,y)=>a+y.gross,0), k=g.n-l.reduce((a,y)=>a+y.n,0); x.pick=g.key;
+    return `${miss}Khoản ${card} ${fmtN(g.total)} về ${d(g.date)}: ${l.length>1?`lô ${l.map(y=>y.batch).join(' và ')}`:'lô này'} có ${fmtN(t)}, thiếu ${k} bill${k>1?', tổng':''} ${fmtN(g.total-t)}`;
   }
+  if(off){ x.pick=rk(off.r); return `Có khoản ${card} ${fmtN(x.gross)} nhưng ngày về là ${d(off.r.date)}, ${off.r.date<x.d0?'trước ngày quẹt':'cách ngày quẹt khá xa'}`; }
+  const near=mine.filter(g=>!x.busy?.has(rk(g.r))).sort((a,b)=>Math.abs(a.sum-x.gross)-Math.abs(b.sum-x.gross))[0];
+  if(near){ x.pick=rk(near.r); const gap=near.sum-x.gross, n=descCount(near.r.desc), k=x.bills.filter(b=>b.amount>0).length; return `${miss}Khoản ${card} ${fmtN(near.sum)} về ${d(near.r.date)}${n?` (${n} giao dịch)`:''}: lô này ${gap>0?'thiếu':'dư'} ${fmtN(Math.abs(gap))}${n&&n!==k?`, lệch ${Math.abs(n-k)} giao dịch`:''}`; }
+  if(mine.length) return `${miss}Chưa thấy khoản ${card} nào hợp với lô này từ ${d(x.d0)} đến ${d(end)}`;
   return `${miss}Sổ tiền về chưa có khoản ${card} nào từ ${d(x.d0)} đến ${d(end)}`;
 }
 /* Ngân hàng trả chung nhiều lô vào một khoản: các lô cùng loại thẻ cộng lại đúng cả số tiền lẫn số giao dịch. Có từ hai cách ghép trở lên thì không tự chọn, trả về null.
@@ -5485,6 +5486,21 @@ function posJoin(want,free,days=7,min=2){
     if(found.length) out.set(g,found);
   }
   const all=[...out]; for(const [g,f] of all) if(f.length>1||all.some(([o,h])=>o!==g&&h.flat().some(x=>f[0].includes(x)))) out.delete(g); else out.set(g,f[0]);
+  return out;
+}
+/* Gợi ý khi còn thiếu bill: xếp các lô đang chờ vào các khoản sao cho mỗi lô chỉ thuộc một khoản, không khoản nào dư tiền, và tổng số bill thiếu ít nhất. Chỉ để ghi lý do, không tính là đã khớp.
+   want: [{key,total,n,date,card}] · lots: [{card,gross,n,d0,d1}] → Map(lô → {g,lots}) */
+function posGuess(want,lots){
+  const out=new Map();
+  for(const card of new Set(lots.map(x=>cardKey(x.card)))){
+    const ls=lots.filter(x=>cardKey(x.card)===card&&x.gross>0&&x.d0).sort((a,b)=>a.d0.localeCompare(b.d0)), rows=want.filter(g=>g.card===card&&g.n&&g.total).sort((a,b)=>a.date.localeCompare(b.date)), got=new Map(rows.map(g=>[g,{sum:0,n:0,l:[]}]));
+    const can=ls.map(x=>rows.filter(g=>g.date>=x.d0&&g.date<=addDays(x.d1||x.d0,7)&&g.total>x.gross&&g.n>x.n)); let best=null, low=Infinity, left=20000;
+    (function go(i,cost){ if(cost>=low||--left<0) return; if(i===ls.length){ low=cost; best=rows.map(g=>[g,[...got.get(g).l]]); return; }
+      const x=ls[i]; for(const g of can[i]){ const t=got.get(g); if(t.sum+x.gross>=g.total||t.n+x.n>=g.n) continue;
+        t.sum+=x.gross; t.n+=x.n; t.l.push(x); go(i+1,cost+(t.l.length===1?g.n-x.n:-x.n)+(Date.parse(g.date)-Date.parse(x.d0))/864e5*.01+1000); t.sum-=x.gross; t.n-=x.n; t.l.pop(); }
+      go(i+1,cost+2000); })(0,0);
+    best?.forEach(([g,l])=>l.forEach(x=>out.set(x,{g,lots:l})));
+  }
   return out;
 }
 /* Các cách chọn đúng n bill cộng lại đúng total (không biết n thì không dò). Tối đa 6 cách; hai cách chỉ khác nhau ở các bill giống hệt (cùng lô, ngày, số tiền, số HĐ) tính là một. */
@@ -5562,11 +5578,14 @@ function posCalc(L,bc,near=L===bl?posNear():{}){
     lots[x.i]={...x,count:x.bills.length,code:ps.map(p=>p.code).join(', '),pairs:ps,wait:ps.length?wait:x.bills,left:!ps.length||wait.length>0,month:ps.find(p=>p.month)?.month||'',net:nets.length?nets.reduce((a,v)=>a+v,0):null,
       st:!ps.length?'⏳ Chờ về bank':wait.length?`⏳ Còn chờ ${wait.length}/${paid.length} bill`:ps.find(p=>p.st!=='Khớp ✓')?.st||'Khớp ✓',date:ps.length?ps[0].date:x.d0,mate,why:'',hand:ps.some(p=>p.how==='tay')};
   });
+  // Lô còn chờ hợp nhất với khoản nào (chỉ để gợi ý)
+  const open=rest.filter(g=>!R.hit.has(g)), paidOf=x=>x.wait.filter(b=>b.amount>0), cand=lots.filter(x=>x.left&&paidOf(x).length).map(x=>{ const w=paidOf(x), ds=w.map(b=>b.date).filter(Boolean).sort(); return {x,batch:x.lot.batch,card:x.lot.card,gross:w.reduce((a,b)=>a+b.amount,0),n:w.length,d0:ds[0]||'',d1:ds[ds.length-1]||''}; });
+  const guess=posGuess(open,cand), busy=new Set([...guess.values()].map(v=>v.g.key)), tip=new Map(cand.map(c=>[c.x,guess.get(c)]));
   lots.forEach(x=>{
     const why=[], far=x.pairs.find(p=>p.date>addDays(x.d1||x.d0,7)||p.date<x.d0);
     if(x.pairs.length>1) why.push('Ngân hàng trả làm '+x.pairs.length+' lần: '+x.pairs.map(p=>`${fmtN(p.bills.filter(b=>x.bills.includes(b)).reduce((a,b)=>a+(b.amount||0),0))} về ${d5(p.date)}`).join(', '));
     if(x.mate.length) why.push(`Ngân hàng trả chung với lô ${x.mate.join(', ')}${x.net===null?'':', tiền về là của cả các lô'}`); if(far) why.push(`Tiền về ${d5(far.date)}, lệch nhiều so với ngày quẹt`);
-    if(x.left){ const ds=x.wait.map(b=>b.date).filter(Boolean).sort(), y={...x,bills:x.wait,gross:x.wait.reduce((a,b)=>a+(b.amount||0),0),count:x.wait.length,code:'',d0:ds[0]||x.d0,d1:ds[ds.length-1]||x.d1};
+    if(x.left){ const ds=x.wait.map(b=>b.date).filter(Boolean).sort(), y={...x,guess:tip.get(x),busy,bills:x.wait,gross:x.wait.reduce((a,b)=>a+(b.amount||0),0),count:x.wait.length,code:'',d0:ds[0]||x.d0,d1:ds[ds.length-1]||x.d1};
       const o=[...R.opts].find(([,l])=>l.some(c=>c.some(b=>x.wait.includes(b))));
       if(o){ x.pick=o[0].key; why.push(`Khoản ${x.lot.card} ${fmtN(o[0].total)} về ${d5(o[0].date)} ${o[1].length>1?'có nhiều cách ghép, bạn chọn giúp':'có thể là các bill này, bạn xem lại giúp'}`); }
       else { why.push(posWhy(y,lots.map(l=>l===x?y:l).filter(l=>l===y||!l.code),rows,used)); x.join=x.pairs.length?'':y.join; x.pick=x.join?'':y.pick; } }
