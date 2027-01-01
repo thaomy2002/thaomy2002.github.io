@@ -2798,7 +2798,7 @@ html #nxtTable thead th.end{background:#6D28D9!important;color:#fff!important}
         <details id="bDupBills" class="dupbox" hidden></details>
         <div id="bAway" hidden></div>
         <div id="bPosSum" class="flex flex-wrap gap-2 text-xs mb-3"></div>
-        <p class="text-xs text-slate-500 mb-2">💡 Bảng 1 nhập từng bill quẹt thẻ (ngày, số lô, loại thẻ, số tiền, số HĐ). Cứ nhập lộn xộn, nhập xong một dòng là dòng đó tự về đúng ngày, rồi theo số lô và loại thẻ; bill ghi ngày tháng trước hoặc tháng sau thì tự qua sổ tháng đó. Bảng 2 tự gom bill theo Số lô + Loại thẻ rồi tìm khoản tiền về ở Sổ tiền về: đúng loại thẻ, đúng tổng Gross, về trong vòng 7 ngày. Nhiều lô về chung 1 khoản: web tự ghép khi tổng tiền và số giao dịch đều đúng; nếu chưa ghép thì bấm <b>Gộp lại</b> ở Bảng 2. Khi tiền đã về, các đơn ở Bảng 1 (số tiền, số HĐ) tự điền qua Sổ tiền về, không cần nhập lại.</p>
+        <p class="text-xs text-slate-500 mb-2">💡 Bảng 1 nhập từng bill quẹt thẻ (ngày, số lô, loại thẻ, số tiền, số HĐ). Cứ nhập lộn xộn, nhập xong một dòng là dòng đó tự về đúng ngày, rồi theo số lô và loại thẻ; bill ghi ngày tháng trước hoặc tháng sau thì tự qua sổ tháng đó. Bảng 2 tự gom bill theo Số lô + Loại thẻ rồi tìm khoản tiền về ở Sổ tiền về: đúng loại thẻ, đúng tổng Gross, kể cả khi tiền về lệch ngày. Nhiều lô về chung 1 khoản: web tự ghép khi tổng tiền và số giao dịch đều đúng; nếu chưa ghép thì bấm <b>Chọn bill</b> ở Bảng 2. Khi tiền đã về, các đơn ở Bảng 1 (số tiền, số HĐ) tự điền qua Sổ tiền về, không cần nhập lại.</p>
         <div class="grid gap-5">
           <div class="min-w-0"><div class="flex items-center justify-between mb-2"><h3 class="font-bold text-sm">Bảng 1 · Bill quẹt thẻ</h3><button type="button" class="btn-p !py-1.5" id="bAddBill" data-bact="addBill">+ Thêm bill</button></div><div class="tblwrap"><table class="tbl" id="bBills" data-stick="1,2"></table></div></div>
           <div class="min-w-0"><h3 class="font-bold text-sm mb-2 py-1.5">Bảng 2 · Lô tiền về Bank</h3><div class="tblwrap"><table class="tbl" id="bLots" data-stick="0"></table></div></div>
@@ -5417,7 +5417,7 @@ function normLedger(d,m){
   d=d||{};
   return {month:m,open:bnum(d.open),
     rows:(Array.isArray(d.rows)?d.rows:[]).map(x=>confirmState({id:validId(S(x.id)),date:S(x.date),code:S(x.code),desc:S(x.desc),gross:bnum(x.gross),cost:bnum(x.cost),fee:bnum(x.fee),bank:bnum(x.bank),pt:S(x.pt),pc:S(x.pc),inv:S(x.inv),channel:S(x.channel),note:S(x.note),pic:S(x.pic),dupOk:S(x.dupOk)},x)),
-    bills:(Array.isArray(d.bills)?d.bills:[]).map(x=>confirmState(billInv({id:validId(S(x.id)),date:S(x.date),batch:S(x.batch).trim(),card:S(x.card).toUpperCase().trim(),amount:bnum(x.amount),inv:S(x.inv).trim(),note:S(x.note),tr:S(x.tr),dupOk:S(x.dupOk)}),x)),
+    bills:(Array.isArray(d.bills)?d.bills:[]).map(x=>confirmState(billInv({id:validId(S(x.id)),date:S(x.date),batch:S(x.batch).trim(),card:S(x.card).toUpperCase().trim(),amount:bnum(x.amount),inv:S(x.inv).trim(),note:S(x.note),tr:S(x.tr),dupOk:S(x.dupOk),to:S(x.to)}),x)),
     lots:(Array.isArray(d.lots)?d.lots:[]).map(x=>({id:validId(S(x.id)),batch:S(x.batch).trim(),card:S(x.card).toUpperCase().trim()}))};
 }
 /* "T/t T/ung the VISA:... Gross Amt: Not On-Us=2,085,000.00 VND; VAT Amt:65,595.00/11 ..." → loại thẻ, tổng Gross */
@@ -5461,30 +5461,77 @@ function posWhy(x,lots,rows,used){
   if(!x.bills.length) return 'Chưa có bill nào thuộc lô này'; if(!x.gross||!x.d0) return miss||'Bill chưa có ngày';
   const end=addDays(x.d1||x.d0,7), G=new Map(); rows.forEach(r=>{ if(used.has(rk(r))||!r.date) return; const g=G.get(rk(r)); if(!g) G.set(rk(r),{r,sum:descGross(r.desc)??(r.gross||0),fix:descGross(r.desc)!==null}); else if(!g.fix) g.sum+=r.gross||0; });
   const free=[...G.values()].filter(g=>g.sum>0&&(CARD_TYPES.some(c=>rowCard(g.r,c))||anyCard(g.r))), inDay=g=>g.r.date>=x.d0&&g.r.date<=end, mine=free.filter(g=>inDay(g)&&(rowCard(g.r,card)||anyCard(g.r)));
-  const same=free.filter(g=>g.sum===x.gross), off=same.find(g=>rowCard(g.r,card)&&!inDay(g)&&Math.abs(new Date(g.r.date)-new Date(x.d0))<=31*864e5), other=same.find(g=>inDay(g)&&!rowCard(g.r,card));
+  const same=free.filter(g=>g.sum===x.gross), off=same.find(g=>rowCard(g.r,card)&&!inDay(g)&&g.r.date>=addDays(x.d0,-5)&&g.r.date<=addDays(x.d1||x.d0,31)), other=same.find(g=>inDay(g)&&!rowCard(g.r,card));
   // Ngân hàng hay trả chung nhiều lô (quẹt tối hôm trước và sáng hôm sau): thử cộng với các lô cùng loại thẻ cũng đang chờ
   const mates=g=>lots.filter(y=>y!==x&&!y.code&&y.lot.card===card&&y.gross&&y.d0&&g.r.date>=y.d0&&g.r.date<=addDays(y.d1||y.d0,7)), sum=l=>l.reduce((a,y)=>a+y.gross,x.gross), names=l=>l.map(y=>y.lot.batch).join(', ');
   for(const g of mine){ const m=mates(g), l=[...m.map(y=>[y]),m].find(l=>l.length&&sum(l)===g.sum); if(l){ x.join=names(l); return `Cộng với lô ${x.join} là đúng khoản ${fmtN(g.sum)} về ${d(g.r.date)}`; } }
   if(other) return `Có khoản ${fmtN(x.gross)} về ${d(other.r.date)} nhưng ghi thẻ ${descCard(other.r.desc)||CARD_TYPES.find(c=>rowCard(other.r,c))||'khác'}, bill ghi ${card}`;
-  if(off) return `Có khoản ${card} ${fmtN(x.gross)} nhưng ngày về là ${d(off.r.date)}, ${off.r.date<x.d0?'trước ngày quẹt':'quá 7 ngày'}`;
-  const near=mine.sort((a,b)=>Math.abs(a.sum-x.gross)-Math.abs(b.sum-x.gross))[0];
-  if(near){
-    const n=descCount(near.r.desc), m=mates(near), all=m.length&&sum(m)<=near.sum&&x.gross<near.sum?m:[], t=sum(all), k=all.reduce((a,y)=>a+y.count,x.count), gap=near.sum-t;
-    return `${miss}Khoản ${card} về ${d(near.r.date)} là ${fmtN(near.sum)}${n?` (${n} giao dịch)`:''}. ${all.length?`Lô này cộng lô ${names(all)}`:'Lô này'} có ${fmtN(t)} (${k} bill), ${gap>0?'thiếu':'dư'} ${fmtN(Math.abs(gap))}${n&&n!==k?`, lệch ${Math.abs(n-k)} giao dịch`:''}`;
+  if(x.guess){
+    const {g,lots:l}=x.guess, t=l.reduce((a,y)=>a+y.gross,0), k=g.n-l.reduce((a,y)=>a+y.n,0); x.pick=g.key;
+    return `${miss}Khoản ${card} ${fmtN(g.total)} về ${d(g.date)}: ${l.length>1?`lô ${l.map(y=>y.batch).join(' và ')}`:'lô này'} có ${fmtN(t)}, thiếu ${k} bill${k>1?', tổng':''} ${fmtN(g.total-t)}`;
   }
+  if(off){ x.pick=rk(off.r); return `Có khoản ${card} ${fmtN(x.gross)} nhưng ngày về là ${d(off.r.date)}, ${off.r.date<x.d0?'trước ngày quẹt':'cách ngày quẹt khá xa'}`; }
+  const near=mine.filter(g=>!x.busy?.has(rk(g.r))).sort((a,b)=>Math.abs(a.sum-x.gross)-Math.abs(b.sum-x.gross))[0];
+  if(near){ x.pick=rk(near.r); const gap=near.sum-x.gross, n=descCount(near.r.desc), k=x.bills.filter(b=>b.amount>0).length; return `${miss}Khoản ${card} ${fmtN(near.sum)} về ${d(near.r.date)}${n?` (${n} giao dịch)`:''}: lô này ${gap>0?'thiếu':'dư'} ${fmtN(Math.abs(gap))}${n&&n!==k?`, lệch ${Math.abs(n-k)} giao dịch`:''}`; }
+  if(mine.length) return `${miss}Chưa thấy khoản ${card} nào hợp với lô này từ ${d(x.d0)} đến ${d(end)}`;
   return `${miss}Sổ tiền về chưa có khoản ${card} nào từ ${d(x.d0)} đến ${d(end)}`;
 }
 /* Ngân hàng trả chung nhiều lô vào một khoản: các lô cùng loại thẻ cộng lại đúng cả số tiền lẫn số giao dịch. Có từ hai cách ghép trở lên thì không tự chọn, trả về null.
    want: [{total,n,date,card}] · free: [{card,gross,n,d0,d1}] → Map(khoản → các lô) */
-function posJoin(want,free){
+function posJoin(want,free,days=7,min=2){
   const out=new Map();
   for(const g of want){
-    if(!g.total||!g.n) continue; const c=free.filter(x=>cardKey(x.card)===g.card&&x.gross>0&&x.n&&x.d0&&g.date>=x.d0&&g.date<=addDays(x.d1||x.d0,7)).slice(0,14), found=[];
-    (function go(i,sum,n,l){ if(found.length>1) return; if(sum===g.total&&n===g.n){ if(l.length>1) found.push(l); return; } for(let k=i;k<c.length;k++) if(sum+c[k].gross<=g.total&&n+c[k].n<=g.n) go(k+1,sum+c[k].gross,n+c[k].n,[...l,c[k]]); })(0,0,0,[]);
+    if(!g.total||!g.n) continue; const c=free.filter(x=>cardKey(x.card)===g.card&&x.gross>0&&x.n&&x.d0&&g.date>=x.d0&&g.date<=addDays(x.d1||x.d0,days)).slice(0,14), found=[];
+    (function go(i,sum,n,l){ if(found.length>1) return; if(sum===g.total&&n===g.n){ if(l.length>=min) found.push(l); return; } for(let k=i;k<c.length;k++) if(sum+c[k].gross<=g.total&&n+c[k].n<=g.n) go(k+1,sum+c[k].gross,n+c[k].n,[...l,c[k]]); })(0,0,0,[]);
     if(found.length) out.set(g,found);
   }
   const all=[...out]; for(const [g,f] of all) if(f.length>1||all.some(([o,h])=>o!==g&&h.flat().some(x=>f[0].includes(x)))) out.delete(g); else out.set(g,f[0]);
   return out;
+}
+/* Gợi ý khi còn thiếu bill: xếp các lô đang chờ vào các khoản sao cho mỗi lô chỉ thuộc một khoản, không khoản nào dư tiền, và tổng số bill thiếu ít nhất. Chỉ để ghi lý do, không tính là đã khớp.
+   want: [{key,total,n,date,card}] · lots: [{card,gross,n,d0,d1}] → Map(lô → {g,lots}) */
+function posGuess(want,lots){
+  const out=new Map();
+  for(const card of new Set(lots.map(x=>cardKey(x.card)))){
+    const ls=lots.filter(x=>cardKey(x.card)===card&&x.gross>0&&x.d0).sort((a,b)=>a.d0.localeCompare(b.d0)), rows=want.filter(g=>g.card===card&&g.n&&g.total).sort((a,b)=>a.date.localeCompare(b.date)), got=new Map(rows.map(g=>[g,{sum:0,n:0,l:[]}]));
+    const can=ls.map(x=>rows.filter(g=>g.date>=x.d0&&g.date<=addDays(x.d1||x.d0,7)&&g.total>x.gross&&g.n>x.n)); let best=null, low=Infinity, left=20000;
+    (function go(i,cost){ if(cost>=low||--left<0) return; if(i===ls.length){ low=cost; best=rows.map(g=>[g,[...got.get(g).l]]); return; }
+      const x=ls[i]; for(const g of can[i]){ const t=got.get(g); if(t.sum+x.gross>=g.total||t.n+x.n>=g.n) continue;
+        t.sum+=x.gross; t.n+=x.n; t.l.push(x); go(i+1,cost+(t.l.length===1?g.n-x.n:-x.n)+(Date.parse(g.date)-Date.parse(x.d0))/864e5*.01+1000); t.sum-=x.gross; t.n-=x.n; t.l.pop(); }
+      go(i+1,cost+2000); })(0,0);
+    best?.forEach(([g,l])=>l.forEach(x=>out.set(x,{g,lots:l})));
+  }
+  return out;
+}
+/* Các cách chọn đúng n bill cộng lại đúng total (không biết n thì không dò). Tối đa 6 cách; hai cách chỉ khác nhau ở các bill giống hệt (cùng lô, ngày, số tiền, số HĐ) tính là một. */
+function posPicks(total,n,c){
+  const out=new Map(); if(!total||!n||n>c.length) return []; c=c.slice().sort((a,b)=>b.amount-a.amount); let left=40000;
+  (function go(i,sum,l){ if(out.size>5||--left<0) return; if(l.length===n){ if(sum===total){ const k=l.map(b=>[b.batch,b.date,b.amount,b.inv]+'').sort().join(';'); if(!out.has(k)) out.set(k,l); } return; }
+    for(let k=i;k<=c.length-(n-l.length);k++){ const t=sum+c[k].amount, m=n-l.length-1; if(t>total||t+m*(c[k+1]?.amount||0)<total){ if(t>total) continue; break; } go(k+1,t,[...l,c[k]]); } })(0,0,[]);
+  const all=new Map(); c.forEach(b=>all.set(b.batch,(all.get(b.batch)||0)+1)); const part=l=>{ const m=new Map(); l.forEach(b=>m.set(b.batch,(m.get(b.batch)||0)+1)); return [...m].filter(([k,v])=>v<all.get(k)).length; };
+  return [...out.values()].sort((a,b)=>part(a)-part(b)).map(l=>l.sort(billCmp));  // cách lấy trọn lô xếp trước
+}
+/* Bill được ghép tay: bill.to = "khoản|id các bill trong khoản". Chỉ còn hiệu lực khi đủ mặt các bill và tổng vẫn đúng. */
+function posLinks(want,bills){
+  const by=new Map(want.map(g=>[g.key,g])), id=new Map(bills.map(b=>[b.id,b])), out=new Map(), used=new Set();
+  for(const b of bills){ const i=S(b.to).lastIndexOf('|'), g=i>0&&by.get(b.to.slice(0,i)); if(!g||out.has(g)) continue;
+    const l=b.to.slice(i+1).split(',').map(x=>id.get(x)); if(l.some(x=>!x||used.has(x))||new Set(l).size<l.length||l.reduce((a,x)=>a+(x.amount||0),0)!==g.total) continue;
+    l.forEach(x=>used.add(x)); out.set(g,l.sort(billCmp)); }
+  return out;
+}
+/* Các khoản chưa lô nào nhận. Ghép trọn lô trước (về trong 7 ngày, rồi tới 15 ngày), sau đó ghép từng bill: ngân hàng có thể trả một phần lô này chung với lô kia, hoặc trả một lô làm nhiều lần.
+   want: [{key,total,n,date,card}] · lots: [{card,bills,d0,d1}] · bills: mọi bill còn chờ. hit: khoản → {bills,loose} (loose: ghép từng bill) · opts: khoản → các cách ghép cần người chọn */
+function posRest(want,lots,bills){
+  const hit=new Map(), opts=new Map(), gone=new Set(), put=(g,l,loose)=>{ hit.set(g,{bills:l,loose}); l.forEach(b=>gone.add(b)); }, left=()=>want.filter(g=>!hit.has(g)&&g.card&&g.n), paid=b=>b.amount>0;
+  for(const days of [7,15]) posJoin(left(),lots.filter(x=>!x.bills.some(b=>gone.has(b))).map(x=>({card:x.card,gross:x.bills.reduce((a,b)=>a+(b.amount||0),0),n:x.bills.filter(paid).length,d0:x.d0,d1:x.d1,x})),days,1).forEach((l,g)=>put(g,l.flatMap(y=>y.x.bills).sort(billCmp)));
+  for(let go=true;go;){ go=false; opts.clear(); const one=[];
+    for(const g of left()){
+      const c=bills.filter(b=>!gone.has(b)&&paid(b)&&b.date&&cardKey(b.card)===g.card&&g.date>=b.date&&g.date<=addDays(b.date,7)), l=posPicks(g.total,g.n,c); if(!l.length) continue; opts.set(g,l);
+      let ways=1; for(let k=0;k<g.n;k++) ways=ways*(c.length-k)/(k+1); if(l.length===1&&ways<=60) one.push([g,l[0]]);  // quá nhiều cách chọn thì đúng tổng có thể chỉ là tình cờ, để người dùng xem lại
+    }
+    for(const [g,l] of one) if(!one.some(([o,m])=>o!==g&&m.some(b=>l.includes(b)))){ put(g,l,true); opts.delete(g); go=true; }
+  }
+  return {hit,opts};
 }
 /* near: sổ tháng trước và tháng sau cùng tài khoản. Lô quẹt cuối tháng có tiền về đầu tháng sau, và lô có bill nằm ở hai sổ, vẫn dò được; khoản của lô tháng trước thì lô tháng này không nhận. */
 function posCalc(L,bc,near=L===bl?posNear():{}){
@@ -5495,12 +5542,16 @@ function posCalc(L,bc,near=L===bl?posNear():{}){
     const bills=[...own,...far], [d0,d1]=span(bills);
     jobs.push({s,lot,i,bs,bills,far:far.length,d0:d0||(s.L.bills.find(b=>b.batch===bs[0])?.date||''),d1});
   }));
+  const every=[...new Set(S.flatMap(s=>s.L.bills))], want=new Map(), pairs=new Map(), at=new Map();
+  S.forEach(s=>s.L.rows.forEach(row=>{ const key=rk(row), card=descCard(row.desc)||(isIncome(row)?CARD_TYPES.find(c=>rowCard(row,c)):'')||'', g=descGross(row.desc), w=want.get(key); if(w){ if(!w.fix) w.total+=row.gross||0; } else if(card||g) want.set(key,{key,total:g??(row.gross||0),fix:g!==null,n:descCount(row.desc),date:row.date,card:cardKey(card),row,at:s}); }));
+  const give=(g,l,how)=>{ used.add(g.key); const p={g,bills:l,how}; pairs.set(g.key,p); l.forEach(b=>at.set(b,p)); };
+  posLinks([...want.values()],every).forEach((l,g)=>give(g,l,'tay'));
   // Dò tiền về cho lô quẹt trước rồi tới lô quẹt sau, không theo thứ tự nhập: hai lô cùng loại thẻ, cùng số tiền không bị nhận nhầm khoản của nhau
   jobs.sort((a,b)=>(a.d0||'9').localeCompare(b.d0||'9')).forEach(({s,lot,i,bs,bills,far,d0,d1})=>{
     const gross=bills.reduce((a,b)=>a+(b.amount||0),0), key=lot.card+'|'+bills.map(b=>b.id).sort().join(), twin=bills.length?done.get(key):null;
     let hit=null;
     if(twin&&twin.s!==s) hit=twin.hit;  // cùng một lô, ghi ở cả hai sổ
-    else if(bs.length&&gross&&lot.card&&d0){
+    else if(bs.length&&gross&&lot.card&&d0&&!bills.some(b=>at.has(b))){
       const amtTxt=gross.toLocaleString('en-US');
       const fit=(r,rows,any)=>{
         if(used.has(rk(r))||!(any?anyCard(r):rowCard(r,lot.card))) return false;
@@ -5511,22 +5562,37 @@ function posCalc(L,bc,near=L===bl?posNear():{}){
       for(const any of [false,true]) for(const at of hit?[]:S){ const row=at.L.rows.find(r=>fit(r,at.L.rows,any)); if(row){ hit={row,at}; used.add(rk(row)); break; } }
     }
     if(!twin) done.set(key,{s,hit});
-    res.push({s,lot,i,bills,far,d0,d1,gross,key,hit,with:[]});
+    if(hit&&!twin) give({key:rk(hit.row),date:hit.row.date,row:hit.row,at:hit.at},bills.slice().sort(billCmp),'lô');
+    if(s.L===L) res.push({lot,i,bills,far,d0,d1,gross});
   });
-  // Lô còn chờ: thử ghép vài lô vào một khoản ngân hàng trả chung
-  const want=new Map(); S.forEach(at=>at.L.rows.forEach(row=>{ const total=descGross(row.desc); if(total&&!used.has(rk(row))&&!want.has(rk(row))) want.set(rk(row),{total,n:descCount(row.desc),date:row.date,card:descCard(row.desc),row,at}); }));
-  const wait=new Map(); res.forEach(x=>{ if(!x.hit&&x.bills.length&&!wait.has(x.key)) wait.set(x.key,{card:x.lot.card,gross:x.gross,n:x.bills.filter(b=>b.amount>0).length,d0:x.d0,d1:x.d1,key:x.key,batch:x.lot.batch}); });
-  posJoin([...want.values()],[...wait.values()]).forEach((l,g)=>{ used.add(rk(g.row)); res.forEach(x=>{ const me=l.find(y=>y.key===x.key); if(me&&!x.hit){ x.hit={row:g.row,at:g.at}; x.with=l.filter(y=>y!==me).map(y=>y.batch); x.head=me===l[0]; } }); });
-  res.forEach(({s,lot,i,bills,far,d0,d1,gross,hit,with:mate,head:first})=>{
-    if(s.L!==L) return;
-    const code=hit?hit.row.code||'Nhập tay':'', key1=hit?rk(hit.row):'', R=hit?.at.L.rows||[], head=code?R.findIndex(r=>rk(r)===key1&&!isBlank(r.bank)):-1;
-    const net=code?R.filter(r=>rk(r)===key1&&!isBlank(r.bank)).reduce((a,r)=>a+r.bank,0):null;
-    const st=!code?'⏳ Chờ về bank':(head>=0?hit.at.bc[head].st:'')||'Đã có mã, chưa nhập tiền về';
-    lots[i]={lot,i,bills,far,month:hit&&hit.at.L!==L?hit.at.L.month:'',count:bills.length,gross,code,net:mate.length&&!first?null:net,mate,st,d0,d1,date:code?hit.row.date:d0};
+  // Khoản và bill còn lại: ghép nhiều lô, rồi ghép từng bill
+  const rest=[...want.values()].filter(g=>!used.has(g.key)), free=every.filter(b=>!at.has(b)), seen=new Set(), whole=jobs.filter(x=>{ const k=x.bills.map(b=>b.id).sort().join(); return x.bills.length&&!x.bills.some(b=>at.has(b))&&!seen.has(k)&&seen.add(k); });
+  const R=posRest(rest,whole.map(x=>({card:x.lot.card,bills:x.bills,d0:x.d0,d1:x.d1})),free); R.hit.forEach((h,g)=>give(g,h.bills,h.loose?'bill':'lô'));
+  // Trạng thái của từng khoản
+  pairs.forEach(p=>{ const {row,at:s,key}=p.g, rs=s.L.rows.filter(r=>rk(r)===key&&!isBlank(r.bank)), head=s.L.rows.findIndex(r=>rk(r)===key&&!isBlank(r.bank));
+    p.code=row.code||'Nhập tay'; p.date=row.date; p.month=s.L!==L?s.L.month:''; p.net=rs.length?rs.reduce((a,r)=>a+r.bank,0):null; p.st=(head>=0?s.bc[head].st:'')||'Đã có mã, chưa nhập tiền về'; });
+  const d5=t=>dmy(t).slice(0,5), rows=S.flatMap(s=>s.L.rows);
+  res.forEach(x=>{
+    const paid=x.bills.filter(b=>b.amount>0), ps=[...new Set(paid.map(b=>at.get(b)).filter(Boolean))], wait=paid.filter(b=>!at.has(b)), own=ps.filter(p=>paid.includes(p.bills.find(b=>b.amount>0))), nets=own.map(p=>p.net).filter(v=>v!==null);
+    const mate=[...new Set(ps.flatMap(p=>p.bills).filter(b=>!x.bills.includes(b)).map(b=>b.batch||'chưa ghi số'))];
+    lots[x.i]={...x,count:x.bills.length,code:ps.map(p=>p.code).join(', '),pairs:ps,wait:ps.length?wait:x.bills,left:!ps.length||wait.length>0,month:ps.find(p=>p.month)?.month||'',net:nets.length?nets.reduce((a,v)=>a+v,0):null,
+      st:!ps.length?'⏳ Chờ về bank':wait.length?`⏳ Còn chờ ${wait.length}/${paid.length} bill`:ps.find(p=>p.st!=='Khớp ✓')?.st||'Khớp ✓',date:ps.length?ps[0].date:x.d0,mate,why:'',hand:ps.some(p=>p.how==='tay')};
   });
-  lots.forEach(x=>{ x.why=x.mate.length?`Ngân hàng trả chung với lô ${x.mate.join(', ')}${x.net===null?'':', tiền về là của cả các lô'}`:x.code?'':posWhy(x,lots,S.flatMap(s=>s.L.rows),used); });
-  const bills=L.bills.map(b=>{ const l=lots.find(x=>x.bills.includes(b)); return {b,code:l?.code||'',st:l&&l.code?l.st:'⏳ Chờ về bank',date:l&&l.code?l.date:''}; });
-  return {lots:lots.slice().sort((a,b)=>billCmp({...a.lot,date:a.date},{...b.lot,date:b.date})),bills};  // i: vị trí thật trong L.lots · far: số bill nằm ở sổ tháng bên cạnh · month: tháng của sổ chứa khoản tiền, '' là sổ này
+  // Lô còn chờ hợp nhất với khoản nào (chỉ để gợi ý)
+  const open=rest.filter(g=>!R.hit.has(g)), paidOf=x=>x.wait.filter(b=>b.amount>0), cand=lots.filter(x=>x.left&&paidOf(x).length).map(x=>{ const w=paidOf(x), ds=w.map(b=>b.date).filter(Boolean).sort(); return {x,batch:x.lot.batch,card:x.lot.card,gross:w.reduce((a,b)=>a+b.amount,0),n:w.length,d0:ds[0]||'',d1:ds[ds.length-1]||''}; });
+  const guess=posGuess(open,cand), busy=new Set([...guess.values()].map(v=>v.g.key)), tip=new Map(cand.map(c=>[c.x,guess.get(c)]));
+  lots.forEach(x=>{
+    const why=[], far=x.pairs.find(p=>p.date>addDays(x.d1||x.d0,7)||p.date<x.d0);
+    if(x.pairs.length>1) why.push('Ngân hàng trả làm '+x.pairs.length+' lần: '+x.pairs.map(p=>`${fmtN(p.bills.filter(b=>x.bills.includes(b)).reduce((a,b)=>a+(b.amount||0),0))} về ${d5(p.date)}`).join(', '));
+    if(x.mate.length) why.push(`Ngân hàng trả chung với lô ${x.mate.join(', ')}${x.net===null?'':', tiền về là của cả các lô'}`); if(far) why.push(`Tiền về ${d5(far.date)}, lệch nhiều so với ngày quẹt`);
+    if(x.left){ const ds=x.wait.map(b=>b.date).filter(Boolean).sort(), y={...x,guess:tip.get(x),busy,bills:x.wait,gross:x.wait.reduce((a,b)=>a+(b.amount||0),0),count:x.wait.length,code:'',d0:ds[0]||x.d0,d1:ds[ds.length-1]||x.d1};
+      const o=[...R.opts].find(([,l])=>l.some(c=>c.some(b=>x.wait.includes(b))));
+      if(o){ x.pick=o[0].key; why.push(`Khoản ${x.lot.card} ${fmtN(o[0].total)} về ${d5(o[0].date)} ${o[1].length>1?'có nhiều cách ghép, bạn chọn giúp':'có thể là các bill này, bạn xem lại giúp'}`); }
+      else { why.push(posWhy(y,lots.map(l=>l===x?y:l).filter(l=>l===y||!l.code),rows,used)); x.join=x.pairs.length?'':y.join; x.pick=x.join?'':y.pick; } }
+    x.why=why.join('. ');
+  });
+  const bills=L.bills.map(b=>{ const p=at.get(b); return {b,code:p?.code||'',st:p?p.st:'⏳ Chờ về bank',date:p?.date||''}; });
+  return {lots:lots.slice().sort((a,b)=>billCmp({...a.lot,date:a.date},{...b.lot,date:b.date})),bills,rest:rest.filter(g=>!R.hit.has(g)),opts:R.opts,free:free.filter(b=>!at.has(b)&&b.amount>0)};  // i: vị trí thật trong L.lots · far: số bill nằm ở sổ tháng bên cạnh · month: tháng của sổ chứa khoản tiền, '' là sổ này · rest, free: khoản và bill chưa ghép
 }
 /* Tự thêm lô cho mỗi cặp (Số lô, Loại thẻ) chưa có lô nào chứa. Gộp nhiều lô POS về 1 khoản tiền: sửa ô "Số lô POS" thành "003301, 000331". */
 function autoLots(L){
@@ -7272,12 +7338,12 @@ function renderBank(){
     <td class="font-semibold">${esc(x.code)}</td><td>${stBadge(x.st)}</td><td>${dmy(x.date)}</td><td style="${!x.b.inv?'background:#fffbeb':x.b.ok?'':'background:var(--lilac)'}">${ci('bills',i,'inv',x.b.inv,'text','style="width:6.5rem;font-weight:600" placeholder="Chưa có"')}${x.b.src==='auto'?`<div class="text-[11px] text-blue-800 px-1.5 max-w-[14rem] whitespace-normal leading-tight" title="${esc(x.b.why)}">🤖 ${esc(x.b.why)}</div>`:''}</td><td class="text-center">${x.b.inv?`<label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" class="w-5 h-5 accent-green-700" data-tbl="bills" data-r="${i}" data-k="ok" ${x.b.ok?'checked':''} ${ro?'disabled':''}>${x.b.ok?'':'<span class="text-[11px] text-blue-800">Chờ</span>'}</label>`:''}</td><td>${ci('bills',i,'note',x.b.note,'text','style="min-width:7rem"')}</td><td>${ro?'':`<button type="button" class="del" data-bact="delBill" data-i="${i}">Xóa</button>`}</td></tr>`).join('');
   $('bBills').innerHTML=table([['STT'],['Ngày quẹt'],['Số lô (Batch)'],['Loại thẻ'],['Số tiền bill',1],['Mã lô Bank'],['Trạng thái'],['Ngày về Bank'],['Số HĐ'],['Xác nhận'],['Ghi chú'],['']],brs,'Chưa có bill nào. Bấm “+ Thêm bill”.'); dateBoxes($('bBills'),()=>blMonth,{keep:true});
   const lrs=P.lots.map(x=>`<tr data-rid="${esc(x.lot.id)}"><td class="font-semibold">${x.code?esc(x.code):'<span class="text-amber-700">⏳ Chờ về bank</span>'}</td><td>${dmy(x.date)}</td><td>${ci('lots',x.i,'batch',x.lot.batch,'text','style="min-width:7rem" title="Nhiều lô về chung 1 khoản: ghi 003301, 000331"')}</td><td>${cardSel('lots',x.i,x.lot.card)}</td>
-    <td class="num">${x.count}${x.far?`<div class="text-[11px] text-slate-500">${x.far} bill ở sổ tháng bên</div>`:''}</td><td class="num">${fmtN(x.gross)}</td><td class="num">${x.net===null?'':fmtN(x.net)}</td><td>${stBadge(x.st)}${x.why?`<div class="poswhy">${esc(x.why)}${x.join&&!ro?` <button type="button" class="lnk" data-bact="joinLot" data-i="${x.i}" data-with="${esc(x.join)}">Gộp lại</button>`:''}</div>`:''}</td><td>${ro?'':`<button type="button" class="del" data-bact="delLot" data-i="${x.i}">Xóa</button>`}</td></tr>`).join('');
+    <td class="num">${x.count}${x.far?`<div class="text-[11px] text-slate-500">${x.far} bill ở sổ tháng bên</div>`:''}</td><td class="num">${fmtN(x.gross)}</td><td class="num">${x.net===null?'':fmtN(x.net)}</td><td>${stBadge(x.st)}${x.why?`<div class="poswhy">${esc(x.why)}${x.join&&!ro?` <button type="button" class="lnk" data-bact="joinLot" data-i="${x.i}" data-with="${esc(x.join)}">Gộp lại</button>`:''}${x.pick&&!ro?` <button type="button" class="lnk" data-bact="pickPos" data-key="${esc(x.pick)}">Chọn bill</button>`:''}${x.hand&&!ro?` <button type="button" class="lnk" data-bact="untie" data-i="${x.i}">Bỏ ghép tay</button>`:''}</div>`:x.hand&&!ro?`<div class="poswhy"><button type="button" class="lnk" data-bact="untie" data-i="${x.i}">Bỏ ghép tay</button></div>`:''}</td><td>${ro?'':`<button type="button" class="del" data-bact="delLot" data-i="${x.i}">Xóa</button>`}</td></tr>`).join('');
   $('bLots').innerHTML=table([['Mã lô Bank'],['Ngày GD / về'],['Số lô POS'],['Loại thẻ'],['Số bill',1],['Tổng Gross',1],['Tiền về (Net)',1],['Trạng thái'],['']],lrs,'Lô được tạo tự động khi thêm bill.');
   const nb=P.bills.length, ok=P.bills.filter(x=>x.st==='Khớp ✓').length, wait=P.bills.filter(x=>x.st.includes('Chờ về')).length;
   const pill=(t)=>`<span class="rounded-lg border border-slate-200 bg-white px-2 py-1">${t}</span>`;
   $('bPosSum').innerHTML=[pill(`📊 Tổng bill: <b>${nb}</b>`),pill(`💰 Tổng tiền quẹt: <b>${fmtN(P.bills.reduce((a,x)=>a+(x.b.amount||0),0))} đ</b>`),pill(`✅ Đã về Bank: <b>${ok}</b> bill`),pill(`⏳ Chờ về Bank: <b>${wait}</b> bill`),
-    pill(`📦 Số lô: <b>${P.lots.length}</b>`),pill(`💵 Tiền các lô: <b>${fmtN(P.lots.reduce((a,x)=>a+x.gross,0))} đ</b>`),pill(`⏳ Lô chờ: <b>${P.lots.filter(x=>!x.code).length}</b>`),pill(`☑ Chờ xác nhận: <b style="color:${P.bills.some(x=>x.b.inv&&!x.b.ok)?'#1d4ed8':'#166534'}">${P.bills.filter(x=>x.b.inv&&!x.b.ok).length}</b>`),pill(`🧾 Bill chưa có số HĐ: <b style="color:${P.bills.some(x=>!x.b.inv)?'#b45309':'#166534'}">${P.bills.filter(x=>!x.b.inv).length}</b>`),pill(`✅ Lô đã về: <b>${P.lots.filter(x=>x.st==='Khớp ✓').length}</b>`)].join('');
+    pill(`📦 Số lô: <b>${P.lots.length}</b>`),pill(`💵 Tiền các lô: <b>${fmtN(P.lots.reduce((a,x)=>a+x.gross,0))} đ</b>`),pill(`⏳ Lô chờ: <b>${P.lots.filter(x=>x.left).length}</b>`),pill(`☑ Chờ xác nhận: <b style="color:${P.bills.some(x=>x.b.inv&&!x.b.ok)?'#1d4ed8':'#166534'}">${P.bills.filter(x=>x.b.inv&&!x.b.ok).length}</b>`),pill(`🧾 Bill chưa có số HĐ: <b style="color:${P.bills.some(x=>!x.b.inv)?'#b45309':'#166534'}">${P.bills.filter(x=>!x.b.inv).length}</b>`),pill(`✅ Lô đã về: <b>${P.lots.filter(x=>x.st==='Khớp ✓').length}</b>`)].join('');
   dupUi(); if(ledgerView&&(dupPast.key!==ledId(blOpenAcc,blMonth))) dupLoad().catch(e=>console.warn('Không đọc được sổ tháng khác:',e));
 }
 
@@ -7514,6 +7580,8 @@ $('tab-tien').addEventListener('click',e=>{
   if(act==='addRow') return brOpen(-1);
   if(act==='editRow') return brOpen(i);
   if(act==='voucher') return vFromRow(i);
+  if(act==='pickPos') return posPick(b.dataset.key);
+  if(act==='untie'){ const P=posCalc(bl,bankCalc(bl)), x=P.lots.find(l=>l.i===i), ks=new Set((x?.pairs||[]).filter(p=>p.how==='tay').map(p=>p.g.key)); bl.bills.forEach(c=>{ if(ks.has(S(c.to).slice(0,S(c.to).lastIndexOf('|')))) c.to=''; }); return blChanged(); }
   else if(act==='split'){ const r=bl.rows[i]; if(!r.code) r.code='Tách-'+String(r.id).slice(-4); const no=vnoSplit(r); bl.rows.splice(i+1,0,{id:uid(),date:r.date,code:r.code,desc:'',gross:null,cost:0,fee:0,bank:null,pt:no.pt,pc:no.pc,inv:'',channel:r.channel,note:''}); }
   else if(act==='delRow'){ if(!confirm('Xóa dòng này?')) return; bl.rows.splice(i,1); }
   else if(act==='addBill'){ billSettleNow(); bl.bills.sort(billCmp); const last=bl.bills.find(b=>b.id===billLast)||(billPrev?.led===ledId(blOpenAcc||blAcc,blMonth)?billPrev:null)||bl.bills[bl.bills.length-1]; billHold=billLast=uid(); bl.bills.push({id:billHold,date:last?.date||today(),batch:last?.batch||'',card:last?.card||'VISA',amount:null,inv:'',note:''}); }
@@ -7760,7 +7828,7 @@ function posLoad(){
 }
 /* Các lô dùng để dò: bill của sổ đang mở, cộng bill cuối tháng trước còn chờ tiền về */
 function posLots(L,past){
-  const from=addDays(L.month+'-01',-7), old=past?posCalc(past,bankCalc(past)).bills.filter(x=>!x.code&&x.b.date>=from).map(x=>x.b):[];
+  const from=addDays(L.month+'-01',-15), old=past?posCalc(past,bankCalc(past)).bills.filter(x=>!x.code&&x.b.date>=from).map(x=>x.b):[];
   const V={bills:[...old,...L.bills],lots:[...L.lots]}, over=(a,b)=>a.card===b.card&&batchList(a.batch).some(x=>batchList(b.batch).includes(x));
   (past?.lots||[]).forEach(l=>{ if(!V.lots.some(x=>over(x,l))&&old.some(b=>over(b,l))) V.lots.push(l); });
   autoLots(V);
@@ -7781,9 +7849,12 @@ function posHas(g,x){
 }
 /* sure: khoản chỉ hợp đúng một lô · ask: khoản hợp nhiều lô, hoặc nhiều khoản tranh một lô */
 function posPlan(L,past){
-  const G=new Map(), lots=posLots(L,past);
+  const G=new Map(); let lots=posLots(L,past);
   L.rows.forEach(r=>{ if(!r.code) return; if(!G.has(r.code)) G.set(r.code,{code:r.code,rows:[]}); G.get(r.code).rows.push(r); });
-  const every=[...G.values()].map(g=>{
+  const all=[...new Set(lots.flatMap(x=>x.bills))], lotOf=l=>({lot:{batch:[...new Set(l.map(b=>b.batch))].join(', '),card:l[0].card},bills:l,gross:l.reduce((a,b)=>a+b.amount,0),d0:l[0].date,d1:l[l.length-1].date});
+  G.forEach(g=>{ g.h=g.rows.find(r=>descCard(r.desc))||g.rows[0]; g.key=g.code; g.total=descGross(g.h.desc)??g.rows.reduce((a,r)=>a+(r.gross||0),0); });
+  const tied=posLinks([...G.values()],all), held=new Set([...tied.values()].flat()); lots=lots.filter(x=>!x.bills.some(b=>held.has(b)));  // khoản đã được ghép tay
+  const every=[...G.values()].filter(g=>!tied.has(g)).map(g=>{
     const h=g.rows.find(r=>descCard(r.desc))||g.rows[0], up=(h.desc+' '+h.code).toUpperCase(), card=descCard(h.desc), n=descCount(h.desc), total=descGross(h.desc)??g.rows.reduce((a,r)=>a+(r.gross||0),0);
     const fit=lots.filter(x=>(card?card===cardKey(x.lot.card):up.includes(x.lot.card))&&x.gross===total&&(!n||n===x.bills.length)&&h.date>=x.d0&&h.date<=addDays(x.d1,7));
     // Khoản đã có số HĐ trùng bill của lô nào thì chắc chắn là lô đó
@@ -7793,11 +7864,12 @@ function posPlan(L,past){
   for(let go=true;go;){ go=false;
     for(const g of groups){ if(g.lot||g.fit.length!==1||groups.some(o=>o!==g&&!o.lot&&o.fit.length===1&&o.fit[0]===g.fit[0])) continue;
       g.lot=g.fit[0]; groups.forEach(o=>{ if(o!==g&&!o.lot) o.fit=o.fit.filter(x=>x!==g.lot); }); go=true; } }
-  // Khoản ngân hàng trả chung nhiều lô: ghép các lô chưa thuộc khoản nào
-  const taken=new Set(groups.flatMap(g=>g.fit)), want=every.filter(g=>!g.fit.length&&descGross(g.h.desc)).map(g=>({g,total:g.total,n:descCount(g.h.desc),date:g.h.date,card:descCard(g.h.desc)}));
-  posJoin(want,lots.filter(x=>!taken.has(x)).map(x=>({x,card:x.lot.card,gross:x.gross,n:x.bills.length,d0:x.d0,d1:x.d1}))).forEach((l,{g})=>{
-    const xs=l.map(y=>y.x); g.lot={lot:{batch:xs.map(x=>x.lot.batch).join(', '),card:xs[0].lot.card},bills:xs.flatMap(x=>x.bills).sort(billCmp),gross:g.total,d0:xs.map(x=>x.d0).sort()[0],d1:xs.map(x=>x.d1).sort().pop()}; g.fit=[g.lot]; groups.push(g); });
-  const late=past===undefined?L.month+'-07':'', ok=g=>g.h.date>late;  // chưa đọc được tháng trước: chưa biết chắc các khoản đầu tháng
+  // Khoản trả chung nhiều lô, trả lẻ từng phần: chắc chắn thì điền, ghép từng bill thì để người dùng xem lại
+  const taken=new Set([...groups.flatMap(g=>g.lot?g.lot.bills:g.fit.flatMap(x=>x.bills)),...held]), want=every.filter(g=>!g.fit.length&&descGross(g.h.desc)).map(g=>({g,key:g.code,total:g.total,n:descCount(g.h.desc),date:g.h.date,card:descCard(g.h.desc)}));
+  const R=posRest(want,lots.filter(x=>!x.bills.some(b=>taken.has(b))).map(x=>({card:x.lot.card,bills:x.bills,d0:x.d0,d1:x.d1})),all.filter(b=>!taken.has(b)));
+  R.hit.forEach((h,{g})=>{ const x=lotOf(h.bills); g.fit=[x]; g.lot=h.loose?null:x; groups.push(g); }); R.opts.forEach((l,{g})=>{ g.fit=l.map(lotOf); g.lot=null; groups.push(g); });
+  tied.forEach((l,g)=>{ g.lot=lotOf(l); g.fit=[g.lot]; groups.push(g); });
+  const late=past===undefined?L.month+'-15':'', ok=g=>g.h.date>late;  // chưa đọc được tháng trước: chưa biết chắc các khoản đầu tháng
   return {sure:groups.filter(g=>ok(g)&&g.lot&&posHas(g,g.lot)), ask:groups.filter(g=>ok(g)&&!g.lot&&(g.fit=g.fit.filter(x=>posHas(g,x))).length)};
 }
 function posPut(g,x){
@@ -7827,6 +7899,30 @@ function posUi(){
   const P=posPlan(bl,posPast.L), n=P.sure.length, a=P.ask.length; if(!n&&!a) return;
   el.hidden=false; el.textContent=n?`💳 ${n+a} khoản quẹt thẻ đã có sẵn bill, bấm để điền đơn`:`💳 ${a} khoản quẹt thẻ cần bạn chọn lô để điền đơn`;
 }
+/* Nhớ cách ghép tay vào các bill của sổ đang mở. Trả về số bill đã ghi */
+function posTie(key,l){ const ids=new Set(l.map(b=>b.id)), to=key+'|'+l.map(b=>b.id).join(','); let n=0; bl.bills.forEach(b=>{ if(ids.has(b.id)){ b.to=to; n++; } else if(S(b.to).startsWith(key+'|')) b.to=''; }); return n; }
+/* Chọn bill cho một khoản tiền về: tích bill, đúng tổng thì ghép */
+function posPick(key){
+  if(!bl||!canBankEdit()) return; const acc=blOpenAcc, m=blMonth, P=posCalc(bl,bankCalc(bl)), g=P.rest.find(x=>x.key===key); if(!g) return toast('Khoản này vừa được ghép rồi.');
+  const c=P.free.filter(b=>cardKey(b.card)===g.card&&b.date&&b.date>=addDays(g.date,-20)&&b.date<=addDays(g.date,5)).sort(billCmp), opts=P.opts.get(g)||[], mine=new Set(bl.bills.map(b=>b.id));
+  const fits=c.filter(b=>b.date<=g.date), first=opts[0]||(fits.reduce((a,b)=>a+b.amount,0)<=g.total?fits:[]), on=new Set(first.map(b=>b.id));
+  $('ivTitle').textContent='💳 Chọn bill cho khoản tiền về';
+  $('ivBody').innerHTML=`<p class="text-sm mb-2">Khoản <b>${esc(g.card)}</b> về ${dmy(g.date)}: <b>${fmtN(g.total)}</b>${g.n?` (${g.n} giao dịch)`:''}. Tích các bill nằm trong khoản này, đúng tổng thì bấm Ghép.</p>
+    ${opts.length>1?`<div class="flex flex-wrap gap-2 mb-2">${opts.map((o,i)=>`<button type="button" class="btn-s" data-way="${i}">Cách ${i+1}</button>`).join('')}</div>`:''}
+    <div class="tblwrap"><table class="tbl">${table([['Chọn'],['Ngày quẹt'],['Số lô'],['Số tiền',1],['Số HĐ']],c.map(b=>`<tr><td><input type="checkbox" class="w-5 h-5 accent-green-700" data-pick="${esc(b.id)}" aria-label="Chọn bill ${fmtN(b.amount)}" ${on.has(b.id)?'checked':''}></td><td>${dmy(b.date)}</td><td>${esc(b.batch)}</td><td class="num">${fmtN(b.amount)}</td><td>${esc(b.inv)}</td></tr>`).join(''),'Không còn bill cùng loại thẻ nào đang chờ quanh ngày này.')}</table></div>
+    <p class="text-sm font-semibold mb-3 mt-3" id="ppSum" role="status"></p><div class="flex flex-wrap gap-2"><button type="button" class="btn-p" id="ppOk">Ghép</button><button type="button" class="btn-s" id="ppNo">Hủy</button></div>`;
+  $('ivEdit').hidden=true; $('ivDel').hidden=true; $('ivPrint').hidden=true; viewing=null; $('invView').hidden=false; document.body.style.overflow='hidden';
+  const boxes=[...$('ivBody').querySelectorAll('[data-pick]')], chosen=()=>c.filter((b,i)=>boxes[i].checked), show=()=>{ const l=chosen(), t=l.reduce((a,b)=>a+b.amount,0), d=g.total-t; $('ppOk').disabled=!l.length||d!==0; $('ppSum').textContent=`Đã chọn ${l.length} bill, ${fmtN(t)}. `+(d===0?'Đúng tổng rồi.':d>0?`Còn thiếu ${fmtN(d)}.`:`Dư ${fmtN(-d)}.`)+(d===0&&g.n&&g.n!==l.length?` Ngân hàng ghi ${g.n} giao dịch.`:''); };
+  boxes.forEach(x=>x.addEventListener('change',show)); show();
+  $('ivBody').querySelectorAll('[data-way]').forEach(w=>w.addEventListener('click',()=>{ const s=new Set(opts[+w.dataset.way].map(b=>b.id)); boxes.forEach((x,i)=>{ x.checked=s.has(c[i].id); }); show(); }));
+  $('ppNo').addEventListener('click',closeInvoice);
+  $('ppOk').addEventListener('click',()=>{
+    const l=chosen(); if(!bl||blOpenAcc!==acc||blMonth!==m){ closeInvoice(); return toast('Đã chuyển sang sổ khác, chưa ghép gì.',true); }
+    if(!l.some(b=>mine.has(b.id))) return toast('Các bill này nằm ở sổ tháng khác, hãy mở sổ tháng đó rồi ghép.',true);
+    closeInvoice(); const now=posCalc(bl,bankCalc(bl)), free=new Map(now.free.map(b=>[b.id,b.amount])); if(!now.rest.some(x=>x.key===key&&x.total===g.total)||l.some(b=>free.get(b.id)!==b.amount)){ toast('Sổ vừa thay đổi, xem lại rồi ghép.',true); return posPick(key); }
+    posTie(key,l); l.forEach(posTouch); blChanged(); toast(`Đã ghép ${l.length} bill vào khoản ${fmtN(g.total)}. Sai thì bấm Ctrl+Z.`);
+  });
+}
 function posShow(){
   if(!bl||!canBankEdit()) return; const acc=blOpenAcc, m=blMonth, make=()=>posPlan(bl,posPast.L), {sure,ask}=make();
   const key=P=>JSON.stringify([P.sure.map(g=>[g.code,g.lot.bills]),P.ask.map(g=>[g.code,g.fit.map(x=>x.bills)])]), seen=key({sure,ask});
@@ -7834,7 +7930,7 @@ function posShow(){
   const name=x=>`Lô ${x.lot.batch} · ${dmy(x.d0).slice(0,5)} · ${x.bills.map(b=>b.inv?'HĐ '+b.inv:fmtN(b.amount)).join(', ')}`;
   const row=(g,n)=>`<tr><td class="!whitespace-normal"><b>${esc(descShort(g.h.desc)||g.code)}</b><div class="text-xs text-slate-500">về ${dmy(g.h.date)}</div></td><td class="text-sm">${n<0?list(g.lot):`<select class="ci" data-poslot="${n}" aria-label="Chọn lô" style="width:100%;min-width:9rem;font-weight:600;border-color:#E8C9A0"><option value="">Chọn lô…</option>${g.fit.map((x,i)=>`<option value="${i}">${esc(name(x))}</option>`).join('')}</select>`}</td></tr>`;
   $('ivTitle').textContent='💳 Điền đơn quẹt thẻ từ bill';
-  $('ivBody').innerHTML=`<p class="text-sm mb-3">Mỗi khoản quẹt thẻ được tách theo đúng các bill đã nhập ở Quẹt thẻ POS. Ô bạn đã điền giữ nguyên.${ask.length?` <b>${ask.length}</b> khoản hợp với nhiều lô hoặc trùng lô, bạn chọn giúp; chưa chọn thì để nguyên.`:''}</p>
+  $('ivBody').innerHTML=`<p class="text-sm mb-3">Mỗi khoản quẹt thẻ được tách theo đúng các bill đã nhập ở Quẹt thẻ POS. Ô bạn đã điền giữ nguyên.${ask.length?` <b>${ask.length}</b> khoản cần bạn xem lại rồi chọn bill giúp; chưa chọn thì để nguyên.`:''}</p>
     <div class="flex flex-wrap gap-2 mb-3"><button type="button" class="btn-p" id="posApply">✅ Điền đơn</button><button type="button" class="btn-s" id="posCancel">Hủy</button></div>
     <div class="tblwrap"><table class="tbl">${table([['Khoản quẹt thẻ'],['Các đơn']],ask.map(row).join('')+sure.map(g=>row(g,-1)).join(''),'')}</table></div>`;
   $('ivEdit').hidden=true; $('ivDel').hidden=true; $('ivPrint').hidden=true; viewing=null;
@@ -7842,12 +7938,12 @@ function posShow(){
   $('posCancel').addEventListener('click',closeInvoice);
   $('posApply').addEventListener('click',()=>{
     const pick=[...$('ivBody').querySelectorAll('[data-poslot]')].filter(s=>s.value!=='').map(s=>[+s.dataset.poslot,+s.value]), used=pick.map(([n,i])=>ask[n].fit[i]);
-    if(new Set(used).size<used.length) return toast('Một lô đang được chọn cho 2 khoản, hãy sửa lại.',true);
+    if(new Set(used.flatMap(x=>x.bills)).size<used.reduce((a,x)=>a+x.bills.length,0)) return toast('Một bill đang được chọn cho 2 khoản, hãy sửa lại.',true);
     if(!sure.length&&!pick.length) return toast('Bạn chưa chọn lô nào.',true);
     closeInvoice();
     if(!bl||blOpenAcc!==acc||blMonth!==m) return toast('Đã chuyển sang sổ khác, chưa điền gì.',true);
     const now=make(); if(key(now)!==seen){ toast('Sổ vừa thay đổi, xem lại rồi bấm điền.',true); return posShow(); }
-    now.sure.forEach(g=>posPut(g,g.lot)); pick.forEach(([n,i])=>posPut(now.ask[n],now.ask[n].fit[i]));
+    now.sure.forEach(g=>posPut(g,g.lot)); pick.forEach(([n,i])=>{ const g=now.ask[n], x=g.fit[i]; posPut(g,x); posTie(g.code,x.bills); });
     const n=now.sure.length+pick.length; blChanged(); toast(`Đã điền đơn cho ${n} khoản quẹt thẻ. Sai thì bấm Ctrl+Z.`);
     writeAudit('Điền đơn quẹt thẻ',`${accName(acc)} · tháng ${m} · ${n} khoản`).catch(()=>{});
   });
@@ -7883,7 +7979,7 @@ function proposeInvoices(L,vin){
     if(pick) usedB.add(pick);
     out.push({kind:'bill',idx:i,date:b.date,amount:b.amount,label:`Bill ${b.card} · lô ${b.batch}`,pick,opts,why,vtxt});
   });
-  const lotOf=code=>{ const l=P.lots.filter(l=>l.code===code); return l.length?{bills:l.flatMap(x=>x.bills)}:null; };
+  const lotOf=code=>{ const l=P.bills.filter(x=>x.code===code); return l.length?{bills:l.map(x=>x.b)}:null; };
   L.rows.forEach((r,i)=>{
     if(r.inv||!isIncome(r)) return;
     const amt=r.gross, lot=r.code?lotOf(r.code):null;
