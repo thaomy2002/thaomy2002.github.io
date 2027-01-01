@@ -7713,8 +7713,8 @@ function posLots(L,past){
   const V={bills:[...old,...L.bills],lots:[...L.lots]}, over=(a,b)=>a.card===b.card&&batchList(a.batch).some(x=>batchList(b.batch).includes(x));
   (past?.lots||[]).forEach(l=>{ if(!V.lots.some(x=>over(x,l))&&old.some(b=>over(b,l))) V.lots.push(l); });
   autoLots(V);
-  return V.lots.map(lot=>{ const bs=batchList(lot.batch), bills=V.bills.filter(b=>b.batch&&bs.includes(b.batch)&&b.card===lot.card).sort(billCmp), ds=bills.map(b=>b.date).filter(Boolean).sort();
-    return {lot,bills,gross:bills.reduce((a,b)=>a+(b.amount||0),0),d0:ds[0]||'',d1:ds[ds.length-1]||''}; }).filter(x=>x.lot.card&&x.d0&&x.bills.every(b=>b.amount>0));
+  return V.lots.map(lot=>{ const bs=batchList(lot.batch), bills=V.bills.filter(b=>b.amount>0&&b.batch&&bs.includes(b.batch)&&b.card===lot.card).sort(billCmp), ds=bills.map(b=>b.date).filter(Boolean).sort();
+    return {lot,bills,gross:bills.reduce((a,b)=>a+(b.amount||0),0),d0:ds[0]||'',d1:ds[ds.length-1]||''}; }).filter(x=>x.lot.card&&x.d0);  // dòng bill thêm dư, chưa có số tiền, thì bỏ qua
 }
 /* Dòng còn trống số HĐ của khoản đã tách → bill tương ứng; null nếu số tiền các dòng không đúng các bill */
 function posPairs(g,x){
