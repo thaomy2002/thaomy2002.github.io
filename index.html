@@ -4364,7 +4364,7 @@ function hGaps(list){
   const by=new Map(), L=list.filter(i=>i.type==='ra'&&/^\d+$/.test(noKey(i.no))), put=(k,i)=>(by.get(k)||by.set(k,[]).get(k)).push(i);
   // hóa đơn nhập tay không ghi ký hiệu: xếp chung với ký hiệu của cùng năm, nếu năm đó chỉ có một ký hiệu
   const yr=new Map(); L.forEach(i=>{ if(i.serial){ const y=i.date.slice(0,4); (yr.get(y)||yr.set(y,new Set()).get(y)).add(i.serial); } });
-  for(const i of L){ const y=yr.get(i.date.slice(0,4)); put(i.serial||(y?.size===1?[...y][0]:'(không ký hiệu)'),i); }
+  for(const i of L){ const y=yr.get(i.date.slice(0,4)); put(i.serial||(y?.size===1?[...y][0]:`(không ký hiệu, năm ${i.date.slice(0,4)})`),i); }
   // các số nằm đúng vào ngày đã nhập gộp Shopee: không tính là thiếu, chỉ nhắc
   const shop=list.filter(i=>i.type==='ra'&&/shopee/i.test(i.no+' '+i.partner)&&!/^\d+$/.test(noKey(i.no))), out=[];
   for(const [serial,a] of by){ const at=new Map(a.map(i=>[+noKey(i.no),i.date])), u=[...at.keys()].sort((x,y)=>x-y), miss=[], merged=[];
@@ -4704,7 +4704,8 @@ const noKey=v=>norm(v).replace(/^0+/,'');
 function invSellerKey(i){ const mine=i.type==='ra'; return cleanId(mine?db.settings.mst:i.mst)||('#'+norm(mine?db.settings.name:i.partner)); }
 function rawSellerKey(x){ return cleanId(x.seller?.mst)||('#'+norm(x.seller?.name)); }
 const dupKey=(no,serial,seller)=>[noKey(no),norm(serial),seller].join('|');
-const sameInvoice=(a,b)=>dupKey(a.no,a.serial,invSellerKey(a))===dupKey(b.no,b.serial,invSellerKey(b));
+const sameInvoice=(a,b)=>dupKey(a.no,a.serial,invSellerKey(a))===dupKey(b.no,b.serial,invSellerKey(b))
+  &&(!!norm(a.serial)||!a.date||!b.date||a.date.slice(0,4)===b.date.slice(0,4));  // không ghi ký hiệu thì phân biệt theo năm, vì qua năm mới số hóa đơn đánh lại từ 1
 /* Kiểm tra trùng khi tải lên XML / ảnh: so với sổ và với các file trong cùng lượt */
 function filterDuplicates(found,source){
   const inBook=new Map(db.invoices.map(i=>[dupKey(i.no,i.serial,invSellerKey(i)),i])), seen=new Set(), dups=[];
@@ -10002,11 +10003,10 @@ function gdtChecks(){
       .forEach(i=>add('lech','book|'+i.id,null,i,'Có trong sổ nhưng không thấy trên cổng thuế: có thể nhập sai số / ký hiệu / MST người bán, hoặc là phiếu nhập không có hóa đơn.','so'));
   }
   // Trùng trong sổ (đầu vào và bán ra)
-  const by=new Map(); db.invoices.filter(i=>i.date>=from&&i.date<=to).forEach(i=>{ const k=i.type+'|'+dupKey(i.no,i.serial,invSellerKey(i)); by.set(k,[...(by.get(k)||[]),i]); });
+  const by=new Map(); db.invoices.filter(i=>i.date>=from&&i.date<=to).forEach(i=>{ const k=i.type+'|'+dupKey(i.no,i.serial||i.date.slice(0,4),invSellerKey(i)); by.set(k,[...(by.get(k)||[]),i]); });
   for(const arr of by.values()) if(arr.length>1) arr.slice(1).forEach(i=>add('khac','dup|'+i.id,null,i,`Hóa đơn ${i.type==='ra'?'bán ra':'đầu vào'} bị nhập trùng trong sổ (cùng số, ký hiệu, MST người bán).`,'so'));
   // Bán ra: số hóa đơn bị nhảy trong dãy
-  const ser=new Map(); db.invoices.filter(i=>i.type==='ra'&&i.date>=from&&i.date<=to&&/^\d+$/.test(noKey(i.no))).forEach(i=>{ const s=norm(i.serial)||'—'; ser.set(s,[...(ser.get(s)||[]),+noKey(i.no)]); });
-  for(const [s,nums] of ser){ const u=[...new Set(nums)].sort((x,y)=>x-y), miss=[]; for(let i=1;i<u.length;i++) for(let n=u[i-1]+1;n<u[i]&&miss.length<50;n++) miss.push(n);
+  for(const {serial:s,miss} of hGaps(db.invoices.filter(i=>i.type==='ra'&&i.date>=from&&i.date<=to))){
     if(miss.length) add('thieu','gap|'+s+'|'+from+'|'+to,null,null,`Bán ra dãy ${s.toUpperCase()} ${dmy(from)} – ${dmy(to)}: thiếu ${miss.length>=50?'từ 50 ':''}số ${miss.slice(0,15).join(', ')}${miss.length>15?'…':''} nằm giữa các hóa đơn đã có trong sổ. Kiểm tra lại trên VIN-HOADON hoặc cổng thuế.`,'vin'); }
   return out;
 }
